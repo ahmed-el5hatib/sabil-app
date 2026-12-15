@@ -25,7 +25,7 @@ export interface LessonsOptions {
   includeShorts?: boolean
 }
 
-export const LESSONS_CACHE_VERSION = 4
+export const LESSONS_CACHE_VERSION = 5
 
 function decodeXmlEntities(text: string): string {
   return text
@@ -60,11 +60,72 @@ function parseAtomFeed(xml: string, limit: number): Lesson[] {
 }
 
 function parseDurationText(label: string): number | null {
-  const parts = label.trim().split(':').map((n) => Number(n))
-  if (parts.some((n) => !Number.isFinite(n))) return null
+  const clean = label.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  const parts = clean.split(':').map((n) => Number(n))
+  if (parts.length < 2 || parts.length > 3 || parts.some((n) => !Number.isFinite(n))) return null
   if (parts.length === 2) return parts[0] * 60 + parts[1]
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-  return null
+  return parts[0] * 3600 + parts[1] * 60 + parts[2]
+}
+
+function lockupDurationText(vm: Record<string, unknown>): string {
+  const contentImage = vm.contentImage as { thumbnailViewModel?: { overlays?: Array<Record<string, unknown>> } } | undefined
+  const overlays = contentImage?.thumbnailViewModel?.overlays
+  if (!Array.isArray(overlays)) return ''
+  for (const ov of overlays) {
+    const bottom = ov?.thumbnailBottomOverlayViewModel as { badges?: Array<{ thumbnailBadgeViewModel?: { text?: string } }> } | undefined
+    const text = bottom?.badges?.[0]?.thumbnailBadgeViewModel?.text
+    if (typeof text === 'string' && text.trim()) return text
+  }
+  return ''
+}
+
+function extractLessonsFromInitialData(
+  data: unknown,
+  rendererKeys: string[],
+  limit: number,
+  includeShorts = true
+): Lesson[] {
+  const renderers: Array<Record<string, unknown>> = []
+  collectRenderers(data, [...rendererKeys, 'lockupViewModel'], renderers)
+  const out: Lesson[] = []
+  const seen = new Set<string>()
+  const titles = new Set<string>()
+  for (const r of renderers) {
+    let videoId = ''
+    let title = ''
+    let durationSeconds: number | null = null
+    if (typeof r.videoId === 'string') {
+      videoId = r.videoId
+      title = textOf(r.title).trim() || videoId
+      const lengthSeconds = Number(r.lengthSeconds)
+      durationSeconds =
+        Number.isFinite(lengthSeconds) && lengthSeconds > 0
+          ? lengthSeconds
+          : parseDurationText(textOf(r.lengthText))
+    } else if (r.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+      const cmd = (r.rendererContext as { commandContext?: { onTap?: { innertubeCommand?: { watchEndpoint?: { videoId?: string } } } } } | undefined)
+        ?.commandContext?.onTap?.innertubeCommand?.watchEndpoint?.videoId
+      videoId = typeof r.contentId === 'string' && r.contentId.length === 11 ? r.contentId : typeof cmd === 'string' ? cmd : ''
+      const meta = (r.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } } | undefined)?.lockupMetadataViewModel
+      title = (meta?.title?.content ?? '').trim() || videoId
+      durationSeconds = parseDurationText(lockupDurationText(r))
+    }
+    if (!videoId || seen.has(videoId)) continue
+    if (!includeShorts && typeof durationSeconds === 'number' && durationSeconds > 0 && durationSeconds < 150) {
+      continue
+    }
+    if (titles.has(title)) continue
+    titles.add(title)
+    seen.add(videoId)
+    out.push({
+      videoId,
+      title,
+      durationSeconds,
+      url: `https://www.youtube.com/watch?v=${videoId}`
+    })
+    if (out.length >= limit) break
+  }
+  return out
 }
 
 function extractYtInitialData(html: string): unknown | null {
@@ -155,28 +216,7 @@ export async function fetchSeriesLessons(
     const html = await fetchHtml(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ar`)
     const data = extractYtInitialData(html)
     if (data) {
-      const renderers: Array<Record<string, unknown>> = []
-      collectRenderers(data, ['playlistVideoRenderer'], renderers)
-      const lessons: Lesson[] = []
-      const seen = new Set<string>()
-      for (const r of renderers) {
-        const videoId = typeof r.videoId === 'string' ? r.videoId : ''
-        if (!videoId || seen.has(videoId)) continue
-        seen.add(videoId)
-        const title = textOf(r.title).trim() || videoId
-        const lengthSeconds = Number(r.lengthSeconds)
-        const durationSeconds =
-          Number.isFinite(lengthSeconds) && lengthSeconds > 0
-            ? lengthSeconds
-            : parseDurationText(textOf(r.lengthText))
-        lessons.push({
-          videoId,
-          title,
-          durationSeconds,
-          url: `https://www.youtube.com/watch?v=${videoId}`
-        })
-        if (lessons.length >= limit) break
-      }
+      const lessons = extractLessonsFromInitialData(data, ['playlistVideoRenderer'], limit, true)
       if (lessons.length > 0) return lessons
     }
   } catch {
@@ -226,30 +266,7 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
       const html = await fetchHtml(`${channelFeedUrl(channel, false)}?hl=ar`)
       const data = extractYtInitialData(html)
       if (data) {
-        const renderers: Array<Record<string, unknown>> = []
-        collectRenderers(data, ['videoRenderer'], renderers)
-        const out: Lesson[] = []
-        const seen = new Set<string>()
-        const titles = new Set<string>()
-        for (const r of renderers) {
-          const videoId = typeof r.videoId === 'string' ? r.videoId : ''
-          if (!videoId || seen.has(videoId)) continue
-          const durationSeconds = parseDurationText(textOf(r.lengthText))
-          if (!options.includeShorts && typeof durationSeconds === 'number' && durationSeconds > 0 && durationSeconds < 150) {
-            continue
-          }
-          const title = textOf(r.title).trim() || videoId
-          if (titles.has(title)) continue
-          titles.add(title)
-          seen.add(videoId)
-          out.push({
-            videoId,
-            title,
-            durationSeconds,
-            url: `https://www.youtube.com/watch?v=${videoId}`
-          })
-          if (out.length >= limit) break
-        }
+        const out = extractLessonsFromInitialData(data, ['videoRenderer'], limit, options.includeShorts === true)
         if (out.length > 0) return out
       }
     } catch {

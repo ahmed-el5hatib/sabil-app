@@ -1,9 +1,9 @@
 {
   "note": "السلاسل من الكتالوجين اللي جابهم صاحب التطبيق. العنوان والمؤلف وعدد الحلقات زي ما في الملف، والتصنيف مشتّق من العنوان ومكان القناة.",
   "counts": {
-    "series": 248,
-    "people": 30,
-    "channels": 32
+    "series": 283,
+    "people": 43,
+    "channels": 46
   },
   "categories": [
     "تفسير",
@@ -306,7 +306,8 @@
       "playlistId": "PLSFJcWy6euuCVCCDoku7xlV3BbzujmZQx",
       "episodes": 94,
       "kind": "podcast",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "voq7BjeCFK4"
     },
     {
       "title": "كتاب التيسير المعين بشرح معاني منازل السائرين",
@@ -349,14 +350,15 @@
       "category": "فقه"
     },
     {
-      "title": "بودكاست وعي",
-      "author": "أحمد عامر (وعي)",
+      "title": "بودكاست وعي — الحلقات الكاملة",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLCpK4282MCT-lBXi4Nodjzq1TDZsK9qwr",
       "episodes": 76,
       "kind": "podcast",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "RhTxjl_W_BM"
     },
     {
       "title": "شرح صحيح البخاري (حديث حديث)",
@@ -1089,14 +1091,15 @@
       "category": "تفسير"
     },
     {
-      "title": "القصص",
-      "author": "أحمد عامر (وعي)",
+      "title": "سلسلة القصص — بودكاست وعي",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLCpK4282MCT80bGKKd_Ia8-y9HzKQcyOP",
+      "firstVideoId": "tBM9Y1dgEJU",
       "episodes": 19,
       "kind": "podcast",
-      "category": "سيرة"
+      "category": "بودكاست"
     },
     {
       "title": "مدرسة الذاريات — تفسير جزء الذاريات",
@@ -1469,14 +1472,15 @@
       "category": "تفسير"
     },
     {
-      "title": "الأخلاق",
-      "author": "أحمد عامر (وعي)",
+      "title": "سلسلة الأخلاق — بودكاست وعي",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLCpK4282MCT8jibbOQsc3JBUtRWoI5mZe",
+      "firstVideoId": "zzWhkMWlIo0",
       "episodes": 12,
       "kind": "podcast",
-      "category": "تزكية"
+      "category": "بودكاست"
     },
     {
       "title": "دورة حراسة العفاف 🌹_ تدبر سورة النور",
@@ -1759,14 +1763,15 @@
       "category": "تفسير"
     },
     {
-      "title": "الصحابة",
-      "author": "أحمد عامر (وعي)",
+      "title": "سلسلة الصحابة — بودكاست وعي",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLCpK4282MCT8Yw6cEFzXciS2zm_aVUa8S",
+      "firstVideoId": "FAItItkSuVU",
       "episodes": 8,
-      "kind": "videos",
-      "category": "سيرة"
+      "kind": "podcast",
+      "category": "بودكاست"
     },
     {
       "title": "(شرح كتاب المراحل الثمان لطالب فهم القرآن ) _ أسرار فهم القرآن",
@@ -1859,14 +1864,15 @@
       "category": "تفسير"
     },
     {
-      "title": "مواسم العبادات",
-      "author": "أحمد عامر (وعي)",
+      "title": "مواسم العبادات — بودكاست وعي",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLEBlCt2prQQQ",
+      "firstVideoId": "B9ysqlrrBwY",
       "episodes": 7,
-      "kind": "videos",
-      "category": "تزكية"
+      "kind": "podcast",
+      "category": "بودكاست"
     },
     {
       "title": "الناجون من عصر التفاهة",
@@ -2076,7 +2082,8 @@
       "playlistId": "PLSFJcWy6euuAZPTasEUJRSrKEp85h6HPY",
       "episodes": 6,
       "kind": "videos",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "agFMbV32JIc"
     },
     {
       "title": "مجالس القرآن — سورة فاطر",
@@ -2259,14 +2266,15 @@
       "category": "تفسير"
     },
     {
-      "title": "التدين والالتزام",
-      "author": "أحمد عامر (وعي)",
+      "title": "التدين والالتزام — بودكاست وعي",
+      "author": "بودكاست وعي",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
       "playlistId": "PLCpK4282MCT94ZoU8XWWF1Sj3b-3tV2oB",
+      "firstVideoId": "ZGyswgp9Kc8",
       "episodes": 4,
       "kind": "podcast",
-      "category": "تزكية"
+      "category": "بودكاست"
     },
     {
       "title": "تصحيح تلاوة سورة الأحزاب _ تطبيق على التجويد",
@@ -2326,7 +2334,8 @@
       "playlistId": "PLSFJcWy6euuDj6XSqBM-MmKhCyrXK_ywv",
       "episodes": 4,
       "kind": "videos",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "63_AOCldyXo"
     },
     {
       "title": "نقض الإلحاد",
@@ -2346,7 +2355,8 @@
       "playlistId": "PLP5vwT5on1hE",
       "episodes": 4,
       "kind": "videos",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "dYkUjp-8g-Y"
     },
     {
       "title": "سورة المرسلات",
@@ -2426,7 +2436,8 @@
       "playlistId": "PLSFJcWy6euuBek1JZwJdqT_3rsUhXtmBv",
       "episodes": 3,
       "kind": "videos",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "ZDDhYtNdJmo"
     },
     {
       "title": "سورة القيامة",
@@ -2466,7 +2477,8 @@
       "playlistId": "PLA4-YB8WmU_0",
       "episodes": 2,
       "kind": "videos",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "firstVideoId": "r02p3K4Fhw0"
     },
     {
       "title": "الشرح الجديد على البيقونية",
@@ -2496,7 +2508,393 @@
       "playlistId": "PLPkYGF_v57Yg",
       "episodes": 1,
       "kind": "videos",
+      "category": "بودكاست",
+      "firstVideoId": "idTab0GsxRM"
+    },
+    {
+      "title": "بودكاست بدون ورق — د. نايف بن نهار",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEePjdCp5mxNUnmdwHOacFUJ",
+      "firstVideoId": "j0WFIL_qw2g",
+      "episodes": 6,
+      "kind": "podcast",
       "category": "بودكاست"
+    },
+    {
+      "title": "برنامج دين وطين — د. عبد الرحمن الحرمي",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PLQnhJ1ULeSnA",
+      "firstVideoId": "MPMwMi6E3tA",
+      "episodes": 4,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست محفوف — د. عبد الرحمن الحرمي",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEf55MMKTB7C4XTf9iJdhper",
+      "firstVideoId": "-urLGbj2uWg",
+      "episodes": 12,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست بترولي — د. عبد الرحمن الحرمي",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEftSPhldBIQCbYZnQXm3YuK",
+      "firstVideoId": "oaNIipm69ck",
+      "episodes": 10,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست أروقة — د. عبد الرحمن الحرمي",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PLUZbis50-Rdc",
+      "firstVideoId": "Hu6j5q3DL-Q",
+      "episodes": 3,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست في خاطري سؤال — د. فهد واصل المطيري",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PLFVvupeEx2lk",
+      "firstVideoId": "QeE8Z90E8Xk",
+      "episodes": 5,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست رتل وأوّل — الشيخ علاء جابر",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PLdqcuiypZUbE",
+      "firstVideoId": "_LamsT4asMA",
+      "episodes": 4,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست بدون ورق — د. مطلق الجاسر",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEfpOhLn8uv3V9zgJlVa_4Un",
+      "firstVideoId": "fY5RzeotzFQ",
+      "episodes": 4,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست البساط أحمدي — د. عبد الله العسكر",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PLAlmtEO7Xwfw",
+      "firstVideoId": "9q9EMaeLOHU",
+      "episodes": 2,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست تخيل — زيد المصري",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEfsIeqDEXC1F-Prxw8zYcOi",
+      "firstVideoId": "2uoFK-uzVgg",
+      "episodes": 22,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست قرار — زيد المصري",
+      "author": "بصمة بودكاست",
+      "channelName": "بصمة بودكاست",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "playlistId": "PL_pD7IW9jwEd2koQ4oDvoCxIiDT7Tvtu0",
+      "firstVideoId": "UOVicpNkcZU",
+      "episodes": 5,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "إيه المشكلة — الموسم الأول",
+      "author": "بودكاست إيه المشكلة",
+      "channelName": "إيه المشكلة",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "playlistId": "PLlXQj2VGUTmdUP1KDQ9pkmKJU-KDNOkwt",
+      "firstVideoId": "1XpFCr3yFSY",
+      "episodes": 31,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "إيه المشكلة — الموسم الثالث",
+      "author": "بودكاست إيه المشكلة",
+      "channelName": "إيه المشكلة",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "playlistId": "PLlXQj2VGUTmfi3ynjo8TmFhA7vbZE9xCP",
+      "firstVideoId": "COgiGghxxxI",
+      "episodes": 20,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "إيه المشكلة — الموسم الرابع",
+      "author": "بودكاست إيه المشكلة",
+      "channelName": "إيه المشكلة",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "playlistId": "PLlXQj2VGUTmdkcN88VsaeitPrQpRHMaOW",
+      "firstVideoId": "_SeYnn2FbHE",
+      "episodes": 13,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "عالمغرب — رمضان ١٤٤٥",
+      "author": "بودكاست إيه المشكلة",
+      "channelName": "إيه المشكلة",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "playlistId": "PLlXQj2VGUTmdN73dvFG17xdOCoM2E1K66",
+      "firstVideoId": "Yx88r8QcsoU",
+      "episodes": 29,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "عالمغرب — الموسم الثاني",
+      "author": "بودكاست إيه المشكلة",
+      "channelName": "إيه المشكلة",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "playlistId": "PLlXQj2VGUTmfOrpzgytlcIlu38pQWh4UJ",
+      "firstVideoId": "X0D1DyvYfSM",
+      "episodes": 29,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "مجالس التربية في فقه النفس",
+      "author": "د. عبد الرحمن ذاكر الهاشمي",
+      "channelName": "فقه النفس — مكاني",
+      "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+      "playlistId": "PLvGpI5t1gJ8RwTp21NPV5UMoSUYJoM71n",
+      "firstVideoId": "fDs6hulGI4Q",
+      "episodes": 39,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "برنامج مع نفسي",
+      "author": "د. عبد الرحمن ذاكر الهاشمي",
+      "channelName": "فقه النفس — مكاني",
+      "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+      "playlistId": "PLvGpI5t1gJ8QJzbA7fP4Iq6XtumVZ2sY6",
+      "firstVideoId": "HTG87X8n_jE",
+      "episodes": 30,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "لقاءات وبودكاست فقه النفس",
+      "author": "د. عبد الرحمن ذاكر الهاشمي",
+      "channelName": "فقه النفس — مكاني",
+      "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+      "playlistId": "PLvGpI5t1gJ8TwquZ03YvJECMhiCoQYxoT",
+      "firstVideoId": "6ARXNyCd_u8",
+      "episodes": 25,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "نوركاست — الحلقات الكاملة",
+      "author": "نوركاست",
+      "channelName": "نوركاست",
+      "channelId": "UCP9NJYmjFXKA5iWcwZlgpvQ",
+      "playlistId": "PLnJUCCl9tj1xg9O0R0y67nlVxGcJwlFpN",
+      "firstVideoId": "B2OWkqOhmTw",
+      "episodes": 38,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "نوركاست — لقاءات د. أحمد العربي",
+      "author": "نوركاست",
+      "channelName": "نوركاست",
+      "channelId": "UCP9NJYmjFXKA5iWcwZlgpvQ",
+      "playlistId": "PLJYMQNmoJ7gw",
+      "firstVideoId": "Dlz4l0mR4QQ",
+      "episodes": 5,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست رفوف",
+      "author": "مكتبة استديو",
+      "channelName": "مكتبة استديو",
+      "channelId": "UCWjr_TFNGqU8rzFyJiIHvdQ",
+      "playlistId": "PLPXi7Vao8Iyndtws8GtyyGwrA00FQqwLJ",
+      "firstVideoId": "8f6Ep2_-0u8",
+      "episodes": 66,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست مع الرسول ﷺ",
+      "author": "مكتبة استديو",
+      "channelName": "مكتبة استديو",
+      "channelId": "UCWjr_TFNGqU8rzFyJiIHvdQ",
+      "playlistId": "PLPXi7Vao8IylB-u_yL-S2wWztvRxwiA0H",
+      "firstVideoId": "o_-ZszCyek8",
+      "episodes": 15,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست أسرار القرآن — آية بآية",
+      "author": "أسرار القرآن",
+      "channelName": "أسرار القرآن",
+      "channelId": "UC7TT6y_nsnf2wQJsyn7sBvQ",
+      "playlistId": "PLW5KpL7wWtYmroHGIsUG1Tn-B4NUIFzN0",
+      "firstVideoId": "P86kaU2EOlo",
+      "episodes": 100,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست أسرار القرآن — أجزاء القرآن",
+      "author": "أسرار القرآن",
+      "channelName": "دائرة الشؤون الإسلامية بدبي",
+      "channelId": "UCcOazDr2AIOl1cACgJWXOAQ",
+      "playlistId": "PLoBhApDn_bVJxw5kxQvR_rmFNy1Yz07FK",
+      "firstVideoId": "0mySqzorKXo",
+      "episodes": 22,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "السنة والعقيدة — بودكاست سراج",
+      "author": "بودكاست سراج",
+      "channelName": "بودكاست سراج",
+      "channelId": "UC38egz1nPucBqZaoTXEG0iQ",
+      "playlistId": "PLv36DbX-QPt_AeBX4Z4N7qUIW4YnPIpoO",
+      "firstVideoId": "h1veLGog0h4",
+      "episodes": 13,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست سراج — الفكر والإيمان",
+      "author": "بودكاست سراج",
+      "channelName": "بودكاست سراج",
+      "channelId": "UC38egz1nPucBqZaoTXEG0iQ",
+      "playlistId": "PLv36DbX-QPt-hzEHWH-CBfd6v_d2-YlnL",
+      "firstVideoId": "Sn-aIJ20dK0",
+      "episodes": 7,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست تفسير",
+      "author": "بودكاست تفسير",
+      "channelName": "بودكاست تفسير",
+      "channelId": "UCq08B8SVstq81m8h1p7pwNg",
+      "playlistId": "PLi_yNrNVVgA80Fn15A5lHj7GvtO7pbkdy",
+      "firstVideoId": "Cse0P7SBrwY",
+      "episodes": 55,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "جعلناه نورًا — حصاد تدبر القرآن",
+      "author": "د. خالد أبو شادي",
+      "channelName": "د. خالد أبو شادي",
+      "channelId": "UCfKBjna7EE-j4CBa1VuJ3vA",
+      "playlistId": "PLp2DOQKDLuAtDDeYU_7f6S5QqF6I3DhL5",
+      "firstVideoId": "_rHftDpmbXM",
+      "episodes": 30,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست تدبر — الموسم الثاني",
+      "author": "الهيئة العالمية لتدبر القرآن",
+      "channelName": "اللجنة العالمية للتدبر القرآني",
+      "channelId": "UCzUq5H8yLQSVZs2FROXpnhw",
+      "playlistId": "PLTMg8pDoNCXMyhsSaTgWPbFXn6cjc4bDZ",
+      "firstVideoId": "ljtEg--VAfM",
+      "episodes": 9,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست ومواعظ د. أحمد العربي",
+      "author": "د. أحمد العربي",
+      "channelName": "مسك الختام",
+      "channelId": "UCWuYtTivDaaoSRLyty3WaJw",
+      "playlistId": "PLSa2IjQHgMfk",
+      "firstVideoId": "8N5LY9ML5c4",
+      "episodes": 31,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست لعله خير",
+      "author": "ضياء عليان",
+      "channelName": "ضياء عليان",
+      "channelId": "UCv1QTqaLS4nNaeziuwpajfA",
+      "playlistId": "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ",
+      "firstVideoId": "3MHU8Zjct4I",
+      "episodes": 22,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "دورة الاستعداد لرمضان ١٤٤٨هـ",
+      "author": "أمجد سمير",
+      "channelName": "زاد | دروس الشيخ أمجد سمير",
+      "channelId": "UCs-1QyjRkCYY74fl97xK9BA",
+      "playlistId": "PLKN9DZKLtYG4",
+      "firstVideoId": "VLy49resN-M",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "فقه الصيام للمبتدئين — هداية الراغب",
+      "author": "أمجد سمير",
+      "channelName": "زاد | دروس الشيخ أمجد سمير",
+      "channelId": "UCs-1QyjRkCYY74fl97xK9BA",
+      "playlistId": "PLfwA4YDBGhu8",
+      "firstVideoId": "MneRC0HEMWY",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "دورة أمة",
+      "author": "أمجد سمير",
+      "channelName": "زاد | دروس الشيخ أمجد سمير",
+      "channelId": "UCs-1QyjRkCYY74fl97xK9BA",
+      "playlistId": "PLUhH24OUuhbk",
+      "firstVideoId": "WaRrE5A4gYU",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تزكية"
     }
   ]
 }

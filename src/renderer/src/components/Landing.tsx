@@ -24,11 +24,24 @@ function streakPhrase(days: number): string {
   return `${countWords(days)} يومًا`
 }
 
-function seriesUnit(n: number): string {
-  if (n === 1) return 'سلسلة'
-  if (n === 2) return 'سلسلتان'
-  if (n <= 10) return 'سلاسل'
-  return 'سلسلة'
+function seriesLabel(n: number): React.JSX.Element {
+  if (n === 1) return <>سلسلة واحدة</>
+  if (n === 2) return <>سلسلتان</>
+  return (
+    <>
+      <Num>{count(n, true)}</Num> {n <= 10 ? 'سلاسل' : 'سلسلة'}
+    </>
+  )
+}
+
+function episodeLabel(n: number): React.JSX.Element {
+  if (n === 1) return <>حلقة واحدة</>
+  if (n === 2) return <>حلقتان</>
+  return (
+    <>
+      <Num>{count(n, true)}</Num> {n <= 10 ? 'حلقات' : 'حلقة'}
+    </>
+  )
 }
 
 export default function Landing({
@@ -61,7 +74,7 @@ export default function Landing({
     void (async () => {
       try {
         const data = (await window.sabil.series()) as { series: SeriesEntry[] }
-        setSeries(data.series ?? [])
+        setSeries((data.series ?? []).filter((entry) => Boolean(entry.playlistId)))
       } catch (err) {
         setLoadError(arabicError(String(err)))
       }
@@ -349,9 +362,7 @@ export default function Landing({
             <section key={group.author} className="series-group">
               <h3 className="series-author">
                 <span>{group.author}</span>
-                <span className="series-author-count">
-                  <Num>{count(group.items.length, true)}</Num> {seriesUnit(group.items.length)}
-                </span>
+                <span className="series-author-count">{seriesLabel(group.items.length)}</span>
               </h3>
               <ul className="series-list">
                 {group.items.map((entry) => (
@@ -371,7 +382,7 @@ export default function Landing({
                       <span className="series-row-text">
                         <span className="series-title">{entry.title}</span>
                         <span className="series-meta">
-                          <Num>{count(entry.episodes, true)}</Num> حلقة
+                          {episodeLabel(entry.episodes)}
                           {category === null ? ` · ${entry.category}` : ''}
                         </span>
                       </span>

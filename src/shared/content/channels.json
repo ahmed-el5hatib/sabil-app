@@ -517,26 +517,290 @@
       ]
     },
     {
+      "id": "UCq08B8SVstq81m8h1p7pwNg",
+      "name": "بودكاست تفسير",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/playlist?list=PLi_yNrNVVgA80Fn15A5lHj7GvtO7pbkdy",
+      "channelId": "UCq08B8SVstq81m8h1p7pwNg",
+      "verified": true,
+      "note": "بودكاست متخصص في تدبر القرآن الكريم وعلومه مع نخبة من العلماء",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLi_yNrNVVgA80Fn15A5lHj7GvtO7pbkdy",
+          "title": "بودكاست تفسير"
+        }
+      ]
+    },
+    {
       "id": "UCuIayeub56xP83u7u-_d-SQ",
       "name": "فاهم بودكاست",
       "category": "بودكاست",
       "url": "https://www.youtube.com/channel/UCuIayeub56xP83u7u-_d-SQ/videos",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
       "verified": true,
-      "note": null,
+      "note": "حوارات إيمانية عميقة وسلاسل تذوق العبادات وتصحيح المفاهيم",
       "kind": "lesson",
       "series": [
+        {
+          "id": "PLSFJcWy6euuCVCCDoku7xlV3BbzujmZQx",
+          "title": "فاهم بودكاست — جميع الحلقات"
+        },
+        {
+          "id": "PLSFJcWy6euuDj6XSqBM-MmKhCyrXK_ywv",
+          "title": "سلسلة تذوق العبادات"
+        },
+        {
+          "id": "PLSFJcWy6euuAZPTasEUJRSrKEp85h6HPY",
+          "title": "سلسلة لازم تتحرر"
+        },
+        {
+          "id": "PLP5vwT5on1hE",
+          "title": "سلسلة حدثني عن ربي"
+        },
         {
           "id": "PLA4-YB8WmU_0",
           "title": "سلسلة رحلة الخلود"
         },
         {
-          "id": "PLPkYGF_v57Yg",
+          "id": "PLSFJcWy6euuBek1JZwJdqT_3rsUhXtmBv",
           "title": "سلسلة خبائث القلب"
         },
         {
-          "id": "PLP5vwT5on1hE",
-          "title": "سلسلة تذوق العبادات"
+          "id": "PLSFJcWy6euuA_Ux76wLLUwR7HPpKL9rd-",
+          "title": "سلسلة نقض الإلحاد"
+        },
+        {
+          "id": "PLPkYGF_v57Yg",
+          "title": "سلسلة من نبيك؟"
+        }
+      ]
+    },
+    {
+      "id": "UC2qcjzOEX3lxE73cyroWdiw",
+      "name": "بودكاست وعي",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UC2qcjzOEX3lxE73cyroWdiw/videos",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "verified": true,
+      "note": "مع حازم الصديق وأحمد عامر وشريف علي في الوعي الإيماني والتزكية",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLCpK4282MCT-lBXi4Nodjzq1TDZsK9qwr",
+          "title": "بودكاست وعي — الحلقات الكاملة"
+        },
+        {
+          "id": "PLCpK4282MCT80bGKKd_Ia8-y9HzKQcyOP",
+          "title": "سلسلة القصص"
+        },
+        {
+          "id": "PLCpK4282MCT8jibbOQsc3JBUtRWoI5mZe",
+          "title": "سلسلة الأخلاق"
+        },
+        {
+          "id": "PLCpK4282MCT8Yw6cEFzXciS2zm_aVUa8S",
+          "title": "سلسلة الصحابة"
+        },
+        {
+          "id": "PLEBlCt2prQQQ",
+          "title": "مواسم العبادات"
+        },
+        {
+          "id": "PLCpK4282MCT94ZoU8XWWF1Sj3b-3tV2oB",
+          "title": "التدين والالتزام"
+        }
+      ]
+    },
+    {
+      "id": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "name": "بصمة بودكاست",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UCs5PKuBHoUUYsK1dU9IIv_A/videos",
+      "channelId": "UCs5PKuBHoUUYsK1dU9IIv_A",
+      "verified": true,
+      "note": "لقاءات إيمانية وتزكية وسيرة مع نخبة من العلماء والدعاة",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PL_pD7IW9jwEf55MMKTB7C4XTf9iJdhper",
+          "title": "بودكاست محفوف — د. عبد الرحمن الحرمي"
+        },
+        {
+          "id": "PL_pD7IW9jwEftSPhldBIQCbYZnQXm3YuK",
+          "title": "بودكاست بترولي — د. عبد الرحمن الحرمي"
+        },
+        {
+          "id": "PLQnhJ1ULeSnA",
+          "title": "برنامج دين وطين — د. عبد الرحمن الحرمي"
+        },
+        {
+          "id": "PLFVvupeEx2lk",
+          "title": "في خاطري سؤال — د. فهد المطيري"
+        },
+        {
+          "id": "PLdqcuiypZUbE",
+          "title": "رتل وأوّل — الشيخ علاء جابر"
+        },
+        {
+          "id": "PL_pD7IW9jwEePjdCp5mxNUnmdwHOacFUJ",
+          "title": "بدون ورق — د. نايف بن نهار"
+        },
+        {
+          "id": "PL_pD7IW9jwEfpOhLn8uv3V9zgJlVa_4Un",
+          "title": "بدون ورق — د. مطلق الجاسر"
+        },
+        {
+          "id": "PL_pD7IW9jwEfsIeqDEXC1F-Prxw8zYcOi",
+          "title": "تخيل — زيد المصري"
+        }
+      ]
+    },
+    {
+      "id": "UCP9NJYmjFXKA5iWcwZlgpvQ",
+      "name": "نوركاست",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UCP9NJYmjFXKA5iWcwZlgpvQ/videos",
+      "channelId": "UCP9NJYmjFXKA5iWcwZlgpvQ",
+      "verified": true,
+      "note": "تأملات إيمانية وحوارات تعيد للقلب طمأنينته مع د. عبد الرحمن الحرمي ود. أحمد العربي",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLnJUCCl9tj1xg9O0R0y67nlVxGcJwlFpN",
+          "title": "نوركاست — الحلقات الكاملة"
+        },
+        {
+          "id": "PLJYMQNmoJ7gw",
+          "title": "لقاءات د. أحمد العربي"
+        }
+      ]
+    },
+    {
+      "id": "UCWjr_TFNGqU8rzFyJiIHvdQ",
+      "name": "مكتبة استديو — رفوف ومع الرسول ﷺ",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UCWjr_TFNGqU8rzFyJiIHvdQ/videos",
+      "channelId": "UCWjr_TFNGqU8rzFyJiIHvdQ",
+      "verified": true,
+      "note": "بودكاست رفوف ومع الرسول ﷺ مع نخبة من العلماء والدعاة",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLPXi7Vao8Iyndtws8GtyyGwrA00FQqwLJ",
+          "title": "بودكاست رفوف"
+        },
+        {
+          "id": "PLPXi7Vao8IylB-u_yL-S2wWztvRxwiA0H",
+          "title": "بودكاست مع الرسول ﷺ"
+        }
+      ]
+    },
+    {
+      "id": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "name": "بودكاست إيه المشكلة",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UCQ2X_YPmdjBOjVq6dLbO0pQ/videos",
+      "channelId": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
+      "verified": true,
+      "note": "مع د. محمد الغليظ وأمير منير وم. ياسر ممدوح في قضايا الشباب والالتزام",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLlXQj2VGUTmdUP1KDQ9pkmKJU-KDNOkwt",
+          "title": "إيه المشكلة — الموسم الأول"
+        },
+        {
+          "id": "PLlXQj2VGUTmfi3ynjo8TmFhA7vbZE9xCP",
+          "title": "إيه المشكلة — الموسم الثالث"
+        },
+        {
+          "id": "PLlXQj2VGUTmdkcN88VsaeitPrQpRHMaOW",
+          "title": "إيه المشكلة — الموسم الرابع"
+        },
+        {
+          "id": "PLlXQj2VGUTmdN73dvFG17xdOCoM2E1K66",
+          "title": "عالمغرب — رمضان ١٤٤٥"
+        },
+        {
+          "id": "PLlXQj2VGUTmfOrpzgytlcIlu38pQWh4UJ",
+          "title": "عالمغرب — الموسم الثاني"
+        }
+      ]
+    },
+    {
+      "id": "UCv1QTqaLS4nNaeziuwpajfA",
+      "name": "بودكاست لعله خير — ضياء عليان",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/playlist?list=PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ",
+      "channelId": "UCv1QTqaLS4nNaeziuwpajfA",
+      "verified": true,
+      "note": "بودكاست إيماني يعالج الخوف والقلق والبلاء وحسن الظن بالله",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ",
+          "title": "بودكاست لعله خير"
+        }
+      ]
+    },
+    {
+      "id": "UCWuYtTivDaaoSRLyty3WaJw",
+      "name": "مسك الختام — بودكاست د. أحمد العربي",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/playlist?list=PLSa2IjQHgMfk",
+      "channelId": "UCWuYtTivDaaoSRLyty3WaJw",
+      "verified": true,
+      "note": "لقاءات ومواعظ إيمانية مختارة مع د. أحمد العربي",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLSa2IjQHgMfk",
+          "title": "بودكاست ومواعظ د. أحمد العربي"
+        }
+      ]
+    },
+    {
+      "id": "UC2hgUdruvEzm4-sxTWrP2zg",
+      "name": "فقه النفس — د. عبد الرحمن ذاكر الهاشمي",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UC2hgUdruvEzm4-sxTWrP2zg/videos",
+      "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+      "verified": true,
+      "note": "مجالس فقه النفس والتربية والوعي النفسي من منظور إسلامي",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLvGpI5t1gJ8RwTp21NPV5UMoSUYJoM71n",
+          "title": "مجالس التربية في فقه النفس"
+        },
+        {
+          "id": "PLvGpI5t1gJ8QJzbA7fP4Iq6XtumVZ2sY6",
+          "title": "برنامج مع نفسي"
+        },
+        {
+          "id": "PLvGpI5t1gJ8TwquZ03YvJECMhiCoQYxoT",
+          "title": "لقاءات وبودكاست فقه النفس"
+        }
+      ]
+    },
+    {
+      "id": "UC38egz1nPucBqZaoTXEG0iQ",
+      "name": "بودكاست سراج",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UC38egz1nPucBqZaoTXEG0iQ/videos",
+      "channelId": "UC38egz1nPucBqZaoTXEG0iQ",
+      "verified": true,
+      "note": "بناء المعرفة العقدية والرد على الشبهات والفكر المعاصر",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLv36DbX-QPt_AeBX4Z4N7qUIW4YnPIpoO",
+          "title": "السنة والعقيدة"
+        },
+        {
+          "id": "PLv36DbX-QPt-hzEHWH-CBfd6v_d2-YlnL",
+          "title": "بودكاست سراج"
         }
       ]
     },
@@ -582,6 +846,30 @@
         {
           "id": "PLH4NxcjPhgknv0xuQyLQCSCilTgAriQ4R",
           "title": "المستوى (٣) - العقيدة - الدورة (٢)"
+        }
+      ]
+    },
+    {
+      "id": "UCs-1QyjRkCYY74fl97xK9BA",
+      "name": "زاد — دروس الشيخ أمجد سمير",
+      "category": "دورات",
+      "url": "https://www.youtube.com/channel/UCs-1QyjRkCYY74fl97xK9BA/videos",
+      "channelId": "UCs-1QyjRkCYY74fl97xK9BA",
+      "verified": true,
+      "note": "فهرس سلاسل ودورات الشيخ أمجد سمير المرتبة",
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLKN9DZKLtYG4",
+          "title": "دورة الاستعداد لرمضان ١٤٤٨هـ"
+        },
+        {
+          "id": "PLfwA4YDBGhu8",
+          "title": "فقه الصيام للمبتدئين"
+        },
+        {
+          "id": "PLUhH24OUuhbk",
+          "title": "دورة أمة"
         }
       ]
     },
