@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { arabicError, count, countWords, humanDuration, toArabicDigits } from '../lib/format'
+import { groupReciters, pageOfAyah } from '../../../shared/mushaf'
+import type { RecitationEdition } from '../../../shared/types'
+import { arabicError, clockTime, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { Ltr, Num } from './Num'
 
 interface Sura {
   n: number
@@ -18,6 +21,7 @@ interface PageAyah {
 
 interface PageData {
   page: number
+  juzNumber?: number
   juzLabel: string
   ayahs: PageAyah[]
   headers: Array<{ sura: number; name: string; firstAyah: number }>
@@ -43,34 +47,20 @@ interface Match {
 
 const PAGE_LINES = 15
 
-/** The ayah marker print puts at the end of every verse. */
 function marker(n: number): string {
-  const digits = String(n).split('').map((d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
-  return `\u06DD${digits.join('')}`
+  return `\u06DD${toArabicDigits(n)}`
 }
 
-/**
- * One Madinah page: fifteen lines, filled from the top, justified like print.
- * The page boundaries are Tanzil's; the breaks inside the page are ours, so
- * this is not a claim of a pixel match to the printed copy.
- */
 function PageView({ data }: { data: PageData }): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
   const [size, setSize] = useState(22)
 
-  /**
-   * The page is fifteen lines and it fits the window: the type is sized from
-   * the height available, so the page number at the foot is on screen and
-   * nothing has to be scrolled to read a page.
-   */
   useEffect(() => {
     const element = box.current
     if (!element) return
     const fit = (): void => {
       const available = element.clientHeight
       if (!available) return
-      // The size at which fifteen lines fill the page exactly. A short page,
-      // like the Fatiha, is set larger, the way print sets it.
       const fill = available / PAGE_LINES / 2.05
       let candidate = Math.min(34, fill * 2.2)
       element.style.fontSize = `${candidate}px`
@@ -100,117 +90,36 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
     return out
   }, [data])
 
-  useEffect(() => {
-    const dump = (window.sabil as unknown as { dump?: boolean }).dump
-    if (!dump) return
-    const id = window.setTimeout(() => {
-      const page = box.current
-      if (!page) return
-      const items: Array<{ top: number; left: number; label: string; attached: boolean }> = []
-      let detached = 0
-      for (const ayah of Array.from(page.querySelectorAll('[data-ayah]')) as HTMLElement[]) {
-        const markerEl = ayah.querySelector('[data-marker]') as HTMLElement | null
-        if (!markerEl) continue
-        const box = markerEl.parentElement
-        const attached = Boolean(box && box.classList.contains('nowrap') && (box.textContent ?? '').length > (markerEl.textContent ?? '').length)
-        if (!attached) detached++
-        const markerRect = markerEl.getBoundingClientRect()
-        const boxRect = box?.getBoundingClientRect() ?? markerRect
-        // A marker that shares its unbreakable box with the last word can only
-        // be on that word's line, so the box check is the whole check.
-        items.push({
-          top: Math.round(markerRect.top),
-          left: markerRect.left,
-          label: `[${ayah.dataset.aya ?? ''}]`,
-          attached
-        })
-      }
-      items.sort((a, b) => a.top - b.top || b.left - a.left)
-      const lines: string[] = []
-      let lastTop = -999
-      for (const item of items) {
-        if (Math.abs(item.top - lastTop) > 6) {
-          lastTop = item.top
-          lines.push('')
-        }
-        lines[lines.length - 1] += `${item.label} `
-      }
-      void window.sabil.reportDump({ page: data.page, lines, bad: detached, total: items.length, detached })
-    }, 600)
-    return () => window.clearTimeout(id)
-  }, [data.page])
-
   return (
     <div className="mushaf-sheet">
       <div className="mushaf-frame">
-        <span className="mushaf-margin">{data.juzLabel}</span>
+        <span className="mushaf-margin">{toArabicDigits(data.juzLabel)}</span>
         <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
-      {blocks.map((block, index) =>
-        block.kind === 'sura' ? (
-          <div className="mushaf-sura" key={`s-${index}`}>
-            {block.name}
-          </div>
-        ) : (
-          <span className="mushaf-ayah" key={`a-${block.item.number}`} data-ayah={block.item.number} data-aya={block.item.aya}>
-            {block.head}
-            {/* The rosette belongs to the last word of its own ayah, so the two
-                are kept in one unbreakable box: it can never start a line
-                before the word it follows. */}
-            <span className="nowrap">
-              {block.tail}
-              <span className="mushaf-marker" data-marker={block.item.number}>
-                {marker(block.item.aya)}
+          {blocks.map((block, index) =>
+            block.kind === 'sura' ? (
+              <div className="mushaf-sura" key={`s-${index}`}>
+                {block.name}
+              </div>
+            ) : (
+              <span className="mushaf-ayah" key={`a-${block.item.number}`} data-ayah={block.item.number} data-aya={block.item.aya}>
+                {block.head}
+                <span className="nowrap">
+                  {block.tail}
+                  <span className="mushaf-marker" data-marker={block.item.number}>
+                    {marker(block.item.aya)}
+                  </span>
+                </span>{' '}
               </span>
-            </span>{' '}
-          </span>
-        )
-      )}
+            )
+          )}
         </div>
-        <div className="mushaf-foot">{data.page}</div>
+        <div className="mushaf-foot">
+          <Num>{pageNumber(data.page)}</Num>
+        </div>
       </div>
     </div>
   )
 }
-
-/**
- * Titles and sura names spell the same sura differently, so compare them with
- * the marks and the hamza forms taken out. A reciter's video is only used when
- * exactly one sura name matches it, never on a guess.
- */
-function bare(text: string): string {
-  return text
-    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-interface Reciter {
-  id: string
-  name: string
-  rewaya: string
-  style: string
-  ayahBase: string | null
-  surahBase: string | null
-  suras: number
-}
-
-/**
- * The Egyptian Quran Radio generation, in the order he asked for. These are
- * matched against the names mp3quran publishes, and a name it does not carry
- * simply does not appear.
- */
-const RADIO_GENERATION = [
-  'محمود خليل الحصري',
-  'مصطفى إسماعيل',
-  'محمود علي البنا',
-  'محمد رفعت',
-  'محمد الطبلاوي',
-  'عبدالباسط عبدالصمد',
-  'محمد صديق المنشاوي'
-]
 
 export default function Mushaf({
   settings,
@@ -223,12 +132,13 @@ export default function Mushaf({
 }): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [index, setIndex] = useState<'sura' | 'juz' | 'page' | null>(null)
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<Match[] | null>(null)
-  const [reciters, setReciters] = useState<Reciter[]>([])
+  const [reciters, setReciters] = useState<RecitationEdition[]>([])
   const [reciter, setReciter] = useState<string | null>(null)
   const [files, setFiles] = useState<string[]>([])
   const [audioIndex, setAudioIndex] = useState(0)
@@ -238,71 +148,89 @@ export default function Mushaf({
   const [downloaded, setDownloaded] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerQuery, setPickerQuery] = useState('')
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  // The recitation is a run of ayah files, so the transport reads the element
-  // itself: position, length, and a seek that stays inside the current ayah.
   const [pos, setPos] = useState(0)
   const [dur, setDur] = useState(0)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
+    let alive = true
     void (async () => {
-      const next = (await window.sabil.mushafMeta()) as Meta
-      setMeta(next)
-      const first = (await window.sabil.mushafPage(1)) as PageData
-      const forced = Number((window.sabil as unknown as { startPage?: string }).startPage ?? 0)
-      setPage(forced > 0 ? forced : first.lastPage || 1)
+      try {
+        const next = (await window.sabil.mushafMeta()) as Meta
+        if (!alive) return
+        setMeta(next)
+        const first = (await window.sabil.mushafPage(1)) as PageData
+        if (!alive) return
+        const forced = Number(window.sabil.startPage ?? 0)
+        setPage(forced > 0 ? forced : first.lastPage || 1)
+      } catch (err) {
+        if (alive) setLoadError(arabicError(String(err)))
+      }
     })()
+    return () => {
+      alive = false
+    }
   }, [])
 
-  // A page opened from search wins over wherever he was reading.
   useEffect(() => {
     if (startPage && startPage > 0) setPage(startPage)
   }, [startPage])
 
   useEffect(() => {
+    let alive = true
     void (async () => {
-      const next = (await window.sabil.mushafPage(page)) as PageData
-      setData(next)
-      void window.sabil.mushafOpen(page)
+      try {
+        const next = (await window.sabil.mushafPage(page)) as PageData
+        if (!alive) return
+        setData(next)
+        void window.sabil.mushafOpen(page).catch(() => undefined)
+      } catch (err) {
+        if (alive) setLoadError(arabicError(String(err)))
+      }
     })()
+    return () => {
+      alive = false
+    }
   }, [page])
 
-  /** The page a given ayah falls on, from the boundaries themselves. */
   const pageOf = useCallback(
     (ayahIndex: number): number => {
-      if (!meta) return 1
-      let found = 1
-      for (const page of meta.pages) {
-        if (page.start <= ayahIndex) found = page.n
-        else break
-      }
-      return found
+      if (!meta || !Number.isFinite(ayahIndex)) return 1
+      return pageOfAyah(meta.pages, ayahIndex)
     },
     [meta]
   )
 
-  const go = useCallback((target: number) => {
-    setPage((current) => Math.max(1, Math.min(meta?.pageCount ?? 604, target)))
-  }, [meta])
+  const go = useCallback(
+    (target: number) => {
+      setPage(Math.max(1, Math.min(meta?.pageCount ?? 604, target)))
+    },
+    [meta]
+  )
 
   const search = async (): Promise<void> => {
-    const result = (await window.sabil.mushafSearch(query)) as { matches: Match[] }
-    setMatches(result.matches)
-    setIndex(null)
+    try {
+      const result = (await window.sabil.mushafSearch(query)) as { matches: Match[] }
+      setMatches(result.matches)
+      setIndex(null)
+    } catch (err) {
+      setReciteNote(arabicError(String(err)))
+    }
   }
 
   useEffect(() => {
     void (async () => {
-      const seed = (await window.sabil.reciters()) as { reciters: Reciter[] }
-      setReciters(seed.reciters ?? [])
+      try {
+        const seed = (await window.sabil.reciters()) as { reciters: RecitationEdition[] }
+        setReciters(seed.reciters ?? [])
+      } catch {
+        // non-blocking
+      }
     })()
   }, [])
 
-  // The first reciter is ready to play, so the button is never a dead end.
   useEffect(() => {
     if (reciter || reciters.length === 0) return
-    // A favourite if he has one, else المنشاوي مرتل, which has per-ayah files;
-    // never the alphabetically first name, which means nothing to anybody.
     const favourite = reciters.find((entry) => (settings?.favouriteReciters ?? []).includes(entry.id))
     const minshawi = reciters.find(
       (entry) => entry.name === 'محمد صديق المنشاوي' && entry.ayahBase && entry.style.includes('مرتل')
@@ -310,60 +238,34 @@ export default function Mushaf({
     setReciter((favourite ?? minshawi ?? reciters[0]).id)
   }, [reciter, reciters, settings?.favouriteReciters])
 
-  /** The sura the open page starts with, which is what a recitation follows. */
   const openSura = data?.headers[0]?.sura ?? data?.ayahs[0]?.sura ?? null
   const suraInfo = meta && openSura ? meta.suras.find((sura) => sura.n === openSura) ?? null : null
   const suraName = suraInfo?.name ?? null
   const chosen = reciters.find((entry) => entry.id === reciter) ?? null
   const favourites = settings?.favouriteReciters ?? []
 
-  /** Favourites first, then the radio generation, then rewaya, then the name. */
-  const ordered = useMemo(() => {
-    const rank = (entry: Reciter): [number, number, string, string] => {
-      const fav = favourites.includes(entry.id) ? 0 : 1
-      const radio = RADIO_GENERATION.indexOf(entry.name)
-      return [fav, radio === -1 ? 99 : radio, entry.rewaya, entry.name]
+  // Keep `downloaded` accurate whenever the open sura or chosen reciter changes.
+  useEffect(() => {
+    if (!reciter || !suraInfo) {
+      setDownloaded(false)
+      return
     }
-    return [...reciters].sort((a, b) => {
-      const [fa, ra, wa, na] = rank(a)
-      const [fb, rb, wb, nb] = rank(b)
-      if (fa !== fb) return fa - fb
-      if (ra !== rb) return ra - rb
-      const byRewaya = wa.localeCompare(wb, 'ar')
-      return byRewaya !== 0 ? byRewaya : na.localeCompare(nb, 'ar')
-    })
-  }, [reciters, favourites])
-
-  const visible = useMemo(() => {
-    const needle = bare(pickerQuery)
-    if (!needle) return ordered
-    return ordered.filter((entry) => bare(entry.name).includes(needle) || bare(entry.rewaya).includes(needle))
-  }, [ordered, pickerQuery])
-
-  /** Headed sections, so the ordering is visible instead of implied. */
-  const groups = useMemo(() => {
-    const favouritesGroup: Reciter[] = []
-    const radio: Reciter[] = []
-    const byRewaya = new Map<string, Reciter[]>()
-    for (const entry of visible) {
-      if (favourites.includes(entry.id)) favouritesGroup.push(entry)
-      else if (RADIO_GENERATION.includes(entry.name)) radio.push(entry)
-      else {
-        const key = entry.rewaya || 'روايات أخرى'
-        if (!byRewaya.has(key)) byRewaya.set(key, [])
-        byRewaya.get(key)!.push(entry)
+    let alive = true
+    void (async () => {
+      try {
+        const plan = (await window.sabil.recitePlan(reciter, suraInfo.n, suraInfo.ayahs)) as { local: boolean }
+        if (alive) setDownloaded(Boolean(plan?.local))
+      } catch {
+        if (alive) setDownloaded(false)
       }
+    })()
+    return () => {
+      alive = false
     }
-    const out: Array<{ title: string; items: Reciter[] }> = []
-    if (favouritesGroup.length) out.push({ title: 'المفضّلون', items: favouritesGroup })
-    if (radio.length) out.push({ title: 'الجيل الذهبي لإذاعة القرآن', items: radio })
-    for (const [title, items] of [...byRewaya.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ar'))) {
-      out.push({ title, items })
-    }
-    return out
-  }, [visible, favourites])
+  }, [reciter, suraInfo])
 
-  // Escape closes the sheet: this is a desktop app and he will reach for it.
+  const groups = useMemo(() => groupReciters(reciters, favourites, pickerQuery), [reciters, favourites, pickerQuery])
+
   useEffect(() => {
     if (!pickerOpen) return
     const onKey = (event: KeyboardEvent): void => {
@@ -378,17 +280,17 @@ export default function Mushaf({
     onSettings({ favouriteReciters: next })
   }
 
-  /**
-   * Who can be compared on this ayah: only the per-ayah archives, and the one
-   * he is listening to comes first so the strip never opens on a stranger.
-   */
-  const compareReciters = reciters
-    .filter((entry) => Boolean(entry.ayahBase))
-    .slice()
-    .sort((a, b) => {
-      const rank = (id: string): number => (id === reciter ? 0 : favourites.includes(id) ? 1 : 2)
-      return rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, 'ar')
-    })
+  const compareReciters = useMemo(
+    () =>
+      reciters
+        .filter((entry) => Boolean(entry.ayahBase))
+        .slice()
+        .sort((a, b) => {
+          const rank = (id: string): number => (id === reciter ? 0 : favourites.includes(id) ? 1 : 2)
+          return rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, 'ar')
+        }),
+    [reciters, reciter, favourites]
+  )
 
   const startRecite = async (): Promise<void> => {
     if (!reciter || !suraInfo) return
@@ -400,8 +302,15 @@ export default function Mushaf({
         files: string[]
         local: boolean
       }
+      if (!plan.local && !navigator.onLine) {
+        setReciteNote('مفيش اتصال بالإنترنت. نزّل السورة وقت ما يكون فيه نت وهتشتغل أوفلاين.')
+        setPlaying(false)
+        return
+      }
       setFiles(plan.files)
       setAudioIndex(0)
+      setPos(0)
+      setDur(0)
       setDownloaded(plan.local)
       setPlaying(true)
     } catch (error) {
@@ -416,15 +325,27 @@ export default function Mushaf({
     setPlaying(false)
     setFiles([])
     setAudioIndex(0)
+    setPos(0)
+    setDur(0)
   }
 
-  /**
-   * The same ayah in another voice.
-   *
-   * Only reciters with per-ayah files can be swapped mid-sura, because the ayah
-   * he is on has to stay the ayah he is on. A reciter whose archive is one file
-   * per sura is left out of this strip rather than faked.
-   */
+  const skipBy = (delta: number): void => {
+    const element = audioRef.current
+    if (!element) return
+    const target = element.currentTime + delta
+    if (target < 0) {
+      if (audioIndex > 0) setAudioIndex(audioIndex - 1)
+      else element.currentTime = 0
+      return
+    }
+    if (Number.isFinite(element.duration) && target > element.duration) {
+      if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
+      else element.currentTime = element.duration
+      return
+    }
+    element.currentTime = target
+  }
+
   const switchReciter = async (id: string): Promise<void> => {
     if (!suraInfo || id === reciter) return
     const keep = audioIndex
@@ -458,7 +379,7 @@ export default function Mushaf({
       setDownloaded(true)
       setReciteNote(
         result.kind === 'ayah'
-          ? `اتنزّلت السورة (${count(result.files)} آية). هتشتغل من غير إنترنت.`
+          ? `اتنزّلت السورة (${count(result.files, true)} آية). هتشتغل من غير إنترنت.`
           : 'اتنزّلت السورة. هتشتغل من غير إنترنت.'
       )
     } catch (error) {
@@ -468,24 +389,6 @@ export default function Mushaf({
     }
   }
 
-  const skipBy = (delta: number): void => {
-    const element = audioRef.current
-    if (!element) return
-    const target = element.currentTime + delta
-    if (target < 0) {
-      if (audioIndex > 0) setAudioIndex(audioIndex - 1)
-      else element.currentTime = 0
-      return
-    }
-    if (Number.isFinite(element.duration) && target > element.duration) {
-      if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
-      else element.currentTime = element.duration
-      return
-    }
-    element.currentTime = target
-  }
-
-  // Drive the audio element from state, and roll on to the next ayah by itself.
   useEffect(() => {
     const element = audioRef.current
     if (!element) return
@@ -500,6 +403,14 @@ export default function Mushaf({
     })
   }, [playing, files, audioIndex])
 
+  if (loadError) {
+    return (
+      <section className="page">
+        <p className="notice error">{loadError}</p>
+      </section>
+    )
+  }
+
   if (!meta || !data) {
     return (
       <section className="page">
@@ -507,6 +418,11 @@ export default function Mushaf({
       </section>
     )
   }
+
+  const [totalRecitersLabel, ayahRecitersLabel] = countSentence([
+    { value: reciters.length, feminine: true },
+    { value: reciters.filter((entry) => entry.ayahBase).length, feminine: true }
+  ])
 
   return (
     <section className="page mushaf">
@@ -540,7 +456,12 @@ export default function Mushaf({
         >
           {playing ? 'وقف' : reciting ? 'بيجهّز…' : suraName ? `اسمع سورة ${suraName}` : 'اسمع السورة'}
         </button>
-        <button type="button" className="ghost-button small" disabled={!reciter || reciting || downloaded} onClick={() => void downloadRecite()}>
+        <button
+          type="button"
+          className="ghost-button small"
+          disabled={!reciter || reciting || downloaded}
+          onClick={() => void downloadRecite()}
+        >
           {downloaded ? 'محمّلة' : 'نزّلها'}
         </button>
         <audio
@@ -565,12 +486,14 @@ export default function Mushaf({
               {playing ? '❚❚' : '▶'}
             </button>
             <button type="button" className="icon-button" onClick={() => skipBy(-15)} title="رجوع ١٥ ثانية">
-              ↺{toArabicDigits(15)}
+              ↺<Num>{toArabicDigits(15)}</Num>
             </button>
             <button type="button" className="icon-button" onClick={() => skipBy(15)} title="تقدّم ١٥ ثانية">
-              {toArabicDigits(15)}↻
+              <Num>{toArabicDigits(15)}</Num>↻
             </button>
-            <span className="muted small">{toArabicDigits(humanDuration(pos) || '٠:٠٠')}</span>
+            <span className="muted small">
+              <Num>{clockTime(pos)}</Num>
+            </span>
             <input
               type="range"
               min={0}
@@ -583,17 +506,30 @@ export default function Mushaf({
               }}
               aria-label="موضع التلاوة"
             />
-            <span className="muted small recite-remaining">باقي {toArabicDigits(humanDuration(Math.max(0, dur - pos)) || '٠:٠٠')}</span>
+            <span className="muted small recite-remaining">
+              باقي <Num>{clockTime(Math.max(0, dur - pos))}</Num>
+            </span>
           </div>
         ) : null}
         <span className="muted small recite-note">
-          {reciteNote ??
-            (chosen
-              ? `${[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}${
-                  chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'
-                } · المصدر mp3quran.net`
-              : '')}
-          {playing && files.length > 1 ? ` · الآية ${count(audioIndex + 1)} من ${count(files.length)}` : ''}
+          {reciteNote ? (
+            reciteNote
+          ) : chosen ? (
+            <>
+              {[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}
+              {chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'}
+              {' · المصدر '}
+              <Ltr>mp3quran.net</Ltr>
+            </>
+          ) : null}
+          {playing && files.length > 1 ? (
+            <>
+              {' · الآية '}
+              <Num>{pageNumber(audioIndex + 1)}</Num>
+              {' من '}
+              <Num>{pageNumber(files.length)}</Num>
+            </>
+          ) : null}
         </span>
       </div>
 
@@ -603,8 +539,7 @@ export default function Mushaf({
             <div className="sheet-title-row">
               <h2 className="card-title">القرّاء</h2>
               <span className="muted small">
-                {countWords(reciters.length, true)} نسخة تلاوة، منها{' '}
-                {countWords(reciters.filter((entry) => entry.ayahBase).length, true)} آية بآية
+                <Num>{totalRecitersLabel}</Num> نسخة تلاوة، منها <Num>{ayahRecitersLabel}</Num> آية بآية
               </span>
               <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
                 × إغلاق
@@ -624,7 +559,9 @@ export default function Mushaf({
                 <section key={group.title} className="reciter-group">
                   <h3 className="reciter-group-head">
                     <span>{group.title}</span>
-                    <span className="muted small">{count(group.items.length)}</span>
+                    <span className="muted small">
+                      <Num>{count(group.items.length)}</Num>
+                    </span>
                   </h3>
                   <ul className="reciter-list">
                     {group.items.map((entry) => (
@@ -662,7 +599,9 @@ export default function Mushaf({
       <header className="page-head">
         <div>
           <h1 className="display">المصحف</h1>
-          <p className="muted">صفحة {toArabicDigits(page)} من {toArabicDigits(meta.pageCount)} · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا</p>
+          <p className="muted">
+            صفحة <Num>{pageNumber(page)}</Num> من <Num>{pageNumber(meta.pageCount)}</Num> · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا
+          </p>
         </div>
         <div className="row">
           <div className="chips">
@@ -706,7 +645,13 @@ export default function Mushaf({
           <button
             type="button"
             className={`ghost-button small${data.bookmarks.includes(page) ? ' active' : ''}`}
-            onClick={() => void window.sabil.mushafBookmark(page).then(() => window.sabil.mushafPage(page)).then((next) => setData(next as PageData))}
+            onClick={() =>
+              void window.sabil
+                .mushafBookmark(page)
+                .then(() => window.sabil.mushafPage(page))
+                .then((next) => setData(next as PageData))
+                .catch((err) => setReciteNote(arabicError(String(err))))
+            }
           >
             {data.bookmarks.includes(page) ? 'معلّم' : 'علّم الصفحة'}
           </button>
@@ -726,10 +671,14 @@ export default function Mushaf({
                   go(pageOfSura)
                   setIndex(null)
                 }}
-                title={`${sura.ayahs} آية`}
+                title={`${count(sura.ayahs, true)} آية`}
               >
-                <span>{sura.n}. {sura.name}</span>
-                <span className="muted small">ص {pageOfSura}</span>
+                <span>
+                  <Num>{pageNumber(sura.n)}</Num>. {sura.name}
+                </span>
+                <span className="muted small">
+                  ص <Num>{pageNumber(pageOfSura)}</Num>
+                </span>
               </button>
             )
           })}
@@ -748,7 +697,9 @@ export default function Mushaf({
                 setIndex(null)
               }}
             >
-              <span>الجزء {juz.n}</span>
+              <span>
+                الجزء <Num>{pageNumber(juz.n)}</Num>
+              </span>
             </button>
           ))}
         </div>
@@ -766,7 +717,7 @@ export default function Mushaf({
                 setIndex(null)
               }}
             >
-              {n}
+              <Num>{pageNumber(n)}</Num>
             </button>
           ))}
         </div>
@@ -775,7 +726,9 @@ export default function Mushaf({
       {matches ? (
         <div className="mushaf-results">
           <div className="row">
-            <span className="muted small">{matches.length} نتيجة</span>
+            <span className="muted small">
+              <Num>{count(matches.length, true)}</Num> نتيجة
+            </span>
             <button type="button" className="link" onClick={() => setMatches(null)}>
               اقفل البحث
             </button>
@@ -791,7 +744,9 @@ export default function Mushaf({
               }}
             >
               <span>{match.text}</span>
-              <span className="muted small">صفحة {toArabicDigits(match.page)}</span>
+              <span className="muted small">
+                صفحة <Num>{pageNumber(match.page)}</Num>
+              </span>
             </button>
           ))}
         </div>
@@ -805,7 +760,7 @@ export default function Mushaf({
             <div className="ayah-row" key={item.number}>
               <span className="ayah-text">{item.text}</span>
               <span className="muted small ayah-ref">
-                {meta.suras[item.sura - 1]?.name} · {item.aya}
+                {meta.suras[item.sura - 1]?.name} · <Num>{pageNumber(item.aya)}</Num>
               </span>
             </div>
           ))}
@@ -816,7 +771,9 @@ export default function Mushaf({
         <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>
           الصفحة اللي قبل
         </button>
-        <span className="muted small">{toArabicDigits(page)} / {toArabicDigits(meta.pageCount)}</span>
+        <span className="muted small">
+          <Num>{`${pageNumber(page)} / ${pageNumber(meta.pageCount)}`}</Num>
+        </span>
         <button type="button" className="ghost-button" onClick={() => go(page + 1)} disabled={page >= meta.pageCount}>
           الصفحة اللي بعد
         </button>

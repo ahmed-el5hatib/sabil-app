@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
 import { arabicError, errorDetail, humanBytes } from '../lib/format'
+import { Ltr, Num } from './Num'
 import { updateText, useUpdate } from './UpdateLine'
 
 interface Props {
@@ -22,32 +23,57 @@ const BROWSERS = [
 
 const QUALITIES: Array<{ id: Settings['quality']; label: string }> = [
   { id: 'best', label: 'أفضل جودة' },
-  { id: '1080', label: 'حتى 1080p' },
-  { id: '720', label: 'حتى 720p' },
-  { id: '480', label: 'حتى 480p' }
+  { id: '1080', label: 'حتى ١٠٨٠' },
+  { id: '720', label: 'حتى ٧٢٠' },
+  { id: '480', label: 'حتى ٤٨٠' }
 ]
+
+const REPO_URL = 'https://github.com/ahmed-el5hatib/sabil-app'
+const RELEASES_URL = 'https://github.com/ahmed-el5hatib/sabil-app/releases/latest'
 
 export default function SettingsPanel({ state, onSettings, onTools }: Props): React.JSX.Element {
   const [update, installUpdate] = useUpdate()
-  const { settings, tools } = state
+  const { settings } = state
   const [installing, setInstalling] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ tool: string; received: number; total: number | null } | null>(null)
   const [toolError, setToolError] = useState<string | null>(null)
   const [toolRaw, setToolRaw] = useState<string | null>(null)
+  const [copiedWhich, setCopiedWhich] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
-  /** Bring the download engine up to date without naming it on screen. */
+  const updateSetting = async (patch: Partial<Settings>): Promise<void> => {
+    setSaveError(null)
+    try {
+      await onSettings(patch)
+    } catch (err) {
+      setSaveError(arabicError(String(err)))
+    }
+  }
+
+  /** Bring the YouTube download engine up to date and report any failure clearly. */
   const setup = async (): Promise<void> => {
     setInstalling('setup')
     setToolError(null)
+    setToolRaw(null)
     const off = window.sabil.onToolProgress(setProgress)
+    const failures: string[] = []
     try {
-      let next = await window.sabil.installTool('ytdlp').catch(() => null)
-      if (next) onTools(next)
-      next = await window.sabil.installTool('ffmpeg').catch(() => null)
-      if (next) onTools(next)
-    } catch (err) {
-      setToolError(arabicError(String(err)))
-      setToolRaw(String(err))
+      try {
+        const next = await window.sabil.installTool('ytdlp')
+        if (next) onTools(next)
+      } catch (err) {
+        failures.push(String(err))
+      }
+      try {
+        const next = await window.sabil.installTool('ffmpeg')
+        if (next) onTools(next)
+      } catch (err) {
+        failures.push(String(err))
+      }
+      if (failures.length > 0) {
+        setToolError(arabicError(failures[0]))
+        setToolRaw(failures.join('\n'))
+      }
     } finally {
       off()
       setInstalling(null)
@@ -57,7 +83,17 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
 
   const pickFolder = async (): Promise<void> => {
     const folder = await window.sabil.chooseFolder()
-    if (folder) await onSettings({ downloadDir: folder })
+    if (folder) await updateSetting({ downloadDir: folder })
+  }
+
+  const copyAddress = async (key: string, url: string): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedWhich(key)
+      window.setTimeout(() => setCopiedWhich(null), 2000)
+    } catch {
+      setSaveError('مقدرناش ننسخ الرابط تلقائياً.')
+    }
   }
 
   return (
@@ -68,6 +104,8 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
           <p className="muted">كل حاجة هنا محفوظة على الجهاز، مفيش حساب ومفيش سيرفر.</p>
         </div>
       </header>
+
+      {saveError ? <p className="notice error">{saveError}</p> : null}
 
       <div className="card">
         <h2 className="card-title">الشكل</h2>
@@ -86,7 +124,7 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
                 key={id}
                 type="button"
                 className={`chip${settings.theme === id ? ' active' : ''}`}
-                onClick={() => void onSettings({ theme: id })}
+                onClick={() => void updateSetting({ theme: id })}
               >
                 {label}
               </button>
@@ -101,24 +139,35 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
         {!state.tools.ytdlp.available || !state.tools.ffmpeg.available ? (
           <div className="notice">
             <p>
-              التنزيل مش جاهز على الجهاز ده لسه. {installing ? 'بنجهّزه دلوقتي…' : 'دوس جهّزه وهيتظبط لوحده.'}
+              أداة التنزيل من يوتيوب مش جاهزة على الجهاز ده لسه (التنزيل من المصادر المباشرة شغّال من غيرها).{' '}
+              {installing ? 'بنجهّزها دلوقتي…' : 'دوس جهّزها وهتتظبط لوحدها.'}
             </p>
             <div className="row">
               <button type="button" className="ghost-button small" disabled={installing !== null} onClick={() => void setup()}>
-                {installing ? 'بنجهّز…' : 'جهّزه'}
+                {installing ? 'بنجهّز…' : 'جهّزها'}
               </button>
             </div>
             {progress ? (
               <p className="muted small">
-                {humanBytes(progress.received)}
-                {progress.total ? ` من ${humanBytes(progress.total)}` : ''}
+                <Num>{humanBytes(progress.received)}</Num>
+                {progress.total ? (
+                  <>
+                    {' من '}
+                    <Num>{humanBytes(progress.total)}</Num>
+                  </>
+                ) : null}
               </p>
             ) : null}
             {toolError ? (
-              <details>
-                <summary>التفاصيل</summary>
-                <pre className="tech-block">{errorDetail(toolRaw ?? '')}</pre>
-              </details>
+              <div className="notice error" style={{ marginTop: 8 }}>
+                <p style={{ margin: '0 0 6px' }}>{toolError}</p>
+                {toolRaw ? (
+                  <details>
+                    <summary>التفاصيل</summary>
+                    <pre className="tech-block">{errorDetail(toolRaw)}</pre>
+                  </details>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : null}
@@ -137,8 +186,8 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
           <div>
             <div>كوكيز المتصفح</div>
             <div className="muted small">
-              يوتيوب أحياناً بيطلب تسجيل دخول قبل ما يشغّل درس. لو حصل ده، اختار المتصفح اللي
-              مسجّل عليه الدخول، والتطبيق هياخد منه الجلسة بدل ما يوقف.
+              يوتيوب أحياناً بيطلب تسجيل دخول قبل ما يشغّل درس. لو حصل ده، اختار المتصفح اللي مسجّل عليه الدخول،
+              والتطبيق هياخد منه الجلسة بدل ما يوقف.
             </div>
           </div>
           <div className="chips">
@@ -147,7 +196,7 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
                 key={item.id}
                 type="button"
                 className={`chip${(settings.cookiesFromBrowser ?? '') === item.id ? ' active' : ''}`}
-                onClick={() => void onSettings({ cookiesFromBrowser: item.id || null })}
+                onClick={() => void updateSetting({ cookiesFromBrowser: item.id || null })}
               >
                 {item.label}
               </button>
@@ -163,7 +212,7 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
                 key={item.id}
                 type="button"
                 className={`chip${settings.quality === item.id ? ' active' : ''}`}
-                onClick={() => void onSettings({ quality: item.id })}
+                onClick={() => void updateSetting({ quality: item.id })}
               >
                 {item.label}
               </button>
@@ -180,7 +229,7 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
             <input
               type="checkbox"
               checked={settings.audioOnly}
-              onChange={(event) => void onSettings({ audioOnly: event.target.checked })}
+              onChange={(event) => void updateSetting({ audioOnly: event.target.checked })}
             />
             {settings.audioOnly ? 'مفعّل' : 'مقفول'}
           </label>
@@ -197,7 +246,7 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
             <input
               type="checkbox"
               checked={settings.showShorts}
-              onChange={(event) => void onSettings({ showShorts: event.target.checked })}
+              onChange={(event) => void updateSetting({ showShorts: event.target.checked })}
             />
             {settings.showShorts ? 'بتظهر' : 'مقفولة'}
           </label>
@@ -213,19 +262,18 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
         <div className="setting-row">
           <div>{updateText(update)}</div>
           {update.status === 'ready' ? (
-            <button type="button" className="btn primary" onClick={installUpdate}>
+            <button type="button" className="primary small" onClick={installUpdate}>
               أعد التشغيل
             </button>
           ) : null}
         </div>
         {update.status === 'portable' ? (
-          <button
-            type="button"
-            className="link"
-            onClick={() => void window.sabil.openExternal('https://github.com/ahmed-el5hatib/sabil-app/releases/latest')}
-          >
-            نزّل المثبت
-          </button>
+          <div className="setting-row">
+            <span className="muted small path">{RELEASES_URL}</span>
+            <button type="button" className="ghost-button small" onClick={() => void copyAddress('releases', RELEASES_URL)}>
+              {copiedWhich === 'releases' ? 'اتنسخ الرابط' : 'انسخ رابط المثبّت'}
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -233,30 +281,29 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
         <h2 className="card-title">عن التطبيق</h2>
         <div className="setting-row">
           <div>سبيل</div>
-          <span className="muted small">نسخة {state.version}</span>
+          <span className="muted small">
+            نسخة <Ltr>{state.version}</Ltr>
+          </span>
         </div>
         <p className="about-note">
-          سَبيل صدقةٌ جارية، نبتغي به الأجر من الله. مجاني، لا يحتاج إلى حساب ولا إلى
-          خادم، وكل شيء فيه على جهازك. شفرته مفتوحة، ومصادر النص والتلاوة والخطوط
-          مبيَّنة في الداخل.
+          سَبيل صدقةٌ جارية، نبتغي به الأجر من الله. مجاني، لا يحتاج إلى حساب ولا إلى خادم، وكل شيء فيه على جهازك.
+          شفرته مفتوحة، ومصادر النص والتلاوة والخطوط مبيَّنة في الداخل.
         </p>
         <p className="muted small">
-          نص القرآن من مشروع تنزيل (بترخيص CC BY 3.0، من غير تعديل)، وبيانات الصفحات
-          والأجزاء من ملفهم. الأذكار والأدعية من حصن المسلم. صفحات المصحف على ترتيب
-          مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا مش من النسخة المطبوعة.
-          الخط القرآني Amiri Quran (بترخيص SIL OFL)، والخط المقصود على المدى الطويل
-          KFGQPC، وبيتبدّل من غير ما يتغيّر النص. التلاوات من mp3quran.net،
-          بتتسمع وتتنزّل من عندهم وقت التشغيل، ومش متضمّنة في التطبيق. أما نص صحيح
-          البخاري في المكتبة فمن fawazahmed0/hadith-api برخصة Unlicense، من غير تعديل،
-          والأبواب بأرقامها لأن أسماءها العربية مش في المصدر.
+          نص القرآن من مشروع تنزيل (بترخيص <Ltr>CC BY 3.0</Ltr>، من غير تعديل)، وبيانات الصفحات والأجزاء من ملفهم.
+          الأذكار والأدعية من حصن المسلم. صفحات المصحف على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا مش من
+          النسخة المطبوعة. الخط القرآني <Ltr>Amiri Quran</Ltr> (بترخيص <Ltr>SIL OFL</Ltr>)، والخط المقصود على المدى
+          الطويل <Ltr>KFGQPC</Ltr>، وبيتبدّل من غير ما يتغيّر النص. التلاوات من <Ltr>mp3quran.net</Ltr>، بتتسمع وتتنزّل
+          من عندهم وقت التشغيل، ومش متضمّنة في التطبيق. أما نص صحيح البخاري في المكتبة فمن{' '}
+          <Ltr>fawazahmed0/hadith-api</Ltr> برخصة <Ltr>Unlicense</Ltr>، من غير تعديل، والأبواب بأرقامها لأن أسماءها
+          العربية مش في المصدر.
         </p>
-        <button
-          type="button"
-          className="link"
-          onClick={() => void window.sabil.openExternal('https://github.com/ahmed-el5hatib/sabil-app')}
-        >
-          الريبو على GitHub
-        </button>
+        <div className="setting-row">
+          <span className="muted small path">{REPO_URL}</span>
+          <button type="button" className="ghost-button small" onClick={() => void copyAddress('repo', REPO_URL)}>
+            {copiedWhich === 'repo' ? 'اتنسخ الرابط' : 'انسخ رابط المصدر'}
+          </button>
+        </div>
       </div>
     </section>
   )

@@ -12,6 +12,7 @@ declare global {
         src?: string
         allowpopups?: string
         partition?: string
+        httpreferrer?: string
       }
     }
   }

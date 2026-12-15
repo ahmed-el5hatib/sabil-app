@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { count, fromArabicDigits, pageNumber } from '../lib/format'
+import { arabicError, countSentence, fromArabicDigits, pageNumber, positionNumber } from '../lib/format'
+import { Num } from './Num'
 
 interface Part {
   id: string
@@ -17,20 +18,27 @@ interface Khatma {
   parts: Part[]
 }
 
-export default function KhatmaScreen(): React.JSX.Element {
+export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: number) => void }): React.JSX.Element {
   const [khatmas, setKhatmas] = useState<Khatma[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [parts, setParts] = useState('')
   const [code, setCode] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const load = async (keep?: string | null): Promise<void> => {
-    const next = (await window.sabil.khatmas()) as Khatma[]
-    setKhatmas(next)
-    const wanted = keep ?? selected
-    setSelected(wanted && next.some((entry) => entry.id === wanted) ? wanted : (next[0]?.id ?? null))
+    try {
+      const next = (await window.sabil.khatmas()) as Khatma[]
+      setKhatmas(next ?? [])
+      const wanted = keep ?? selected
+      setSelected(wanted && next.some((entry) => entry.id === wanted) ? wanted : (next[0]?.id ?? null))
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
   }
 
   useEffect(() => {
@@ -42,58 +50,142 @@ export default function KhatmaScreen(): React.JSX.Element {
   const read = khatma ? khatma.parts.reduce((sum, part) => sum + part.read.length, 0) : 0
 
   const create = async (): Promise<void> => {
-    const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', fromArabicDigits(parts) || 5, [])) as {
-      khatmas: Khatma[]
+    try {
+      const parsedParts = fromArabicDigits(parts) || 5
+      const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', parsedParts, [])) as {
+        khatmas: Khatma[]
+      }
+      setName('')
+      setParts('')
+      setKhatmas(created.khatmas)
+      setSelected(created.khatmas[0]?.id ?? null)
+      setNote(null)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
     }
-    setName('')
-    setKhatmas(created.khatmas)
-    setSelected(created.khatmas[0]?.id ?? null)
-    setNote(null)
+  }
+
+  const removeKhatma = async (id: string): Promise<void> => {
+    try {
+      const res = (await window.sabil.khatmaDelete(id)) as { khatmas: Khatma[] }
+      const next = res.khatmas ?? []
+      setKhatmas(next)
+      setSelected(next[0]?.id ?? null)
+      setCode(null)
+      setNote('اتمسحت الختمة.')
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
+  }
+
+  const nextUnreadPage = (part: Part): number | null => {
+    for (let p = part.fromPage; p <= part.toPage; p++) {
+      if (!part.read.includes(p)) return p
+    }
+    return null
   }
 
   const markNext = async (part: Part): Promise<void> => {
     if (!khatma) return
-    const next = Array.from({ length: part.toPage - part.fromPage + 1 }, (_, i) => part.fromPage + i).find(
-      (page) => !part.read.includes(page)
-    )
+    const next = nextUnreadPage(part)
     if (!next) {
       setNote('الجزء ده خلص.')
       return
     }
-    const data = (await window.sabil.khatmaPage(khatma.id, part.id, next, true)) as { khatmas: Khatma[] }
-    setKhatmas(data.khatmas)
-    setNote(`اتعلّمت صفحة ${pageNumber(next)}.`)
+    try {
+      const data = (await window.sabil.khatmaPage(khatma.id, part.id, next, true)) as { khatmas: Khatma[] }
+      setKhatmas(data.khatmas)
+      setNote(`اتعلّمت صفحة ${pageNumber(next)}.`)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
+  }
+
+  const unmarkLast = async (part: Part): Promise<void> => {
+    if (!khatma || part.read.length === 0) return
+    const last = part.read[part.read.length - 1]
+    try {
+      const data = (await window.sabil.khatmaPage(khatma.id, part.id, last, false)) as { khatmas: Khatma[] }
+      setKhatmas(data.khatmas)
+      setNote(`اتشالت علامة صفحة ${pageNumber(last)}.`)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
   }
 
   const showCode = async (part: Part): Promise<void> => {
     if (!khatma) return
-    const value = (await window.sabil.khatmaCode(khatma.id, part.id)) as string | null
-    setCode(value)
-    setNote(
-      value ? `كود الجزء ${pageNumber(part.fromPage)}–${pageNumber(part.toPage)}: ${count(value.length)} حرف.` : null
-    )
+    try {
+      const value = (await window.sabil.khatmaCode(khatma.id, part.id)) as string | null
+      setCode(value)
+      setCopied(false)
+      setNote(
+        value
+          ? `كود الجزء ${pageNumber(part.fromPage)}–${pageNumber(part.toPage)}: ${positionNumber(value.length)} حرف.`
+          : null
+      )
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
+  }
+
+  const copyCode = async (): Promise<void> => {
+    if (!code) return
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setError('مقدرناش ننسخ الكود تلقائياً. حدّده وانسخه يدوي.')
+    }
   }
 
   const applyCode = async (): Promise<void> => {
-    if (!khatma) return
-    const result = (await window.sabil.khatmaApply(khatma.id, paste.trim())) as {
-      error: string | null
-      khatmas: Khatma[]
+    if (!khatma || !paste.trim()) return
+    try {
+      const result = (await window.sabil.khatmaApply(khatma.id, paste.trim())) as {
+        error: string | null
+        khatmas: Khatma[]
+      }
+      setKhatmas(result.khatmas)
+      setPaste('')
+      if (result.error) {
+        setError(result.error)
+        setNote(null)
+      } else {
+        setError(null)
+        setNote('اتسجّل اللي في الكود على الجزء اللي بيخصه.')
+      }
+    } catch (err) {
+      setError(arabicError(String(err)))
     }
-    setKhatmas(result.khatmas)
-    setPaste('')
-    setNote(result.error ?? 'اتسجّل اللي في الكود على الجزء اللي بيخصه.')
   }
+
+  const totalLabels = khatma
+    ? countSentence([
+        { value: read, feminine: true },
+        { value: khatma.totalPages, feminine: true }
+      ])
+    : null
 
   return (
     <section className="page khatma">
       <header className="page-head">
-        <h1 className="page-title">ختمة</h1>
-        <p className="muted small">
-          الختمة بتتقسم على أجزاء، وكل جزء ليه كود تبعته لصاحبه ويرجّعه لك. مفيش سيرفر: اللي بيتسجّل هو
-          اللي اتعلّم بس.
-        </p>
+        <div>
+          <h1 className="display">ختمة</h1>
+          <p className="muted">
+            الختمة بتتقسم على أجزاء، وكل جزء ليه كود تبعته لصاحبه ويرجّعه لك. مفيش سيرفر: اللي بيتسجّل هو اللي اتعلّم
+            بس.
+          </p>
+        </div>
       </header>
+
+      {error ? <p className="notice error">{error}</p> : null}
 
       <div className="khatma-new">
         <input value={name} placeholder="اسم الختمة" onChange={(event) => setName(event.target.value)} />
@@ -103,7 +195,7 @@ export default function KhatmaScreen(): React.JSX.Element {
             className="parts-input"
             value={parts}
             placeholder="مثلاً خمسة"
-            onChange={(event) => setParts(event.target.value.replace(/[^0-9٠-٩\s]/g, ''))}
+            onChange={(event) => setParts(event.target.value)}
           />
         </label>
         <button type="button" className="primary small" onClick={() => void create()}>
@@ -115,13 +207,20 @@ export default function KhatmaScreen(): React.JSX.Element {
         <div className="empty-card">
           <h2 className="card-title">إيه الختمة؟</h2>
           <p>
-            المصحف ٦٠٤ صفحة. اكتب اسم الختمة وعدد الأجزاء، والتطبيق يقسّم الصفحات بينهم بالتساوي، ويطلع
-            لكل جزء كود تبعته لصاحبه.
+            المصحف <Num>٦٠٤</Num> صفحة. اكتب اسم الختمة وعدد الأجزاء، والتطبيق يقسّم الصفحات بينهم بالتساوي، ويطلع لكل
+            جزء كود تبعته لصاحبه.
           </p>
         </div>
       ) : (
         <>
-          <p className="muted small khatma-label">ختماتك</p>
+          <div className="khatma-tabs-head">
+            <p className="muted small khatma-label">ختماتك</p>
+            {khatma ? (
+              <button type="button" className="link" onClick={() => void removeKhatma(khatma.id)}>
+                امسح الختمة
+              </button>
+            ) : null}
+          </div>
           <div className="khatma-tabs" role="tablist">
             {khatmas.map((entry) => (
               <button
@@ -141,11 +240,11 @@ export default function KhatmaScreen(): React.JSX.Element {
             ))}
           </div>
 
-          {khatma ? (
+          {khatma && totalLabels ? (
             <>
               <div className="khatma-total">
                 <span>
-                  اتقرأ {count(read)} من {count(khatma.totalPages)} صفحة
+                  اتقرأ <Num>{totalLabels[0]}</Num> من <Num>{totalLabels[1]}</Num> صفحة
                 </span>
                 <span className="part-bar">
                   <span style={{ width: `${Math.round((read / khatma.totalPages) * 100)}%` }} />
@@ -155,15 +254,20 @@ export default function KhatmaScreen(): React.JSX.Element {
                 {khatma.parts.map((part) => {
                   const total = part.toPage - part.fromPage + 1
                   const percent = Math.round((part.read.length / total) * 100)
+                  const [partReadLabel, partTotalLabel] = countSentence([
+                    { value: part.read.length, feminine: true },
+                    { value: total, feminine: true }
+                  ])
+                  const currentPage = nextUnreadPage(part) ?? part.toPage
                   return (
                     <li key={part.id}>
                       <div className="part-head">
                         <span className="part-name">{part.name}</span>
                         <span className="muted small">
-                          صفحة {pageNumber(part.fromPage)}–{pageNumber(part.toPage)}
+                          صفحة <Num>{`${pageNumber(part.fromPage)}–${pageNumber(part.toPage)}`}</Num>
                         </span>
                         <span className="muted small">
-                          {count(part.read.length)} من {count(total)}
+                          <Num>{partReadLabel}</Num> من <Num>{partTotalLabel}</Num>
                         </span>
                       </div>
                       <div className="part-bar">
@@ -173,6 +277,16 @@ export default function KhatmaScreen(): React.JSX.Element {
                         <button type="button" className="ghost-button small" onClick={() => void markNext(part)}>
                           علّمت صفحة
                         </button>
+                        {part.read.length > 0 ? (
+                          <button type="button" className="ghost-button small" onClick={() => void unmarkLast(part)}>
+                            تراجع
+                          </button>
+                        ) : null}
+                        {onOpenPage ? (
+                          <button type="button" className="ghost-button small" onClick={() => onOpenPage(currentPage)}>
+                            افتح في المصحف
+                          </button>
+                        ) : null}
                         <button type="button" className="ghost-button small" onClick={() => void showCode(part)}>
                           كود الجزء
                         </button>
@@ -185,8 +299,8 @@ export default function KhatmaScreen(): React.JSX.Element {
               {code ? (
                 <div className="code-box">
                   <textarea readOnly value={code} rows={3} onFocus={(event) => event.currentTarget.select()} />
-                  <button type="button" className="ghost-button small" onClick={() => void navigator.clipboard.writeText(code)}>
-                    انسخ
+                  <button type="button" className="ghost-button small" onClick={() => void copyCode()}>
+                    {copied ? 'اتنسخ' : 'انسخ'}
                   </button>
                 </div>
               ) : null}

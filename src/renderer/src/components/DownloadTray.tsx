@@ -1,8 +1,15 @@
 import { useState } from 'react'
 import type { DownloadJob } from '../../../shared/types'
-import { humanBytes, humanDuration, humanSpeed } from '../lib/format'
+import { arabicError, humanBytes, humanDuration, humanSpeed, percentLabel, toArabicDigits } from '../lib/format'
+import { Num } from './Num'
 
-export default function DownloadTray({ jobs }: { jobs: DownloadJob[] }): React.JSX.Element | null {
+export default function DownloadTray({
+  jobs,
+  onPlayJob
+}: {
+  jobs: DownloadJob[]
+  onPlayJob: (job: DownloadJob) => void
+}): React.JSX.Element | null {
   const [open, setOpen] = useState(true)
   if (jobs.length === 0) return null
 
@@ -13,7 +20,14 @@ export default function DownloadTray({ jobs }: { jobs: DownloadJob[] }): React.J
     <div className={`tray${open ? ' open' : ''}`}>
       <button type="button" className="tray-head" onClick={() => setOpen((value) => !value)}>
         <span>
-          {active > 0 ? `بينزّل (${active})` : 'التنزيلات'} — {latest.title}
+          {active > 0 ? (
+            <>
+              بينزّل (<Num>{toArabicDigits(active)}</Num>)
+            </>
+          ) : (
+            'التنزيلات'
+          )}{' '}
+          — {latest.title}
         </span>
         <span className="muted small">{open ? 'إخفاء' : 'إظهار'}</span>
       </button>
@@ -27,19 +41,46 @@ export default function DownloadTray({ jobs }: { jobs: DownloadJob[] }): React.J
                 <div className="job-main">
                   <span className="job-title">{job.title}</span>
                   <span className="muted small">
-                    {job.status === 'running'
-                      ? `${percent !== null ? `${percent}% · ` : ''}${humanBytes(job.downloaded)}${job.total ? ` من ${humanBytes(job.total)}` : ''} ${
-                          job.speed ? `· ${humanSpeed(job.speed)}` : ''
-                        }${job.etaSeconds ? ` · باقي ${humanDuration(job.etaSeconds)}` : ''}`
-                      : job.status === 'queued'
-                        ? 'في الطابور'
-                        : job.status === 'done'
-                          ? 'خلص'
-                          : job.status === 'stopped'
-                            ? 'اتوقف'
-                            : 'فشل'}
+                    {job.status === 'running' ? (
+                      <>
+                        {percent !== null ? (
+                          <>
+                            <Num>{percentLabel(percent)}</Num> ·{' '}
+                          </>
+                        ) : null}
+                        <Num>{humanBytes(job.downloaded)}</Num>
+                        {job.total ? (
+                          <>
+                            {' من '}
+                            <Num>{humanBytes(job.total)}</Num>
+                          </>
+                        ) : null}
+                        {job.speed ? (
+                          <>
+                            {' · '}
+                            <Num>{humanSpeed(job.speed)}</Num>
+                          </>
+                        ) : null}
+                        {job.etaSeconds ? (
+                          <>
+                            {' · باقي '}
+                            <Num>{humanDuration(job.etaSeconds)}</Num>
+                          </>
+                        ) : null}
+                      </>
+                    ) : job.status === 'queued' ? (
+                      'في الطابور'
+                    ) : job.status === 'done' ? (
+                      <>
+                        خلص{job.total ? <> · <Num>{humanBytes(job.total)}</Num></> : null}
+                      </>
+                    ) : job.status === 'stopped' ? (
+                      'اتوقف'
+                    ) : (
+                      'فشل'
+                    )}
                   </span>
-                  {job.error ? <span className="muted small error-text">{job.error}</span> : null}
+                  {job.error ? <span className="muted small error-text">{arabicError(job.error)}</span> : null}
                 </div>
 
                 {job.status === 'running' || job.status === 'queued' ? (
@@ -51,8 +92,8 @@ export default function DownloadTray({ jobs }: { jobs: DownloadJob[] }): React.J
                 <div className="job-actions">
                   {job.status === 'done' ? (
                     <>
-                      <button type="button" className="link" onClick={() => void window.sabil.openFile(job.id)}>
-                        افتح
+                      <button type="button" className="link" onClick={() => onPlayJob(job)}>
+                        شغّل
                       </button>
                       <button type="button" className="link" onClick={() => void window.sabil.reveal(job.id)}>
                         المجلد

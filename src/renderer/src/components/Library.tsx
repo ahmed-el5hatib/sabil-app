@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LibraryBook, LibraryHadith, LibraryInfo } from '../../../shared/types'
-import { count, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { Ltr, Num } from './Num'
 
 /**
  * المكتبة — صحيح البخاري كما هو في الملف اللي بنشحنه.
@@ -17,16 +18,21 @@ export default function Library(): React.JSX.Element {
   const [results, setResults] = useState<LibraryHadith[]>([])
   const [total, setTotal] = useState(0)
   const [missing, setMissing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [openBook, setOpenBook] = useState<number | null>(null)
   const [open, setOpen] = useState<LibraryHadith | null>(null)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     void (async () => {
-      const [next, list] = await Promise.all([window.sabil.libraryInfo(), window.sabil.libraryBooks()])
-      setInfo(next)
-      setBooks(list)
-      setMissing(next === null)
+      try {
+        const [next, list] = await Promise.all([window.sabil.libraryInfo(), window.sabil.libraryBooks()])
+        setInfo(next)
+        setBooks(list)
+        setMissing(next === null)
+      } catch (err) {
+        setError(arabicError(String(err)))
+      }
     })()
   }, [])
 
@@ -39,12 +45,18 @@ export default function Library(): React.JSX.Element {
     }
     let live = true
     const timer = window.setTimeout(() => {
-      void window.sabil.librarySearch(text).then((found) => {
-        if (!live) return
-        setResults(found.hits)
-        setTotal(found.total)
-        setMissing(found.missing === true)
-      })
+      void window.sabil
+        .librarySearch(text)
+        .then((found) => {
+          if (!live) return
+          setResults(found.hits)
+          setTotal(found.total)
+          setMissing(found.missing === true)
+          setError(null)
+        })
+        .catch((err) => {
+          if (live) setError(arabicError(String(err)))
+        })
     }, 140)
     return () => {
       live = false
@@ -55,13 +67,18 @@ export default function Library(): React.JSX.Element {
   const openBookNow = useCallback(async (book: number) => {
     setOpenBook(book)
     setQuery('')
-    const list = await window.sabil.libraryBook(book)
-    setResults(list)
-    setTotal(list.length)
+    try {
+      const list = await window.sabil.libraryBook(book)
+      setResults(list)
+      setTotal(list.length)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
   }, [])
 
   const copy = useCallback((hadith: LibraryHadith) => {
-    void navigator.clipboard.writeText(`${hadith.text}\n\nصحيح البخاري، حديث ${toArabicDigits(hadith.n)}`)
+    void navigator.clipboard.writeText(`${hadith.text}\n\nصحيح البخاري، حديث ${toArabicDigits(hadith.n)}`).catch(() => undefined)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1600)
   }, [])
@@ -79,21 +96,29 @@ export default function Library(): React.JSX.Element {
     )
   }
 
+  const metaCounts = info ? countSentence([{ value: info.sections }, { value: info.count }]) : null
+
   return (
     <section className="page">
       <header className="page-head">
         <div>
           <h1 className="display">المكتبة</h1>
           <p className="muted">صحيح البخاري كامل، بنصه المطبوع ورقم كل حديث، وبحث في كل حديث.</p>
-          {info ? (
+          {metaCounts ? (
             <p className="library-meta">
-              <span>{pageNumber(info.sections)} كتاب</span>
+              <span>
+                <Num>{metaCounts[0]}</Num> كتاب
+              </span>
               <span>·</span>
-              <span>{pageNumber(info.count)} حديث</span>
+              <span>
+                <Num>{metaCounts[1]}</Num> حديث
+              </span>
             </p>
           ) : null}
         </div>
       </header>
+
+      {error ? <p className="notice error">{error}</p> : null}
 
       <div className="library-search">
         <input
@@ -119,8 +144,18 @@ export default function Library(): React.JSX.Element {
                 className="library-book"
                 onClick={() => void openBookNow(entry.book)}
               >
-                <span>{entry.book === 0 ? 'من غير رقم كتاب' : `كتاب ${toArabicDigits(entry.book)}`}</span>
-                <span className="muted small">{count(entry.count)} حديث</span>
+                <span>
+                  {entry.book === 0 ? (
+                    'من غير رقم كتاب'
+                  ) : (
+                    <>
+                      كتاب <Num>{pageNumber(entry.book)}</Num>
+                    </>
+                  )}
+                </span>
+                <span className="muted small">
+                  <Num>{count(entry.count)}</Num> حديث
+                </span>
               </button>
             ))}
           </div>
@@ -130,7 +165,13 @@ export default function Library(): React.JSX.Element {
       {openBook !== null ? (
         <div className="library-bar">
           <span className="muted small">
-            {openBook === 0 ? 'من غير رقم كتاب' : `كتاب ${toArabicDigits(openBook)}`}
+            {openBook === 0 ? (
+              'من غير رقم كتاب'
+            ) : (
+              <>
+                كتاب <Num>{pageNumber(openBook)}</Num>
+              </>
+            )}
           </span>
           <button
             type="button"
@@ -148,7 +189,13 @@ export default function Library(): React.JSX.Element {
 
       {query.trim().length >= 2 ? (
         <p className="muted small">
-          {total === 0 ? 'مفيش حديث فيه الكلمات دي.' : `${count(total)} حديث فيه الكلمات دي.`}
+          {total === 0 ? (
+            'مفيش حديث فيه الكلمات دي.'
+          ) : (
+            <>
+              <Num>{count(total)}</Num> حديث فيه الكلمات دي.
+            </>
+          )}
         </p>
       ) : null}
 
@@ -158,7 +205,7 @@ export default function Library(): React.JSX.Element {
             <p className="card-body library-text">{hadith.text}</p>
             <div className="card-foot">
               <button type="button" className="link" onClick={() => setOpen(hadith)}>
-                صحيح البخاري · حديث {toArabicDigits(hadith.n)}
+                صحيح البخاري · حديث <Num>{pageNumber(hadith.n)}</Num>
               </button>
               <span className="badge">صحيح</span>
             </div>
@@ -168,9 +215,8 @@ export default function Library(): React.JSX.Element {
 
       {info ? (
         <p className="muted small library-source">
-          النص من {info.source} (رخصة {info.licence})، من غير تعديل. الدرجة المعروضة هي
-          درجة الكتاب: البخاري كله صحيح. أسماء الأبواب بالعربي مش في المصدر، فبتظهر
-          بأرقامها بدل ما نكتبها من عندنا.
+          النص من <Ltr>{info.source}</Ltr> (رخصة <Ltr>{info.licence}</Ltr>)، من غير تعديل. الدرجة المعروضة هي درجة
+          الكتاب: البخاري كله صحيح. أسماء الأبواب بالعربي مش في المصدر، فبتظهر بأرقامها بدل ما نكتبها من عندنا.
         </p>
       ) : null}
 
@@ -178,7 +224,9 @@ export default function Library(): React.JSX.Element {
         <div className="search-backdrop" onClick={() => setOpen(null)}>
           <div className="search-panel library-detail" onClick={(event) => event.stopPropagation()}>
             <div className="library-bar">
-              <span className="muted small">صحيح البخاري · حديث {toArabicDigits(open.n)}</span>
+              <span className="muted small">
+                صحيح البخاري · حديث <Num>{pageNumber(open.n)}</Num>
+              </span>
               <span className="badge">صحيح</span>
             </div>
             <p className="library-detail-text">{open.text}</p>

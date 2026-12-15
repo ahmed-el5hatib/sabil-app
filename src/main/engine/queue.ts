@@ -1,34 +1,84 @@
 import { randomUUID } from 'node:crypto'
+import * as fs from 'node:fs'
 import type { DownloadJob, DownloadRequest, Settings } from '../../shared/types.js'
-import { audioSelector, qualitySelector, type AudioChoice, type DownloadPlan } from '../../shared/video-plan.js'
-import { downloadVideo, friendlyVideoError, resolveFfmpeg, resolveYtDlp } from './ytdlp.js'
+import { bi } from '../../shared/i18n-error.js'
+import { licensedDownloadAdapter } from './downloads/licensed.js'
+import type { DownloadAdapter } from './downloads/types.js'
+import { youtubeDownloadAdapter } from './downloads/youtube.js'
+import { readJson, writeJson } from './store.js'
 
 export interface QueueDeps {
-  /** Where verified helper binaries live. */
   toolsDir: string
-  /** A folder shipped inside the app, when there is one. */
   bundledDir: string | null
+  stateFile?: string | null
   settings: () => Settings
   emit: (jobs: DownloadJob[]) => void
+  /** Licensed sources always precede the isolated YouTube adapter. */
+  adapters?: DownloadAdapter[]
 }
 
 /**
- * The download queue.
- *
- * One job is one yt-dlp run: a single lesson, a whole channel or a playlist,
- * at one quality, as video or as audio. The engine underneath is the same one
- * Nazzel uses, so the address rules and the tool verification are the same
- * ones; this only decides what runs and when.
+ * Persistent download queue: licensed sources first, YouTube isolated behind
+ * its own adapter. Survives restarts so downloaded files play offline.
  */
 export class DownloadQueue {
   private jobs: DownloadJob[] = []
   private stopped = new Set<string>()
   private running = 0
+  private adapters: DownloadAdapter[]
+  private deps: QueueDeps
 
-  constructor(private deps: QueueDeps) {}
+  constructor(deps: QueueDeps) {
+    this.deps = deps
+    this.adapters = deps.adapters ?? [licensedDownloadAdapter, youtubeDownloadAdapter]
+    this.restore()
+  }
+
+  private restore(): void {
+    if (!this.deps.stateFile) return
+    const saved = readJson<DownloadJob[]>(this.deps.stateFile, [])
+    if (!Array.isArray(saved)) return
+    this.jobs = saved
+      .filter((job) => job && typeof job.id === 'string' && typeof job.url === 'string')
+      .map((job) => {
+        // Jobs that were mid-flight when the app closed stay resumable as stopped.
+        if (job.status === 'running' || job.status === 'queued') {
+          return { ...job, status: 'stopped' as const, speed: 0, etaSeconds: null }
+        }
+        return job
+      })
+      .slice(0, 200)
+  }
+
+  private persist(): void {
+    if (!this.deps.stateFile) return
+    writeJson(this.deps.stateFile, this.jobs.slice(0, 200))
+  }
 
   list(): DownloadJob[] {
     return this.jobs.map((job) => ({ ...job }))
+  }
+
+  /** Locate a completed local file on disk by videoId or URL for offline playback. */
+  findLocalFile(videoIdOrUrl: string): string | null {
+    const needle = String(videoIdOrUrl ?? '').trim()
+    if (!needle) return null
+    for (const job of this.jobs) {
+      if (job.status !== 'done' || !job.filePath) continue
+      const match =
+        job.videoId === needle ||
+        job.url === needle ||
+        (needle.length >= 6 && job.url.includes(needle))
+      if (!match) continue
+      try {
+        if (fs.existsSync(job.filePath) && fs.statSync(job.filePath).size > 0) {
+          return job.filePath
+        }
+      } catch {
+        // file moved or deleted
+      }
+    }
+    return null
   }
 
   start(request: DownloadRequest): DownloadJob {
@@ -40,10 +90,13 @@ export class DownloadQueue {
     const job: DownloadJob = {
       id: randomUUID(),
       url: request.url,
+      videoId: request.videoId ?? null,
       title: request.title,
+      channel: request.channel ?? null,
       scope: request.scope,
       quality: request.quality,
       audioOnly: request.audioOnly,
+      sourceKind: request.sourceKind,
       status: 'queued',
       downloaded: 0,
       total: null,
@@ -56,6 +109,7 @@ export class DownloadQueue {
       finishedAt: null
     }
     this.jobs.unshift(job)
+    this.persist()
     this.publish()
     void this.pump()
     return { ...job }
@@ -68,6 +122,7 @@ export class DownloadQueue {
     if (job.status === 'queued') {
       job.status = 'stopped'
       job.finishedAt = Date.now()
+      this.persist()
     }
     this.publish()
   }
@@ -78,11 +133,10 @@ export class DownloadQueue {
     this.stopped.delete(id)
     job.status = 'queued'
     job.error = null
-    job.downloaded = 0
-    job.total = null
     job.speed = 0
     job.etaSeconds = null
     job.finishedAt = null
+    this.persist()
     this.publish()
     void this.pump()
   }
@@ -90,11 +144,13 @@ export class DownloadQueue {
   remove(id: string): void {
     this.stopped.add(id)
     this.jobs = this.jobs.filter((job) => job.id !== id)
+    this.persist()
     this.publish()
   }
 
   clearFinished(): void {
     this.jobs = this.jobs.filter((job) => job.status === 'queued' || job.status === 'running')
+    this.persist()
     this.publish()
   }
 
@@ -118,35 +174,22 @@ export class DownloadQueue {
   private async run(job: DownloadJob): Promise<void> {
     const settings = this.deps.settings()
     job.status = 'running'
+    job.error = null
+    this.persist()
     this.publish()
 
     try {
-      const tool = await resolveYtDlp({
-        configuredPath: settings.ytdlpPath,
-        toolsDir: this.deps.toolsDir,
-        bundledDir: this.deps.bundledDir
-      })
-      if (!tool) {
-        throw new Error('محرك التنزيل (yt-dlp) مش متثبت. ثبته من الإعدادات وجرّب تاني.')
+      const adapter = this.adapters.find((candidate) => candidate.canHandle(job))
+      if (!adapter) {
+        throw new Error(bi('الرابط ده مش مدعوم للتنزيل دلوقتي.', 'unsupported download url'))
       }
-      const ffmpeg = await resolveFfmpeg(settings.ffmpegPath, this.deps.toolsDir, this.deps.bundledDir)
+      job.sourceKind = adapter.kind
 
-      const audio: AudioChoice | null = job.audioOnly
-        ? ffmpeg
-          ? { format: 'mp3', bitrateKbps: 192 }
-          : { format: 'native', bitrateKbps: 0 }
-        : null
-      const selector = audio ? (audioSelector(audio) ?? 'bestaudio/best') : qualitySelector(job.quality)
-      const plan: DownloadPlan = { scope: job.scope, audio }
-
-      const result = await downloadVideo({
-        url: job.url,
+      const result = await adapter.download(job, {
         destDir: settings.downloadDir,
-        selector,
-        plan,
-        tool,
-        ffmpegPath: ffmpeg,
-        cookiesFromBrowser: settings.cookiesFromBrowser,
+        toolsDir: this.deps.toolsDir,
+        bundledDir: this.deps.bundledDir,
+        settings,
         onProgress: (update) => {
           job.downloaded = update.downloaded
           job.total = update.total
@@ -169,11 +212,12 @@ export class DownloadQueue {
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
-      job.error = friendlyVideoError(message)
+      job.error = message
       job.status = this.stopped.has(job.id) ? 'stopped' : 'failed'
     } finally {
       job.finishedAt = Date.now()
       job.speed = 0
+      this.persist()
       this.publish()
     }
   }

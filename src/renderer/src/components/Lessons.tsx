@@ -1,40 +1,25 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { Lesson } from '../../../shared/types'
-import type { Track } from './Player'
-import type { AppState, Channel, ChannelLessons, Settings, ToolState } from '../../../shared/types'
-import { errorDetail } from '../lib/format'
-import { arabicError, humanDuration, toArabicDigits } from '../lib/format'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { PlaylistItem } from '../../../shared/playlists'
+import type { AppState, Channel, ChannelLessons, Lesson, Settings, ToolState } from '../../../shared/types'
+import { normaliseArabic } from '../lib/arabic'
+import { arabicError, clockTime, errorDetail, humanDuration, pageNumber } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
+import { Num } from './Num'
+import type { Track } from './Player'
+import Thumb from './Thumb'
 
 interface Props {
   channels: Channel[]
   settings: Settings
   tools: ToolState
+  favIds?: Set<string>
+  onToggleFavorite?: (item: PlaylistItem) => void
   onChannels: (channels: AppState['channels']) => void
   onSettings: (patch: Partial<Settings>) => Promise<void>
   onOpenSettings: () => void
-  /** A channel chosen from search, opened straight away. */
   focusChannel?: string | null
-  recent?: unknown
   onPlay: (track: Track) => void
-}
-
-function toArabic(value: number): string {
-  return String(value)
-    .split('')
-    .map((d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
-    .join('')
-}
-
-/** Normalise a surah name so "Al-Baqara", "al baqara" and "البقرة" all match. */
-function normalise(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-    .replace(/[\u0622\u0623\u0625\u0671]/g, 'ا')
-    .replace(/[-'’`]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  onPlayQueue?: (tracks: Track[], at?: number) => void
 }
 
 interface Placement {
@@ -43,18 +28,11 @@ interface Placement {
   to: number | null
 }
 
-/**
- * Where a lesson sits in the Quran, read from its own title.
- *
- * The Sheikh's tafsir titles carry the surah and the ayah range; that mapping
- * is what orders the list the way a student reads, and what the mushaf link
- * will use later. A title we cannot read stays unplaced rather than guessed.
- */
 function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
-  const text = normalise(title)
+  const text = normaliseArabic(title)
   const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
   for (const sura of suras) {
-    const names = [normalise(sura.name), normalise(sura.tname ?? '')].filter((name) => name.length > 2)
+    const names = [normaliseArabic(sura.name), normaliseArabic(sura.tname ?? '')].filter((name) => name.length > 2)
     if (!names.some((name) => text.includes(name))) continue
     return {
       sura: sura.n,
@@ -65,77 +43,20 @@ function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: 
   return { sura: null, from: null, to: null }
 }
 
-/** One select, because a lesson row has no room for a second screen. */
-function AddToPlaylist({
-  lesson,
-  title,
-  channel
-}: {
-  lesson: { videoId: string; durationSeconds: number | null }
-  title: string
-  channel: string
-}): React.JSX.Element {
-  const [lists, setLists] = useState<Array<{ id: string; name: string }>>([])
-  const [done, setDone] = useState<string | null>(null)
-
-  useEffect(() => {
-    void window.sabil.playlists().then((next) => setLists((next as Array<{ id: string; name: string }>) ?? []))
-  }, [])
-
-  return (
-    <select
-      className="add-to-list"
-      value=""
-      title={done ?? 'أضف إلى قائمة'}
-      onChange={(event) => {
-        const value = event.target.value
-        if (!value) return
-        void (async () => {
-          const id = value === '__new__'
-            ? ((await window.sabil.playlistCreate('قائمة جديدة')) as { playlists: Array<{ id: string; name: string }> }).playlists[0]?.id
-            : value
-          if (!id) return
-          await window.sabil.playlistAdd(id, {
-            videoId: lesson.videoId,
-            title,
-            channel,
-            durationSeconds: lesson.durationSeconds ?? 0
-          })
-          const next = (await window.sabil.playlists()) as Array<{ id: string; name: string }>
-          setLists(next)
-          setDone('اتضاف')
-        })()
-      }}
-    >
-      <option value="">{done ?? '+ قائمة'}</option>
-      {lists.map((entry) => (
-        <option key={entry.id} value={entry.id}>
-          {entry.name}
-        </option>
-      ))}
-      <option value="__new__">قائمة جديدة…</option>
-    </select>
-  )
-}
-
-
-/** «تفسير سورة البقرة — الآيات ١٩٠–١٩٥» -> the series name, then the range. */
 function splitTitle(title: string): { name: string; detail: string } {
   const parts = title.split(/\s+[—–-]\s+/)
   if (parts.length < 2) return { name: title, detail: '' }
-  const name = parts[0].trim()
-  const detail = parts.slice(1).join(' — ').trim()
-  return { name, detail }
+  return { name: parts[0].trim(), detail: parts.slice(1).join(' — ').trim() }
 }
 
 export default function Lessons({
   channels,
   settings,
-  tools,
+  favIds,
+  onToggleFavorite,
   onChannels,
-  onSettings,
-  onOpenSettings,
   onPlay,
+  onPlayQueue,
   focusChannel
 }: Props): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null)
@@ -144,46 +65,56 @@ export default function Lessons({
   const [suras, setSuras] = useState<Array<{ n: number; name: string; tname?: string }>>([])
   const [query, setQuery] = useState('')
   const [places, setPlaces] = useState<Record<string, { seconds: number; durationSeconds: number | null }>>({})
-  const [audioOnly, setAudioOnly] = useState(settings.audioOnly)
+  const [playlists, setPlaylists] = useState<Array<{ id: string; name: string }>>([])
+  const [addedFeedback, setAddedFeedback] = useState<Record<string, string>>({})
   const [adding, setAdding] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
   const [busyAdd, setBusyAdd] = useState(false)
-  const [downloading, setDownloading] = useState<{ url: string; title: string; scope: 'single' | 'playlist' } | null>(null)
+  const [downloading, setDownloading] = useState<{ url: string; videoId?: string; title: string; channel?: string; scope: 'single' | 'playlist' } | null>(null)
 
-  // Recitation channels belong with the mushaf, so they never appear here.
-  const teaching = channels.filter((entry) => (entry.kind ?? 'lesson') === 'lesson')
+  const teaching = useMemo(() => channels.filter((entry) => (entry.kind ?? 'lesson') === 'lesson'), [channels])
   const channel = teaching.find((entry) => entry.id === selected) ?? null
+  const channelReady = Boolean(channel && channel.url && (channel.verified || channel.userAdded))
 
-  const load = useCallback(
-    async (channelId: string, force = false) => {
-      setLoading(true)
-      try {
-        const result = await window.sabil.lessons(channelId, force)
-        setLessons(result)
-      } catch (err) {
-        setLessons({ channelId, lessons: [], fetchedAt: null, error: arabicError(String(err)) })
-      } finally {
-        setLoading(false)
-      }
-    },
-    []
-  )
+  const load = useCallback(async (channelId: string, force = false) => {
+    setLoading(true)
+    try {
+      const result = await window.sabil.lessons(channelId, force)
+      setLessons(result)
+    } catch (err) {
+      setLessons({ channelId, lessons: [], fetchedAt: null, error: arabicError(String(err)) })
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    void window.sabil.positions().then((list) => {
-      const map: Record<string, { seconds: number; durationSeconds: number | null }> = {}
-      for (const item of list) map[item.videoId] = { seconds: item.seconds, durationSeconds: item.durationSeconds }
-      setPlaces(map)
-    })
+    void window.sabil
+      .playlists()
+      .then((next) => setPlaylists((next as Array<{ id: string; name: string }>) ?? []))
+      .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    void window.sabil
+      .positions()
+      .then((list) => {
+        const map: Record<string, { seconds: number; durationSeconds: number | null }> = {}
+        for (const item of list) map[item.videoId] = { seconds: item.seconds, durationSeconds: item.durationSeconds }
+        setPlaces(map)
+      })
+      .catch(() => undefined)
   }, [selected])
 
   useEffect(() => {
-    void window.sabil.mushafMeta().then((meta) => {
-      setSuras((meta as { suras: Array<{ n: number; name: string; tname?: string }> }).suras)
-    })
+    void window.sabil
+      .mushafMeta()
+      .then((meta) => {
+        setSuras((meta as { suras: Array<{ n: number; name: string; tname?: string }> }).suras)
+      })
+      .catch(() => undefined)
   }, [])
 
-  // Open the first verified channel, so the tab is never blank.
   useEffect(() => {
     if (!focusChannel) return
     if (channels.some((entry) => entry.id === focusChannel)) setSelected(focusChannel)
@@ -191,15 +122,15 @@ export default function Lessons({
 
   useEffect(() => {
     if (selected) return
-    const first = teaching.find((entry) => entry.verified && entry.url)
+    const first = teaching.find((entry) => (entry.verified || entry.userAdded) && entry.url)
     if (first) setSelected(first.id)
-  }, [channels, selected])
+  }, [teaching, selected])
 
   useEffect(() => {
-    if (!selected) return
+    if (!selected || !channelReady) return
     setLessons(null)
     void load(selected)
-  }, [selected, load])
+  }, [selected, channelReady, load])
 
   const addChannel = async (): Promise<void> => {
     const input = adding.trim()
@@ -220,11 +151,15 @@ export default function Lessons({
   }
 
   const removeChannel = async (id: string): Promise<void> => {
-    const next = await window.sabil.removeChannel(id)
-    onChannels(next)
-    if (selected === id) {
-      setSelected(null)
-      setLessons(null)
+    try {
+      const next = await window.sabil.removeChannel(id)
+      onChannels(next)
+      if (selected === id) {
+        setSelected(null)
+        setLessons(null)
+      }
+    } catch (err) {
+      setAddError(arabicError(String(err)))
     }
   }
 
@@ -232,7 +167,9 @@ export default function Lessons({
     if (!downloading) return
     await window.sabil.startDownload({
       url: downloading.url,
+      videoId: downloading.videoId ?? null,
       title: downloading.title,
+      channel: downloading.channel ?? null,
       scope: downloading.scope,
       quality: choice.quality,
       audioOnly: choice.audioOnly
@@ -240,14 +177,49 @@ export default function Lessons({
     setDownloading(null)
   }
 
-  const needsTool = !tools.ytdlp.available
+  const addLessonToPlaylist = async (playlistId: string, lesson: Lesson, title: string): Promise<void> => {
+    try {
+      let targetId = playlistId
+      if (playlistId === '__new__') {
+        const created = (await window.sabil.playlistCreate(channel?.name || 'قائمة جديدة')) as {
+          playlists: Array<{ id: string; name: string }>
+        }
+        targetId = created.playlists[0]?.id ?? ''
+        setPlaylists(created.playlists ?? [])
+      }
+      if (!targetId) return
+      await window.sabil.playlistAdd(targetId, {
+        videoId: lesson.videoId,
+        title,
+        channel: channel?.name ?? '',
+        durationSeconds: lesson.durationSeconds ?? 0
+      })
+      setAddedFeedback((prev) => ({ ...prev, [lesson.videoId]: 'اتضاف' }))
+    } catch (err) {
+      setAddError(arabicError(String(err)))
+    }
+  }
 
-  /** Lessons placed in the Quran, ordered by surah then first ayah. */
-  const rows = (() => {
+  const arabicTitle = useCallback(
+    (lesson: Lesson): string => {
+      const place = placeOf(lesson.title, suras)
+      if (place.sura === null) return lesson.title
+      const name = suras.find((item) => item.n === place.sura)?.name ?? ''
+      if (place.from === null) return `تفسير سورة ${name}`
+      const range =
+        place.to && place.to !== place.from
+          ? `${pageNumber(place.from)}–${pageNumber(place.to)}`
+          : pageNumber(place.from)
+      return `تفسير سورة ${name} — الآيات ${range}`
+    },
+    [suras]
+  )
+
+  const rows = useMemo(() => {
     const list = (lessons?.lessons ?? []).filter((lesson) => {
       if (!query.trim()) return true
-      const needle = normalise(query)
-      return normalise(lesson.title).includes(needle) || normalise(arabicTitle(lesson))?.includes(needle)
+      const needle = normaliseArabic(query)
+      return normaliseArabic(lesson.title).includes(needle) || normaliseArabic(arabicTitle(lesson)).includes(needle)
     })
     const placed = list
       .map((lesson) => ({ lesson, place: placeOf(lesson.title, suras) }))
@@ -257,6 +229,7 @@ export default function Lessons({
         order: row.place.sura === null ? Number.MAX_SAFE_INTEGER : row.place.sura * 10000 + (row.place.from ?? 0)
       }))
       .sort((a, b) => a.order - b.order)
+
     const out: Array<{ kind: 'sura'; sura: number; name: string } | { kind: 'lesson'; lesson: Lesson; title: string }> = []
     let currentSura = -1
     for (const row of placed) {
@@ -267,36 +240,42 @@ export default function Lessons({
       out.push({ kind: 'lesson', lesson: row.lesson, title: row.title })
     }
     return out
-  })()
+  }, [lessons, query, suras, arabicTitle])
 
-  function arabicTitle(lesson: Lesson): string {
-    const place = placeOf(lesson.title, suras)
-    if (place.sura === null) return lesson.title
-    const name = suras.find((item) => item.n === place.sura)?.name ?? ''
-    if (place.from === null) return `تفسير سورة ${name}`
-    const range = place.to && place.to !== place.from ? `${toArabic(place.from)}–${toArabic(place.to)}` : toArabic(place.from)
-    return `تفسير سورة ${name} — الآيات ${range}`
-  }
+  const lessonRows = useMemo(
+    () => rows.filter((r): r is { kind: 'lesson'; lesson: Lesson; title: string } => r.kind === 'lesson'),
+    [rows]
+  )
 
-  /** Where he stopped in a lesson, or that he finished it. */
-  const progressOf = (videoId: string): string | null => {
-    const place = places[videoId]
-    if (!place || place.seconds < 5) return null
-    const total = place.durationSeconds
-    if (total && place.seconds >= total - 20) return 'خلصت'
-    const minutes = Math.floor(place.seconds / 60)
-    const seconds = String(place.seconds % 60).padStart(2, '0')
-    return `وقفت عند ${toArabicDigits(`${minutes}:${seconds}`)}`
-  }
-
-  const play = (lesson: Lesson, title: string): void => {
+  const playFromRow = (lesson: Lesson, title: string): void => {
+    const kind: 'audio' | 'video' = settings.audioOnly ? 'audio' : 'video'
+    if (onPlayQueue && lessonRows.length > 1) {
+      const tracks: Track[] = lessonRows.map((row) => ({
+        videoId: row.lesson.videoId,
+        title: row.title,
+        channel: channel?.name ?? null,
+        durationSeconds: row.lesson.durationSeconds,
+        kind
+      }))
+      const startAt = Math.max(0, tracks.findIndex((t) => t.videoId === lesson.videoId))
+      onPlayQueue(tracks, startAt)
+      return
+    }
     onPlay({
       videoId: lesson.videoId,
       title,
       channel: channel?.name ?? null,
       durationSeconds: lesson.durationSeconds,
-      kind: settings.audioOnly ? 'audio' : 'video'
+      kind
     })
+  }
+
+  const progressOf = (videoId: string): { done: boolean; time?: string } | null => {
+    const place = places[videoId]
+    if (!place || place.seconds < 5) return null
+    const total = place.durationSeconds
+    if (total && place.seconds >= total - 20) return { done: true }
+    return { done: false, time: clockTime(place.seconds) }
   }
 
   return (
@@ -304,7 +283,7 @@ export default function Lessons({
       <header className="page-head">
         <div>
           <h1 className="display">دروس</h1>
-          <p className="muted">آخر ما نزل من القنوات، والتشغيل من يوتيوب نفسه.</p>
+          <p className="muted">قنوات المشايخ الموثّقة، والتشغيل كامل جوّه سبيل.</p>
         </div>
         <div className="row">
           <input
@@ -324,32 +303,25 @@ export default function Lessons({
 
       {addError ? <p className="notice error">{addError}</p> : null}
 
-      {needsTool ? (
-        <p className="notice">
-          التنزيل مش جاهز على الجهاز ده لسه، فمش هيقدر يجيب قايمة الدروس.{' '}
-          <button type="button" className="link" onClick={onOpenSettings}>
-            جهّزه من الإعدادات
-          </button>
-        </p>
-      ) : null}
-
       <div className="lessons-body">
         <ul className="channel-list">
           {teaching.map((entry) => (
             <li key={entry.id}>
               <button
                 type="button"
-                className={`channel${selected === entry.id ? ' active' : ''}${entry.verified ? '' : ' pending'}`}
+                className={`channel${selected === entry.id ? ' active' : ''}${entry.verified || entry.userAdded ? '' : ' pending'}`}
                 onClick={() => setSelected(entry.id)}
               >
                 <span className="channel-name">{entry.name}</span>
-                <span className="channel-state">{entry.verified ? 'قناة رسمية' : 'مش متأكدين إنها قناته'}</span>
+                <span className="channel-state">
+                  {entry.verified ? 'قناة رسمية' : entry.userAdded ? 'أضفتها بنفسك' : 'لسه بتتحقق'}
+                </span>
               </button>
-              {entry.id.startsWith('seed-') ? null : (
+              {entry.userAdded ? (
                 <button type="button" className="remove" title="شيل القناة" onClick={() => void removeChannel(entry.id)}>
                   ×
                 </button>
-              )}
+              ) : null}
             </li>
           ))}
         </ul>
@@ -357,13 +329,9 @@ export default function Lessons({
         <div className="lesson-pane">
           {!channel ? (
             <div className="pad">
-              <p className="muted">
-                {channels.some((entry) => entry.verified)
-                  ? 'اختار قناة من اليمين.'
-                  : 'مفيش قناة متحقق منها لسه. القايمة اللي على اليمين أسماء مطلوبة وبتتحقق واحدة واحدة، ومش بنعرض ولا بنشغّل حاجة باسم شيخ قبل ما نتأكد إنها قناته الرسمية.'}
-              </p>
+              <p className="muted">اختار قناة من القايمة على اليمين.</p>
             </div>
-          ) : !channel.verified || !channel.url ? (
+          ) : !channelReady ? (
             <div className="pad">
               <p className="muted">
                 {channel.name}: القناة لسه بتتحقق. مش هنعرض ولا نشغّل حاجة باسمها قبل ما نتأكد إنها قناته الرسمية.
@@ -375,9 +343,12 @@ export default function Lessons({
               <div className="lesson-pane-head">
                 <h2 className="card-title">
                   {channel.name}
-                  {channel.verified ? <span className="badge verified" title={channel.note ?? ''}>موثّقة</span> : null}
+                  {channel.verified ? (
+                    <span className="badge verified" title={channel.note ?? ''}>
+                      موثّقة
+                    </span>
+                  ) : null}
                 </h2>
-                {channel.sourceName ? <span className="muted small channel-source">{channel.sourceName}</span> : null}
                 <button
                   type="button"
                   className="ghost-button small"
@@ -416,104 +387,89 @@ export default function Lessons({
                     </li>
                   ) : (
                     <li key={row.lesson.videoId}>
-                      <span className="thumb">
-                        <img
-                          src={`https://i.ytimg.com/vi/${row.lesson.videoId}/mqdefault.jpg`}
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.style.display = 'none'
-                          }}
-                        />
-                      </span>
+                      <Thumb videoId={row.lesson.videoId} title={row.title} subtitle={channel.name} size="md" />
                       <div className="lesson-text">
-                        <button type="button" className="lesson-title" onClick={() => play(row.lesson, row.title)}>
+                        <button type="button" className="lesson-title" onClick={() => playFromRow(row.lesson, row.title)}>
                           {splitTitle(row.title).name}
                         </button>
                         <span className="lesson-meta">
                           {splitTitle(row.title).detail ? (
                             <span className="lesson-range">{splitTitle(row.title).detail}</span>
                           ) : null}
-                          <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
-                          {progressOf(row.lesson.videoId) ? (
-                            <span className="progress-label">{progressOf(row.lesson.videoId)}</span>
+                          {row.lesson.durationSeconds ? (
+                            <span className="muted small">
+                              <Num>{humanDuration(row.lesson.durationSeconds)}</Num>
+                            </span>
                           ) : null}
+                          {(() => {
+                            const prog = progressOf(row.lesson.videoId)
+                            if (!prog) return null
+                            return prog.done ? (
+                              <span className="progress-label">خلصت</span>
+                            ) : (
+                              <span className="progress-label">
+                                وقفت عند <Num>{prog.time ?? ''}</Num>
+                              </span>
+                            )
+                          })()}
                         </span>
                       </div>
                       <div className="lesson-actions">
-                        <button type="button" className="primary small" onClick={() => play(row.lesson, row.title)}>
+                        <button type="button" className="primary small" onClick={() => playFromRow(row.lesson, row.title)}>
                           شغّل
                         </button>
-                        <AddToPlaylist lesson={row.lesson} title={row.title} channel={channel?.name ?? ''} />
+                        {onToggleFavorite ? (
+                          <button
+                            type="button"
+                            className={`star-btn${favIds?.has(row.lesson.videoId) ? ' active' : ''}`}
+                            onClick={() =>
+                              onToggleFavorite({
+                                videoId: row.lesson.videoId,
+                                title: row.title,
+                                channel: channel.name,
+                                durationSeconds: row.lesson.durationSeconds ?? 0
+                              })
+                            }
+                            title={favIds?.has(row.lesson.videoId) ? 'شيل من المفضلة' : 'أضف للمفضلة'}
+                          >
+                            {favIds?.has(row.lesson.videoId) ? '★' : '☆'}
+                          </button>
+                        ) : null}
+                        <select
+                          className="add-to-list"
+                          value=""
+                          onChange={(event) => {
+                            if (event.target.value) void addLessonToPlaylist(event.target.value, row.lesson, row.title)
+                          }}
+                          aria-label="أضف إلى قائمة"
+                        >
+                          <option value="">{addedFeedback[row.lesson.videoId] ?? '+ قائمة'}</option>
+                          {playlists.map((entry) => (
+                            <option key={entry.id} value={entry.id}>
+                              {entry.name}
+                            </option>
+                          ))}
+                          <option value="__new__">قائمة جديدة…</option>
+                        </select>
+                        <button
+                          type="button"
+                          className="ghost-button small"
+                          onClick={() =>
+                            setDownloading({
+                              url: row.lesson.url,
+                              videoId: row.lesson.videoId,
+                              title: row.title,
+                              channel: channel.name,
+                              scope: 'single'
+                            })
+                          }
+                        >
+                          نزّل
+                        </button>
                       </div>
                     </li>
                   )
                 )}
-              </ul>
-
-              <ul className="lesson-list legacy" hidden>
-                {(lessons?.lessons ?? []).map((lesson) => (
-                  <li key={lesson.videoId}>
-                    {/* A missing thumbnail is a quiet blank tile, not a broken image. */}
-                    <span className="thumb">
-                      <img
-                        src={`https://i.ytimg.com/vi/${lesson.videoId}/mqdefault.jpg`}
-                        alt=""
-                        loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    </span>
-                    <div className="lesson-text">
-                      <button
-                        type="button"
-                        className="lesson-title"
-                        onClick={() =>
-                          onPlay({
-                            videoId: lesson.videoId,
-                            title: lesson.title,
-                            channel: channel.name,
-                            durationSeconds: lesson.durationSeconds,
-                            kind: settings.audioOnly ? 'audio' : 'video'
-                          })
-                        }
-                      >
-                        {splitTitle(lesson.title).name}
-                      </button>
-                      <span className="lesson-meta">
-                        {splitTitle(lesson.title).detail ? (
-                          <span className="lesson-range">{splitTitle(lesson.title).detail}</span>
-                        ) : null}
-                        <span className="muted small">{humanDuration(lesson.durationSeconds)}</span>
-                      </span>
-                    </div>
-                    <div className="lesson-actions">
-                      <button
-                        type="button"
-                        className="ghost-button small"
-                        onClick={() =>
-                          onPlay({
-                            videoId: lesson.videoId,
-                            title: lesson.title,
-                            channel: channel.name,
-                            durationSeconds: lesson.durationSeconds,
-                            kind: settings.audioOnly ? 'audio' : 'video'
-                          })
-                        }
-                      >
-                        شغّل
-                      </button>
-                      <button
-                        type="button"
-                        className="ghost-button small"
-                        onClick={() => setDownloading({ url: lesson.url, title: lesson.title, scope: 'single' })}
-                      >
-                        نزّل
-                      </button>
-                    </div>
-                  </li>
-                ))}
               </ul>
 
               {lessons && lessons.lessons.length === 0 && !loading && !lessons.error ? (
@@ -524,7 +480,14 @@ export default function Lessons({
                 <button
                   type="button"
                   className="ghost-button"
-                  onClick={() => setDownloading({ url: channel.url, title: `${channel.name} — القناة كلها`, scope: 'playlist' })}
+                  onClick={() =>
+                    setDownloading({
+                      url: channel.url,
+                      title: `${channel.name} — القناة كلها`,
+                      channel: channel.name,
+                      scope: 'playlist'
+                    })
+                  }
                 >
                   نزّل القناة كلها
                 </button>

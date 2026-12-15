@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Channel, DuaCategory } from '../../../shared/types'
+import type { Channel, DuaCategory, SeriesEntry } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
-import { count } from '../lib/format'
+import { arabicError, count, pageNumber } from '../lib/format'
+import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 
 interface LessonHit {
@@ -25,50 +26,55 @@ interface AyahHit {
   page: number
 }
 
-interface DuaHit {
-  category: string
-  text: string
-  ref: string
-}
-
 interface Props {
   channels: Channel[]
   duas: DuaCategory[]
+  audioOnly?: boolean
   onClose: () => void
   onPlay: (track: Track) => void
+  onPlayQueue?: (tracks: Track[], at?: number) => void
   onOpenChannel: (id: string) => void
   onOpenPage: (page: number) => void
-  onOpenDuas: () => void
+  onOpenDuas: (categoryId?: string) => void
 }
 
-type Group = { title: string; rows: Array<{ key: string; label: string; sub: string; run: () => void }> }
+type SearchRow = { key: string; label: string; sub: React.ReactNode; isAyah?: boolean; run: () => void }
+type Group = { title: string; rows: SearchRow[] }
 
-/**
- * One field over everything the app already holds.
- *
- * Matching folds Arabic spellings together (hamza forms, ta marbuta, alef
- * maqsura, tashkeel), and an exact title match is ranked above a body match.
- */
 export default function Search({
   channels,
   duas,
+  audioOnly = true,
   onClose,
   onPlay,
+  onPlayQueue,
   onOpenChannel,
   onOpenPage,
   onOpenDuas
 }: Props): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [lessons, setLessons] = useState<LessonHit[]>([])
+  const [seriesList, setSeriesList] = useState<SeriesEntry[]>([])
   const [suras, setSuras] = useState<SuraHit[]>([])
   const [ayahs, setAyahs] = useState<AyahHit[]>([])
+  const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     inputRef.current?.focus()
     void (async () => {
-      setLessons(((await window.sabil.lessonsIndex()) as LessonHit[]) ?? [])
-      setSuras(((await window.sabil.suraPages()) as SuraHit[]) ?? [])
+      try {
+        const [idx, suraList, seriesPayload] = await Promise.all([
+          window.sabil.lessonsIndex() as Promise<LessonHit[]>,
+          window.sabil.suraPages() as Promise<SuraHit[]>,
+          window.sabil.series() as Promise<{ series: SeriesEntry[] }>
+        ])
+        setLessons(idx ?? [])
+        setSuras(suraList ?? [])
+        setSeriesList(seriesPayload?.series ?? [])
+      } catch (err) {
+        setError(arabicError(String(err)))
+      }
     })()
   }, [])
 
@@ -80,7 +86,6 @@ export default function Search({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  // Ayat come from the mushaf's own search, so they match the text we ship.
   useEffect(() => {
     const needle = query.trim()
     if (normaliseArabic(needle).length < 2) {
@@ -92,9 +97,15 @@ export default function Search({
       void (async () => {
         try {
           const result = (await window.sabil.mushafSearch(needle)) as { matches: AyahHit[] }
-          if (alive) setAyahs(result.matches ?? [])
-        } catch {
-          if (alive) setAyahs([])
+          if (alive) {
+            setAyahs(result.matches ?? [])
+            setError(null)
+          }
+        } catch (err) {
+          if (alive) {
+            setAyahs([])
+            setError(arabicError(String(err)))
+          }
         }
       })()
     }, 180)
@@ -115,7 +126,40 @@ export default function Search({
       return 2
     }
 
-    const lessonRows = lessons
+    const kind: 'audio' | 'video' = audioOnly ? 'audio' : 'video'
+
+    const seriesRows: SearchRow[] = seriesList
+      .filter(
+        (entry) =>
+          normaliseArabic(entry.title).includes(needle) ||
+          normaliseArabic(entry.author).includes(needle) ||
+          normaliseArabic(entry.category).includes(needle)
+      )
+      .sort((a, b) => rank(a.title) - rank(b.title))
+      .slice(0, 6)
+      .map((entry) => ({
+        key: `sr-${entry.playlistId}`,
+        label: entry.title,
+        sub: (
+          <>
+            {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
+          </>
+        ),
+        run: () => {
+          const track: Track = {
+            videoId: `pl:${entry.playlistId}`,
+            playlistId: entry.playlistId,
+            title: entry.title,
+            channel: entry.author,
+            durationSeconds: null,
+            kind
+          }
+          if (onPlayQueue) onPlayQueue([track], 0)
+          else onPlay(track)
+        }
+      }))
+
+    const lessonRows: SearchRow[] = lessons
       .filter((entry) => normaliseArabic(entry.title).includes(needle) || normaliseArabic(entry.channel).includes(needle))
       .sort((a, b) => rank(a.title) - rank(b.title) || a.title.length - b.title.length)
       .slice(0, 8)
@@ -129,11 +173,11 @@ export default function Search({
             title: entry.title,
             channel: entry.channel,
             durationSeconds: entry.durationSeconds ?? 0,
-            kind: 'audio'
+            kind
           })
       }))
 
-    const channelRows = channels
+    const channelRows: SearchRow[] = channels
       .filter((entry) => normaliseArabic(entry.name).includes(needle))
       .sort((a, b) => rank(a.name) - rank(b.name))
       .slice(0, 6)
@@ -144,18 +188,22 @@ export default function Search({
         run: () => onOpenChannel(entry.id)
       }))
 
-    const suraRows = suras
+    const suraRows: SearchRow[] = suras
       .filter((entry) => normaliseArabic(entry.name).includes(needle))
       .sort((a, b) => rank(a.name) - rank(b.name))
       .slice(0, 6)
       .map((entry) => ({
         key: `s-${entry.n}`,
         label: `سورة ${entry.name}`,
-        sub: `صفحة ${count(entry.page)}`,
+        sub: (
+          <>
+            صفحة <Num>{pageNumber(entry.page)}</Num>
+          </>
+        ),
         run: () => onOpenPage(entry.page)
       }))
 
-    const duaRows: Array<{ key: string; label: string; sub: string; run: () => void }> = []
+    const duaRows: SearchRow[] = []
     for (const category of duas) {
       for (const item of category.items) {
         if (!normaliseArabic(item.text).includes(needle)) continue
@@ -163,21 +211,27 @@ export default function Search({
           key: `d-${category.id}-${duaRows.length}`,
           label: item.text.slice(0, 90),
           sub: category.title,
-          run: () => onOpenDuas()
+          run: () => onOpenDuas(category.id)
         })
         if (duaRows.length >= 5) break
       }
       if (duaRows.length >= 5) break
     }
 
-    const ayahRows = ayahs.slice(0, 6).map((entry) => ({
+    const ayahRows: SearchRow[] = ayahs.slice(0, 6).map((entry) => ({
       key: `a-${entry.number}`,
       label: entry.text.slice(0, 90),
-      sub: `صفحة ${count(entry.page)}`,
+      isAyah: true,
+      sub: (
+        <>
+          صفحة <Num>{pageNumber(entry.page)}</Num>
+        </>
+      ),
       run: () => onOpenPage(entry.page)
     }))
 
     const out: Group[] = [
+      { title: 'سلاسل', rows: seriesRows },
       { title: 'دروس', rows: lessonRows },
       { title: 'قنوات', rows: channelRows },
       { title: 'سور', rows: suraRows },
@@ -185,7 +239,7 @@ export default function Search({
       { title: 'أدعية', rows: duaRows }
     ]
     return out.filter((group) => group.rows.length > 0)
-  }, [query, lessons, channels, suras, ayahs, duas, onPlay, onOpenChannel, onOpenPage, onOpenDuas])
+  }, [query, seriesList, lessons, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas])
 
   const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
 
@@ -196,12 +250,15 @@ export default function Search({
           ref={inputRef}
           className="search-input"
           value={query}
-          placeholder="دوّر في الدروس والقنوات والسور والآيات والأدعية"
+          placeholder="دوّر في السلاسل والدروس والقنوات والسور والآيات والأدعية"
           onChange={(event) => setQuery(event.target.value)}
         />
+        {error ? <p className="notice error" style={{ margin: '8px 14px' }}>{error}</p> : null}
         <div className="search-results">
           {query.trim() === '' ? (
-            <p className="search-hint muted small">Ctrl+K بيفتح الخانة دي من أي مكان، وEsc بيقفلها.</p>
+            <p className="search-hint muted small">
+              اختصار <Ltr>Ctrl+K</Ltr> بيفتح البحث من أي مكان، ومفتاح <Ltr>Esc</Ltr> بيقفله.
+            </p>
           ) : total === 0 ? (
             <p className="muted small">مفيش نتايج لـ «{query.trim()}».</p>
           ) : (
@@ -209,7 +266,9 @@ export default function Search({
               <section key={group.title} className="search-group">
                 <h3 className="search-group-head">
                   <span>{group.title}</span>
-                  <span className="muted small">{count(group.rows.length)}</span>
+                  <span className="muted small">
+                    <Num>{count(group.rows.length)}</Num>
+                  </span>
                 </h3>
                 <ul>
                   {group.rows.map((row) => (
@@ -221,7 +280,7 @@ export default function Search({
                           onClose()
                         }}
                       >
-                        <span className="search-label">{row.label}</span>
+                        <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>{row.label}</span>
                         <span className="muted small">{row.sub}</span>
                       </button>
                     </li>

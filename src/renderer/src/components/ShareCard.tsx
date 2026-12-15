@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { todayLabel } from '../lib/format'
+import { dateKey } from '../../../shared/wird'
+import { arabicError, todayLabel } from '../lib/format'
 
 /** A square card with الحمد لله, drawn on a canvas at 1080 px and saved as a PNG. */
 export default function ShareCard({ onClose }: { onClose: () => void }): React.JSX.Element {
@@ -52,10 +53,15 @@ export default function ShareCard({ onClose }: { onClose: () => void }): React.J
   const save = async (): Promise<void> => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const stamp = new Date().toISOString().slice(0, 10)
-    const result = await window.sabil.saveImage(canvas.toDataURL('image/png'), `sabil-${stamp}.png`)
-    if (result.ok && result.path) setSaved(result.path)
-    else if (result.reason !== 'canceled') setError('مقدرتش أحفظ الصورة.')
+    setError(null)
+    try {
+      const stamp = dateKey()
+      const result = await window.sabil.saveImage(canvas.toDataURL('image/png'), `sabil-${stamp}.png`)
+      if (result.ok && result.path) setSaved(result.path)
+      else if (result.reason !== 'canceled') setError('مقدرتش أحفظ الصورة.')
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
   }
 
   return (
@@ -63,7 +69,11 @@ export default function ShareCard({ onClose }: { onClose: () => void }): React.J
       <div className="modal share" onClick={(event) => event.stopPropagation()}>
         <h2 className="display modal-title">كارت الحمد لله</h2>
         <canvas ref={canvasRef} className="share-canvas" />
-        {saved ? <p className="muted small">اتحفظت في: {saved}</p> : null}
+        {saved ? (
+          <p className="muted small">
+            اتحفظت في: <span className="path">{saved}</span>
+          </p>
+        ) : null}
         {error ? <p className="notice error">{error}</p> : null}
         <div className="modal-actions">
           <button type="button" className="ghost-button" onClick={onClose}>

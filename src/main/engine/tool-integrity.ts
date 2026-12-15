@@ -4,16 +4,10 @@ import * as fsp from 'node:fs/promises'
 import * as path from 'node:path'
 
 /**
- * What Nazzel has actually verified, written down beside the tools it installed.
- *
- * A tool file only earns a line here after its digest matched the publisher's
- * checksum, and a tool file only gets run if the line is still there and still
- * matches the bytes on disk. Without that, a file that appeared in the tools
- * directory by any other route is just bytes with a promising name.
+ * Digest manifest for helper binaries verified by Sabil before execution.
  */
 export interface VerifiedTool {
   sha256: string
-  /** The release the digest came from, for the Settings card. */
   version: string
   at: string
 }
@@ -43,7 +37,6 @@ export function readVerifiedTools(toolsDir: string): VerifiedTools {
     }
     return manifest
   } catch {
-    // No manifest yet, or one that no longer parses: nothing here is trusted.
     return {}
   }
 }
@@ -63,17 +56,6 @@ export async function recordVerifiedTool(
   await fsp.rename(tmp, target)
 }
 
-export function forgetVerifiedTool(toolsDir: string, fileName: string): void {
-  const manifest = readVerifiedTools(toolsDir)
-  if (!(fileName in manifest)) return
-  delete manifest[fileName]
-  try {
-    fs.writeFileSync(manifestPath(toolsDir), `${JSON.stringify(manifest, null, 2)}\n`)
-  } catch {
-    /* a manifest that cannot be updated simply keeps the old line */
-  }
-}
-
 export function sha256File(filePath: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256')
@@ -84,11 +66,6 @@ export function sha256File(filePath: string): Promise<string> {
   })
 }
 
-/**
- * Digests are cached against the file's size and modification time, so the
- * check runs once per launch and after every install rather than on every
- * tool refresh.
- */
 const digestCache = new Map<string, { size: number; mtimeMs: number; sha256: string }>()
 
 export async function cachedSha256(filePath: string): Promise<string | null> {
@@ -106,7 +83,6 @@ export async function cachedSha256(filePath: string): Promise<string | null> {
   return sha256
 }
 
-/** True only when the file on disk still matches a digest the app verified. */
 export async function isVerifiedTool(toolsDir: string, fileName: string): Promise<boolean> {
   const recorded = readVerifiedTools(toolsDir)[fileName]
   if (!recorded) return false
@@ -114,11 +90,6 @@ export async function isVerifiedTool(toolsDir: string, fileName: string): Promis
   return actual !== null && actual === recorded.sha256
 }
 
-/**
- * Where a tool file in the tools directory stands: absent, verified, or present
- * and refused. The last one is what the Settings card has to explain, because
- * the file is there and the app still will not run it.
- */
 export async function toolTrust(
   toolsDir: string,
   fileName: string

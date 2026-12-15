@@ -1,83 +1,79 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Lesson, WirdDay } from '../../../shared/types'
+import type { PlaylistItem } from '../../../shared/playlists'
+import type { Lesson, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
+import { arabicError, count, countWords, humanDuration } from '../lib/format'
+import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
+import { Num } from './Num'
 import type { Track } from './Player'
-import { arabicError, countWords, humanDuration, toArabicDigits } from '../lib/format'
-
-interface SeriesEntry {
-  title: string
-  author: string
-  channelId: string
-  channelName?: string
-  playlistId: string
-  episodes: number
-  category: string
-  kind: 'podcast' | 'videos'
-}
+import Thumb from './Thumb'
 
 interface Props {
   wird: WirdDay | null
+  settings?: Settings
+  favIds?: Set<string>
+  onToggleFavorite?: (item: PlaylistItem) => void
   onOpenWird: () => void
-  onPlay: (track: Track) => void
+  onPlay?: (track: Track) => void
+  onPlayQueue?: (tracks: Track[], at?: number) => void
 }
 
-/**
- * The landing screen: something to listen to, and the daily habit on top of it.
- *
- * Lessons come first, because that is what he opens the app for. The wird keeps
- * its place as a card that shows how far he got today and opens the full screen.
- */
-export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.Element {
+function streakPhrase(days: number): string {
+  if (days === 1) return 'يوم واحد'
+  if (days === 2) return 'يومان'
+  if (days <= 10) return `${countWords(days)} أيام`
+  return `${countWords(days)} يومًا`
+}
+
+function seriesUnit(n: number): string {
+  if (n === 1) return 'سلسلة'
+  if (n === 2) return 'سلسلتان'
+  if (n <= 10) return 'سلاسل'
+  return 'سلسلة'
+}
+
+export default function Landing({
+  wird,
+  settings,
+  favIds,
+  onToggleFavorite,
+  onOpenWird,
+  onPlay,
+  onPlayQueue
+}: Props): React.JSX.Element {
   const [series, setSeries] = useState<SeriesEntry[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [category, setCategory] = useState<string | null>('تفسير')
   const [person, setPerson] = useState<string | null>(null)
-  const [openSeries, setOpenSeries] = useState<SeriesEntry | null>(null)
   const [fresh, setFresh] = useState<Array<{ videoId: string; title: string; channel: string; durationSeconds: number | null }>>([])
+  const [openSeries, setOpenSeries] = useState<SeriesEntry | null>(null)
   const [episodes, setEpisodes] = useState<Lesson[]>([])
   const [seriesNote, setSeriesNote] = useState<string | null>(null)
   const [loadingSeries, setLoadingSeries] = useState(false)
-
-  /**
-   * A series opens here, in the app, as a list of its lessons.
-   *
-   * It used to hand the playlist to the browser, which is exactly what he
-   * asked not to happen: the app is where he listens.
-   */
-  const showSeries = async (entry: SeriesEntry): Promise<void> => {
-    setOpenSeries(entry)
-    setEpisodes([])
-    setSeriesNote(null)
-    setLoadingSeries(true)
-    try {
-      const list = (await window.sabil.seriesLessons(entry.playlistId, Math.max(60, entry.episodes))) as Lesson[]
-      setEpisodes(list ?? [])
-      if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
-    } catch (error) {
-      setSeriesNote(arabicError(error instanceof Error ? error.message : String(error)))
-    } finally {
-      setLoadingSeries(false)
-    }
-  }
+  const [playlists, setPlaylists] = useState<Array<{ id: string; name: string }>>([])
+  const [addedFeedback, setAddedFeedback] = useState<Record<string, string>>({})
+  const [downloading, setDownloading] = useState<{ url: string; videoId?: string; title: string; channel?: string; scope: 'single' | 'playlist' } | null>(null)
   const [done, setDone] = useState(0)
   const [streak, setStreak] = useState(0)
 
-  useEffect(() => {
-    void (async () => {
-      const data = (await window.sabil.series()) as { series: SeriesEntry[] }
-      setSeries(data.series ?? [])
-    })()
-  }, [])
+  const audioOnly = settings?.audioOnly ?? true
 
-  // What arrived on his channels since he last looked. The list is short on
-  // purpose: it is a prompt to listen, not an archive.
   useEffect(() => {
     void (async () => {
       try {
-        const list = (await window.sabil.newLessons()) as Array<{
-          videoId: string
-          title: string
-          channel: string
-          durationSeconds: number | null
-        }>
+        const data = (await window.sabil.series()) as { series: SeriesEntry[] }
+        setSeries(data.series ?? [])
+      } catch (err) {
+        setLoadError(arabicError(String(err)))
+      }
+    })()
+  }, [])
+
+  // What arrived on his channels since he last looked.
+  useEffect(() => {
+    void (async () => {
+      try {
+        if (!window.sabil.newLessons) return
+        const list = await window.sabil.newLessons()
         setFresh((list ?? []).slice(0, 5))
       } catch {
         setFresh([])
@@ -88,13 +84,95 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
   useEffect(() => {
     void (async () => {
       if (!wird) return
-      const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
-      setDone((log.days[wird.dateKey] ?? []).length)
-      setStreak(log.streak ?? 0)
+      try {
+        const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
+        setDone((log.days[wird.dateKey] ?? []).length)
+        setStreak(log.streak ?? 0)
+      } catch {
+        // non-blocking
+      }
     })()
   }, [wird])
 
-  /** Categories in the order they should be read, each with its series count. */
+  const loadPlaylists = async (): Promise<void> => {
+    try {
+      if (window.sabil.playlists) {
+        const list = (await window.sabil.playlists()) as Array<{ id: string; name: string }>
+        setPlaylists(list ?? [])
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const showSeries = async (entry: SeriesEntry): Promise<void> => {
+    setOpenSeries(entry)
+    setEpisodes([])
+    setSeriesNote(null)
+    setLoadingSeries(true)
+    void loadPlaylists()
+    try {
+      const list = (await window.sabil.seriesLessons(entry.playlistId, Math.max(60, entry.episodes))) as Lesson[]
+      setEpisodes(list ?? [])
+      if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
+    } catch (error) {
+      setSeriesNote(arabicError(error instanceof Error ? error.message : String(error)))
+    } finally {
+      setLoadingSeries(false)
+    }
+  }
+
+  const playSeriesAll = (entry: SeriesEntry, list: Lesson[], startAt = 0): void => {
+    const kind: 'audio' | 'video' = audioOnly ? 'audio' : 'video'
+    if (list.length > 0) {
+      const tracks: Track[] = list.map((lesson) => ({
+        videoId: lesson.videoId,
+        playlistId: entry.playlistId,
+        title: lesson.title,
+        channel: entry.author,
+        durationSeconds: lesson.durationSeconds,
+        kind
+      }))
+      if (onPlayQueue) onPlayQueue(tracks, startAt)
+      else onPlay?.(tracks[startAt] ?? tracks[0])
+      return
+    }
+    const fallbackTrack: Track = {
+      videoId: `pl:${entry.playlistId}`,
+      playlistId: entry.playlistId,
+      title: entry.title,
+      channel: entry.author,
+      durationSeconds: null,
+      kind
+    }
+    if (onPlayQueue) onPlayQueue([fallbackTrack], 0)
+    else onPlay?.(fallbackTrack)
+  }
+
+  const addEpisodeToPlaylist = async (playlistId: string, lesson: Lesson, author: string): Promise<void> => {
+    try {
+      let targetId = playlistId
+      if (playlistId === '__new__') {
+        const created = (await window.sabil.playlistCreate(openSeries?.title || 'قائمة جديدة')) as {
+          playlists: Array<{ id: string; name: string }>
+        }
+        targetId = created.playlists[0]?.id ?? ''
+        setPlaylists(created.playlists ?? [])
+      }
+      if (!targetId) return
+      await window.sabil.playlistAdd(targetId, {
+        videoId: lesson.videoId,
+        title: lesson.title,
+        channel: author,
+        durationSeconds: lesson.durationSeconds ?? 0,
+        playlistId: openSeries?.playlistId ?? null
+      })
+      setAddedFeedback((prev) => ({ ...prev, [lesson.videoId]: 'اتضاف' }))
+    } catch (err) {
+      setSeriesNote(arabicError(String(err)))
+    }
+  }
+
   const categories = useMemo(() => {
     const counts = new Map<string, number>()
     for (const entry of series) counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1)
@@ -104,7 +182,6 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
       .map(([name, total]) => ({ name, total }))
   }, [series])
 
-  /** The teachers in the chosen category, so the screen is never one man's shelf. */
   const people = useMemo(() => {
     const inCategory = category ? series.filter((entry) => entry.category === category) : series
     const totals = new Map<string, number>()
@@ -112,7 +189,6 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
     return [...totals.entries()].sort((a, b) => b[1] - a[1]).map(([name, total]) => ({ name, total }))
   }, [series, category])
 
-  /** One group per teacher, so a category reads as people and their series. */
   const groups = useMemo(() => {
     const list = (category ? series.filter((entry) => entry.category === category) : series).filter(
       (entry) => person === null || entry.author === person
@@ -130,6 +206,20 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
       .sort((a, b) => b.items.length - a.items.length)
   }, [series, category, person])
 
+  const startDownload = async (choice: DownloadChoice): Promise<void> => {
+    if (!downloading || !window.sabil.startDownload) return
+    await window.sabil.startDownload({
+      url: downloading.url,
+      videoId: downloading.videoId ?? null,
+      title: downloading.title,
+      channel: downloading.channel ?? null,
+      scope: downloading.scope,
+      quality: choice.quality,
+      audioOnly: choice.audioOnly
+    })
+    setDownloading(null)
+  }
+
   return (
     <section className="page landing">
       {wird ? (
@@ -139,7 +229,7 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
               <h2 className="card-title">ورد اليوم</h2>
               <p className="muted small">
                 {done === 0 ? 'لسه ما بدأتش' : `خلصت ${countWords(done)} من ثلاثة`}
-                {streak > 0 ? ` · ${streak === 1 ? 'يوم واحد' : `${countWords(streak)} أيام`} ورا بعض` : ''}
+                {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
               </p>
             </div>
             <button type="button" className="ghost-button small" onClick={onOpenWird}>
@@ -157,7 +247,7 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
               type="button"
               className="ghost-button small"
               onClick={() => {
-                void window.sabil.newLessonsSeen()
+                void window.sabil.newLessonsSeen().catch(() => undefined)
                 setFresh([])
               }}
             >
@@ -167,16 +257,17 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
           <ul className="fresh-list">
             {fresh.map((lesson) => (
               <li key={lesson.videoId}>
+                <Thumb videoId={lesson.videoId} title={lesson.title} subtitle={lesson.channel} size="sm" />
                 <button
                   type="button"
                   className="fresh-title"
                   onClick={() =>
-                    onPlay({
+                    onPlay?.({
                       videoId: lesson.videoId,
                       title: lesson.title,
                       channel: lesson.channel,
                       durationSeconds: lesson.durationSeconds,
-                      kind: 'video'
+                      kind: audioOnly ? 'audio' : 'video'
                     })
                   }
                 >
@@ -184,13 +275,20 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
                 </button>
                 <span className="series-meta">
                   {lesson.channel}
-                  {lesson.durationSeconds ? ` · ${humanDuration(lesson.durationSeconds)}` : ''}
+                  {lesson.durationSeconds ? (
+                    <>
+                      {' · '}
+                      <Num>{humanDuration(lesson.durationSeconds)}</Num>
+                    </>
+                  ) : null}
                 </span>
               </li>
             ))}
           </ul>
         </article>
       ) : null}
+
+      {loadError ? <p className="notice error">{loadError}</p> : null}
 
       <div className="landing-cats">
         <button
@@ -214,7 +312,9 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
             }}
           >
             {entry.name}
-            <span className="chip-count">{toArabicDigits(entry.total)}</span>
+            <span className="chip-count">
+              <Num>{count(entry.total, true)}</Num>
+            </span>
           </button>
         ))}
       </div>
@@ -248,23 +348,42 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
           groups.map((group) => (
             <section key={group.author} className="series-group">
               <h3 className="series-author">
-                {group.author}
-                <span className="series-author-count">{toArabicDigits(group.items.length)} سلاسل</span>
+                <span>{group.author}</span>
+                <span className="series-author-count">
+                  <Num>{count(group.items.length, true)}</Num> {seriesUnit(group.items.length)}
+                </span>
               </h3>
               <ul className="series-list">
                 {group.items.map((entry) => (
                   <li key={entry.playlistId || entry.title} className="series-row">
                     <button
                       type="button"
-                      className="series-title"
+                      className="series-row-btn"
                       onClick={() => void showSeries(entry)}
                     >
-                      {entry.title}
+                      <Thumb
+                        videoId={entry.firstVideoId}
+                        playlistId={entry.playlistId}
+                        title={entry.title}
+                        subtitle={entry.author}
+                        size="sm"
+                      />
+                      <span className="series-row-text">
+                        <span className="series-title">{entry.title}</span>
+                        <span className="series-meta">
+                          <Num>{count(entry.episodes, true)}</Num> حلقة
+                          {category === null ? ` · ${entry.category}` : ''}
+                        </span>
+                      </span>
                     </button>
-                    <span className="series-meta">
-                      {toArabicDigits(entry.episodes)} حلقة
-                      {category === null ? ` · ${entry.category}` : ''}
-                    </span>
+                    <button
+                      type="button"
+                      className="ghost-button small"
+                      onClick={() => playSeriesAll(entry, [])}
+                      title="شغّل السلسلة جوّه التطبيق"
+                    >
+                      شغّل
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -274,46 +393,126 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
       </div>
 
       {openSeries ? (
-        <div className="series-sheet" role="dialog" aria-label={openSeries.title}>
-          <div className="series-sheet-head">
-            <div>
-              <h3 className="series-sheet-title">{openSeries.title}</h3>
-              <p className="muted small">
-                {openSeries.author}
-                {openSeries.episodes ? ` · ${toArabicDigits(openSeries.episodes)} حلقة` : ''}
-              </p>
-            </div>
-            <button type="button" className="ghost-button small" onClick={() => setOpenSeries(null)}>
-              اقفل
-            </button>
-          </div>
-
-          {loadingSeries ? <p className="muted small">بنجيب الحلقات…</p> : null}
-          {seriesNote ? <p className="muted small">{seriesNote}</p> : null}
-
-          <ul className="series-sheet-list">
-            {episodes.map((lesson) => (
-              <li key={lesson.videoId}>
+        <div className="sheet-backdrop" onClick={() => setOpenSeries(null)}>
+          <div className="series-sheet" role="dialog" aria-label={openSeries.title} onClick={(e) => e.stopPropagation()}>
+            <div className="series-sheet-head">
+              <div>
+                <h3 className="series-sheet-title">{openSeries.title}</h3>
+                <p className="muted small">
+                  {openSeries.author}
+                  {openSeries.episodes ? (
+                    <>
+                      {' · '}
+                      <Num>{count(openSeries.episodes, true)}</Num> حلقة
+                    </>
+                  ) : null}
+                </p>
+              </div>
+              <div className="row">
                 <button
                   type="button"
-                  className="lesson-title"
-                  onClick={() =>
-                    onPlay({
-                      videoId: lesson.videoId,
-                      title: lesson.title,
-                      channel: openSeries.author,
-                      durationSeconds: lesson.durationSeconds,
-                      kind: 'video'
-                    })
-                  }
+                  className="primary small"
+                  onClick={() => playSeriesAll(openSeries, episodes, 0)}
                 >
-                  {lesson.title}
+                  شغّل السلسلة
                 </button>
-                <span className="series-meta">{humanDuration(lesson.durationSeconds)}</span>
-              </li>
-            ))}
-          </ul>
+                <button type="button" className="ghost-button small" onClick={() => setOpenSeries(null)}>
+                  اقفل
+                </button>
+              </div>
+            </div>
+
+            {loadingSeries ? <p className="muted small">بنجيب الحلقات…</p> : null}
+            {seriesNote ? <p className="notice error">{seriesNote}</p> : null}
+
+            <ul className="series-sheet-list">
+              {episodes.map((lesson, idx) => (
+                <li key={lesson.videoId}>
+                  <Thumb videoId={lesson.videoId} title={lesson.title} subtitle={openSeries.author} size="sm" />
+                  <div className="series-ep-main">
+                    <button
+                      type="button"
+                      className="lesson-title"
+                      onClick={() => playSeriesAll(openSeries, episodes, idx)}
+                    >
+                      {lesson.title}
+                    </button>
+                    {lesson.durationSeconds ? (
+                      <span className="series-meta">
+                        <Num>{humanDuration(lesson.durationSeconds)}</Num>
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="series-ep-actions">
+                    {onToggleFavorite ? (
+                      <button
+                        type="button"
+                        className={`star-btn${favIds?.has(lesson.videoId) ? ' active' : ''}`}
+                        onClick={() =>
+                          onToggleFavorite({
+                            videoId: lesson.videoId,
+                            title: lesson.title,
+                            channel: openSeries.author,
+                            durationSeconds: lesson.durationSeconds ?? 0,
+                            playlistId: openSeries.playlistId
+                          })
+                        }
+                        title={favIds?.has(lesson.videoId) ? 'شيل من المفضلة' : 'أضف للمفضلة'}
+                      >
+                        {favIds?.has(lesson.videoId) ? '★' : '☆'}
+                      </button>
+                    ) : null}
+                    {typeof window.sabil.playlistAdd === 'function' ? (
+                      <select
+                        className="add-to-list"
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) void addEpisodeToPlaylist(e.target.value, lesson, openSeries.author)
+                        }}
+                        aria-label="أضف إلى قائمة"
+                      >
+                        <option value="">{addedFeedback[lesson.videoId] ?? '+ قائمة'}</option>
+                        {playlists.map((pl) => (
+                          <option key={pl.id} value={pl.id}>
+                            {pl.name}
+                          </option>
+                        ))}
+                        <option value="__new__">قائمة جديدة…</option>
+                      </select>
+                    ) : null}
+                    {typeof window.sabil.startDownload === 'function' ? (
+                      <button
+                        type="button"
+                        className="ghost-button small"
+                        onClick={() =>
+                          setDownloading({
+                            url: lesson.url,
+                            videoId: lesson.videoId,
+                            title: lesson.title,
+                            channel: openSeries.author,
+                            scope: 'single'
+                          })
+                        }
+                      >
+                        نزّل
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+      ) : null}
+
+      {downloading && settings ? (
+        <DownloadDialog
+          title={downloading.title}
+          scope={downloading.scope}
+          settings={settings}
+          onCancel={() => setDownloading(null)}
+          onStart={startDownload}
+        />
       ) : null}
     </section>
   )

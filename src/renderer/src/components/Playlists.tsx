@@ -1,123 +1,227 @@
 import { useEffect, useState } from 'react'
+import { FAVORITES_ID, type PlaylistItem } from '../../../shared/playlists'
+import { arabicError, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { Num } from './Num'
 import type { Track } from './Player'
-import { count } from '../lib/format'
-
-interface Item {
-  videoId: string
-  title: string
-  channel: string
-  durationSeconds: number
-}
+import Thumb from './Thumb'
 
 interface List {
   id: string
   name: string
   createdAt: number
-  items: Item[]
+  items: PlaylistItem[]
 }
 
 interface Props {
   onPlay: (track: Track) => void
   onPlayAll: (tracks: Track[]) => void
-  /** The channels he has added, by name, so an import can say what is missing. */
   channels: string[]
+  audioOnly?: boolean
+  favorites: PlaylistItem[]
+  onFavoritesChange: (items: PlaylistItem[]) => void
 }
 
-const asTrack = (item: Item): Track => ({
-  videoId: item.videoId,
-  title: item.title,
-  channel: item.channel,
-  durationSeconds: item.durationSeconds,
-  kind: 'audio'
-})
-
-export default function Playlists({ onPlay, onPlayAll, channels }: Props): React.JSX.Element {
+export default function Playlists({
+  onPlay,
+  onPlayAll,
+  channels,
+  audioOnly = true,
+  favorites,
+  onFavoritesChange
+}: Props): React.JSX.Element {
   const [lists, setLists] = useState<List[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string>(FAVORITES_ID)
   const [name, setName] = useState('')
+  const [editingName, setEditingName] = useState<string | null>(null)
   const [code, setCode] = useState<string | null>(null)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
 
-  const refresh = async (keep?: string | null): Promise<void> => {
-    const next = (await window.sabil.playlists()) as List[]
-    setLists(next)
-    const wanted = keep ?? selected
-    setSelected(wanted && next.some((entry) => entry.id === wanted) ? wanted : (next[0]?.id ?? null))
-  }
+  const asTrack = (item: PlaylistItem): Track => ({
+    videoId: item.videoId,
+    playlistId: item.playlistId ?? null,
+    audioUrl: item.audioUrl ?? null,
+    title: item.title,
+    channel: item.channel,
+    durationSeconds: item.durationSeconds,
+    kind: audioOnly ? 'audio' : 'video'
+  })
 
   useEffect(() => {
-    void refresh()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    void (async () => {
+      try {
+        const next = (await window.sabil.playlists()) as List[]
+        setLists(next ?? [])
+      } catch (err) {
+        setNote(arabicError(String(err)))
+      }
+    })()
   }, [])
 
-  const list = lists.find((entry) => entry.id === selected) ?? null
+  const isFavSelected = selected === FAVORITES_ID
+  const list = isFavSelected
+    ? { id: FAVORITES_ID, name: 'المفضلة', createdAt: 0, items: favorites }
+    : (lists.find((entry) => entry.id === selected) ?? null)
 
   const create = async (): Promise<void> => {
-    const created = (await window.sabil.playlistCreate(name.trim() || 'قائمة جديدة')) as { playlists: List[] }
-    setName('')
-    setLists(created.playlists)
-    setSelected(created.playlists[0]?.id ?? null)
+    try {
+      const created = (await window.sabil.playlistCreate(name.trim() || 'قائمة جديدة')) as { playlists: List[] }
+      setName('')
+      setLists(created.playlists)
+      if (created.playlists[0]?.id) setSelected(created.playlists[0].id)
+      setNote(null)
+    } catch (err) {
+      setNote(arabicError(String(err)))
+    }
   }
 
-  const rename = async (): Promise<void> => {
-    if (!list || !name.trim()) return
-    const next = (await window.sabil.playlistRename(list.id, name.trim())) as { playlists: List[] }
-    setName('')
-    setLists(next.playlists)
+  const commitRename = async (): Promise<void> => {
+    if (!list || isFavSelected || editingName === null) return
+    const clean = editingName.trim()
+    if (!clean) {
+      setNote('اكتب الاسم الجديد الأول.')
+      return
+    }
+    try {
+      const next = (await window.sabil.playlistRename(list.id, clean)) as { playlists: List[] }
+      setLists(next.playlists)
+      setEditingName(null)
+      setNote('اتغيّر اسم القائمة.')
+    } catch (err) {
+      setNote(arabicError(String(err)))
+    }
   }
 
-  const remove = async (): Promise<void> => {
-    if (!list) return
-    const next = (await window.sabil.playlistDelete(list.id)) as { playlists: List[] }
-    setLists(next.playlists)
-    setSelected(next.playlists[0]?.id ?? null)
+  const removeList = async (): Promise<void> => {
+    if (!list || isFavSelected) return
+    try {
+      const next = (await window.sabil.playlistDelete(list.id)) as { playlists: List[] }
+      setLists(next.playlists)
+      setSelected(next.playlists[0]?.id ?? FAVORITES_ID)
+      setCode(null)
+      setNote('اتمسحت القائمة.')
+    } catch (err) {
+      setNote(arabicError(String(err)))
+    }
   }
 
   const showCode = async (): Promise<void> => {
-    if (!list) return
-    const value = (await window.sabil.playlistCode(list.id)) as string | null
-    setCode(value)
-    setNote(value ? `طول الكود ${count(value.length)} حرف. انسخه وابعته.` : null)
+    if (!list || isFavSelected) return
+    try {
+      const value = (await window.sabil.playlistCode(list.id)) as string | null
+      setCode(value)
+      setNote(value ? `طول الكود ${pageNumber(value.length)} حرف. انسخه وابعته.` : null)
+    } catch (err) {
+      setNote(arabicError(String(err)))
+    }
+  }
+
+  const copyCode = async (value: string): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setNote('اتنسخ الكود. ابعته لأي حد عايز تشاركه القائمة.')
+    } catch {
+      setNote('مقدرتش أنسخ تلقائيًا. حدّد الكود وانسخه بنفسك.')
+    }
   }
 
   const importCode = async (): Promise<void> => {
-    const result = (await window.sabil.playlistImport(paste.trim())) as {
-      imported: number
-      skipped: number
-      error: string | null
-      playlists: List[]
+    try {
+      const result = (await window.sabil.playlistImport(paste.trim())) as {
+        imported: number
+        skipped: number
+        error: string | null
+        playlists: List[]
+      }
+      if (result.error) {
+        setNote(result.error)
+        return
+      }
+      setLists(result.playlists)
+      if (result.playlists[0]?.id) setSelected(result.playlists[0].id)
+      setPaste('')
+      if (result.skipped > 0) {
+        const [imp, skip] = countSentence([{ value: result.imported }, { value: result.skipped }])
+        setNote(`اتضافت القائمة كنسخة: ${imp} درس، و${skip} مش عارفين نقراهُم.`)
+      } else {
+        const [imp] = countSentence([{ value: result.imported }])
+        setNote(`اتضافت القائمة كنسخة: ${imp} درس.`)
+      }
+    } catch (err) {
+      setNote(arabicError(String(err)))
     }
-    if (result.error) {
-      setNote(result.error)
-      return
+  }
+
+  const moveItem = async (videoId: string, direction: -1 | 1): Promise<void> => {
+    if (!list) return
+    try {
+      const next = (await window.sabil.playlistMove(list.id, videoId, direction)) as {
+        playlists: List[]
+        favorites: PlaylistItem[]
+      }
+      if (isFavSelected) onFavoritesChange(next.favorites ?? [])
+      else setLists(next.playlists ?? [])
+    } catch (err) {
+      setNote(arabicError(String(err)))
     }
-    setLists(result.playlists)
-    setSelected(result.playlists[0]?.id ?? null)
-    setPaste('')
-    setNote(
-      result.skipped > 0
-        ? `اتضافت القائمة كنسخة: ${count(result.imported)} درس، و${count(result.skipped)} مش عارفين نقراهُم.`
-        : `اتضافت القائمة كنسخة: ${count(result.imported)} درس.`
-    )
+  }
+
+  const removeItem = async (videoId: string): Promise<void> => {
+    if (!list) return
+    try {
+      const next = (await window.sabil.playlistRemove(list.id, videoId)) as {
+        playlists: List[]
+        favorites: PlaylistItem[]
+      }
+      if (isFavSelected) onFavoritesChange(next.favorites ?? [])
+      else setLists(next.playlists ?? [])
+    } catch (err) {
+      setNote(arabicError(String(err)))
+    }
   }
 
   return (
     <section className="page playlists">
       <header className="page-head">
-        <h1 className="page-title">قوائمي</h1>
-        <p className="muted small">قوائمك على جهازك، من غير حساب ولا سيرفر. والمشاركة بكود تنسخه.</p>
+        <div>
+          <h1 className="display">قوائمي</h1>
+          <p className="muted">قوائمك والمفضلة على جهازك، من غير حساب ولا سيرفر. والمشاركة بكود تنسخه.</p>
+        </div>
       </header>
 
       <div className="playlist-layout">
         <aside className="playlist-side">
           <div className="playlist-new">
-            <input value={name} placeholder="اسم قائمة جديدة" onChange={(event) => setName(event.target.value)} />
+            <input
+              value={name}
+              placeholder="اسم قائمة جديدة"
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void create()
+              }}
+            />
             <button type="button" className="primary small" onClick={() => void create()}>
               أنشئ
             </button>
           </div>
           <ul className="playlist-list">
+            <li>
+              <button
+                type="button"
+                className={`playlist-item${isFavSelected ? ' active' : ''}`}
+                onClick={() => {
+                  setSelected(FAVORITES_ID)
+                  setEditingName(null)
+                  setCode(null)
+                  setNote(null)
+                }}
+              >
+                <span className="playlist-name">★ المفضلة</span>
+                <span className="count-pill">
+                  <Num>{toArabicDigits(favorites.length)}</Num>
+                </span>
+              </button>
+            </li>
             {lists.map((entry) => (
               <li key={entry.id}>
                 <button
@@ -125,16 +229,18 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                   className={`playlist-item${entry.id === selected ? ' active' : ''}`}
                   onClick={() => {
                     setSelected(entry.id)
+                    setEditingName(null)
                     setCode(null)
                     setNote(null)
                   }}
                 >
                   <span className="playlist-name">{entry.name}</span>
-                  <span className="count-pill">{entry.items.length}</span>
+                  <span className="count-pill">
+                    <Num>{toArabicDigits(entry.items.length)}</Num>
+                  </span>
                 </button>
               </li>
             ))}
-            {lists.length === 0 ? <li className="muted small">مفيش قوائم لسه.</li> : null}
           </ul>
         </aside>
 
@@ -142,7 +248,28 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
           {list ? (
             <>
               <div className="playlist-head">
-                <h2 className="card-title">{list.name}</h2>
+                {editingName !== null ? (
+                  <div className="row">
+                    <input
+                      className="input"
+                      value={editingName}
+                      autoFocus
+                      onChange={(e) => setEditingName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void commitRename()
+                        if (e.key === 'Escape') setEditingName(null)
+                      }}
+                    />
+                    <button type="button" className="primary small" onClick={() => void commitRename()}>
+                      احفظ
+                    </button>
+                    <button type="button" className="ghost-button small" onClick={() => setEditingName(null)}>
+                      إلغاء
+                    </button>
+                  </div>
+                ) : (
+                  <h2 className="card-title">{list.name}</h2>
+                )}
                 <div className="playlist-actions">
                   <button
                     type="button"
@@ -152,43 +279,54 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                   >
                     شغّل القائمة
                   </button>
-                  <button type="button" className="ghost-button small" onClick={() => void showCode()}>
-                    اعرض الكود
-                  </button>
-                  {code ? (
-                    <button
-                      type="button"
-                      className="ghost-button small"
-                      onClick={() => {
-                        void navigator.clipboard.writeText(code)
-                        setNote('اتنسخ الكود. ابعته لأي حد عايز يشارك القائمة.')
-                      }}
-                    >
-                      انسخ
-                    </button>
+                  {!isFavSelected ? (
+                    <>
+                      <button type="button" className="ghost-button small" onClick={() => void showCode()}>
+                        اعرض الكود
+                      </button>
+                      {code ? (
+                        <button type="button" className="ghost-button small" onClick={() => void copyCode(code)}>
+                          انسخ
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="ghost-button small"
+                        onClick={() => setEditingName(list.name)}
+                      >
+                        غيّر الاسم
+                      </button>
+                      <button type="button" className="quiet-danger small" onClick={() => void removeList()}>
+                        امسح القائمة
+                      </button>
+                    </>
                   ) : null}
-                  <button type="button" className="ghost-button small" onClick={() => void rename()}>
-                    غيّر الاسم
-                  </button>
-                  <button type="button" className="quiet-danger small" onClick={() => void remove()}>
-                    امسح القائمة
-                  </button>
                 </div>
               </div>
 
               <ul className="playlist-items">
                 {list.items.map((item, index) => (
                   <li key={item.videoId}>
+                    <Thumb videoId={item.videoId} playlistId={item.playlistId} title={item.title} subtitle={item.channel} size="sm" />
+                    <span className="muted small row-index">
+                      <Num>{pageNumber(index + 1)}</Num>
+                    </span>
+                    <div className="playlist-item-text">
+                      <button type="button" className="lesson-title" onClick={() => onPlay(asTrack(item))}>
+                        {item.title}
+                      </button>
+                      <span className="muted small">
+                        {item.channel}
+                        {item.channel && !channels.includes(item.channel) ? ' · من السلاسل' : ''}
+                      </span>
+                    </div>
                     <span className="row-tools">
                       <button
                         type="button"
                         className="icon-button"
                         title="اطلع"
-                        onClick={() =>
-                          void window.sabil
-                            .playlistMove(list.id, item.videoId, -1)
-                            .then((next) => setLists((next as { playlists: List[] }).playlists))
-                        }
+                        disabled={index === 0}
+                        onClick={() => void moveItem(item.videoId, -1)}
                       >
                         ↑
                       </button>
@@ -196,67 +334,45 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                         type="button"
                         className="icon-button"
                         title="انزل"
-                        onClick={() =>
-                          void window.sabil
-                            .playlistMove(list.id, item.videoId, 1)
-                            .then((next) => setLists((next as { playlists: List[] }).playlists))
-                        }
+                        disabled={index === list.items.length - 1}
+                        onClick={() => void moveItem(item.videoId, 1)}
                       >
                         ↓
                       </button>
+                      <button type="button" className="row-remove" onClick={() => void removeItem(item.videoId)}>
+                        احذف
+                      </button>
                     </span>
-                    <span className="muted small row-index">{index + 1}</span>
-                    <button type="button" className="lesson-title" onClick={() => onPlay(asTrack(item))}>
-                      {item.title}
-                    </button>
-                    <span className="muted small">
-                      {item.channel}
-                      {item.channel && !channels.includes(item.channel) ? ' · قناة مش مضافة' : ''}
-                    </span>
-                    <button
-                      type="button"
-                      className="row-remove"
-                      onClick={() =>
-                        void window.sabil
-                          .playlistRemove(list.id, item.videoId)
-                          .then((next) => setLists((next as { playlists: List[] }).playlists))
-                      }
-                    >
-                      احذف
-                    </button>
                   </li>
                 ))}
-                {list.items.length === 0 ? <li className="muted small">القائمة فاضية. ضيف دروس من تاب «دروس».</li> : null}
+                {list.items.length === 0 ? (
+                  <li className="muted small">
+                    {isFavSelected
+                      ? 'المفضلة فاضية لسه. اضغط ★ جنب أي درس عشان يتحفظ هنا.'
+                      : 'القائمة فاضية. ضيف دروس من الرئيسية أو من تاب «دروس».'}
+                  </li>
+                ) : null}
               </ul>
 
               {code ? (
                 <div className="code-box">
                   <textarea readOnly value={code} onFocus={(event) => event.currentTarget.select()} rows={3} />
-                  <button type="button" className="ghost-button small" onClick={() => void navigator.clipboard.writeText(code)}>
+                  <button type="button" className="ghost-button small" onClick={() => void copyCode(code)}>
                     انسخ
                   </button>
                 </div>
               ) : null}
             </>
-          ) : lists.length === 0 ? (
-            <div className="empty-card">
-              <h2 className="card-title">إيه فايدة القوائم؟</h2>
-              <p>
-                القوائم بتجمّع دروس من قنوات مختلفة في ترتيب تحبه، وبتشتغل ورا بعضها من غير ما تدوّر
-                على كل درس لوحده.
-              </p>
-              <p>
-                اكتب اسم في الخانة اللي فوق واضغط «أنشئ». بعدها افتح تاب «دروس» واختار الدرس من الزر
-                الصغير اللي جنب «شغّل».
-              </p>
-            </div>
-          ) : (
-            <p className="muted">اختار قائمة من القايمة على اليمين.</p>
-          )}
+          ) : null}
 
           <div className="import-box">
             <h3 className="card-title">عندك كود من حد؟</h3>
-            <textarea value={paste} rows={3} placeholder="الصق الكود هنا (بيبدأ بـ «سبيل:»)" onChange={(event) => setPaste(event.target.value)} />
+            <textarea
+              value={paste}
+              rows={3}
+              placeholder="الصق الكود هنا (بيبدأ بـ «سبيل:»)"
+              onChange={(event) => setPaste(event.target.value)}
+            />
             <button
               type="button"
               className="primary small"

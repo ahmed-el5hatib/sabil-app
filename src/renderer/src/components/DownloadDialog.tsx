@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Quality, Settings } from '../../../shared/types'
+import { arabicError } from '../lib/format'
 
 export interface DownloadChoice {
   quality: Quality
@@ -16,15 +17,16 @@ interface Props {
 
 const QUALITIES: Array<{ id: Quality; label: string }> = [
   { id: 'best', label: 'أفضل جودة' },
-  { id: '1080', label: 'حتى 1080p' },
-  { id: '720', label: 'حتى 720p' },
-  { id: '480', label: 'حتى 480p' }
+  { id: '1080', label: 'حتى ١٠٨٠' },
+  { id: '720', label: 'حتى ٧٢٠' },
+  { id: '480', label: 'حتى ٤٨٠' }
 ]
 
 export default function DownloadDialog({ title, scope, settings, onCancel, onStart }: Props): React.JSX.Element {
   const [quality, setQuality] = useState<Quality>(settings.quality)
   const [audioOnly, setAudioOnly] = useState(settings.audioOnly)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   return (
     <div className="modal-backdrop" onClick={onCancel}>
@@ -70,6 +72,8 @@ export default function DownloadDialog({ title, scope, settings, onCancel, onSta
           التنزيل للاستخدام الشخصي. المحتوى ملك أصحابه، والتطبيق مش بيعيد نشر حاجة.
         </p>
 
+        {error ? <p className="notice error">{error}</p> : null}
+
         <div className="modal-actions">
           <button type="button" className="ghost-button" onClick={onCancel}>
             إلغاء
@@ -80,8 +84,11 @@ export default function DownloadDialog({ title, scope, settings, onCancel, onSta
             disabled={busy}
             onClick={async () => {
               setBusy(true)
+              setError(null)
               try {
                 await onStart({ quality, audioOnly })
+              } catch (err) {
+                setError(arabicError(String(err)))
               } finally {
                 setBusy(false)
               }

@@ -1,13 +1,5 @@
 /**
  * Where the helper binaries come from, and what makes them trustworthy.
- *
- * One pinned version, written down once. The release workflow in
- * `.github/workflows/release.yml` carries the same numbers, and a test fails
- * when the two drift apart, so the copy inside the app and the copy the
- * installer downloads at runtime are the same build checked the same way.
- *
- * Nothing here fetches anything: the checksum parsing and the URL rules are
- * pure so they can be tested without a network.
  */
 
 export interface DownloadPolicy {
@@ -32,11 +24,7 @@ export const FFMPEG_GYAN_PACKAGE = 'ffmpeg-9.1-essentials_build.zip'
 export const FFMPEG_GYAN_URL = `https://www.gyan.dev/ffmpeg/builds/packages/${FFMPEG_GYAN_PACKAGE}`
 export const FFMPEG_GYAN_SHA_URL = `${FFMPEG_GYAN_URL}.sha256`
 
-/**
- * The hosts every helper download may come from. A release asset leaves
- * github.com and lands on one of GitHub's storage hosts; the whisper weights
- * leave huggingface.co for its CDN.
- */
+/** Hosts helper binary downloads may come from. */
 export const TOOL_DOWNLOAD_POLICY: DownloadPolicy = {
   httpsOnly: true,
   allowedHosts: [
@@ -44,27 +32,13 @@ export const TOOL_DOWNLOAD_POLICY: DownloadPolicy = {
     'objects.githubusercontent.com',
     'release-assets.githubusercontent.com',
     'gyan.dev',
-    '.gyan.dev',
-    'huggingface.co',
-    '.huggingface.co',
-    '.hf.co'
+    '.gyan.dev'
   ]
 }
 
-/**
- * Where the newest release is asked for. The address itself is a moving target,
- * which is why only the tag is taken from it: everything after that is built
- * from the tag, so the checksum list and the binary always come from the same
- * release even if a newer one lands in between.
- */
 export const YTDLP_LATEST_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest'
 export const YTDLP_RELEASE_ROOT = 'https://github.com/yt-dlp/yt-dlp/releases/download'
 
-/**
- * The release tag out of a `releases/latest` redirect, or null when the answer
- * is not a tag address. Only the shape yt-dlp uses is accepted: a date,
- * optionally followed by a build time.
- */
 export function ytdlpTagFromLocation(location: string | string[] | undefined): string | null {
   const value = Array.isArray(location) ? location[0] : location
   if (!value) return null
@@ -87,20 +61,10 @@ export function ffmpegAssetName(platform: NodeJS.Platform): string {
 }
 
 export interface ChecksumEntry {
-  /** The file name the list gives, which is what the download URL must use. */
   name: string
   sha256: string
 }
 
-/**
- * The one entry in a checksum list whose file name is `assetName`, or ends with
- * `-assetName` where the publisher puts its build number in front (BtbN names
- * its archives `ffmpeg-N-129876-g...-win64-gpl.zip`).
- *
- * Handles the `sha256sum` layout yt-dlp and BtbN publish (`<hex>  <name>`), the
- * `*name` binary marker, and paths in front of the name. A line whose digest is
- * not a digest is skipped rather than returned.
- */
 export function checksumEntry(text: string, assetName: string): ChecksumEntry | null {
   for (const line of text.split(/\r?\n/)) {
     const parts = line.trim().split(/\s+/)
@@ -116,12 +80,10 @@ export function checksumEntry(text: string, assetName: string): ChecksumEntry | 
   return null
 }
 
-/** The digest a checksum list gives for one file, or null when it lists none. */
 export function checksumFor(text: string, assetName: string): string | null {
   return checksumEntry(text, assetName)?.sha256 ?? null
 }
 
-/** A sidecar file holding one bare digest, the way gyan publishes its own. */
 export function singleChecksum(text: string): string | null {
   const match = /^[0-9a-f]{64}$/i.exec(text.trim())
   return match ? match[0].toLowerCase() : null
@@ -136,12 +98,6 @@ export function hostAllowed(hostname: string, allowedHosts: string[]): boolean {
   })
 }
 
-/**
- * Refuse a download address the app should not be fetching a binary from.
- *
- * Called for the first URL and again for every redirect, which is what stops a
- * https link being walked down to http, or off to a host nobody approved.
- */
 export function assertDownloadUrl(rawUrl: string, policy: DownloadPolicy): void {
   let url: URL
   try {
@@ -156,6 +112,6 @@ export function assertDownloadUrl(rawUrl: string, policy: DownloadPolicy): void 
     throw new Error(`Refused an unencrypted download from ${url.host || rawUrl}`)
   }
   if (!hostAllowed(url.hostname, policy.allowedHosts)) {
-    throw new Error(`Refused a download from ${url.hostname}: Nazzel only installs tools from its own sources`)
+    throw new Error(`Refused a download from ${url.hostname}: Sabil only installs tools from verified sources`)
   }
 }

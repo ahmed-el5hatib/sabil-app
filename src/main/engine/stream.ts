@@ -1,42 +1,22 @@
 /**
- * Playing a lesson without downloading it first.
+ * Isolated fallback stream resolver (cookies-from-browser remedy).
  *
- * The engine can hand back the address of the audio or video stream itself, so
- * the app plays it in its own player instead of handing the person a provider's
- * embed frame. A downloaded file is preferred when one exists: it is the only
- * form that works offline, and it never expires.
+ * Primary live playback uses YouTube's own embed headless behind Sabil's
+ * chrome (no proxy, no re-encode, no yt-dlp required). This helper is invoked
+ * ONLY when YouTube challenges an embed and the user activates the
+ * cookies-from-browser remedy inside the player.
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { bi } from '../../shared/i18n-error.js'
-import type { YtDlpTool } from './ytdlp.js'
+import { friendlyVideoError, type YtDlpTool } from './ytdlp.js'
 
 export interface StreamSource {
-  /** file:// for a downloaded file, https:// for a live stream address. */
   url: string
   local: boolean
   kind: 'audio' | 'video'
-}
-
-export interface StreamOptions {
-  tool: YtDlpTool
-  url: string
-  kind: 'audio' | 'video'
-  /** A downloaded copy on disk, when the person already has one. */
-  localPath?: string | null
-  cookiesFromBrowser?: string | null
-  timeoutMs?: number
-}
-
-const AUDIO_SELECTOR = 'bestaudio[ext=m4a]/bestaudio/best'
-const VIDEO_SELECTOR = 'best[height<=720][acodec!=none]/best[acodec!=none]/best'
-
-function firstUrl(stdout: string): string | null {
-  for (const line of stdout.split(/\r?\n/)) {
-    const value = line.trim()
-    if (/^https?:\/\//i.test(value)) return value
-  }
-  return null
 }
 
 export interface PrepareOptions {
@@ -49,87 +29,41 @@ export interface PrepareOptions {
   timeoutMs?: number
 }
 
-/**
- * Fetch the lesson's audio once, into the app's own cache, and play it from
- * there. A provider stream address is short-lived and can refuse the player;
- * a file on disk always plays, and it keeps working offline afterwards.
- */
-export function prepareMedia(options: PrepareOptions): Promise<StreamSource> {
-  const ext = options.kind === 'audio' ? 'm4a' : 'mp4'
-  const target = `${options.cacheDir}/${options.videoId}.${ext}`
+const AUDIO_SELECTOR = 'bestaudio[ext=m4a]/bestaudio/best'
+const VIDEO_SELECTOR = 'best[height<=720][acodec!=none]/best[acodec!=none]/best'
+
+/** Return a properly encoded file:/// URL if a cached media file exists for this videoId. */
+export function findCachedMedia(cacheDir: string, videoId: string, kind: 'audio' | 'video'): StreamSource | null {
   try {
-    if (fs.statSync(target).size > 0) {
-      return Promise.resolve({ url: `file://${target}`, local: true, kind: options.kind })
+    if (!fs.existsSync(cacheDir)) return null
+    const preferredExts = kind === 'audio' ? ['.m4a', '.mp3', '.opus', '.webm', '.mp4'] : ['.mp4', '.webm', '.mkv']
+    const entries = fs.readdirSync(cacheDir).filter((name) => name.startsWith(`${videoId}.`) && !name.endsWith('.part'))
+    for (const ext of preferredExts) {
+      const match = entries.find((name) => name.endsWith(ext))
+      if (match) {
+        const full = path.join(cacheDir, match)
+        if (fs.statSync(full).size > 0) {
+          return { url: pathToFileURL(full).href, local: true, kind }
+        }
+      }
     }
   } catch {
-    // not cached yet
+    // ignore cache errors
   }
-  fs.mkdirSync(options.cacheDir, { recursive: true })
-
-  const args = [
-    ...options.tool.args,
-    '--no-playlist',
-    '--no-warnings',
-    '--no-colors',
-    '--no-progress',
-    '--socket-timeout',
-    '20',
-    '--extractor-args',
-    'youtube:lang=ar',
-    '-f',
-    options.kind === 'audio' ? AUDIO_SELECTOR : VIDEO_SELECTOR,
-    '-o',
-    `${options.cacheDir}/%(id)s.%(ext)s`
-  ]
-  if (options.cookiesFromBrowser) args.push('--cookies-from-browser', options.cookiesFromBrowser)
-  args.push(options.url)
-
-  return new Promise((resolve, reject) => {
-    let stderr = ''
-    let child
-    try {
-      child = spawn(options.tool.command, args, { windowsHide: true })
-    } catch (err) {
-      reject(new Error(bi('مش قادرين نجهّز الدرس دلوقتي. جرّب تاني.', String(err))))
-      return
-    }
-    const timer = setTimeout(() => {
-      child.kill()
-      reject(new Error(bi('التجهيز بياخد وقت أكتر من المتوقع. جرّب تاني.', 'prepare timed out')))
-    }, options.timeoutMs ?? 120_000)
-    child.stderr?.on('data', (d) => {
-      stderr += d.toString()
-    })
-    child.on('error', () => {
-      clearTimeout(timer)
-      reject(new Error(bi('مش قادرين نجهّز الدرس دلوقتي.', 'spawn failed')))
-    })
-    child.on('close', () => {
-      clearTimeout(timer)
-      try {
-        const found = fs.readdirSync(options.cacheDir).find((name) => name.startsWith(`${options.videoId}.`))
-        if (found) {
-          resolve({ url: `file://${options.cacheDir}/${found}`, local: true, kind: options.kind })
-          return
-        }
-      } catch {
-        // fall through to the error below
-      }
-      reject(
-        new Error(
-          bi('الدرس ده مش عارفين نجيبه دلوقتي. جرّب تاني، ولو اتكرر يبقى مش متاح.', stderr.trim() || 'prepare produced no file')
-        )
-      )
-    })
-  })
+  return null
 }
 
-/** The address the player should load for this lesson. */
-export function resolveStream(options: StreamOptions): Promise<StreamSource> {
-  if (options.localPath) {
-    return Promise.resolve({ url: `file://${options.localPath.split('\\').join('/')}`, local: true, kind: options.kind })
-  }
-
+/**
+ * Resolve a direct playback URL via yt-dlp with the user's browser cookies
+ * (remedy path when YouTube challenges the headless embed).
+ */
+export function resolveWithCookies(options: {
+  tool: YtDlpTool
+  videoId: string
+  kind: 'audio' | 'video'
+  cookiesFromBrowser: string
+  timeoutMs?: number
+}): Promise<StreamSource> {
   const args = [
     ...options.tool.args,
     '--no-playlist',
@@ -137,12 +71,13 @@ export function resolveStream(options: StreamOptions): Promise<StreamSource> {
     '--no-colors',
     '--socket-timeout',
     '20',
+    '--cookies-from-browser',
+    options.cookiesFromBrowser,
     '-f',
     options.kind === 'audio' ? AUDIO_SELECTOR : VIDEO_SELECTOR,
-    '-g'
+    '-g',
+    `https://www.youtube.com/watch?v=${options.videoId}`
   ]
-  if (options.cookiesFromBrowser) args.push('--cookies-from-browser', options.cookiesFromBrowser)
-  args.push(options.url)
 
   return new Promise((resolve, reject) => {
     let stdout = ''
@@ -151,13 +86,14 @@ export function resolveStream(options: StreamOptions): Promise<StreamSource> {
     try {
       child = spawn(options.tool.command, args, { windowsHide: true })
     } catch (err) {
-      reject(new Error(bi('مش قادرين نشغّل الدرس دلوقتي. جرّب تاني.', String(err))))
+      reject(new Error(bi('مش قادرين نفتح الجلسة من المتصفح دلوقتي.', String(err))))
       return
     }
     const timer = setTimeout(() => {
       child.kill()
-      reject(new Error(bi('الشبكة بطيئة والدرس مش جاي. جرّب تاني بعد شوية.', 'stream resolve timed out')))
+      reject(new Error(bi('استخدام جلسة المتصفح أخد وقت أطول من المتوقع. جرّب تاني.', 'cookies resolve timed out')))
     }, options.timeoutMs ?? 30_000)
+
     child.stdout?.on('data', (d) => {
       stdout += d.toString()
     })
@@ -166,23 +102,20 @@ export function resolveStream(options: StreamOptions): Promise<StreamSource> {
     })
     child.on('error', () => {
       clearTimeout(timer)
-      reject(new Error(bi('مش قادرين نوصل للدرس ده دلوقتي.', 'spawn failed')))
+      reject(new Error(bi('مش قادرين نستخدم جلسة المتصفح دلوقتي.', 'spawn failed')))
     })
     child.on('close', () => {
       clearTimeout(timer)
-      const url = firstUrl(stdout)
+      const url = stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => /^https?:\/\//i.test(l))
       if (url) {
         resolve({ url, local: false, kind: options.kind })
         return
       }
-      reject(
-        new Error(
-          bi(
-            'الدرس ده مش متاح للتشغيل دلوقتي. جرّب تنزّله، ولو برضه مش شغال يبقى مش متاح.',
-            stderr.trim() || 'no stream url'
-          )
-        )
-      )
+      const msg = friendlyVideoError(stderr.trim() || 'no stream url')
+      reject(new Error(msg))
     })
   })
 }

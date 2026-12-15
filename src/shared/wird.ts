@@ -1,0 +1,82 @@
+/**
+ * The daily wird: which three items a day carries, and whether they were done.
+ *
+ * Pure functions only, so the desktop main process and the mobile app answer
+ * the same question the same way using the user's local calendar day.
+ */
+import type { WirdDay, WirdItem } from './types.js'
+
+export interface WirdLog {
+  /** dateKey (YYYY-MM-DD in local time) -> the item keys ticked that day. */
+  days: Record<string, string[]>
+}
+
+export const WIRD_ITEMS = ['verse', 'dhikr', 'dua'] as const
+export type WirdItemKey = (typeof WIRD_ITEMS)[number]
+
+const MS_PER_DAY = 86_400_000
+
+/** The day the cycle is counted from; the same anchor on every platform. */
+export const WIRD_ANCHOR = Date.UTC(2026, 0, 1)
+
+/** Local calendar day YYYY-MM-DD, so a day rolls over at the person's local midnight. */
+export function dateKey(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+export function dayNumber(now = new Date()): number {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.floor((today - WIRD_ANCHOR) / MS_PER_DAY)
+}
+
+export function pick<T>(list: T[], index: number): T {
+  const at = ((index % list.length) + list.length) % list.length
+  return list[at]
+}
+
+export interface WirdContent {
+  verses: WirdItem[]
+  adhkar: WirdItem[]
+  duas: WirdItem[]
+}
+
+/** Today's three items, from the shipped content. */
+export function wirdFor(content: WirdContent, now = new Date()): WirdDay {
+  const day = dayNumber(now)
+  return {
+    dateKey: dateKey(now),
+    verse: pick(content.verses, day),
+    dhikr: pick(content.adhkar, day),
+    dua: pick(content.duas, Math.floor(day / 2))
+  }
+}
+
+/** How many days in a row are complete, counting back from `today` (YYYY-MM-DD). */
+export function streak(data: WirdLog, today: string): number {
+  let total = 0
+  const cursor = new Date(`${today}T00:00:00Z`)
+  if (Number.isNaN(cursor.getTime())) return 0
+  for (;;) {
+    const key = cursor.toISOString().slice(0, 10)
+    const done = data.days[key] ?? []
+    if (WIRD_ITEMS.every((item) => done.includes(item))) {
+      total += 1
+      cursor.setUTCDate(cursor.getUTCDate() - 1)
+      continue
+    }
+    break
+  }
+  return total
+}
+
+/** Pure log transition after one tick. */
+export function toggleWirdItem(data: WirdLog, day: string, item: WirdItemKey, done: boolean): WirdLog {
+  const days = { ...data.days }
+  const current = new Set(days[day] ?? [])
+  if (done) current.add(item)
+  else current.delete(item)
+  const next = [...current].filter((entry): entry is WirdItemKey => (WIRD_ITEMS as readonly string[]).includes(entry))
+  if (next.length === 0) delete days[day]
+  else days[day] = next
+  return { days }
+}

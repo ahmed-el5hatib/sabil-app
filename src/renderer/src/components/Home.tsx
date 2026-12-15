@@ -1,63 +1,68 @@
 import { useEffect, useState } from 'react'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { count, countWords, toArabicDigits } from '../lib/format'
-import { todayLabel } from '../lib/format'
+import { arabicError, clockTime, count, countWords, todayLabel } from '../lib/format'
+import { Num } from './Num'
 import type { Track } from './Player'
+import Thumb from './Thumb'
 
 interface Props {
   wird: WirdDay | null
   recent: PlaybackPosition[]
+  audioOnly?: boolean
   onShare: () => void
   onPlay: (track: Track) => void
 }
 
-function clock(seconds: number): string {
-  const total = Math.max(0, Math.floor(seconds))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return toArabicDigits(`${m}:${String(s).padStart(2, '0')}`)
+function streakPhrase(days: number): string {
+  if (days === 1) return 'يوم واحد'
+  if (days === 2) return 'يومان'
+  if (days <= 10) return `${countWords(days)} أيام`
+  return `${countWords(days)} يومًا`
 }
 
-const ITEMS = [
-  { key: 'verse', label: 'الآية' },
-  { key: 'dhikr', label: 'الذكر' },
-  { key: 'dua', label: 'الدعاء' }
-] as const
-
-export default function Home({ wird, recent, onShare, onPlay }: Props): React.JSX.Element {
+export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }: Props): React.JSX.Element {
   const [done, setDone] = useState<string[]>([])
   const [streak, setStreak] = useState(0)
-
-  useEffect(() => {
-    void (async () => {
-      const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
-      setStreak(log.streak ?? 0)
-    })()
-  }, [])
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!wird) return
+    let alive = true
     void (async () => {
-      const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]> }
-      setDone(log.days[wird.dateKey] ?? [])
+      try {
+        const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
+        if (!alive) return
+        setDone(log.days[wird.dateKey] ?? [])
+        setStreak(log.streak ?? 0)
+      } catch (err) {
+        if (alive) setError(arabicError(String(err)))
+      }
     })()
+    return () => {
+      alive = false
+    }
   }, [wird])
 
   const toggle = async (key: string): Promise<void> => {
     if (!wird) return
-    const next = done.includes(key) ? done.filter((entry) => entry !== key) : [...done, key]
-    const result = (await window.sabil.wirdToggle(wird.dateKey, key, next.includes(key))) as {
-      days: Record<string, string[]>
-      streak: number
+    setError(null)
+    try {
+      const next = done.includes(key) ? done.filter((entry) => entry !== key) : [...done, key]
+      const result = (await window.sabil.wirdToggle(wird.dateKey, key, next.includes(key))) as {
+        days: Record<string, string[]>
+        streak: number
+      }
+      setDone(result.days[wird.dateKey] ?? [])
+      setStreak(result.streak)
+    } catch (err) {
+      setError(arabicError(String(err)))
     }
-    setDone(result.days[wird.dateKey] ?? [])
-    setStreak(result.streak)
   }
 
-  const tick = (key: string): React.JSX.Element => (
+  const tick = (key: string, onDark = false): React.JSX.Element => (
     <button
       type="button"
-      className={`wird-tick${done.includes(key) ? ' on' : ''}`}
+      className={`wird-tick${done.includes(key) ? ' on' : ''}${onDark ? ' on-dark' : ''}`}
       onClick={() => void toggle(key)}
       aria-pressed={done.includes(key)}
     >
@@ -81,19 +86,21 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <p className="muted">{todayLabel()}</p>
           <p className="muted small wird-progress">
             خلصت {countWords(done.length)} من ثلاثة
-            {streak > 0 ? ` · ${streak === 1 ? 'يوم واحد' : `${countWords(streak)} أيام`} ورا بعض` : ''}
+            {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
           </p>
         </div>
       </header>
+
+      {error ? <p className="notice error">{error}</p> : null}
 
       <article className="card verse">
         <button type="button" className="verse-share" onClick={onShare}>
           شارك
         </button>
-        <p className="display verse-text">{wird.verse.text}</p>
+        <p className="verse-text">{wird.verse.text}</p>
         <div className="card-foot">
           <span className="ref">{wird.verse.ref}</span>
-          {tick('verse')}
+          {tick('verse', true)}
         </div>
       </article>
 
@@ -104,7 +111,9 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <div className="card-foot">
             <span className="ref">{wird.dhikr.ref}</span>
             {wird.dhikr.repeat && wird.dhikr.repeat > 1 ? (
-              <span className="badge">{count(wird.dhikr.repeat)} مرة</span>
+              <span className="badge">
+                <Num>{count(wird.dhikr.repeat, true)}</Num> مرة
+              </span>
             ) : null}
             {tick('dhikr')}
           </div>
@@ -115,7 +124,11 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <p className="card-body">{wird.dua.text}</p>
           <div className="card-foot">
             <span className="ref">{wird.dua.ref}</span>
-            {wird.dua.repeat && wird.dua.repeat > 1 ? <span className="badge">{count(wird.dua.repeat)} مرة</span> : null}
+            {wird.dua.repeat && wird.dua.repeat > 1 ? (
+              <span className="badge">
+                <Num>{count(wird.dua.repeat, true)}</Num> مرة
+              </span>
+            ) : null}
             {tick('dua')}
           </div>
         </article>
@@ -125,7 +138,7 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
         <article className="card">
           <h2 className="card-title">كمّل اللي بدأته</h2>
           <div className="continue">
-            {recent.slice(0, 3).map((item) => (
+            {recent.slice(0, 5).map((item) => (
               <button
                 key={item.videoId}
                 type="button"
@@ -133,15 +146,23 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
                 onClick={() =>
                   onPlay({
                     videoId: item.videoId,
+                    playlistId: item.playlistId ?? null,
+                    audioUrl: item.audioUrl ?? null,
                     title: item.title,
                     channel: item.channel,
                     durationSeconds: item.durationSeconds,
-                    kind: 'audio'
+                    kind: audioOnly ? 'audio' : 'video'
                   })
                 }
               >
-                <span className="clamp">{item.title}</span>
-                <span className="muted small">{clock(item.seconds)}</span>
+                <Thumb videoId={item.videoId} playlistId={item.playlistId} title={item.title} subtitle={item.channel} size="sm" />
+                <span className="continue-text">
+                  <span className="clamp">{item.title}</span>
+                  {item.channel ? <span className="muted small">{item.channel}</span> : null}
+                </span>
+                <span className="muted small">
+                  <Num>{clockTime(item.seconds)}</Num>
+                </span>
               </button>
             ))}
           </div>

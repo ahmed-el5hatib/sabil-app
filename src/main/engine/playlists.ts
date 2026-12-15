@@ -1,43 +1,33 @@
 /**
- * His own lists, on his machine.
- *
- * A playlist is local data: a name and an ordered set of items, each carrying
- * enough to be rebuilt elsewhere (video id, title, channel). Nothing here talks
- * to a server, and sharing is a code he can paste, not an account.
+ * File-backed + zlib code wrapper around src/shared/playlists.ts.
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { randomUUID } from 'node:crypto'
+import {
+  FAVORITES_ID,
+  PLAYLIST_CODE_PREFIX,
+  addToPlaylistData,
+  createPlaylistData,
+  deletePlaylistData,
+  moveInPlaylistData,
+  normalizePlaylistFile,
+  parseImportedPlaylistPayload,
+  removeFromPlaylistData,
+  renamePlaylistData,
+  toggleFavoriteData,
+  type Playlist,
+  type PlaylistFile,
+  type PlaylistItem
+} from '../../shared/playlists.js'
 
-export interface PlaylistItem {
-  videoId: string
-  title: string
-  channel: string
-  durationSeconds: number
-}
-
-export interface Playlist {
-  id: string
-  name: string
-  createdAt: number
-  items: PlaylistItem[]
-}
-
-export interface PlaylistFile {
-  version: 1
-  playlists: Playlist[]
-}
-
-const CODE_PREFIX = 'سبيل:'
+export { FAVORITES_ID, type Playlist, type PlaylistFile, type PlaylistItem }
 
 function read(file: string): PlaylistFile {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as PlaylistFile
-    if (!parsed || !Array.isArray(parsed.playlists)) return { version: 1, playlists: [] }
-    return { version: 1, playlists: parsed.playlists.filter((list) => list && typeof list.id === 'string') }
+    return normalizePlaylistFile(JSON.parse(fs.readFileSync(file, 'utf8')))
   } catch {
-    return { version: 1, playlists: [] }
+    return { version: 1, playlists: [], favorites: [] }
   }
 }
 
@@ -49,79 +39,51 @@ function write(file: string, data: PlaylistFile): PlaylistFile {
   return data
 }
 
-const cleanItem = (input: Partial<PlaylistItem>): PlaylistItem | null => {
-  const videoId = String(input.videoId ?? '').trim()
-  if (!videoId) return null
-  return {
-    videoId,
-    title: String(input.title ?? '').trim() || videoId,
-    channel: String(input.channel ?? '').trim(),
-    durationSeconds: Math.max(0, Number(input.durationSeconds) || 0)
-  }
-}
-
 export function listPlaylists(file: string): Playlist[] {
   return read(file).playlists
 }
 
+export function listFavorites(file: string): PlaylistItem[] {
+  return read(file).favorites
+}
+
 export function createPlaylist(file: string, name: string): PlaylistFile {
-  const data = read(file)
-  const clean = name.trim() || 'قائمة جديدة'
-  data.playlists.unshift({ id: randomUUID(), name: clean, createdAt: Date.now(), items: [] })
-  return write(file, data)
+  return write(file, createPlaylistData(read(file), name))
 }
 
 export function renamePlaylist(file: string, id: string, name: string): PlaylistFile {
-  const data = read(file)
-  const list = data.playlists.find((entry) => entry.id === id)
-  if (list) list.name = name.trim() || list.name
-  return write(file, data)
+  return write(file, renamePlaylistData(read(file), id, name))
 }
 
 export function deletePlaylist(file: string, id: string): PlaylistFile {
-  const data = read(file)
-  data.playlists = data.playlists.filter((entry) => entry.id !== id)
-  return write(file, data)
+  return write(file, deletePlaylistData(read(file), id))
 }
 
 export function addToPlaylist(file: string, id: string, item: Partial<PlaylistItem>): PlaylistFile {
-  const data = read(file)
-  const list = data.playlists.find((entry) => entry.id === id)
-  const clean = cleanItem(item)
-  if (list && clean && !list.items.some((entry) => entry.videoId === clean.videoId)) list.items.push(clean)
-  return write(file, data)
+  return write(file, addToPlaylistData(read(file), id, item))
 }
 
 export function removeFromPlaylist(file: string, id: string, videoId: string): PlaylistFile {
-  const data = read(file)
-  const list = data.playlists.find((entry) => entry.id === id)
-  if (list) list.items = list.items.filter((entry) => entry.videoId !== videoId)
-  return write(file, data)
+  return write(file, removeFromPlaylistData(read(file), id, videoId))
 }
 
-/** Move one item one step up or down, so reordering needs no drag machinery. */
 export function moveInPlaylist(file: string, id: string, videoId: string, direction: -1 | 1): PlaylistFile {
-  const data = read(file)
-  const list = data.playlists.find((entry) => entry.id === id)
-  if (list) {
-    const from = list.items.findIndex((entry) => entry.videoId === videoId)
-    const to = from + direction
-    if (from !== -1 && to >= 0 && to < list.items.length) {
-      const [item] = list.items.splice(from, 1)
-      list.items.splice(to, 0, item)
-    }
-  }
-  return write(file, data)
+  return write(file, moveInPlaylistData(read(file), id, videoId, direction))
 }
 
-/** The shareable text: the same bytes the file export would carry. */
+export function toggleFavorite(file: string, item: Partial<PlaylistItem>): { favorites: PlaylistItem[]; favored: boolean } {
+  const { data, favored } = toggleFavoriteData(read(file), item)
+  write(file, data)
+  return { favorites: data.favorites, favored }
+}
+
 export function encodePlaylist(list: Playlist): string {
   const payload = {
     n: list.name,
     items: list.items.map((item) => ({ v: item.videoId, t: item.title, c: item.channel, d: item.durationSeconds }))
   }
   const packed = zlib.deflateRawSync(Buffer.from(JSON.stringify(payload), 'utf8'), { level: 9 })
-  return `${CODE_PREFIX}${packed.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
+  return `${PLAYLIST_CODE_PREFIX}${packed.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
 }
 
 export interface ImportResult {
@@ -131,7 +93,6 @@ export interface ImportResult {
   error: string | null
 }
 
-/** Import as a copy. Whatever cannot be rebuilt is counted, never dropped in silence. */
 export function importPlaylist(file: string, code: string): ImportResult & { data?: PlaylistFile } {
   const raw = code.trim().replace(/^سبيل\s*:\s*/, '').trim()
   if (!raw) return { playlist: null, imported: 0, skipped: 0, error: 'الكود فاضي.' }
@@ -142,26 +103,10 @@ export function importPlaylist(file: string, code: string): ImportResult & { dat
   } catch {
     return { playlist: null, imported: 0, skipped: 0, error: 'الكود مش مفهوم. اتأكد إنه اتنسخ كامل.' }
   }
-  const incoming = Array.isArray(payload.items) ? payload.items : []
-  const items: PlaylistItem[] = []
-  let skipped = 0
-  for (const entry of incoming) {
-    const clean = cleanItem({
-      videoId: String(entry['v'] ?? ''),
-      title: String(entry['t'] ?? ''),
-      channel: String(entry['c'] ?? ''),
-      durationSeconds: Number(entry['d'] ?? 0)
-    })
-    if (clean) items.push(clean)
-    else skipped += 1
-  }
-  const data = read(file)
-  const copy: Playlist = {
-    id: randomUUID(),
-    name: (payload.n ?? 'قائمة مستوردة').trim() || 'قائمة مستوردة',
-    createdAt: Date.now(),
-    items
-  }
-  data.playlists.unshift(copy)
-  return { playlist: copy, imported: items.length, skipped, error: null, data: write(file, data) }
+  const parsed = parseImportedPlaylistPayload(payload)
+  const current = read(file)
+  const created = createPlaylistData(current, parsed.name)
+  const copy: Playlist = { ...created.playlists[0], items: parsed.items }
+  const next: PlaylistFile = { ...created, playlists: [copy, ...created.playlists.slice(1)] }
+  return { playlist: copy, imported: parsed.items.length, skipped: parsed.skipped, error: null, data: write(file, next) }
 }

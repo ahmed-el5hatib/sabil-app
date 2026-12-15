@@ -1,13 +1,16 @@
+/**
+ * Channel & series lesson listing.
+ *
+ * Listing prefers direct public YouTube RSS / playlist metadata (so browsing
+ * channels and series works out of the box without requiring yt-dlp), and
+ * falls back to the isolated yt-dlp adapter when available.
+ */
 import type { Channel, Lesson } from '../../shared/types.js'
+import { bi } from '../../shared/i18n-error.js'
 import { listPlaylistInfo, type YtDlpTool } from './ytdlp.js'
 
-/**
- * The address the app lists a channel from.
- *
- * `…/videos` is the tab a channel keeps its uploads on. Shorts live on their
- * own tab, so a lessons list built from here does not pick them up unless the
- * shorts list is asked for on purpose.
- */
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
 export function channelFeedUrl(channel: Channel, shorts = false): string {
   const tab = shorts ? 'shorts' : 'videos'
   if (channel.channelId) return `https://www.youtube.com/channel/${channel.channelId}/${tab}`
@@ -16,85 +19,353 @@ export function channelFeedUrl(channel: Channel, shorts = false): string {
 }
 
 export interface LessonsOptions {
-  tool: YtDlpTool
+  tool: YtDlpTool | null
   cookiesFromBrowser?: string | null
-  /** How many of the newest uploads to list. */
   limit?: number
   includeShorts?: boolean
 }
 
-/**
- * Read a channel's newest uploads without downloading anything and without an
- * API key: yt-dlp lists the tab, we keep the ids and titles.
- */
-/** Bumped when the way lessons are listed changes, so old caches are ignored. */
-export const LESSONS_CACHE_VERSION = 2
+export const LESSONS_CACHE_VERSION = 3
 
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+}
+
+function parseAtomFeed(xml: string, limit: number): Lesson[] {
+  const out: Lesson[] = []
+  const seen = new Set<string>()
+  const entryRegex = /<entry>([\s\S]*?)<\/entry>/g
+  let match: RegExpExecArray | null
+  while ((match = entryRegex.exec(xml)) !== null && out.length < limit) {
+    const block = match[1]
+    const idMatch = /<yt:videoId>([^<]+)<\/yt:videoId>/.exec(block)
+    const titleMatch = /<title>([\s\S]*?)<\/title>/.exec(block)
+    const videoId = idMatch?.[1]?.trim()
+    if (!videoId || seen.has(videoId)) continue
+    seen.add(videoId)
+    out.push({
+      videoId,
+      title: decodeXmlEntities(titleMatch?.[1]?.trim() || videoId),
+      durationSeconds: null,
+      url: `https://www.youtube.com/watch?v=${videoId}`
+    })
+  }
+  return out
+}
+
+function parseDurationText(label: string): number | null {
+  const parts = label.trim().split(':').map((n) => Number(n))
+  if (parts.some((n) => !Number.isFinite(n))) return null
+  if (parts.length === 2) return parts[0] * 60 + parts[1]
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
+  return null
+}
+
+function extractYtInitialData(html: string): unknown | null {
+  const markers = ['var ytInitialData = ', 'window["ytInitialData"] = ', 'ytInitialData = ']
+  for (const marker of markers) {
+    const at = html.indexOf(marker)
+    if (at === -1) continue
+    const start = html.indexOf('{', at)
+    if (start === -1) continue
+    let depth = 0
+    let inString = false
+    let escape = false
+    for (let i = start; i < html.length; i++) {
+      const ch = html[i]
+      if (inString) {
+        if (escape) escape = false
+        else if (ch === '\\') escape = true
+        else if (ch === '"') inString = false
+      } else {
+        if (ch === '"') inString = true
+        else if (ch === '{') depth++
+        else if (ch === '}') {
+          depth--
+          if (depth === 0) {
+            try {
+              return JSON.parse(html.slice(start, i + 1))
+            } catch {
+              return null
+            }
+          }
+        }
+      }
+    }
+  }
+  return null
+}
+
+function collectRenderers(node: unknown, keys: string[], out: Array<Record<string, unknown>>): void {
+  if (!node || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const item of node) collectRenderers(item, keys, out)
+    return
+  }
+  const rec = node as Record<string, unknown>
+  for (const key of keys) {
+    if (rec[key] && typeof rec[key] === 'object') {
+      out.push(rec[key] as Record<string, unknown>)
+    }
+  }
+  for (const val of Object.values(rec)) collectRenderers(val, keys, out)
+}
+
+function textOf(obj: unknown): string {
+  if (!obj || typeof obj !== 'object') return ''
+  const rec = obj as { simpleText?: string; runs?: Array<{ text?: string }> }
+  if (typeof rec.simpleText === 'string') return rec.simpleText
+  if (Array.isArray(rec.runs)) return rec.runs.map((r) => r.text ?? '').join('')
+  return ''
+}
+
+async function fetchHtml(url: string, timeoutMs = 15_000): Promise<string> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': UA,
+        'Accept-Language': 'ar,en;q=0.5'
+      }
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.text()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Fetch playlist lessons without needing yt-dlp: HTML ytInitialData -> RSS -> yt-dlp fallback. */
+export async function fetchSeriesLessons(
+  playlistId: string,
+  options: { tool: YtDlpTool | null; cookiesFromBrowser?: string | null; limit?: number }
+): Promise<Lesson[]> {
+  const limit = Math.max(1, Math.min(120, options.limit ?? 80))
+
+  // 1. Public playlist page (yields up to 100 entries + durations, no binary needed)
+  try {
+    const html = await fetchHtml(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ar`)
+    const data = extractYtInitialData(html)
+    if (data) {
+      const renderers: Array<Record<string, unknown>> = []
+      collectRenderers(data, ['playlistVideoRenderer'], renderers)
+      const lessons: Lesson[] = []
+      const seen = new Set<string>()
+      for (const r of renderers) {
+        const videoId = typeof r.videoId === 'string' ? r.videoId : ''
+        if (!videoId || seen.has(videoId)) continue
+        seen.add(videoId)
+        const title = textOf(r.title).trim() || videoId
+        const lengthSeconds = Number(r.lengthSeconds)
+        const durationSeconds =
+          Number.isFinite(lengthSeconds) && lengthSeconds > 0
+            ? lengthSeconds
+            : parseDurationText(textOf(r.lengthText))
+        lessons.push({
+          videoId,
+          title,
+          durationSeconds,
+          url: `https://www.youtube.com/watch?v=${videoId}`
+        })
+        if (lessons.length >= limit) break
+      }
+      if (lessons.length > 0) return lessons
+    }
+  } catch {
+    // try RSS next
+  }
+
+  // 2. Public YouTube Atom feed (fast, 15 newest items)
+  try {
+    const xml = await fetchHtml(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`)
+    const parsed = parseAtomFeed(xml, limit)
+    if (parsed.length > 0) return parsed
+  } catch {
+    // try yt-dlp fallback if present
+  }
+
+  // 3. Isolated yt-dlp fallback if installed
+  if (options.tool) {
+    const summary = await listPlaylistInfo(`https://www.youtube.com/playlist?list=${playlistId}`, {
+      tool: options.tool,
+      cookiesFromBrowser: options.cookiesFromBrowser ?? null,
+      previewLimit: Math.min(100, limit)
+    })
+    return summary.entries
+      .filter((entry) => entry.id)
+      .map((entry) => ({
+        videoId: entry.id!,
+        title: entry.title,
+        durationSeconds: entry.durationSeconds,
+        url: entry.url ?? `https://www.youtube.com/watch?v=${entry.id}`
+      }))
+  }
+
+  throw new Error(bi('مش قادرين نجيب قائمة الحلقات دلوقتي. اتأكد من الاتصال وجرّب تاني.', 'playlist fetch failed'))
+}
+
+/** Fetch channel lessons: yt-dlp if available, else public YouTube page/RSS so channels work out of the box. */
 export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<Lesson[]> {
   const limit = Math.max(1, Math.min(50, options.limit ?? 20))
-  const lists: string[] = [channelFeedUrl(channel, false)]
-  if (options.includeShorts) lists.push(channelFeedUrl(channel, true))
 
-  const lessons: Lesson[] = []
-  const seen = new Set<string>()
-  const titles = new Set<string>()
-  let lastError: Error | null = null
-
-  for (const url of lists) {
+  // 1. Public channel videos page (works without yt-dlp)
+  const tryPublic = async (): Promise<Lesson[]> => {
     try {
-      const summary = await listPlaylistInfo(url, {
-        tool: options.tool,
-        cookiesFromBrowser: options.cookiesFromBrowser ?? null,
-        previewLimit: limit,
-        ffmpegAvailable: false
-      })
-      for (const entry of summary.entries) {
-        if (!entry.id || seen.has(entry.id)) continue
-        // A course tab fills with clips otherwise: the newest item on some of
-        // these channels is under a minute. Keep lessons, drop the clips, and
-        // drop a repeated upload of the same title.
-        if (typeof entry.durationSeconds === 'number' && entry.durationSeconds > 0 && entry.durationSeconds < 150) continue
-        const titleKey = (entry.title ?? '').trim()
-        if (titleKey && titles.has(titleKey)) continue
-        if (titleKey) titles.add(titleKey)
-        seen.add(entry.id)
-        lessons.push({
-          videoId: entry.id,
-          title: entry.title,
-          durationSeconds: entry.durationSeconds,
-          url: entry.url ?? `https://www.youtube.com/watch?v=${entry.id}`
-        })
+      const html = await fetchHtml(`${channelFeedUrl(channel, false)}?hl=ar`)
+      const data = extractYtInitialData(html)
+      if (data) {
+        const renderers: Array<Record<string, unknown>> = []
+        collectRenderers(data, ['videoRenderer'], renderers)
+        const out: Lesson[] = []
+        const seen = new Set<string>()
+        const titles = new Set<string>()
+        for (const r of renderers) {
+          const videoId = typeof r.videoId === 'string' ? r.videoId : ''
+          if (!videoId || seen.has(videoId)) continue
+          const durationSeconds = parseDurationText(textOf(r.lengthText))
+          if (!options.includeShorts && typeof durationSeconds === 'number' && durationSeconds > 0 && durationSeconds < 150) {
+            continue
+          }
+          const title = textOf(r.title).trim() || videoId
+          if (titles.has(title)) continue
+          titles.add(title)
+          seen.add(videoId)
+          out.push({
+            videoId,
+            title,
+            durationSeconds,
+            url: `https://www.youtube.com/watch?v=${videoId}`
+          })
+          if (out.length >= limit) break
+        }
+        if (out.length > 0) return out
       }
-    } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err))
+    } catch {
+      // fall through to RSS
+    }
+
+    if (channel.channelId) {
+      try {
+        const xml = await fetchHtml(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channel.channelId)}`)
+        const parsed = parseAtomFeed(xml, limit)
+        if (parsed.length > 0) return parsed
+      } catch {
+        // fall through
+      }
+    }
+    return []
+  }
+
+  if (options.tool) {
+    const lists: string[] = [channelFeedUrl(channel, false)]
+    if (options.includeShorts) lists.push(channelFeedUrl(channel, true))
+    const lessons: Lesson[] = []
+    const seen = new Set<string>()
+    const titles = new Set<string>()
+    let lastError: Error | null = null
+    for (const url of lists) {
+      try {
+        const summary = await listPlaylistInfo(url, {
+          tool: options.tool,
+          cookiesFromBrowser: options.cookiesFromBrowser ?? null,
+          previewLimit: limit
+        })
+        for (const entry of summary.entries) {
+          if (!entry.id || seen.has(entry.id)) continue
+          if (!options.includeShorts && typeof entry.durationSeconds === 'number' && entry.durationSeconds > 0 && entry.durationSeconds < 150) {
+            continue
+          }
+          const titleKey = (entry.title ?? '').trim()
+          if (titleKey && titles.has(titleKey)) continue
+          if (titleKey) titles.add(titleKey)
+          seen.add(entry.id)
+          lessons.push({
+            videoId: entry.id,
+            title: entry.title,
+            durationSeconds: entry.durationSeconds,
+            url: entry.url ?? `https://www.youtube.com/watch?v=${entry.id}`
+          })
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err))
+      }
+    }
+    if (lessons.length > 0) return lessons
+    const pub = await tryPublic()
+    if (pub.length > 0) return pub
+    if (lastError) throw lastError
+    return []
+  }
+
+  const pub = await tryPublic()
+  if (pub.length > 0) return pub
+  throw new Error(bi('مش قادرين نجيب دروس القناة دلوقتي. اتأكد من الاتصال وجرّب تاني.', 'channel fetch failed'))
+}
+
+/** Resolve a channel's display name and id from a link or handle; works with or without yt-dlp. */
+export async function describeChannel(
+  input: string,
+  tool: YtDlpTool | null,
+  cookiesFromBrowser?: string | null
+): Promise<Channel> {
+  const raw = input.trim()
+  const fromChannelUrl = /youtube\.com\/channel\/(UC[\w-]{20,})/.exec(raw)
+  const cleanUrl = (/^https?:\/\//i.test(raw)
+    ? raw
+    : `https://www.youtube.com/${raw.startsWith('@') ? raw : `@${raw}`}`
+  )
+    .replace(/\/+$/, '')
+    .replace(/\/(videos|shorts|streams|featured)$/, '')
+  const videosUrl = `${cleanUrl}/videos`
+
+  let name = ''
+  let resolvedChannelId = fromChannelUrl ? fromChannelUrl[1] : null
+
+  if (tool) {
+    try {
+      const summary = await listPlaylistInfo(videosUrl, {
+        tool,
+        cookiesFromBrowser: cookiesFromBrowser ?? null,
+        previewLimit: 1
+      })
+      name = summary.title.replace(/\s*-\s*(Videos|فيديوهات)\s*$/i, '').trim()
+    } catch {
+      // fall back to direct HTML metadata
     }
   }
 
-  if (lessons.length === 0 && lastError) throw lastError
-  return lessons
-}
+  if (!name || !resolvedChannelId) {
+    try {
+      const html = await fetchHtml(`${videosUrl}?hl=ar`)
+      const cidMatch = /"externalId":"(UC[\w-]{20,})"/.exec(html) ?? /"channelId":"(UC[\w-]{20,})"/.exec(html)
+      if (cidMatch) resolvedChannelId = cidMatch[1]
+      const titleMatch = /<meta property="og:title" content="([^"]+)"/.exec(html) ?? /<title>([^<]+)<\/title>/.exec(html)
+      if (titleMatch) {
+        name = decodeXmlEntities(titleMatch[1]).replace(/\s*-\s*YouTube\s*$/i, '').trim()
+      }
+    } catch {
+      if (!name) {
+        throw new Error(bi('مش قادرين نوصل للقناة دي. اتأكد من الرابط والاتصال وجرّب تاني.', 'could not resolve channel'))
+      }
+    }
+  }
 
-/** Resolve a channel's display name and id from a link or a handle. */
-export async function describeChannel(input: string, tool: YtDlpTool): Promise<Channel> {
-  const raw = input.trim()
-  const fromChannelUrl = /youtube\.com\/channel\/(UC[\w-]{20,})/.exec(raw)
-  const url = /^https?:\/\//i.test(raw)
-    ? raw
-    : `https://www.youtube.com/${raw.startsWith('@') ? raw : `@${raw}`}`
-
-  const summary = await listPlaylistInfo(`${url.replace(/\/+$/, '')}/videos`, {
-    tool,
-    previewLimit: 1,
-    ffmpegAvailable: false
-  })
-  const name = summary.title.replace(/\s*-\s*(Videos|فيديوهات)\s*$/i, '').trim()
   return {
-    id: fromChannelUrl ? fromChannelUrl[1] : url,
-    name: name || url,
-    url: `${url.replace(/\/+$/, '')}/videos`,
-    channelId: fromChannelUrl ? fromChannelUrl[1] : null,
+    id: resolvedChannelId ?? cleanUrl,
+    name: name || raw,
+    url: videosUrl,
+    channelId: resolvedChannelId,
     verified: false,
-    note: null,
+    userAdded: true,
+    note: 'قناة أضفتها بنفسك',
     addedAt: Date.now()
   }
 }

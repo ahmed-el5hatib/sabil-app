@@ -6,10 +6,12 @@ export interface Channel {
   url: string
   channelId: string | null
   /**
-   * True only when the channel has been checked as the person's own or their
-   * institution's. Nothing unverified is presented as theirs.
+   * True when the channel has been verified as the person's own or their
+   * institution's. User-added channels carry `userAdded: true` so the person
+   * who added them can always browse and play them.
    */
   verified: boolean
+  userAdded?: boolean
   note: string | null
   /** The name the channel uses itself, when we show an Arabic one. */
   sourceName?: string | null
@@ -23,11 +25,26 @@ export interface Channel {
   addedAt: number
 }
 
+export interface SeriesEntry {
+  title: string
+  author: string
+  channelId: string
+  channelName?: string
+  playlistId: string
+  episodes: number
+  category: string
+  kind: 'podcast' | 'videos'
+  /** Optional representative video id for thumbnail caching. */
+  firstVideoId?: string | null
+}
+
 export interface Lesson {
   videoId: string
   title: string
   durationSeconds: number | null
   url: string
+  /** Optional direct licensed audio URL (mp3quran, archive.org, sheikh's site). */
+  audioUrl?: string | null
 }
 
 export interface ChannelLessons {
@@ -76,13 +93,18 @@ export interface RecitationEdition {
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'stopped'
 
+export type DownloadSourceKind = 'licensed' | 'youtube'
+
 export interface DownloadJob {
   id: string
   url: string
+  videoId?: string | null
   title: string
+  channel?: string | null
   scope: 'single' | 'playlist'
   quality: Quality
   audioOnly: boolean
+  sourceKind?: DownloadSourceKind
   status: JobStatus
   downloaded: number
   total: number | null
@@ -97,10 +119,14 @@ export interface DownloadJob {
 
 export interface DownloadRequest {
   url: string
+  videoId?: string | null
   title: string
+  channel?: string | null
   scope: 'single' | 'playlist'
   quality: Quality
   audioOnly: boolean
+  /** Licensed HTTP sources are tried first; YouTube is isolated behind its own adapter. */
+  sourceKind?: DownloadSourceKind
 }
 
 export interface ToolState {
@@ -138,7 +164,7 @@ export interface AppState {
   tools: ToolState
   channels: Channel[]
   version: string
-  platform: NodeJS.Platform
+  platform: NodeJS.Platform | 'android'
 }
 
 /** Where a lesson stopped, so it can carry on from the same place next time. */
@@ -149,6 +175,8 @@ export interface PlaybackPosition {
   seconds: number
   durationSeconds: number | null
   at: number
+  playlistId?: string | null
+  audioUrl?: string | null
 }
 
 export interface StreamSource {

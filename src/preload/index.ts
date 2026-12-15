@@ -6,12 +6,13 @@ import type {
   DownloadJob,
   DownloadRequest,
   DuaCategory,
+  Lesson,
   LibraryBook,
   LibraryHadith,
   LibraryInfo,
   LibrarySearchResult,
-  SaveResult,
   PlaybackPosition,
+  SaveResult,
   Settings,
   StreamSource,
   ToolProgress,
@@ -20,26 +21,30 @@ import type {
 } from '../shared/ipc.js'
 
 const api = {
-  /** SABIL_TAB=lessons opens the window on that tab, for screenshots and demos. */
   initialTab: process.env['SABIL_TAB'] ?? null,
-  /** SABIL_PLAY=<videoId> opens the player on that lesson, for screenshots. */
   autoPlay: process.env['SABIL_PLAY'] ?? null,
-  /** SABIL_PLAY_LOCAL=<file> plays that file through the player, for checks. */
   localTest: process.env['SABIL_PLAY_LOCAL'] ?? null,
+  startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
+
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
   wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
   duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),
+
   libraryInfo: (): Promise<LibraryInfo | null> => ipcRenderer.invoke('sabil:library-info'),
   libraryBooks: (): Promise<LibraryBook[]> => ipcRenderer.invoke('sabil:library-books'),
-  librarySearch: (query: string): Promise<LibrarySearchResult> =>
-    ipcRenderer.invoke('sabil:library-search', query),
+  librarySearch: (query: string): Promise<LibrarySearchResult> => ipcRenderer.invoke('sabil:library-search', query),
   libraryHadith: (n: number): Promise<LibraryHadith | null> => ipcRenderer.invoke('sabil:library-hadith', n),
   libraryBook: (book: number): Promise<LibraryHadith[]> => ipcRenderer.invoke('sabil:library-book', book),
+
   channels: (): Promise<Channel[]> => ipcRenderer.invoke('sabil:channels'),
   addChannel: (input: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-add', input),
   removeChannel: (id: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-remove', id),
   lessons: (channelId: string, force?: boolean): Promise<ChannelLessons> =>
     ipcRenderer.invoke('sabil:lessons', channelId, force === true),
+  newLessons: (): Promise<Array<{ videoId: string; title: string; channel: string; durationSeconds: number | null; at: number | null }>> =>
+    ipcRenderer.invoke('sabil:new-lessons'),
+  newLessonsSeen: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:new-lessons-seen'),
+
   jobs: (): Promise<DownloadJob[]> => ipcRenderer.invoke('sabil:jobs'),
   startDownload: (request: DownloadRequest): Promise<DownloadJob> => ipcRenderer.invoke('sabil:download-start', request),
   stopDownload: (id: string) => ipcRenderer.invoke('sabil:download-stop', id),
@@ -47,24 +52,25 @@ const api = {
   removeDownload: (id: string) => ipcRenderer.invoke('sabil:download-remove', id),
   clearDownloads: () => ipcRenderer.invoke('sabil:downloads-clear'),
   reveal: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:reveal', id),
-  openFile: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:open-file', id),
+
   updateSettings: (patch: Partial<Settings>): Promise<Settings> => ipcRenderer.invoke('sabil:settings-update', patch),
   chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('sabil:choose-folder'),
   chooseBinary: (which: 'ytdlp' | 'ffmpeg'): Promise<ToolState | null> =>
     ipcRenderer.invoke('sabil:choose-binary', which),
   tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
-  dump: process.env['SABIL_DUMP'] === '1',
-  startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
-  reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
+
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
   series: () => ipcRenderer.invoke('sabil:series'),
-  newLessons: (): Promise<unknown> => ipcRenderer.invoke('sabil:new-lessons'),
-  newLessonsSeen: (): Promise<unknown> => ipcRenderer.invoke('sabil:new-lessons-seen'),
-  seriesLessons: (playlistId: string, limit?: number): Promise<unknown> =>
-    ipcRenderer.invoke('sabil:series-lessons', playlistId, limit),
+  seriesLessons: (playlistId: string, limit?: number, force?: boolean): Promise<Lesson[]> =>
+    ipcRenderer.invoke('sabil:series-lessons', playlistId, limit, force === true),
+
+  thumb: (videoId: string): Promise<string | null> => ipcRenderer.invoke('sabil:thumb', videoId),
+  seriesThumb: (playlistId: string): Promise<string | null> => ipcRenderer.invoke('sabil:series-thumb', playlistId),
+
   wirdLog: () => ipcRenderer.invoke('sabil:wird-log'),
   wirdToggle: (dateKey: string, item: string, done: boolean) =>
     ipcRenderer.invoke('sabil:wird-toggle', dateKey, item, done),
+
   khatmas: () => ipcRenderer.invoke('sabil:khatmas'),
   khatmaCreate: (name: string, parts: number, names: string[]) =>
     ipcRenderer.invoke('sabil:khatma-create', name, parts, names),
@@ -73,9 +79,13 @@ const api = {
     ipcRenderer.invoke('sabil:khatma-page', khatmaId, partId, page, isRead),
   khatmaCode: (khatmaId: string, partId: string) => ipcRenderer.invoke('sabil:khatma-code', khatmaId, partId),
   khatmaApply: (khatmaId: string, code: string) => ipcRenderer.invoke('sabil:khatma-apply', khatmaId, code),
+
   lessonsIndex: () => ipcRenderer.invoke('sabil:lessons-index'),
   suraPages: () => ipcRenderer.invoke('sabil:sura-pages'),
+
   playlists: () => ipcRenderer.invoke('sabil:playlists'),
+  favorites: () => ipcRenderer.invoke('sabil:favorites'),
+  favoriteToggle: (item: unknown) => ipcRenderer.invoke('sabil:favorite-toggle', item),
   playlistCreate: (name: string) => ipcRenderer.invoke('sabil:playlist-create', name),
   playlistRename: (id: string, name: string) => ipcRenderer.invoke('sabil:playlist-rename', id, name),
   playlistDelete: (id: string) => ipcRenderer.invoke('sabil:playlist-delete', id),
@@ -85,10 +95,12 @@ const api = {
     ipcRenderer.invoke('sabil:playlist-move', id, videoId, direction),
   playlistCode: (id: string) => ipcRenderer.invoke('sabil:playlist-code', id),
   playlistImport: (code: string) => ipcRenderer.invoke('sabil:playlist-import', code),
+
   recitePlan: (editionId: string, sura: number, ayahCount: number) =>
     ipcRenderer.invoke('sabil:recite-plan', editionId, sura, ayahCount),
   reciteDownload: (editionId: string, sura: number, ayahCount: number) =>
     ipcRenderer.invoke('sabil:recite-download', editionId, sura, ayahCount),
+
   updateState: () => ipcRenderer.invoke('sabil:update-state'),
   installUpdate: () => ipcRenderer.invoke('sabil:update-install'),
   onUpdate: (listener: (state: unknown) => void) => {
@@ -96,20 +108,27 @@ const api = {
     ipcRenderer.on('sabil:update', handler)
     return () => ipcRenderer.removeListener('sabil:update', handler)
   },
+
   mushafMeta: () => ipcRenderer.invoke('sabil:mushaf-meta'),
   mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
   mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),
   mushafBookmark: (page: number) => ipcRenderer.invoke('sabil:mushaf-bookmark', page),
   mushafSearch: (query: string) => ipcRenderer.invoke('sabil:mushaf-search', query),
-  stream: (input: { videoId: string; kind: 'audio' | 'video' }): Promise<StreamSource> =>
-    ipcRenderer.invoke('sabil:stream', input),
+
+  localMedia: (input: { videoId: string; localPath?: string | null; kind: 'audio' | 'video' }): Promise<StreamSource | null> =>
+    ipcRenderer.invoke('sabil:local-media', input),
+  streamWithCookies: (input: { videoId: string; kind: 'audio' | 'video'; browser?: string | null }): Promise<StreamSource> =>
+    ipcRenderer.invoke('sabil:stream-cookies', input),
+  youtubeSignIn: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:youtube-signin'),
+
   positions: (): Promise<PlaybackPosition[]> => ipcRenderer.invoke('sabil:positions'),
   savePosition: (position: PlaybackPosition) => ipcRenderer.invoke('sabil:position-set', position),
   clearPosition: (videoId: string) => ipcRenderer.invoke('sabil:position-clear', videoId),
+
   installTool: (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<ToolState> => ipcRenderer.invoke('sabil:install-tool', which),
   saveImage: (dataUrl: string, suggestedName: string): Promise<SaveResult> =>
     ipcRenderer.invoke('sabil:save-image', dataUrl, suggestedName),
-  openExternal: (url: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:open-external', url),
+
   onJobs: (cb: (jobs: DownloadJob[]) => void) => {
     const listener = (_event: unknown, jobs: DownloadJob[]): void => cb(jobs)
     ipcRenderer.on('sabil:jobs', listener)
