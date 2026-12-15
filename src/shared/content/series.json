@@ -1,9 +1,9 @@
 {
   "note": "السلاسل من الكتالوجين اللي جابهم صاحب التطبيق. العنوان والمؤلف وعدد الحلقات زي ما في الملف، والتصنيف مشتّق من العنوان ومكان القناة.",
   "counts": {
-    "series": 247,
-    "people": 29,
-    "channels": 31
+    "series": 248,
+    "people": 30,
+    "channels": 32
   },
   "categories": [
     "تفسير",
@@ -17,6 +17,17 @@
     "بودكاست"
   ],
   "series": [
+    {
+      "title": "تفسير القرآن الكريم لفضيلة الشيخ محمد متولي الشعراوي",
+      "author": "الشيخ محمد متولي الشعراوي",
+      "channelName": "تفسير الشيخ محمد متولي الشعراوي",
+      "channelId": "UCAHpXGuKn6Ln6dtA9I8QSsA",
+      "playlistId": "PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc",
+      "firstVideoId": "ztiQvFf81wk",
+      "episodes": 1035,
+      "kind": "videos",
+      "category": "تفسير"
+    },
     {
       "title": "شرح صحيح مسلم للشيخ مصطفى العدوي",
       "author": "الشيخ مصطفى العدوي",

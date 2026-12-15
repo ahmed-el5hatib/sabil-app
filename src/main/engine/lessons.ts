@@ -25,7 +25,7 @@ export interface LessonsOptions {
   includeShorts?: boolean
 }
 
-export const LESSONS_CACHE_VERSION = 3
+export const LESSONS_CACHE_VERSION = 4
 
 function decodeXmlEntities(text: string): string {
   return text
@@ -214,6 +214,10 @@ export async function fetchSeriesLessons(
 
 /** Fetch channel lessons: yt-dlp if available, else public YouTube page/RSS so channels work out of the box. */
 export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<Lesson[]> {
+  const plMatch = /[?&]list=([\w-]{10,})/.exec(channel.url)
+  if (plMatch) {
+    return fetchSeriesLessons(plMatch[1], options)
+  }
   const limit = Math.max(1, Math.min(50, options.limit ?? 20))
 
   // 1. Public channel videos page (works without yt-dlp)

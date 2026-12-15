@@ -5,43 +5,15 @@
       "id": "sharawy",
       "name": "الشعراوي — التفسير",
       "category": "تفسير",
-      "url": "https://www.youtube.com/channel/UCFBMhX6A_VmT4QIMDbiZ-jA/videos",
-      "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
+      "url": "https://www.youtube.com/playlist?list=PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc",
+      "channelId": "UCAHpXGuKn6Ln6dtA9I8QSsA",
       "verified": true,
-      "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها",
+      "note": "قائمة التفسير العربية الأصلية بصوت فضيلة الشيخ محمد متولي الشعراوي",
       "kind": "lesson",
       "series": [
         {
-          "id": "PLRFzC_sNSH0jiTiIsTZCgpxE2Bcdr7BZM",
-          "title": "Surah Al-Baqarah - Sheikh El-Sahrawy's reflections on Holy Quran"
-        },
-        {
-          "id": "PLRFzC_sNSH0hSOMvud5J3_UF8NIqqKoXW",
-          "title": "سورة رقم ٥٨"
-        },
-        {
-          "id": "PLRFzC_sNSH0gZHs3tBMiUrSNNgJ9TE5rJ",
-          "title": "سورة رقم ٥٤"
-        },
-        {
-          "id": "PLRFzC_sNSH0ibawc-muT-i4frij21f8g7",
-          "title": "سورة رقم ٢٦"
-        },
-        {
-          "id": "PLRFzC_sNSH0gKJ3dzJgxxRDxVDnxbn5sv",
-          "title": "سورة رقم ٢٢"
-        },
-        {
-          "id": "PLRFzC_sNSH0hFt-RMfILrFsf4y45bq8gL",
-          "title": "سورة رقم ١٨"
-        },
-        {
-          "id": "PLRFzC_sNSH0iwU82e-fb5BQWhusYs6agK",
-          "title": "سورة رقم ١٤"
-        },
-        {
-          "id": "PLRFzC_sNSH0iSkelQsBMFb3iRUnf4idDA",
-          "title": "سورة رقم ١٠"
+          "id": "PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc",
+          "title": "تفسير القرآن الكريم لفضيلة الشيخ محمد متولي الشعراوي"
         }
       ]
     },
