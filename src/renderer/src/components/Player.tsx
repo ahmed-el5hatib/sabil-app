@@ -266,7 +266,12 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
       </div>
 
       {!src && !error ? <p className="player-error">بنجهّز الدرس…</p> : null}
-      {error ? <p className="player-error">{error}</p> : null}
+      {error ? (
+        <p className="player-error">
+          {error}
+          <span className="player-error-hint"> لو يوتيوب طلب تسجيل دخول، اختار كوكيز المتصفح من الإعدادات.</span>
+        </p>
+      ) : null}
       {queue.length > 1 ? <span className="muted small player-queue">بعد كده: {queue.length - 1}</span> : null}
     </section>
   )

@@ -9,6 +9,17 @@ interface Props {
   onTools: (tools: ToolState) => void
 }
 
+const BROWSERS = [
+  { id: '', label: 'من غير' },
+  { id: 'chrome', label: 'كروم' },
+  { id: 'edge', label: 'إيدج' },
+  { id: 'firefox', label: 'فايرفوكس' },
+  { id: 'brave', label: 'بريف' },
+  { id: 'chromium', label: 'كروميوم' },
+  { id: 'opera', label: 'أوبرا' },
+  { id: 'vivaldi', label: 'فيفالدي' }
+]
+
 const QUALITIES: Array<{ id: Settings['quality']; label: string }> = [
   { id: 'best', label: 'أفضل جودة' },
   { id: '1080', label: 'حتى 1080p' },
@@ -120,6 +131,28 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
           <button type="button" className="ghost-button small" onClick={() => void pickFolder()}>
             تغيير
           </button>
+        </div>
+
+        <div className="setting-row">
+          <div>
+            <div>كوكيز المتصفح</div>
+            <div className="muted small">
+              يوتيوب أحياناً بيطلب تسجيل دخول قبل ما يشغّل درس. لو حصل ده، اختار المتصفح اللي
+              مسجّل عليه الدخول، والتطبيق هياخد منه الجلسة بدل ما يوقف.
+            </div>
+          </div>
+          <div className="chips">
+            {BROWSERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`chip${(settings.cookiesFromBrowser ?? '') === item.id ? ' active' : ''}`}
+                onClick={() => void onSettings({ cookiesFromBrowser: item.id || null })}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="setting-row">
