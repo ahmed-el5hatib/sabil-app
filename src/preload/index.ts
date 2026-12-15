@@ -48,6 +48,8 @@ const api = {
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
   series: () => ipcRenderer.invoke('sabil:series'),
+  newLessons: (): Promise<unknown> => ipcRenderer.invoke('sabil:new-lessons'),
+  newLessonsSeen: (): Promise<unknown> => ipcRenderer.invoke('sabil:new-lessons-seen'),
   seriesLessons: (playlistId: string, limit?: number): Promise<unknown> =>
     ipcRenderer.invoke('sabil:series-lessons', playlistId, limit),
   wirdLog: () => ipcRenderer.invoke('sabil:wird-log'),

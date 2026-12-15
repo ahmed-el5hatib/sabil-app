@@ -31,6 +31,7 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
   const [category, setCategory] = useState<string | null>('تفسير')
   const [person, setPerson] = useState<string | null>(null)
   const [openSeries, setOpenSeries] = useState<SeriesEntry | null>(null)
+  const [fresh, setFresh] = useState<Array<{ videoId: string; title: string; channel: string; durationSeconds: number | null }>>([])
   const [episodes, setEpisodes] = useState<Lesson[]>([])
   const [seriesNote, setSeriesNote] = useState<string | null>(null)
   const [loadingSeries, setLoadingSeries] = useState(false)
@@ -63,6 +64,24 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
     void (async () => {
       const data = (await window.sabil.series()) as { series: SeriesEntry[] }
       setSeries(data.series ?? [])
+    })()
+  }, [])
+
+  // What arrived on his channels since he last looked. The list is short on
+  // purpose: it is a prompt to listen, not an archive.
+  useEffect(() => {
+    void (async () => {
+      try {
+        const list = (await window.sabil.newLessons()) as Array<{
+          videoId: string
+          title: string
+          channel: string
+          durationSeconds: number | null
+        }>
+        setFresh((list ?? []).slice(0, 5))
+      } catch {
+        setFresh([])
+      }
     })()
   }, [])
 
@@ -127,6 +146,49 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
               افتح الورد
             </button>
           </div>
+        </article>
+      ) : null}
+
+      {fresh.length > 0 ? (
+        <article className="card fresh-card">
+          <div className="fresh-head">
+            <h2 className="card-title">جديد من القنوات</h2>
+            <button
+              type="button"
+              className="ghost-button small"
+              onClick={() => {
+                void window.sabil.newLessonsSeen()
+                setFresh([])
+              }}
+            >
+              شفتهم
+            </button>
+          </div>
+          <ul className="fresh-list">
+            {fresh.map((lesson) => (
+              <li key={lesson.videoId}>
+                <button
+                  type="button"
+                  className="fresh-title"
+                  onClick={() =>
+                    onPlay({
+                      videoId: lesson.videoId,
+                      title: lesson.title,
+                      channel: lesson.channel,
+                      durationSeconds: lesson.durationSeconds,
+                      kind: 'video'
+                    })
+                  }
+                >
+                  {lesson.title}
+                </button>
+                <span className="series-meta">
+                  {lesson.channel}
+                  {lesson.durationSeconds ? ` · ${humanDuration(lesson.durationSeconds)}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
         </article>
       ) : null}
 

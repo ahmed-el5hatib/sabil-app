@@ -53,6 +53,7 @@ const toolsDir = (): string => path.join(userData(), 'bin')
 const settingsFile = (): string => path.join(userData(), 'settings.json')
 const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
+const lessonsSeenFile = (): string => path.join(userData(), 'lessons-seen.json')
 const playlistsFile = (): string => path.join(userData(), 'playlists.json')
 const khatmaFile = (): string => path.join(userData(), 'khatma.json')
 const wirdLogFile = (): string => path.join(userData(), 'wird-log.json')
@@ -306,6 +307,59 @@ function registerIpc(): void {
         durationSeconds: entry.durationSeconds,
         url: entry.url ?? `https://www.youtube.com/watch?v=${entry.id}`
       }))
+  })
+
+  /**
+   * What arrived since he last looked.
+   *
+   * The listing cache is the record: a lesson that is in it now and was not in
+   * the set he has already seen is new. The first run seeds the set instead of
+   * announcing the whole catalogue, because nothing "arrived" on the day he
+   * added the channels.
+   */
+  ipcMain.handle('sabil:new-lessons', () => {
+    const cache = readJson<Record<string, { fetchedAt?: number; lessons?: Array<{ videoId: string; title: string; durationSeconds: number | null }> }>>(
+      lessonsCacheFile(),
+      {}
+    )
+    const seen = readJson<Record<string, string[]>>(lessonsSeenFile(), null as unknown as Record<string, string[]>)
+    const names = new Map(channels().map((entry) => [entry.id, entry.name]))
+
+    if (!seen) {
+      const seed: Record<string, string[]> = {}
+      for (const [channelId, entry] of Object.entries(cache ?? {})) {
+        seed[channelId] = (entry.lessons ?? []).map((lesson) => lesson.videoId)
+      }
+      writeJson(lessonsSeenFile(), seed)
+      return []
+    }
+
+    const out: Array<{ videoId: string; title: string; channel: string; durationSeconds: number | null; at: number | null }> = []
+    for (const [channelId, entry] of Object.entries(cache ?? {})) {
+      const known = new Set(seen[channelId] ?? [])
+      for (const lesson of entry.lessons ?? []) {
+        if (known.has(lesson.videoId)) continue
+        out.push({
+          videoId: lesson.videoId,
+          title: lesson.title,
+          channel: names.get(channelId) ?? '',
+          durationSeconds: lesson.durationSeconds,
+          at: entry.fetchedAt ?? null
+        })
+      }
+    }
+    return out
+  })
+
+  /** «شفتهم»: everything in the cache becomes the baseline from now on. */
+  ipcMain.handle('sabil:new-lessons-seen', () => {
+    const cache = readJson<Record<string, { lessons?: Array<{ videoId: string }> }>>(lessonsCacheFile(), {})
+    const seen: Record<string, string[]> = {}
+    for (const [channelId, entry] of Object.entries(cache ?? {})) {
+      seen[channelId] = (entry.lessons ?? []).map((lesson) => lesson.videoId)
+    }
+    writeJson(lessonsSeenFile(), seen)
+    return { ok: true }
   })
 
   ipcMain.handle('sabil:jobs', () => queue.list())
