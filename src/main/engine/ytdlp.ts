@@ -316,6 +316,8 @@ export async function listVideoInfo(url: string, options: ListOptions): Promise<
 export interface PlaylistOptions extends ListOptions {
   /** How many entries to list for the preview. The whole list is still downloadable. */
   previewLimit?: number
+  /** First entry to read, 1-based, so a long list is read a page at a time. */
+  startIndex?: number
 }
 
 /**
@@ -323,13 +325,16 @@ export interface PlaylistOptions extends ListOptions {
  * preview is deliberately short; the count is what the user decides on.
  */
 export async function listPlaylistInfo(url: string, options: PlaylistOptions): Promise<PlaylistSummary> {
-  const limit = Math.max(1, Math.min(100, options.previewLimit ?? 25))
+  const limit = Math.max(1, Math.min(200, options.previewLimit ?? 25))
+  const start = Math.max(1, Math.round(options.startIndex ?? 1))
   const args = [
     ...options.tool.args,
     '--flat-playlist',
     '--dump-single-json',
+    '--playlist-start',
+    String(start),
     '--playlist-end',
-    String(limit),
+    String(start + limit - 1),
     '--no-warnings',
     '--no-progress',
     '--socket-timeout',

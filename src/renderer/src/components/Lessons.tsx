@@ -155,13 +155,13 @@ export default function Lessons({
   const channel = teaching.find((entry) => entry.id === selected) ?? null
 
   const load = useCallback(
-    async (channelId: string, force = false) => {
+    async (channelId: string, request: { force?: boolean; more?: boolean } = {}) => {
       setLoading(true)
       try {
-        const result = await window.sabil.lessons(channelId, force)
+        const result = await window.sabil.lessons(channelId, request)
         setLessons(result)
       } catch (err) {
-        setLessons({ channelId, lessons: [], fetchedAt: null, error: arabicError(String(err)) })
+        setLessons({ channelId, lessons: [], total: null, hasMore: false, fetchedAt: null, error: arabicError(String(err)) })
       } finally {
         setLoading(false)
       }
@@ -381,7 +381,7 @@ export default function Lessons({
                 <button
                   type="button"
                   className="ghost-button small"
-                  onClick={() => void load(channel.id, true)}
+                  onClick={() => void load(channel.id, { force: true })}
                   disabled={loading}
                   title="يجيب آخر الدروس من القناة"
                 >
@@ -450,6 +450,24 @@ export default function Lessons({
                   )
                 )}
               </ul>
+
+              {lessons?.hasMore ? (
+                <div className="lesson-more">
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => void load(channel.id, { more: true })}
+                    disabled={loading}
+                  >
+                    {loading ? 'بيجيب…' : 'حمّل المزيد'}
+                  </button>
+                  {lessons.total !== null ? (
+                    <span className="muted small">
+                      {toArabicDigits(lessons.lessons.length)} من {toArabicDigits(lessons.total)}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
 
               <ul className="lesson-list legacy" hidden>
                 {(lessons?.lessons ?? []).map((lesson) => (

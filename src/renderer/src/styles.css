@@ -2374,3 +2374,4 @@ a {
 .library-detail { width: min(760px, 94vw); max-height: 78vh; }
 .library-detail-text { font-size: 17px; line-height: 2.1; margin: 8px 0 12px; overflow-y: auto; max-height: 56vh; }
 .library-meta { display: flex; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted, #6b6b6b); }
+.lesson-more { display: flex; align-items: center; gap: 10px; margin: 10px 0 18px; }

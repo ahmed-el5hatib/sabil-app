@@ -38,8 +38,8 @@ const api = {
   channels: (): Promise<Channel[]> => ipcRenderer.invoke('sabil:channels'),
   addChannel: (input: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-add', input),
   removeChannel: (id: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-remove', id),
-  lessons: (channelId: string, force?: boolean): Promise<ChannelLessons> =>
-    ipcRenderer.invoke('sabil:lessons', channelId, force === true),
+  lessons: (channelId: string, request?: { force?: boolean; more?: boolean }): Promise<ChannelLessons> =>
+    ipcRenderer.invoke('sabil:lessons', channelId, request ?? {}),
   jobs: (): Promise<DownloadJob[]> => ipcRenderer.invoke('sabil:jobs'),
   startDownload: (request: DownloadRequest): Promise<DownloadJob> => ipcRenderer.invoke('sabil:download-start', request),
   stopDownload: (id: string) => ipcRenderer.invoke('sabil:download-stop', id),

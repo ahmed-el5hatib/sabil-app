@@ -33,6 +33,10 @@ export interface Lesson {
 export interface ChannelLessons {
   channelId: string
   lessons: Lesson[]
+  /** How many items the source says the list holds, when it says. */
+  total: number | null
+  /** True when the list has more pages to read. */
+  hasMore: boolean
   fetchedAt: number | null
   error: string | null
 }
