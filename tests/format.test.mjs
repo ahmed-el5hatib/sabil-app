@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { humanBytes, humanDuration, humanSpeed } from '../src/renderer/src/lib/format.ts'
+import { countWords, humanBytes, humanDuration, humanSpeed } from '../src/renderer/src/lib/format.ts'
 
 test('durations are minutes and hours, in Arabic digits like the rest of the app', () => {
   assert.equal(humanDuration(37), '٠:٣٧')
@@ -22,4 +22,10 @@ test('sizes are Arabic words with Western digits', () => {
 test('speed reads as a rate', () => {
   assert.equal(humanSpeed(2048).endsWith('/ث'), true)
   assert.equal(humanSpeed(0), '')
+})
+
+test('a count with a thousand in it reads as Arabic words, not Latin digits', () => {
+  assert.equal(countWords(7589), 'سبعة آلاف وخمسمئة وتسعة وثمانون')
+  assert.equal(countWords(2000), 'ألفان')
+  assert.equal(countWords(11000), 'أحد عشر ألفًا')
 })

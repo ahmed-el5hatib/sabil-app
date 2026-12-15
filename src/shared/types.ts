@@ -156,3 +156,30 @@ export interface StreamSource {
   local: boolean
   kind: 'audio' | 'video'
 }
+
+/** المكتبة: a hadith exactly as the shipped source file carries it. */
+export interface LibraryHadith {
+  n: number
+  book: number
+  text: string
+}
+
+export interface LibraryInfo {
+  source: string
+  edition: string
+  licence: string
+  sourceUrl: string
+  count: number
+  sections: number
+}
+
+export interface LibraryBook {
+  book: number
+  count: number
+}
+
+export interface LibrarySearchResult {
+  total: number
+  hits: LibraryHadith[]
+  missing?: boolean
+}

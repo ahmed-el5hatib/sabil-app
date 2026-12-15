@@ -144,7 +144,20 @@ function words(n: number, feminine = false): string {
     const rest = n % 100
     return rest === 0 ? HUNDREDS[hundreds] : `${HUNDREDS[hundreds]} و${words(rest, feminine)}`
   }
-  return String(n)
+  if (n < 1000000) {
+    const thousands = Math.floor(n / 1000)
+    const rest = n % 1000
+    const head =
+      thousands === 1
+        ? 'ألف'
+        : thousands === 2
+          ? 'ألفان'
+          : thousands <= 10
+            ? `${words(thousands)} آلاف`
+            : `${words(thousands)} ألفًا`
+    return rest === 0 ? head : `${head} و${words(rest, feminine)}`
+  }
+  return toArabicDigits(n)
 }
 
 

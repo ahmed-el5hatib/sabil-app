@@ -7,6 +7,7 @@ import seriesData from '../shared/content/series.json'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import * as playlists from './engine/playlists.js'
 import * as khatma from './engine/khatma.js'
+import { libraryBook, libraryBooks, libraryHadith, libraryInfo, librarySearch } from './engine/library.js'
 import * as wirdLog from './engine/wird.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
@@ -60,6 +61,12 @@ const wirdLogFile = (): string => path.join(userData(), 'wird-log.json')
 const positionsFile = (): string => path.join(userData(), 'playback.json')
 const mushafFile = (): string => path.join(userData(), 'mushaf.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
+
+/** The shipped hadith file: build/library in a checkout, resources/library when packaged. */
+const libraryFile = (): string =>
+  app.isPackaged
+    ? path.join(process.resourcesPath, 'library', 'bukhari.json')
+    : path.join(app.getAppPath(), 'build', 'library', 'bukhari.json')
 
 /** A folder the app owns, with a name that makes sense on every platform. */
 function defaultDownloadDir(): string {
@@ -300,6 +307,11 @@ function registerIpc(): void {
   ipcMain.handle('sabil:state', () => appState())
   ipcMain.handle('sabil:wird', () => wirdToday())
   ipcMain.handle('sabil:duas', () => duaCategories)
+  ipcMain.handle('sabil:library-info', () => libraryInfo(libraryFile()))
+  ipcMain.handle('sabil:library-books', () => libraryBooks(libraryFile()))
+  ipcMain.handle('sabil:library-search', (_event, query: string) => librarySearch(libraryFile(), query))
+  ipcMain.handle('sabil:library-hadith', (_event, n: number) => libraryHadith(libraryFile(), n))
+  ipcMain.handle('sabil:library-book', (_event, book: number) => libraryBook(libraryFile(), book))
   ipcMain.handle('sabil:channels', () => channels())
   ipcMain.handle('sabil:channel-add', async (_event, input: string) => {
     const current = settings()

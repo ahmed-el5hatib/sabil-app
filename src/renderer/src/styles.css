@@ -2333,3 +2333,44 @@ a {
 .series-author { flex-wrap: wrap; }
 
 .recite-remaining { flex: 0 0 auto; white-space: nowrap; min-width: 6.5em; }
+
+/* المكتبة — نص الحديث طويل، فالسطر بيتنفّس والخط أكبر شوية من المتن العادي. */
+.library-search { margin: 12px 0; }
+.library-search .search-input { width: 100%; }
+.library-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+.library-book {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: right;
+}
+.library-book:hover { border-color: var(--bronze, #b08d57); }
+.library-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+.library-list { list-style: none; margin: 10px 0 18px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.library-card { padding: 14px 16px; }
+.library-text {
+  font-size: 16px;
+  line-height: 2;
+  margin: 0 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.library-source { margin-top: 18px; line-height: 1.9; }
+.library-detail { width: min(760px, 94vw); max-height: 78vh; }
+.library-detail-text { font-size: 17px; line-height: 2.1; margin: 8px 0 12px; overflow-y: auto; max-height: 56vh; }
+.library-meta { display: flex; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted, #6b6b6b); }

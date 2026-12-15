@@ -55,3 +55,15 @@ NON-COMMERCIAL USE ONLY», section 1.4 of their Terms and Conditions).
 
 If mp3quran.net asks for the audio to be removed, the recitation section is
 removed with it: the app ships no audio of its own.
+
+## المكتبة: نص صحيح البخاري
+المصدر: fawazahmed0/hadith-api — https://github.com/fawazahmed0/hadith-api
+النسخة: `editions/ara-bukhari.min.json` (٧٥٨٩ حديث).
+الترخيص: Unlicense (ملك عام) — https://unlicense.org
+الاستخدام: المتن العربي ورقم الحديث ورقم الكتاب بيتشحنوا زي ما هم من غير تعديل،
+والملف بيتنزّل وقت البناء من نفس الرابط ده مش من مصدر تاني.
+
+**اللي مش في المصدر ومش بنكتبه:** أسماء الكتب والأبواب عربية غير موجودة في الملف
+(الموجود إنجليزي)، فالأبواب بتظهر بأرقامها «كتاب ١» بدل اسم مكتوب من عندنا. والدرجة
+المعروضة هي درجة الكتاب نفسه (صحيح البخاري كله صحيح) مع رقم الحديث، مش درجة مفصّلة
+لكل حديث.

@@ -12,10 +12,11 @@ import Mushaf from './components/Mushaf'
 import Playlists from './components/Playlists'
 import KhatmaScreen from './components/Khatma'
 import Search from './components/Search'
+import Library from './components/Library'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
@@ -25,6 +26,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'playlists', label: 'قوائمي' },
   { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
+  { id: 'library', label: 'المكتبة' },
   { id: 'settings', label: 'الإعدادات' }
 ]
 
@@ -196,6 +198,7 @@ export default function App(): React.JSX.Element {
         )}
         {tab === 'khatma' && <KhatmaScreen />}
         {tab === 'duas' && <Duas categories={duas} />}
+        {tab === 'library' && <Library />}
         {tab === 'settings' && (
           <SettingsPanel
             state={state}
