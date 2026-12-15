@@ -41,7 +41,7 @@ import { initUpdates, installUpdate, stopUpdates, updateState } from './engine/u
 import { toolTrust } from './engine/tool-integrity.js'
 import { bi, splitBi } from '../shared/i18n-error.js'
 import { normalizeSettings, readJson, writeJson } from './engine/store.js'
-import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
+import { listPlaylistInfo, resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 
 const APP_NAME = 'سبيل'
 const LESSON_CACHE_MS = 30 * 60 * 1000
@@ -280,6 +280,33 @@ function registerIpc(): void {
   })
   ipcMain.handle('sabil:channel-remove', (_event, id: string) => removeChannel(id))
   ipcMain.handle('sabil:lessons', (_event, channelId: string, force?: boolean) => lessonsFor(channelId, force === true))
+
+  /**
+   * One series, listed inside the app.
+   *
+   * A series is a playlist, so it is read with the same lister a channel uses.
+   * Nothing here opens a browser: the list comes back and the player plays it.
+   */
+  ipcMain.handle('sabil:series-lessons', async (_event, playlistId: string, limit?: number) => {
+    if (!/^[\w-]{10,}$/.test(String(playlistId))) throw new Error(bi('معرّف السلسلة مش صح.', 'bad playlist id'))
+    const current = settings()
+    const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+    if (!tool) throw new Error(bi('مش قادرين نجيب دروس السلسلة دلوقتي. جرّب تاني بعد شوية.', 'engine missing'))
+    const summary = await listPlaylistInfo(`https://www.youtube.com/playlist?list=${playlistId}`, {
+      tool,
+      cookiesFromBrowser: current.cookiesFromBrowser ?? null,
+      previewLimit: Math.max(1, Math.min(100, limit ?? 60)),
+      ffmpegAvailable: false
+    })
+    return summary.entries
+      .filter((entry) => entry.id)
+      .map((entry) => ({
+        videoId: entry.id,
+        title: entry.title,
+        durationSeconds: entry.durationSeconds,
+        url: entry.url ?? `https://www.youtube.com/watch?v=${entry.id}`
+      }))
+  })
 
   ipcMain.handle('sabil:jobs', () => queue.list())
   ipcMain.handle('sabil:download-start', (_event, request: DownloadRequest) => queue.start(request))
@@ -633,9 +660,12 @@ function createWindow(): void {
       }, shotDelay)
     })
   }
-  window.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https:\/\//i.test(url)) void shell.openExternal(url)
-    return { action: 'deny' }
+  // A window that opens itself is a window that leaves the app. Links that are
+  // meant to leave (the repo, the releases page) go through the open-external
+  // channel on purpose; anything else is denied rather than handed to a browser.
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file://') && !url.startsWith('devtools://')) event.preventDefault()
   })
 
   if (!process.env['SABIL_NO_UPDATES']) {

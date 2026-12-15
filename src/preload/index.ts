@@ -48,6 +48,8 @@ const api = {
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
   series: () => ipcRenderer.invoke('sabil:series'),
+  seriesLessons: (playlistId: string, limit?: number): Promise<unknown> =>
+    ipcRenderer.invoke('sabil:series-lessons', playlistId, limit),
   wirdLog: () => ipcRenderer.invoke('sabil:wird-log'),
   wirdToggle: (dateKey: string, item: string, done: boolean) =>
     ipcRenderer.invoke('sabil:wird-toggle', dateKey, item, done),

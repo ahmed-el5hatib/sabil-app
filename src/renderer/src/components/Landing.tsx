@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { WirdDay } from '../../../shared/types'
-import { countWords, toArabicDigits } from '../lib/format'
+import type { Lesson, WirdDay } from '../../../shared/types'
+import type { Track } from './Player'
+import { countWords, humanDuration, toArabicDigits } from '../lib/format'
 
 interface SeriesEntry {
   title: string
@@ -16,6 +17,7 @@ interface SeriesEntry {
 interface Props {
   wird: WirdDay | null
   onOpenWird: () => void
+  onPlay: (track: Track) => void
 }
 
 /**
@@ -24,10 +26,36 @@ interface Props {
  * Lessons come first, because that is what he opens the app for. The wird keeps
  * its place as a card that shows how far he got today and opens the full screen.
  */
-export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element {
+export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.Element {
   const [series, setSeries] = useState<SeriesEntry[]>([])
   const [category, setCategory] = useState<string | null>('تفسير')
   const [person, setPerson] = useState<string | null>(null)
+  const [openSeries, setOpenSeries] = useState<SeriesEntry | null>(null)
+  const [episodes, setEpisodes] = useState<Lesson[]>([])
+  const [seriesNote, setSeriesNote] = useState<string | null>(null)
+  const [loadingSeries, setLoadingSeries] = useState(false)
+
+  /**
+   * A series opens here, in the app, as a list of its lessons.
+   *
+   * It used to hand the playlist to the browser, which is exactly what he
+   * asked not to happen: the app is where he listens.
+   */
+  const showSeries = async (entry: SeriesEntry): Promise<void> => {
+    setOpenSeries(entry)
+    setEpisodes([])
+    setSeriesNote(null)
+    setLoadingSeries(true)
+    try {
+      const list = (await window.sabil.seriesLessons(entry.playlistId, Math.max(60, entry.episodes))) as Lesson[]
+      setEpisodes(list ?? [])
+      if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
+    } catch (error) {
+      setSeriesNote(error instanceof Error ? error.message : String(error))
+    } finally {
+      setLoadingSeries(false)
+    }
+  }
   const [done, setDone] = useState(0)
   const [streak, setStreak] = useState(0)
 
@@ -167,10 +195,7 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
                     <button
                       type="button"
                       className="series-title"
-                      title="افتح القائمة على يوتيوب"
-                      onClick={() =>
-                        void window.sabil.openExternal(`https://www.youtube.com/playlist?list=${entry.playlistId}`)
-                      }
+                      onClick={() => void showSeries(entry)}
                     >
                       {entry.title}
                     </button>
@@ -186,6 +211,48 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
         )}
       </div>
 
+      {openSeries ? (
+        <div className="series-sheet" role="dialog" aria-label={openSeries.title}>
+          <div className="series-sheet-head">
+            <div>
+              <h3 className="series-sheet-title">{openSeries.title}</h3>
+              <p className="muted small">
+                {openSeries.author}
+                {openSeries.episodes ? ` · ${toArabicDigits(openSeries.episodes)} حلقة` : ''}
+              </p>
+            </div>
+            <button type="button" className="ghost-button small" onClick={() => setOpenSeries(null)}>
+              اقفل
+            </button>
+          </div>
+
+          {loadingSeries ? <p className="muted small">بنجيب الحلقات…</p> : null}
+          {seriesNote ? <p className="muted small">{seriesNote}</p> : null}
+
+          <ul className="series-sheet-list">
+            {episodes.map((lesson) => (
+              <li key={lesson.videoId}>
+                <button
+                  type="button"
+                  className="lesson-title"
+                  onClick={() =>
+                    onPlay({
+                      videoId: lesson.videoId,
+                      title: lesson.title,
+                      channel: openSeries.author,
+                      durationSeconds: lesson.durationSeconds,
+                      kind: 'video'
+                    })
+                  }
+                >
+                  {lesson.title}
+                </button>
+                <span className="series-meta">{humanDuration(lesson.durationSeconds)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   )
 }

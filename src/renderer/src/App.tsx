@@ -158,7 +158,7 @@ export default function App(): React.JSX.Element {
       <main className="main">
         {tab === 'home' && state ? (
           <>
-            <Landing wird={wird} onOpenWird={() => setTab('wird')} />
+            <Landing wird={wird} onOpenWird={() => setTab('wird')} onPlay={play} />
             <UpdateLine />
           </>
         ) : null}
