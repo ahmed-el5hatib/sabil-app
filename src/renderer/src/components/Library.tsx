@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LibraryBook, LibraryHadith, LibraryInfo } from '../../../shared/types'
-import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 
 /**
@@ -154,7 +154,7 @@ export default function Library(): React.JSX.Element {
                   )}
                 </span>
                 <span className="muted small">
-                  <Num>{count(entry.count)}</Num> حديث
+                  <Num>{toArabicDigits(entry.count)}</Num> حديث
                 </span>
               </button>
             ))}
@@ -193,7 +193,7 @@ export default function Library(): React.JSX.Element {
             'مفيش حديث فيه الكلمات دي.'
           ) : (
             <>
-              <Num>{count(total)}</Num> حديث فيه الكلمات دي.
+              <Num>{toArabicDigits(total)}</Num> حديث فيه الكلمات دي.
             </>
           )}
         </p>

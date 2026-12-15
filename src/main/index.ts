@@ -34,7 +34,7 @@ import type {
 import { dateKey, wirdFor } from '../shared/wird.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import * as khatma from './engine/khatma.js'
-import { LESSONS_CACHE_VERSION, describeChannel, fetchChannelLessons, fetchSeriesLessons } from './engine/lessons.js'
+import { LESSONS_CACHE_VERSION, LESSONS_PAGE_SIZE, describeChannel, fetchChannelLessons, fetchSeriesLessons } from './engine/lessons.js'
 import { libraryBook, libraryBooks, libraryHadith, libraryInfo, librarySearch } from './engine/library.js'
 import * as playlists from './engine/playlists.js'
 import { DownloadQueue } from './engine/queue.js'
@@ -128,42 +128,72 @@ interface CacheEntry {
   fetchedAt: number
   lessons: ChannelLessons['lessons']
   version?: number
+  /** What the source says the whole list holds, and whether more is unread. */
+  total?: number | null
+  hasMore?: boolean
 }
 
-async function lessonsFor(channelId: string, force = false): Promise<ChannelLessons> {
+interface LessonsRequest {
+  force?: boolean
+  /** Read the next page and append it to what is already cached. */
+  more?: boolean
+}
+
+async function lessonsFor(channelId: string, request: LessonsRequest = {}): Promise<ChannelLessons> {
   const channel = channels().find((entry) => entry.id === channelId)
-  if (!channel) return { channelId, lessons: [], fetchedAt: null, error: 'القناة دي مش موجودة في القايمة.' }
-  if (!channel.url) {
-    return { channelId, lessons: [], fetchedAt: null, error: 'القناة دي لسه بتتحقق، ومعلهاش رابط لسه.' }
-  }
+  const empty = (error: string, cached?: CacheEntry): ChannelLessons => ({
+    channelId,
+    lessons: cached?.lessons ?? [],
+    total: cached?.total ?? null,
+    hasMore: cached?.hasMore ?? false,
+    fetchedAt: cached?.fetchedAt ?? null,
+    error
+  })
+  if (!channel) return empty('القناة دي مش موجودة في القايمة.')
+  if (!channel.url) return empty('القناة دي لسه بتتحقق، ومعلهاش رابط لسه.')
 
   const cache = readJson<Record<string, CacheEntry>>(lessonsCacheFile(), {})
   const cached = cache[channelId]
   const fresh = cached && (cached.version ?? 0) === LESSONS_CACHE_VERSION
-  if (!force && fresh && Date.now() - cached.fetchedAt < LESSON_CACHE_MS) {
-    return { channelId, lessons: cached.lessons, fetchedAt: cached.fetchedAt, error: null }
+  const more = request.more === true
+  if (!request.force && !more && fresh && Date.now() - cached.fetchedAt < LESSON_CACHE_MS) {
+    return {
+      channelId,
+      lessons: cached.lessons,
+      total: cached.total ?? null,
+      hasMore: cached.hasMore ?? false,
+      fetchedAt: cached.fetchedAt,
+      error: null
+    }
   }
 
   const current = settings()
   const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
 
   try {
-    const lessons = await fetchChannelLessons(channel, {
+    // «حمّل المزيد» reads the next page from where the cached list stops.
+    const start = more ? (cached?.lessons.length ?? 0) + 1 : 1
+    const page = await fetchChannelLessons(channel, {
       tool,
       cookiesFromBrowser: current.cookiesFromBrowser,
-      limit: 25,
+      start,
+      count: LESSONS_PAGE_SIZE,
       includeShorts: current.showShorts
     })
-    cache[channelId] = { fetchedAt: Date.now(), lessons, version: LESSONS_CACHE_VERSION }
-    writeJson(lessonsCacheFile(), cache)
-    return { channelId, lessons, fetchedAt: cache[channelId].fetchedAt, error: null }
-  } catch (err) {
-    return {
-      channelId,
-      lessons: cached?.lessons ?? [],
-      fetchedAt: cached?.fetchedAt ?? null,
-      error: err instanceof Error ? err.message : String(err)
+    const merged = more ? [...(cached?.lessons ?? []), ...page.lessons] : page.lessons
+    const seen = new Set<string>()
+    const lessons = merged.filter((lesson) => (seen.has(lesson.videoId) ? false : (seen.add(lesson.videoId), true)))
+    cache[channelId] = {
+      fetchedAt: Date.now(),
+      lessons,
+      version: LESSONS_CACHE_VERSION,
+      total: page.total,
+      hasMore: page.hasMore
     }
+    writeJson(lessonsCacheFile(), cache)
+    return { channelId, lessons, total: page.total, hasMore: page.hasMore, fetchedAt: cache[channelId].fetchedAt, error: null }
+  } catch (err) {
+    return empty(err instanceof Error ? err.message : String(err), cached)
   }
 }
 
@@ -311,7 +341,7 @@ function registerIpc(): void {
     return saveChannel(channel)
   })
   ipcMain.handle('sabil:channel-remove', (_event, id: string) => removeChannel(id))
-  ipcMain.handle('sabil:lessons', (_event, channelId: string, force?: boolean) => lessonsFor(channelId, force === true))
+  ipcMain.handle('sabil:lessons', (_event, channelId: string, request?: LessonsRequest) => lessonsFor(channelId, request ?? {}))
 
   ipcMain.handle('sabil:series-lessons', async (_event, playlistId: string, limit?: number, force?: boolean) => {
     const res = await seriesLessonsFor(playlistId, Math.max(1, Math.min(120, limit ?? 80)), force === true)

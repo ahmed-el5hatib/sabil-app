@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { PlaylistItem } from '../../../shared/playlists'
 import type { AppState, Channel, ChannelLessons, Lesson, Settings, ToolState } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
-import { arabicError, clockTime, errorDetail, humanDuration, pageNumber } from '../lib/format'
+import { arabicError, clockTime, errorDetail, humanDuration, pageNumber, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -22,6 +22,11 @@ interface Props {
   onPlayQueue?: (tracks: Track[], at?: number) => void
 }
 
+/** A channel whose lessons come from one playlist he chose, not from a channel tab. */
+function isPlaylistSource(channel: Channel | null | undefined): boolean {
+  return Boolean(channel?.url && /[?&]list=/.test(channel.url))
+}
+
 interface Placement {
   sura: number | null
   from: number | null
@@ -29,7 +34,9 @@ interface Placement {
 }
 
 function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
-  const text = normaliseArabic(title)
+  // The uploaders write the ayah numbers in Arabic-Indic digits («آية ١٧٩-١٨١»),
+  // and \d does not match those, so they are folded before the range is read.
+  const text = normaliseArabic(title).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
   for (const sura of suras) {
     const names = [normaliseArabic(sura.name), normaliseArabic(sura.tname ?? '')].filter((name) => name.length > 2)
@@ -44,6 +51,21 @@ function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: 
 }
 
 function splitTitle(title: string): { name: string; detail: string } {
+  // The channel name is already on the header, so a row does not repeat it.
+  const trimmed = title
+    .trim()
+    .replace(/^(?:الشيخ\s+)?الشعراوي\s*[|:،-]\s*/, '')
+    .trim()
+  // «… تفسير سورة الأعراف، (آية ١٧٩-١٨١)»: the bracketed part is what tells two
+  // parts of one sura apart, and it is the first thing a clamped line loses.
+  // It goes on its own line, in the uploader's own words.
+  const bracketed = /[،,]?\s*\(([^()]+)\)\s*$/.exec(trimmed)
+  if (bracketed) {
+    return {
+      name: trimmed.slice(0, bracketed.index).trim().replace(/[،,]\s*$/, ''),
+      detail: bracketed[1].trim()
+    }
+  }
   const parts = title.split(/\s+[—–-]\s+/)
   if (parts.length < 2) return { name: title, detail: '' }
   return { name: parts[0].trim(), detail: parts.slice(1).join(' — ').trim() }
@@ -74,19 +96,22 @@ export default function Lessons({
 
   const teaching = useMemo(() => channels.filter((entry) => (entry.kind ?? 'lesson') === 'lesson'), [channels])
   const channel = teaching.find((entry) => entry.id === selected) ?? null
-  const channelReady = Boolean(channel && channel.url && (channel.verified || channel.userAdded))
+  const channelReady = Boolean(channel && channel.url && (channel.verified || channel.userAdded || isPlaylistSource(channel)))
 
-  const load = useCallback(async (channelId: string, force = false) => {
-    setLoading(true)
-    try {
-      const result = await window.sabil.lessons(channelId, force)
-      setLessons(result)
-    } catch (err) {
-      setLessons({ channelId, lessons: [], fetchedAt: null, error: arabicError(String(err)) })
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const load = useCallback(
+    async (channelId: string, request: { force?: boolean; more?: boolean } = {}) => {
+      setLoading(true)
+      try {
+        const result = await window.sabil.lessons(channelId, request)
+        setLessons(result)
+      } catch (err) {
+        setLessons({ channelId, lessons: [], total: null, hasMore: false, fetchedAt: null, error: arabicError(String(err)) })
+      } finally {
+        setLoading(false)
+      }
+    },
+    []
+  )
 
   useEffect(() => {
     void window.sabil
@@ -122,7 +147,7 @@ export default function Lessons({
 
   useEffect(() => {
     if (selected) return
-    const first = teaching.find((entry) => (entry.verified || entry.userAdded) && entry.url)
+    const first = teaching.find((entry) => entry.url && (entry.verified || entry.userAdded || isPlaylistSource(entry)))
     if (first) setSelected(first.id)
   }, [teaching, selected])
 
@@ -205,7 +230,10 @@ export default function Lessons({
       const place = placeOf(lesson.title, suras)
       if (place.sura === null) return lesson.title
       const name = suras.find((item) => item.n === place.sura)?.name ?? ''
-      if (place.from === null) return `تفسير سورة ${name}`
+      // No readable range means we have nothing better than what the uploader
+      // wrote, so his own words stay: a made-up «تفسير سورة كذا» would be the same
+      // line for every part of that sura.
+      if (place.from === null) return lesson.title
       const range =
         place.to && place.to !== place.from
           ? `${pageNumber(place.from)}–${pageNumber(place.to)}`
@@ -314,7 +342,7 @@ export default function Lessons({
               >
                 <span className="channel-name">{entry.name}</span>
                 <span className="channel-state">
-                  {entry.verified ? 'قناة رسمية' : entry.userAdded ? 'أضفتها بنفسك' : 'لسه بتتحقق'}
+                  {entry.verified ? 'قناة رسمية' : entry.userAdded ? 'أضفتها بنفسك' : isPlaylistSource(entry) ? 'قائمة من قناة تانية' : 'لسه بتتحقق'}
                 </span>
               </button>
               {entry.userAdded ? (
@@ -349,10 +377,14 @@ export default function Lessons({
                     </span>
                   ) : null}
                 </h2>
+                {channel.sourceName ? <span className="muted small channel-source">{channel.sourceName}</span> : null}
+                {isPlaylistSource(channel) && channel.note ? (
+                  <p className="muted small channel-credit">{channel.note}</p>
+                ) : null}
                 <button
                   type="button"
                   className="ghost-button small"
-                  onClick={() => void load(channel.id, true)}
+                  onClick={() => void load(channel.id, { force: true })}
                   disabled={loading}
                   title="يجيب آخر الدروس من القناة"
                 >
@@ -472,6 +504,23 @@ export default function Lessons({
                 )}
               </ul>
 
+              {lessons?.hasMore ? (
+                <div className="lesson-more">
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => void load(channel.id, { more: true })}
+                    disabled={loading}
+                  >
+                    {loading ? 'بيجيب…' : 'حمّل المزيد'}
+                  </button>
+                  {lessons.total !== null && lessons.total !== undefined ? (
+                    <span className="muted small">
+                      <Num>{toArabicDigits(lessons.lessons.length)}</Num> من <Num>{toArabicDigits(lessons.total)}</Num>
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               {lessons && lessons.lessons.length === 0 && !loading && !lessons.error ? (
                 <p className="muted pad">مفيش دروس ظاهرة في القناة دي.</p>
               ) : null}

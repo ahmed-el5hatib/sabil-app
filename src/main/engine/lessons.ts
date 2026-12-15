@@ -1,17 +1,26 @@
 /**
  * Channel & series lesson listing.
  *
- * Listing prefers direct public YouTube RSS / playlist metadata (so browsing
- * channels and series works out of the box without requiring yt-dlp), and
- * falls back to the isolated yt-dlp adapter when available.
+ * Supports paged unlimited channel/playlist reads (LESSONS_PAGE_SIZE = 100) via
+ * yt-dlp when installed, and direct public YouTube HTML (legacy renderers +
+ * modern lockupViewModel) / Atom RSS fallback so browsing channels and series
+ * always works out of the box even without yt-dlp.
  */
 import type { Channel, Lesson } from '../../shared/types.js'
 import { bi } from '../../shared/i18n-error.js'
+import { excludedLesson } from './lesson-filter.js'
 import { listPlaylistInfo, type YtDlpTool } from './ytdlp.js'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
+/** A channel whose lessons come from one playlist he chose, not from a channel tab. */
+export function isPlaylistSource(channel: Channel): boolean {
+  return /[?&]list=/.test(channel.url)
+}
+
 export function channelFeedUrl(channel: Channel, shorts = false): string {
+  // A playlist is read as it is: appending /videos to it would 404.
+  if (isPlaylistSource(channel)) return channel.url
   const tab = shorts ? 'shorts' : 'videos'
   if (channel.channelId) return `https://www.youtube.com/channel/${channel.channelId}/${tab}`
   const base = channel.url.replace(/\/+$/, '').replace(/\/(videos|shorts|streams|featured)$/, '')
@@ -21,11 +30,29 @@ export function channelFeedUrl(channel: Channel, shorts = false): string {
 export interface LessonsOptions {
   tool: YtDlpTool | null
   cookiesFromBrowser?: string | null
+  /** First item to read, 1-based. */
+  start?: number
+  /** How many items this page holds. */
+  count?: number
+  /** Legacy alias for count. */
   limit?: number
   includeShorts?: boolean
 }
 
-export const LESSONS_CACHE_VERSION = 5
+/** How much of a list is read at a time. Nothing is capped: the list is paged. */
+export const LESSONS_PAGE_SIZE = 100
+
+export interface LessonsPage {
+  lessons: Lesson[]
+  /** How many items the source reports, when it says. */
+  total: number | null
+  hasMore: boolean
+  /** Items the source lists but cannot serve any more (deleted uploads / excluded clips). */
+  hidden: number
+}
+
+/** Bumped when the way lessons are listed changes, so old caches are ignored. */
+export const LESSONS_CACHE_VERSION = 6
 
 function decodeXmlEntities(text: string): string {
   return text
@@ -77,55 +104,6 @@ function lockupDurationText(vm: Record<string, unknown>): string {
     if (typeof text === 'string' && text.trim()) return text
   }
   return ''
-}
-
-function extractLessonsFromInitialData(
-  data: unknown,
-  rendererKeys: string[],
-  limit: number,
-  includeShorts = true
-): Lesson[] {
-  const renderers: Array<Record<string, unknown>> = []
-  collectRenderers(data, [...rendererKeys, 'lockupViewModel'], renderers)
-  const out: Lesson[] = []
-  const seen = new Set<string>()
-  const titles = new Set<string>()
-  for (const r of renderers) {
-    let videoId = ''
-    let title = ''
-    let durationSeconds: number | null = null
-    if (typeof r.videoId === 'string') {
-      videoId = r.videoId
-      title = textOf(r.title).trim() || videoId
-      const lengthSeconds = Number(r.lengthSeconds)
-      durationSeconds =
-        Number.isFinite(lengthSeconds) && lengthSeconds > 0
-          ? lengthSeconds
-          : parseDurationText(textOf(r.lengthText))
-    } else if (r.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
-      const cmd = (r.rendererContext as { commandContext?: { onTap?: { innertubeCommand?: { watchEndpoint?: { videoId?: string } } } } } | undefined)
-        ?.commandContext?.onTap?.innertubeCommand?.watchEndpoint?.videoId
-      videoId = typeof r.contentId === 'string' && r.contentId.length === 11 ? r.contentId : typeof cmd === 'string' ? cmd : ''
-      const meta = (r.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } } | undefined)?.lockupMetadataViewModel
-      title = (meta?.title?.content ?? '').trim() || videoId
-      durationSeconds = parseDurationText(lockupDurationText(r))
-    }
-    if (!videoId || seen.has(videoId)) continue
-    if (!includeShorts && typeof durationSeconds === 'number' && durationSeconds > 0 && durationSeconds < 150) {
-      continue
-    }
-    if (titles.has(title)) continue
-    titles.add(title)
-    seen.add(videoId)
-    out.push({
-      videoId,
-      title,
-      durationSeconds,
-      url: `https://www.youtube.com/watch?v=${videoId}`
-    })
-    if (out.length >= limit) break
-  }
-  return out
 }
 
 function extractYtInitialData(html: string): unknown | null {
@@ -186,6 +164,60 @@ function textOf(obj: unknown): string {
   return ''
 }
 
+function extractLessonsFromInitialData(
+  data: unknown,
+  rendererKeys: string[],
+  limit: number,
+  includeShorts = true,
+  applyExcludedFilter = false
+): Lesson[] {
+  const renderers: Array<Record<string, unknown>> = []
+  collectRenderers(data, [...rendererKeys, 'lockupViewModel'], renderers)
+  const out: Lesson[] = []
+  const seen = new Set<string>()
+  const titles = new Set<string>()
+  for (const r of renderers) {
+    let videoId = ''
+    let title = ''
+    let durationSeconds: number | null = null
+    if (typeof r.videoId === 'string') {
+      videoId = r.videoId
+      title = textOf(r.title).trim() || videoId
+      const lengthSeconds = Number(r.lengthSeconds)
+      durationSeconds =
+        Number.isFinite(lengthSeconds) && lengthSeconds > 0
+          ? lengthSeconds
+          : parseDurationText(textOf(r.lengthText))
+    } else if (r.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+      const cmd = (r.rendererContext as { commandContext?: { onTap?: { innertubeCommand?: { watchEndpoint?: { videoId?: string } } } } } | undefined)
+        ?.commandContext?.onTap?.innertubeCommand?.watchEndpoint?.videoId
+      videoId = typeof r.contentId === 'string' && r.contentId.length === 11 ? r.contentId : typeof cmd === 'string' ? cmd : ''
+      const meta = (r.metadata as { lockupMetadataViewModel?: { title?: { content?: string } } } | undefined)?.lockupMetadataViewModel
+      title = (meta?.title?.content ?? '').trim() || videoId
+      durationSeconds = parseDurationText(lockupDurationText(r))
+    }
+    if (!videoId || seen.has(videoId)) continue
+    if (title === videoId) continue
+    if (applyExcludedFilter && excludedLesson(title)) continue
+    if (!includeShorts && typeof durationSeconds === 'number' && durationSeconds > 0 && durationSeconds < 150) {
+      continue
+    }
+    if (!applyExcludedFilter) {
+      if (titles.has(title)) continue
+      titles.add(title)
+    }
+    seen.add(videoId)
+    out.push({
+      videoId,
+      title,
+      durationSeconds,
+      url: `https://www.youtube.com/watch?v=${videoId}`
+    })
+    if (out.length >= limit) break
+  }
+  return out
+}
+
 async function fetchHtml(url: string, timeoutMs = 15_000): Promise<string> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -216,7 +248,7 @@ export async function fetchSeriesLessons(
     const html = await fetchHtml(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ar`)
     const data = extractYtInitialData(html)
     if (data) {
-      const lessons = extractLessonsFromInitialData(data, ['playlistVideoRenderer'], limit, true)
+      const lessons = extractLessonsFromInitialData(data, ['playlistVideoRenderer'], limit, true, true)
       if (lessons.length > 0) return lessons
     }
   } catch {
@@ -226,7 +258,7 @@ export async function fetchSeriesLessons(
   // 2. Public YouTube Atom feed (fast, 15 newest items)
   try {
     const xml = await fetchHtml(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`)
-    const parsed = parseAtomFeed(xml, limit)
+    const parsed = parseAtomFeed(xml, limit).filter((l) => !excludedLesson(l.title))
     if (parsed.length > 0) return parsed
   } catch {
     // try yt-dlp fallback if present
@@ -240,7 +272,7 @@ export async function fetchSeriesLessons(
       previewLimit: Math.min(100, limit)
     })
     return summary.entries
-      .filter((entry) => entry.id)
+      .filter((entry) => entry.id && entry.title !== entry.id && !excludedLesson(entry.title))
       .map((entry) => ({
         videoId: entry.id!,
         title: entry.title,
@@ -252,22 +284,29 @@ export async function fetchSeriesLessons(
   throw new Error(bi('مش قادرين نجيب قائمة الحلقات دلوقتي. اتأكد من الاتصال وجرّب تاني.', 'playlist fetch failed'))
 }
 
-/** Fetch channel lessons: yt-dlp if available, else public YouTube page/RSS so channels work out of the box. */
-export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<Lesson[]> {
+/**
+ * Fetch a page of lessons for a channel or playlist source.
+ * Uses yt-dlp for full paged reads when available (supporting unlimited «حمّل المزيد»),
+ * and falls back cleanly to public YouTube HTML (with lockupViewModel) / Atom RSS
+ * when yt-dlp is absent or fails.
+ */
+export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<LessonsPage> {
+  const count = Math.max(1, Math.min(200, options.count ?? options.limit ?? LESSONS_PAGE_SIZE))
+  const start = Math.max(1, Math.round(options.start ?? 1))
+  const playlist = isPlaylistSource(channel)
   const plMatch = /[?&]list=([\w-]{10,})/.exec(channel.url)
-  if (plMatch) {
-    return fetchSeriesLessons(plMatch[1], options)
-  }
-  const limit = Math.max(1, Math.min(50, options.limit ?? 20))
 
-  // 1. Public channel videos page (works without yt-dlp)
-  const tryPublic = async (): Promise<Lesson[]> => {
+  const tryPublic = async (): Promise<LessonsPage> => {
+    if (plMatch) {
+      const items = await fetchSeriesLessons(plMatch[1], { tool: null, limit: Math.min(100, count) })
+      return { lessons: items, total: null, hasMore: false, hidden: 0 }
+    }
     try {
       const html = await fetchHtml(`${channelFeedUrl(channel, false)}?hl=ar`)
       const data = extractYtInitialData(html)
       if (data) {
-        const out = extractLessonsFromInitialData(data, ['videoRenderer'], limit, options.includeShorts === true)
-        if (out.length > 0) return out
+        const out = extractLessonsFromInitialData(data, ['videoRenderer'], count, options.includeShorts === true, false)
+        if (out.length > 0) return { lessons: out, total: null, hasMore: false, hidden: 0 }
       }
     } catch {
       // fall through to RSS
@@ -276,37 +315,54 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
     if (channel.channelId) {
       try {
         const xml = await fetchHtml(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channel.channelId)}`)
-        const parsed = parseAtomFeed(xml, limit)
-        if (parsed.length > 0) return parsed
+        const parsed = parseAtomFeed(xml, count)
+        if (parsed.length > 0) return { lessons: parsed, total: null, hasMore: false, hidden: 0 }
       } catch {
         // fall through
       }
     }
-    return []
+    return { lessons: [], total: null, hasMore: false, hidden: 0 }
   }
 
   if (options.tool) {
     const lists: string[] = [channelFeedUrl(channel, false)]
-    if (options.includeShorts) lists.push(channelFeedUrl(channel, true))
+    if (!playlist && options.includeShorts) lists.push(channelFeedUrl(channel, true))
     const lessons: Lesson[] = []
     const seen = new Set<string>()
     const titles = new Set<string>()
     let lastError: Error | null = null
+    let total: number | null = null
+    let hidden = 0
+    let readRaw = 0
+
     for (const url of lists) {
       try {
         const summary = await listPlaylistInfo(url, {
           tool: options.tool,
           cookiesFromBrowser: options.cookiesFromBrowser ?? null,
-          previewLimit: limit
+          previewLimit: count,
+          startIndex: start
         })
+        if (total === null && summary.countExact) total = summary.count
+        readRaw += summary.entries.length
         for (const entry of summary.entries) {
           if (!entry.id || seen.has(entry.id)) continue
-          if (!options.includeShorts && typeof entry.durationSeconds === 'number' && entry.durationSeconds > 0 && entry.durationSeconds < 150) {
+          if (entry.title === entry.id) {
+            hidden += 1
             continue
           }
-          const titleKey = (entry.title ?? '').trim()
-          if (titleKey && titles.has(titleKey)) continue
-          if (titleKey) titles.add(titleKey)
+          if (playlist && excludedLesson(entry.title)) {
+            hidden += 1
+            continue
+          }
+          if (!playlist) {
+            if (!options.includeShorts && typeof entry.durationSeconds === 'number' && entry.durationSeconds > 0 && entry.durationSeconds < 150) {
+              continue
+            }
+            const titleKey = (entry.title ?? '').trim()
+            if (titleKey && titles.has(titleKey)) continue
+            if (titleKey) titles.add(titleKey)
+          }
           seen.add(entry.id)
           lessons.push({
             videoId: entry.id,
@@ -319,15 +375,27 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
         lastError = err instanceof Error ? err : new Error(String(err))
       }
     }
-    if (lessons.length > 0) return lessons
-    const pub = await tryPublic()
-    if (pub.length > 0) return pub
+    if (lessons.length > 0) {
+      const read = start - 1 + lessons.length + hidden
+      return {
+        lessons,
+        total,
+        hasMore: total !== null ? read < total : readRaw >= count,
+        hidden
+      }
+    }
+    if (start === 1) {
+      const pub = await tryPublic()
+      if (pub.lessons.length > 0) return pub
+    }
     if (lastError) throw lastError
-    return []
+    return { lessons: [], total, hasMore: false, hidden }
   }
 
-  const pub = await tryPublic()
-  if (pub.length > 0) return pub
+  if (start === 1) {
+    const pub = await tryPublic()
+    if (pub.lessons.length > 0) return pub
+  }
   throw new Error(bi('مش قادرين نجيب دروس القناة دلوقتي. اتأكد من الاتصال وجرّب تاني.', 'channel fetch failed'))
 }
 
@@ -345,7 +413,7 @@ export async function describeChannel(
   )
     .replace(/\/+$/, '')
     .replace(/\/(videos|shorts|streams|featured)$/, '')
-  const videosUrl = `${cleanUrl}/videos`
+  const videosUrl = /[?&]list=/.test(cleanUrl) ? cleanUrl : `${cleanUrl}/videos`
 
   let name = ''
   let resolvedChannelId = fromChannelUrl ? fromChannelUrl[1] : null
@@ -365,7 +433,7 @@ export async function describeChannel(
 
   if (!name || !resolvedChannelId) {
     try {
-      const html = await fetchHtml(`${videosUrl}?hl=ar`)
+      const html = await fetchHtml(`${videosUrl}${videosUrl.includes('?') ? '&' : '?'}hl=ar`)
       const cidMatch = /"externalId":"(UC[\w-]{20,})"/.exec(html) ?? /"channelId":"(UC[\w-]{20,})"/.exec(html)
       if (cidMatch) resolvedChannelId = cidMatch[1]
       const titleMatch = /<meta property="og:title" content="([^"]+)"/.exec(html) ?? /<title>([^<]+)<\/title>/.exec(html)
