@@ -56,7 +56,9 @@ interface Placement {
  * will use later. A title we cannot read stays unplaced rather than guessed.
  */
 function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
-  const text = normalise(title)
+  // The uploaders write the ayah numbers in Arabic-Indic digits («آية ١٧٩-١٨١»),
+  // and \d does not match those, so they are folded before the range is read.
+  const text = normalise(title).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
   for (const sura of suras) {
     const names = [normalise(sura.name), normalise(sura.tname ?? '')].filter((name) => name.length > 2)
@@ -126,6 +128,21 @@ function AddToPlaylist({
 
 /** «تفسير سورة البقرة — الآيات ١٩٠–١٩٥» -> the series name, then the range. */
 function splitTitle(title: string): { name: string; detail: string } {
+  // The channel name is already on the header, so a row does not repeat it.
+  const trimmed = title
+    .trim()
+    .replace(/^(?:الشيخ\s+)?الشعراوي\s*[|:،-]\s*/, '')
+    .trim()
+  // «… تفسير سورة الأعراف، (آية ١٧٩-١٨١)»: the bracketed part is what tells two
+  // parts of one sura apart, and it is the first thing a clamped line loses.
+  // It goes on its own line, in the uploader's own words.
+  const bracketed = /[،,]?\s*\(([^()]+)\)\s*$/.exec(trimmed)
+  if (bracketed) {
+    return {
+      name: trimmed.slice(0, bracketed.index).trim().replace(/[،,]\s*$/, ''),
+      detail: bracketed[1].trim()
+    }
+  }
   const parts = title.split(/\s+[—–-]\s+/)
   if (parts.length < 2) return { name: title, detail: '' }
   const name = parts[0].trim()
@@ -278,7 +295,10 @@ export default function Lessons({
     const place = placeOf(lesson.title, suras)
     if (place.sura === null) return lesson.title
     const name = suras.find((item) => item.n === place.sura)?.name ?? ''
-    if (place.from === null) return `تفسير سورة ${name}`
+    // No readable range means we have nothing better than what the uploader
+    // wrote, so his own words stay: a made-up «تفسير سورة كذا» would be the same
+    // line for every part of that sura.
+    if (place.from === null) return lesson.title
     const range = place.to && place.to !== place.from ? `${toArabic(place.from)}–${toArabic(place.to)}` : toArabic(place.from)
     return `تفسير سورة ${name} — الآيات ${range}`
   }
