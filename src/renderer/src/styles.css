@@ -1440,8 +1440,8 @@ a {
   overflow-wrap: anywhere;
   word-break: normal;
   max-width: 100%;
-  /* One line, cut by shortTitle() at a word boundary; the layout's own ellipsis
-     is switched off so it cannot cut a word in half. */
+  /* One line, fitted to the box in Player; the layout's own ellipsis is off so
+     the only ellipsis he sees is the one we placed on a word boundary. */
   white-space: nowrap;
   text-overflow: clip;
 }
@@ -2306,3 +2306,28 @@ a {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 68%;
 }
 .fresh-title:hover { color: var(--bronze); }
+
+/* The bar's selects are drawn by the platform unless the app's own font is
+   asked for, and the platform font draws ١ like a Latin 1. */
+.player-rate select,
+.player-rate option {
+  font-family: var(--font-body);
+  font-variant-numeric: normal;
+}
+
+/* The recitation's own transport: audio with no video still needs pause, seek
+   and the two skips, so it gets a real bar rather than a single stop button. */
+.recite-transport {
+  display: flex; align-items: center; gap: 10px; flex: 1 1 100%; order: 9;
+  padding-top: 6px;
+}
+.recite-transport input[type='range'] { flex: 1 1 auto; min-width: 120px; }
+/* The two time labels keep their whole text: a cut «باقي» reads as a bug. */
+.recite-transport .muted,
+.recite-transport .small {
+  white-space: nowrap; flex: 0 0 auto;
+}
+
+/* Labels that must never be cut: a clipped «نسخة» or «سلسلة» reads as a bug. */
+.sidebar-foot span, .series-author-count { white-space: nowrap; }
+.series-author { flex-wrap: wrap; }

@@ -25,6 +25,22 @@ jobs:
         run: |
           npm run typecheck
           npm test
+      # The engine ships inside the installer, so the first lesson he opens
+      # works without waiting for a download. The digest is checked against the
+      # publisher's own sums; a mismatch stops the build instead of shipping a
+      # binary we cannot vouch for.
+      - name: fetch the engine
+        shell: bash
+        run: |
+          set -e
+          mkdir -p build/bin
+          curl -sSL -o build/bin/yt-dlp.exe https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+          curl -sSL -o /tmp/SHA2-256SUMS https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS
+          want=$(awk '/ yt-dlp\.exe$/ {print $1}' /tmp/SHA2-256SUMS)
+          got=$(sha256sum build/bin/yt-dlp.exe | awk '{print $1}')
+          echo "yt-dlp.exe want=$want got=$got"
+          [ -n "$want" ] && [ "$want" = "$got" ]
+
       - name: build app
         run: npm run build
       # latest.yml is what the updater reads; without it a release is invisible

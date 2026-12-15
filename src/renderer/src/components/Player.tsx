@@ -28,6 +28,24 @@ const SLEEP = [15, 30, 45, 60]
  * The lesson names are long, and an ellipsis dropped by the layout lands in the
  * middle of a word, which reads as a bug rather than as a shortened name.
  */
+/** The longest whole-word prefix of `text` that fits `width` pixels in `font`. */
+function fitToWidth(text: string, width: number, font: string): string {
+  if (!Number.isFinite(width) || width <= 0) return text
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return text
+  ctx.font = font
+  if (ctx.measureText(text).width <= width) return text
+  const words = text.trim().split(/\s+/)
+  let kept = ''
+  for (const word of words) {
+    const next = kept ? `${kept} ${word}` : word
+    if (ctx.measureText(`${next}…`).width > width) break
+    kept = next
+  }
+  return kept ? `${kept}…` : ''
+}
+
 function shortTitle(title: string, budget = 58): string {
   const clean = title.trim()
   if (clean.length <= budget) return clean
@@ -58,11 +76,26 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
   // The title's budget follows the window, so a narrow bar shortens the name
   // instead of letting the layout cut it mid-word.
   const [viewWidth, setViewWidth] = useState(() => (typeof window === 'undefined' ? 1400 : window.innerWidth))
+  const titleRef = useRef<HTMLDivElement | null>(null)
+  const [barTitle, setBarTitle] = useState(track.title)
   useEffect(() => {
     const onResize = (): void => setViewWidth(window.innerWidth)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
+  // The bar title is measured against the box it is actually drawn in, in the
+  // font it is actually drawn with, so the cut lands on a word and the ellipsis
+  // we add is the only one he ever sees.
+  useEffect(() => {
+    const element = titleRef.current
+    if (!element) return
+    const style = getComputedStyle(element)
+    const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const width = element.clientWidth
+    const fitted = fitToWidth(track.title, width, font)
+    setBarTitle(fitted || track.title)
+  }, [track.title, viewWidth, track.channel])
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(track.durationSeconds ?? 0)
@@ -224,8 +257,8 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
       <div className="player-info">
         <div className="player-cover" aria-hidden="true" />
         <div className="player-text">
-          <div className="player-title" title={track.title}>
-            {shortTitle(track.title, viewWidth < 1100 ? 30 : 58)}
+          <div className="player-title" ref={titleRef} title={track.title}>
+            {barTitle}
           </div>
           <div className="muted small">{track.channel ?? ''}</div>
         </div>

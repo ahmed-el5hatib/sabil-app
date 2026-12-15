@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Lesson, WirdDay } from '../../../shared/types'
 import type { Track } from './Player'
-import { countWords, humanDuration, toArabicDigits } from '../lib/format'
+import { arabicError, countWords, humanDuration, toArabicDigits } from '../lib/format'
 
 interface SeriesEntry {
   title: string
@@ -52,7 +52,7 @@ export default function Landing({ wird, onOpenWird, onPlay }: Props): React.JSX.
       setEpisodes(list ?? [])
       if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
     } catch (error) {
-      setSeriesNote(error instanceof Error ? error.message : String(error))
+      setSeriesNote(arabicError(error instanceof Error ? error.message : String(error)))
     } finally {
       setLoadingSeries(false)
     }

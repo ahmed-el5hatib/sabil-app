@@ -162,6 +162,7 @@ async function lessonsFor(channelId: string, force = false): Promise<ChannelLess
     return { channelId, lessons: cached.lessons, fetchedAt: cached.fetchedAt, error: null }
   }
 
+  await ensureEngine()
   const current = settings()
   const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
   if (!tool) {
@@ -194,6 +195,34 @@ async function lessonsFor(channelId: string, force = false): Promise<ChannelLess
 }
 
 /* ------------------------------------------------------------------ tools */
+
+/**
+ * The engine, installed on demand.
+ *
+ * A fresh install ships without yt-dlp on purpose: the binary is downloaded and
+ * its digest checked. But the first lesson he opens must not be the thing that
+ * tells him the engine is missing, so anything that needs it asks here first,
+ * and only one install runs at a time.
+ */
+let engineInstall: Promise<unknown> | null = null
+
+async function ensureEngine(): Promise<boolean> {
+  const current = settings()
+  const found = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+  if (found) return true
+  if (!engineInstall) {
+    engineInstall = installYtDlpNewest(toolsDir(), () => {}).finally(() => {
+      engineInstall = null
+    })
+  }
+  try {
+    await engineInstall
+  } catch {
+    return false
+  }
+  const after = await resolveYtDlp({ configuredPath: settings().ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+  return Boolean(after)
+}
 
 async function toolState(): Promise<ToolState> {
   const current = settings()
@@ -290,9 +319,12 @@ function registerIpc(): void {
    */
   ipcMain.handle('sabil:series-lessons', async (_event, playlistId: string, limit?: number) => {
     if (!/^[\w-]{10,}$/.test(String(playlistId))) throw new Error(bi('معرّف السلسلة مش صح.', 'bad playlist id'))
+    const ready = await ensureEngine()
     const current = settings()
     const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
-    if (!tool) throw new Error(bi('مش قادرين نجيب دروس السلسلة دلوقتي. جرّب تاني بعد شوية.', 'engine missing'))
+    if (!tool || !ready) {
+      throw new Error(bi('محرّك التحميل لسه بيتجهّز على الجهاز. استنى شوية وجرّب تاني.', 'engine missing'))
+    }
     const summary = await listPlaylistInfo(`https://www.youtube.com/playlist?list=${playlistId}`, {
       tool,
       cookiesFromBrowser: current.cookiesFromBrowser ?? null,
@@ -606,9 +638,10 @@ function registerIpc(): void {
 
   /** The address our own player loads: a downloaded file if there is one. */
   ipcMain.handle('sabil:stream', async (_event, input: { videoId: string; kind: 'audio' | 'video' }) => {
+    await ensureEngine()
     const current = settings()
     const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
-    if (!tool) throw new Error(bi('مش قادرين نشغّل حاجة دلوقتي. جرّب تاني بعد شوية.', 'engine missing'))
+    if (!tool) throw new Error(bi('محرّك التحميل لسه بيتجهّز على الجهاز. استنى شوية وجرّب تاني.', 'engine missing'))
     const done = queue
       .list()
       .find((job) => job.status === 'done' && job.filePath && job.url.includes(input.videoId))

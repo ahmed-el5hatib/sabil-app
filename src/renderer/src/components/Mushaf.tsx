@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { arabicError, count, countWords, toArabicDigits } from '../lib/format'
+import { arabicError, count, countWords, humanDuration, toArabicDigits } from '../lib/format'
 
 interface Sura {
   n: number
@@ -239,6 +239,10 @@ export default function Mushaf({
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerQuery, setPickerQuery] = useState('')
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  // The recitation is a run of ayah files, so the transport reads the element
+  // itself: position, length, and a seek that stays inside the current ayah.
+  const [pos, setPos] = useState(0)
+  const [dur, setDur] = useState(0)
 
   useEffect(() => {
     void (async () => {
@@ -464,6 +468,23 @@ export default function Mushaf({
     }
   }
 
+  const skipBy = (delta: number): void => {
+    const element = audioRef.current
+    if (!element) return
+    const target = element.currentTime + delta
+    if (target < 0) {
+      if (audioIndex > 0) setAudioIndex(audioIndex - 1)
+      else element.currentTime = 0
+      return
+    }
+    if (Number.isFinite(element.duration) && target > element.duration) {
+      if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
+      else element.currentTime = element.duration
+      return
+    }
+    element.currentTime = target
+  }
+
   // Drive the audio element from state, and roll on to the next ayah by itself.
   useEffect(() => {
     const element = audioRef.current
@@ -524,6 +545,11 @@ export default function Mushaf({
         </button>
         <audio
           ref={audioRef}
+          onTimeUpdate={(event) => setPos(event.currentTarget.currentTime)}
+          onLoadedMetadata={(event) => {
+            setPos(0)
+            setDur(event.currentTarget.duration || 0)
+          }}
           onEnded={() => {
             if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
             else setPlaying(false)
@@ -533,6 +559,33 @@ export default function Mushaf({
             setPlaying(false)
           }}
         />
+        {files.length > 0 ? (
+          <div className="recite-transport" role="group" aria-label="مشغل التلاوة">
+            <button type="button" className="icon-button" onClick={() => setPlaying(!playing)} title={playing ? 'وقف' : 'شغّل'}>
+              {playing ? '❚❚' : '▶'}
+            </button>
+            <button type="button" className="icon-button" onClick={() => skipBy(-15)} title="رجوع ١٥ ثانية">
+              ↺{toArabicDigits(15)}
+            </button>
+            <button type="button" className="icon-button" onClick={() => skipBy(15)} title="تقدّم ١٥ ثانية">
+              {toArabicDigits(15)}↻
+            </button>
+            <span className="muted small">{toArabicDigits(humanDuration(pos) || '٠:٠٠')}</span>
+            <input
+              type="range"
+              min={0}
+              max={Math.max(1, Math.floor(dur) || 1)}
+              step={1}
+              value={Math.min(pos, Math.floor(dur) || 1)}
+              onChange={(event) => {
+                const element = audioRef.current
+                if (element) element.currentTime = Number(event.target.value)
+              }}
+              aria-label="موضع التلاوة"
+            />
+            <span className="muted small">باقي {toArabicDigits(humanDuration(Math.max(0, dur - pos)) || '٠:٠٠')}</span>
+          </div>
+        ) : null}
         <span className="muted small recite-note">
           {reciteNote ??
             (chosen
