@@ -19,6 +19,11 @@ interface Props {
   onPlay: (track: Track) => void
 }
 
+/** A channel whose lessons come from one playlist he chose, not from a channel tab. */
+function isPlaylistSource(channel: Channel | null | undefined): boolean {
+  return Boolean(channel?.url && /[?&]list=/.test(channel.url))
+}
+
 function toArabic(value: number): string {
   return String(value)
     .split('')
@@ -191,7 +196,7 @@ export default function Lessons({
 
   useEffect(() => {
     if (selected) return
-    const first = teaching.find((entry) => entry.verified && entry.url)
+    const first = teaching.find((entry) => entry.url && (entry.verified || isPlaylistSource(entry)))
     if (first) setSelected(first.id)
   }, [channels, selected])
 
@@ -343,7 +348,9 @@ export default function Lessons({
                 onClick={() => setSelected(entry.id)}
               >
                 <span className="channel-name">{entry.name}</span>
-                <span className="channel-state">{entry.verified ? 'قناة رسمية' : 'مش متأكدين إنها قناته'}</span>
+                <span className="channel-state">
+                  {entry.verified ? 'قناة رسمية' : isPlaylistSource(entry) ? 'قائمة من قناة تانية' : 'مش متأكدين إنها قناته'}
+                </span>
               </button>
               {entry.id.startsWith('seed-') ? null : (
                 <button type="button" className="remove" title="شيل القناة" onClick={() => void removeChannel(entry.id)}>
@@ -363,7 +370,7 @@ export default function Lessons({
                   : 'مفيش قناة متحقق منها لسه. القايمة اللي على اليمين أسماء مطلوبة وبتتحقق واحدة واحدة، ومش بنعرض ولا بنشغّل حاجة باسم شيخ قبل ما نتأكد إنها قناته الرسمية.'}
               </p>
             </div>
-          ) : !channel.verified || !channel.url ? (
+          ) : !channel.url || (!channel.verified && !isPlaylistSource(channel)) ? (
             <div className="pad">
               <p className="muted">
                 {channel.name}: القناة لسه بتتحقق. مش هنعرض ولا نشغّل حاجة باسمها قبل ما نتأكد إنها قناته الرسمية.
@@ -378,6 +385,9 @@ export default function Lessons({
                   {channel.verified ? <span className="badge verified" title={channel.note ?? ''}>موثّقة</span> : null}
                 </h2>
                 {channel.sourceName ? <span className="muted small channel-source">{channel.sourceName}</span> : null}
+                {isPlaylistSource(channel) && channel.note ? (
+                  <p className="muted small channel-credit">{channel.note}</p>
+                ) : null}
                 <button
                   type="button"
                   className="ghost-button small"

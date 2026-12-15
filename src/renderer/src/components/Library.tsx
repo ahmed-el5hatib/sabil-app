@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LibraryBook, LibraryHadith, LibraryInfo } from '../../../shared/types'
-import { count, pageNumber, toArabicDigits } from '../lib/format'
+import { pageNumber, toArabicDigits } from '../lib/format'
 
 /**
  * المكتبة — صحيح البخاري كما هو في الملف اللي بنشحنه.
@@ -120,7 +120,7 @@ export default function Library(): React.JSX.Element {
                 onClick={() => void openBookNow(entry.book)}
               >
                 <span>{entry.book === 0 ? 'من غير رقم كتاب' : `كتاب ${toArabicDigits(entry.book)}`}</span>
-                <span className="muted small">{count(entry.count)} حديث</span>
+                <span className="muted small">{toArabicDigits(entry.count)} حديث</span>
               </button>
             ))}
           </div>
@@ -148,7 +148,7 @@ export default function Library(): React.JSX.Element {
 
       {query.trim().length >= 2 ? (
         <p className="muted small">
-          {total === 0 ? 'مفيش حديث فيه الكلمات دي.' : `${count(total)} حديث فيه الكلمات دي.`}
+          {total === 0 ? 'مفيش حديث فيه الكلمات دي.' : `${toArabicDigits(total)} حديث فيه الكلمات دي.`}
         </p>
       ) : null}
 

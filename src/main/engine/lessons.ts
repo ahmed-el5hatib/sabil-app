@@ -1,5 +1,6 @@
 import type { Channel, Lesson } from '../../shared/types.js'
 import { listPlaylistInfo, type YtDlpTool } from './ytdlp.js'
+import { excludedLesson } from './lesson-filter.js'
 
 /**
  * The address the app lists a channel from.
@@ -83,6 +84,11 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
         // at all, and the lister falls back to the id. It cannot play, so it is
         // never listed.
         if (entry.title === entry.id) {
+          hidden += 1
+          continue
+        }
+        // A playlist he picked is taken whole, minus what he asked to keep out.
+        if (playlist && excludedLesson(entry.title)) {
           hidden += 1
           continue
         }

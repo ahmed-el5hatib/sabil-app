@@ -3,47 +3,14 @@
   "channels": [
     {
       "id": "sharawy",
-      "name": "الشعراوي — التفسير",
+      "name": "الشيخ الشعراوي",
       "category": "تفسير",
-      "url": "https://www.youtube.com/channel/UCFBMhX6A_VmT4QIMDbiZ-jA/videos",
-      "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
-      "verified": true,
-      "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها",
+      "url": "https://www.youtube.com/playlist?list=PLVlF-iTcGOghVhtHo2ZmOCyR8idR8RJl0",
+      "channelId": null,
+      "verified": false,
+      "note": "القائمة من قناة «احمد عادل» على يوتيوب، مش القناة الرسمية للشيخ.",
       "kind": "lesson",
-      "series": [
-        {
-          "id": "PLRFzC_sNSH0jiTiIsTZCgpxE2Bcdr7BZM",
-          "title": "Surah Al-Baqarah - Sheikh El-Sahrawy's reflections on Holy Quran"
-        },
-        {
-          "id": "PLRFzC_sNSH0hSOMvud5J3_UF8NIqqKoXW",
-          "title": "سورة رقم ٥٨"
-        },
-        {
-          "id": "PLRFzC_sNSH0gZHs3tBMiUrSNNgJ9TE5rJ",
-          "title": "سورة رقم ٥٤"
-        },
-        {
-          "id": "PLRFzC_sNSH0ibawc-muT-i4frij21f8g7",
-          "title": "سورة رقم ٢٦"
-        },
-        {
-          "id": "PLRFzC_sNSH0gKJ3dzJgxxRDxVDnxbn5sv",
-          "title": "سورة رقم ٢٢"
-        },
-        {
-          "id": "PLRFzC_sNSH0hFt-RMfILrFsf4y45bq8gL",
-          "title": "سورة رقم ١٨"
-        },
-        {
-          "id": "PLRFzC_sNSH0iwU82e-fb5BQWhusYs6agK",
-          "title": "سورة رقم ١٤"
-        },
-        {
-          "id": "PLRFzC_sNSH0iSkelQsBMFb3iRUnf4idDA",
-          "title": "سورة رقم ١٠"
-        }
-      ]
+      "series": []
     },
     {
       "id": "UCtF3YygTiodnYSw8vD3UJtQ",
