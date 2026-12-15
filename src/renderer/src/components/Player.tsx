@@ -21,6 +21,21 @@ interface Props {
 const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
 const SLEEP = [15, 30, 45, 60]
 
+
+/**
+ * A bar title, cut at a word.
+ *
+ * The lesson names are long, and an ellipsis dropped by the layout lands in the
+ * middle of a word, which reads as a bug rather than as a shortened name.
+ */
+function shortTitle(title: string, budget = 58): string {
+  const clean = title.trim()
+  if (clean.length <= budget) return clean
+  const cut = clean.slice(0, budget)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim()}…`
+}
+
 function clock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
   const total = Math.floor(seconds)
@@ -40,6 +55,14 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
   const media = useRef<HTMLVideoElement | null>(null)
   const [src, setSrc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The title's budget follows the window, so a narrow bar shortens the name
+  // instead of letting the layout cut it mid-word.
+  const [viewWidth, setViewWidth] = useState(() => (typeof window === 'undefined' ? 1400 : window.innerWidth))
+  useEffect(() => {
+    const onResize = (): void => setViewWidth(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(track.durationSeconds ?? 0)
@@ -201,20 +224,22 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
       <div className="player-info">
         <div className="player-cover" aria-hidden="true" />
         <div className="player-text">
-          <div className="player-title">{track.title}</div>
+          <div className="player-title" title={track.title}>
+            {shortTitle(track.title, viewWidth < 1100 ? 30 : 58)}
+          </div>
           <div className="muted small">{track.channel ?? ''}</div>
         </div>
       </div>
 
       <div className="player-controls">
-        <button type="button" className="icon-button" onClick={() => skip(-15)} title="رجوع 15 ثانية">
-          ↺15
+        <button type="button" className="icon-button" onClick={() => skip(-15)} title="رجوع ١٥ ثانية">
+          ↺{toArabicDigits(15)}
         </button>
         <button type="button" className="play-button" onClick={toggle} title={playing ? 'وقف' : 'شغّل'}>
           {playing ? '❚❚' : '▶'}
         </button>
-        <button type="button" className="icon-button" onClick={() => skip(15)} title="تقدّم 15 ثانية">
-          15↻
+        <button type="button" className="icon-button" onClick={() => skip(15)} title="تقدّم ١٥ ثانية">
+          {toArabicDigits(15)}↻
         </button>
 
         <div className="player-seek">
@@ -236,7 +261,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
           <select value={rate} onChange={(event) => changeRate(Number(event.target.value))}>
             {RATES.map((value) => (
               <option key={value} value={value}>
-                {value}×
+                {toArabicDigits(value)}×
               </option>
             ))}
           </select>
@@ -254,7 +279,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
             <option value="off">مقفول</option>
             {SLEEP.map((minutes) => (
               <option key={minutes} value={minutes}>
-                {minutes} دقيقة
+                {toArabicDigits(minutes)} دقيقة
               </option>
             ))}
           </select>
