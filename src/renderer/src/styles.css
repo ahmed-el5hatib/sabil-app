@@ -2331,3 +2331,5 @@ a {
 /* Labels that must never be cut: a clipped «نسخة» or «سلسلة» reads as a bug. */
 .sidebar-foot span, .series-author-count { white-space: nowrap; }
 .series-author { flex-wrap: wrap; }
+
+.recite-remaining { flex: 0 0 auto; white-space: nowrap; min-width: 6.5em; }

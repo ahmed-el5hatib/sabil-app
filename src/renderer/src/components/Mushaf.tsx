@@ -583,7 +583,7 @@ export default function Mushaf({
               }}
               aria-label="موضع التلاوة"
             />
-            <span className="muted small">باقي {toArabicDigits(humanDuration(Math.max(0, dur - pos)) || '٠:٠٠')}</span>
+            <span className="muted small recite-remaining">باقي {toArabicDigits(humanDuration(Math.max(0, dur - pos)) || '٠:٠٠')}</span>
           </div>
         ) : null}
         <span className="muted small recite-note">
@@ -591,7 +591,7 @@ export default function Mushaf({
             (chosen
               ? `${[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}${
                   chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'
-                } · من mp3quran.net`
+                } · المصدر mp3quran.net`
               : '')}
           {playing && files.length > 1 ? ` · الآية ${count(audioIndex + 1)} من ${count(files.length)}` : ''}
         </span>
