@@ -289,8 +289,11 @@ export default function Mushaf({
       const part = k.parts.find((p) => targetPage >= p.fromPage && targetPage <= p.toPage)
       if (!part) return
       try {
-        const updated = (await window.sabil.khatmaPage(k.id, part.id, targetPage, isRead)) as { khatmas?: Khatma[] }
-        if (updated?.khatmas) setKhatmas(updated.khatmas)
+        const updated = (await window.sabil.khatmaPage(k.id, part.id, targetPage, isRead)) as
+          | Khatma[]
+          | { khatmas?: Khatma[] }
+        const nextList = Array.isArray(updated) ? updated : updated?.khatmas
+        if (nextList) setKhatmas(nextList)
         if (isRead && !silent) {
           showToast(`✓ تم تسجيل صفحة ${pageNumber(targetPage)} في ختمة «${k.name}»`)
         }
@@ -339,15 +342,15 @@ export default function Mushaf({
           window.sabil.reciters() as Promise<{ reciters: RecitationEdition[] }>,
           window.sabil.series() as Promise<{ series?: SeriesEntry[] }>,
           typeof window.sabil.khatmas === 'function'
-            ? (window.sabil.khatmas() as Promise<{ khatmas?: Khatma[] }>)
-            : Promise.resolve({ khatmas: [] }),
+            ? (window.sabil.khatmas() as Promise<Khatma[] | { khatmas?: Khatma[] }>)
+            : Promise.resolve([] as Khatma[]),
           typeof window.sabil.reflections === 'function'
             ? window.sabil.reflections()
             : Promise.resolve([] as Reflection[])
         ])
         setReciters(seed.reciters ?? [])
         setAllSeries(seriesPayload?.series ?? [])
-        setKhatmas(khatmaPayload?.khatmas ?? [])
+        setKhatmas(Array.isArray(khatmaPayload) ? khatmaPayload : (khatmaPayload?.khatmas ?? []))
         setReflections(savedNotes ?? [])
       } catch {
         // non-blocking
