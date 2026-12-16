@@ -82,6 +82,25 @@ export function initUpdates(listener: (next: UpdateState) => void): void {
   timer = setInterval(check, HOURS * 60 * 60 * 1000)
 }
 
+export function checkUpdatesNow(): UpdateState {
+  if (!app.isPackaged) {
+    publish({ status: 'dev' })
+    return state
+  }
+  if (isPortable()) {
+    publish({ status: 'portable' })
+    return state
+  }
+  if (state.status === 'ready' || state.status === 'downloading' || state.status === 'checking') {
+    return state
+  }
+  publish({ status: 'checking' })
+  void autoUpdater.checkForUpdates().catch(() => {
+    publish({ status: state.status === 'ready' ? 'ready' : 'error' })
+  })
+  return state
+}
+
 export function installUpdate(): { ok: boolean; message?: string } {
   if (state.status !== 'ready') {
     return { ok: false, message: bi('مفيش تحديث جاهز دلوقتي.', 'no update ready') }

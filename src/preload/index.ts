@@ -101,6 +101,7 @@ const api = {
     ipcRenderer.invoke('sabil:recite-download', editionId, sura, ayahCount),
 
   updateState: () => ipcRenderer.invoke('sabil:update-state'),
+  checkUpdate: () => ipcRenderer.invoke('sabil:update-check'),
   installUpdate: () => ipcRenderer.invoke('sabil:update-install'),
   onUpdate: (listener: (state: unknown) => void) => {
     const handler = (_event: unknown, state: unknown): void => listener(state)

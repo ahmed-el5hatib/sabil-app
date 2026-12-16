@@ -18,7 +18,7 @@ import Playlists from './components/Playlists'
 import Search from './components/Search'
 import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
-import UpdateLine from './components/UpdateLine'
+import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
 type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
 
@@ -245,6 +245,7 @@ export default function App(): React.JSX.Element {
         </nav>
 
         <div className="sidebar-foot">
+          <SidebarUpdate />
           <span>
             نسخة <Ltr>{state.version}</Ltr>
           </span>

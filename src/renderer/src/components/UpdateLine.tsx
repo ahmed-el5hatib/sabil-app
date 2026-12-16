@@ -11,7 +11,7 @@ export interface UpdateState {
 
 const EMPTY: UpdateState = { status: 'idle', version: null, percent: null, portable: false }
 
-export function useUpdate(): [UpdateState, () => void] {
+export function useUpdate(): [UpdateState, () => void, () => void] {
   const [state, setState] = useState<UpdateState>(EMPTY)
 
   useEffect(() => {
@@ -32,7 +32,16 @@ export function useUpdate(): [UpdateState, () => void] {
   const install = (): void => {
     void window.sabil.installUpdate().catch(() => undefined)
   }
-  return [state, install]
+  const check = (): void => {
+    if (typeof window.sabil.checkUpdate !== 'function') return
+    void window.sabil
+      .checkUpdate()
+      .then((next) => {
+        if (next) setState(next as UpdateState)
+      })
+      .catch(() => undefined)
+  }
+  return [state, install, check]
 }
 
 export function updateText(state: UpdateState): string {
@@ -57,6 +66,39 @@ export function updateText(state: UpdateState): string {
     return 'مقدرناش نتحقق من التحديثات دلوقتي. هنجرّب تاني بعدين.'
   }
   return 'سبيل بيتأكد من التحديثات لوحده في الخلفية، ومش بيعيد التشغيل غير لما تختار.'
+}
+
+/** Compact update control inside the sidebar footer so updates are always one click away. */
+export function SidebarUpdate(): React.JSX.Element | null {
+  const [state, install, check] = useUpdate()
+  if (state.status === 'ready') {
+    return (
+      <button type="button" className="sidebar-update ready" onClick={install}>
+        <span>تحديث جاهز</span>
+        {state.version ? <Ltr>{state.version}</Ltr> : null}
+        <span>· أعد التشغيل</span>
+      </button>
+    )
+  }
+  if (state.status === 'downloading') {
+    return (
+      <div className="sidebar-update busy">
+        {state.percent === null ? 'بيتنزّل تحديث…' : `بيتنزّل… ${percentLabel(state.percent)}`}
+      </div>
+    )
+  }
+  if (state.status === 'portable') return null
+  return (
+    <button
+      type="button"
+      className="sidebar-update"
+      disabled={state.status === 'checking'}
+      onClick={check}
+      title={updateText(state)}
+    >
+      {state.status === 'checking' ? 'بيتحقق من التحديث…' : 'تحقق من التحديث'}
+    </button>
+  )
 }
 
 /** A discreet line, not a dialog: nothing appears unless there is something to do. */

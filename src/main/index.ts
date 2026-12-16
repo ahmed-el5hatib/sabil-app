@@ -43,7 +43,7 @@ import { normalizeSettings, readJson, writeJson } from './engine/store.js'
 import { findCachedMedia, resolveWithCookies } from './engine/stream.js'
 import { getSeriesThumbUrl, getThumbUrl, rememberSeriesVideoId } from './engine/thumbs.js'
 import { toolTrust } from './engine/tool-integrity.js'
-import { initUpdates, installUpdate, stopUpdates, updateState } from './engine/updates.js'
+import { checkUpdatesNow, initUpdates, installUpdate, stopUpdates, updateState } from './engine/updates.js'
 import * as wirdLog from './engine/wird.js'
 import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 
@@ -528,6 +528,7 @@ function registerIpc(): void {
 
   // Updates
   ipcMain.handle('sabil:update-state', () => updateState())
+  ipcMain.handle('sabil:update-check', () => checkUpdatesNow())
   ipcMain.handle('sabil:update-install', () => installUpdate())
 
   // Mushaf (single-source shared logic, includes sura.start and Arabic-Indic juzLabel)

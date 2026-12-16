@@ -303,10 +303,52 @@ button {
 .sidebar-foot {
   margin-top: auto;
   flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   font-size: var(--fs-micro);
   padding: 10px 4px 0;
   border-top: 1px solid rgba(244, 237, 225, 0.12);
   color: var(--on-navy-dim);
+}
+
+.sidebar-update {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 237, 225, 0.22);
+  background: rgba(244, 237, 225, 0.06);
+  color: var(--on-navy);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sidebar-update:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: rgba(196, 155, 86, 0.16);
+}
+
+.sidebar-update.ready {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #14213d;
+  font-weight: 700;
+}
+
+.sidebar-update.busy {
+  cursor: default;
+  border-color: rgba(196, 155, 86, 0.45);
+  color: var(--gold);
+}
+
+.sidebar-update:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .sidebar-foot span {
