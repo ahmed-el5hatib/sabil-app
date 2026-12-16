@@ -4,4 +4,5 @@ release/
 *.log
 .DS_Store
 build/library/
+build/library-cache/
 *.tsbuildinfo

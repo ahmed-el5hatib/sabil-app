@@ -84,6 +84,18 @@ export interface Settings {
   ytdlpPath: string | null
   ffmpegPath: string | null
   cookiesFromBrowser: string | null
+  /** Auto-mark pages in active Khatma when advancing pages in the Mushaf. */
+  autoKhatma: boolean
+  /** Selected city id for 100% offline astronomical prayer times. */
+  prayerCityId: string
+  /** Prayer time calculation method ('auto' uses city default). */
+  prayerMethod: 'auto' | 'egypt' | 'makkah' | 'mwl' | 'karachi'
+  /** Asr juristic method ('shafi' = majority, 'hanafi'). */
+  prayerMadhhab: 'shafi' | 'hanafi'
+  /** Default offline Tafsir book opened inside the Mushaf. */
+  tafsirBook: TafsirBookId
+  /** Persisted player volume (0..1). */
+  volume: number
 }
 
 /** One recitation edition: a reciter in a particular rewaya. */
@@ -193,6 +205,18 @@ export interface StreamSource {
   kind: 'audio' | 'video'
 }
 
+export type HadithBookId = 'bukhari' | 'muslim'
+export type TafsirBookId = 'tafsir-muyassar' | 'tafsir-saadi' | 'tafsir-ibn-kathir'
+export type LibraryBookId = HadithBookId | TafsirBookId
+
+export interface LibraryCatalogEntry {
+  id: LibraryBookId
+  kind: 'hadith' | 'tafsir'
+  title: string
+  author: string
+  subtitle: string
+}
+
 /** المكتبة: a hadith exactly as the shipped source file carries it. */
 export interface LibraryHadith {
   n: number
@@ -201,6 +225,9 @@ export interface LibraryHadith {
 }
 
 export interface LibraryInfo {
+  id?: LibraryBookId
+  title?: string
+  author?: string
   source: string
   edition: string
   licence: string
@@ -218,4 +245,50 @@ export interface LibrarySearchResult {
   total: number
   hits: LibraryHadith[]
   missing?: boolean
+}
+
+export interface TafsirAyahResult {
+  bookId: TafsirBookId
+  title: string
+  author: string
+  text: string | null
+  missing?: boolean
+}
+
+export interface TafsirSearchHit {
+  sura: number
+  aya: number
+  text: string
+}
+
+export interface TafsirSearchResult {
+  total: number
+  hits: TafsirSearchHit[]
+  missing?: boolean
+}
+
+export interface Reflection {
+  /** Stable key `${sura}:${aya}` */
+  key: string
+  sura: number
+  aya: number
+  page: number
+  suraName: string
+  ayahText: string
+  note: string
+  updatedAt: number
+}
+
+export interface AdhkarItem {
+  id: string
+  text: string
+  repeat: number
+  ref: string
+}
+
+export interface AdhkarCategory {
+  id: string
+  title: string
+  subtitle: string
+  items: AdhkarItem[]
 }

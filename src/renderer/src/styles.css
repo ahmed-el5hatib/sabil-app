@@ -270,13 +270,17 @@ button {
 }
 
 .nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .nav-item {
-  height: 38px;
+  flex: none;
+  height: 34px;
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -3216,16 +3220,23 @@ button {
 
 .ayah-action-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
-  flex-wrap: wrap;
   padding: 12px 14px;
   margin-bottom: 12px;
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--bronze);
   box-shadow: 0 8px 24px rgba(20, 33, 61, 0.08);
+}
+
+.ayah-action-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .ayah-action-preview {
@@ -3303,4 +3314,301 @@ button {
 
 .landing-continue {
   padding: 14px 16px;
+}
+
+/* ------------------------------------------- prayer times, adhkari, tafsir, volume */
+
+.landing-top-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.prayer-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prayer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prayer-next {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prayer-kicker {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--bronze);
+}
+
+.prayer-main-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.prayer-name {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.prayer-clock {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bronze);
+}
+
+.prayer-city-select {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-small);
+}
+
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.prayer-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.prayer-cell.next {
+  background: var(--gold-soft);
+  border-color: var(--bronze);
+}
+
+.prayer-cell-name {
+  font-size: var(--fs-micro);
+  color: var(--muted);
+}
+
+.prayer-cell.next .prayer-cell-name {
+  color: var(--bronze);
+  font-weight: 700;
+}
+
+.prayer-cell-time {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Adhkari standalone tab */
+
+.adhkar-progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.adhkar-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adhkar-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adhkar-body {
+  font-family: var(--font-quran);
+  font-size: 21px;
+  line-height: 2.05;
+}
+
+/* Multi-book Library (Bukhari, Muslim, Tafsirs) */
+
+.library-book-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+}
+
+.hadith-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hadith-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hadith-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hadith-num {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--bronze);
+}
+
+.hadith-body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 2;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.hadith-full {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 2.1;
+  color: var(--ink);
+  overflow-y: auto;
+  max-height: 54vh;
+  white-space: pre-wrap;
+}
+
+/* Mushaf inline Ayah Tafsir, Reflections & Auto-Khatma */
+
+.mushaf-ayah.has-note {
+  text-decoration: underline dotted var(--bronze);
+  text-underline-offset: 6px;
+}
+
+.ayah-row.has-note {
+  border-inline-start: 3px solid var(--bronze);
+}
+
+.ayah-tafsir-box,
+.ayah-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ayah-tafsir-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ayah-tafsir-body {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 2;
+  color: var(--ink);
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  padding-inline-end: 4px;
+}
+
+.ayah-note-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.ayah-note-input:focus {
+  outline: none;
+  border-color: var(--bronze);
+}
+
+.khatma-toast {
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--navy-fixed);
+  color: var(--on-navy);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.khatma-page-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bronze);
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+
+.khatma-page-pill.done {
+  background: var(--navy-fixed);
+  border-color: var(--navy-fixed);
+  color: var(--on-navy);
+}
+
+:root[data-theme='dark'] .khatma-page-pill.done {
+  background: var(--gold-on-navy);
+  border-color: var(--gold-on-navy);
+  color: #10182b;
+}
+
+/* Desktop Player volume slider */
+
+.player-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.player-volume-slider {
+  width: 68px;
+  accent-color: var(--gold-on-navy);
+  cursor: pointer;
 }

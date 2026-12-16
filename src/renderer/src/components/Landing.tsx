@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { PlaylistItem } from '../../../shared/playlists'
+import { computePrayerTimes, findPrayerCity, nextPrayerInfo, PRAYER_CITIES, prayerRows } from '../../../shared/prayer'
 import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
 import { arabicError, clockTime, count, countWords, humanDuration } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
@@ -13,7 +14,9 @@ interface Props {
   settings?: Settings
   favIds?: Set<string>
   onToggleFavorite?: (item: PlaylistItem) => void
+  onSettings?: (patch: Partial<Settings>) => void
   onOpenWird: () => void
+  onOpenAdhkari?: () => void
   onPlay?: (track: Track) => void
   onPlayQueue?: (tracks: Track[], at?: number) => void
 }
@@ -51,7 +54,9 @@ export default function Landing({
   settings,
   favIds,
   onToggleFavorite,
+  onSettings,
   onOpenWird,
+  onOpenAdhkari,
   onPlay,
   onPlayQueue
 }: Props): React.JSX.Element {
@@ -69,6 +74,25 @@ export default function Landing({
   const [downloading, setDownloading] = useState<{ url: string; videoId?: string; title: string; channel?: string; scope: 'single' | 'playlist' } | null>(null)
   const [done, setDone] = useState(0)
   const [streak, setStreak] = useState(0)
+  const [now, setNow] = useState(() => new Date())
+  const [prayerExpanded, setPrayerExpanded] = useState(false)
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const prayerCity = useMemo(() => findPrayerCity(settings?.prayerCityId), [settings?.prayerCityId])
+  const prayerSchedule = useMemo(
+    () =>
+      computePrayerTimes(now, prayerCity, {
+        method: settings?.prayerMethod ?? 'auto',
+        madhhab: settings?.prayerMadhhab ?? 'shafi'
+      }),
+    [now, prayerCity, settings?.prayerMethod, settings?.prayerMadhhab]
+  )
+  const nextPrayer = useMemo(() => nextPrayerInfo(now, prayerSchedule), [now, prayerSchedule])
+  const allPrayers = useMemo(() => prayerRows(prayerSchedule), [prayerSchedule])
 
   const audioOnly = settings?.audioOnly ?? true
 
@@ -263,22 +287,84 @@ export default function Landing({
 
   return (
     <section className="page landing">
-      {wird ? (
-        <article className="card wird-card compact">
-          <div className="wird-line">
-            <div>
-              <h2 className="card-title">ورد اليوم</h2>
-              <p className="muted small">
-                {done === 0 ? 'لسه ما بدأتش' : `خلصت ${countWords(done)} من ثلاثة`}
-                {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
-              </p>
+      <div className="landing-top-grid">
+        {wird ? (
+          <article className="card wird-card compact">
+            <div className="wird-line">
+              <div>
+                <h2 className="card-title">ورد اليوم</h2>
+                <p className="muted small">
+                  {done === 0 ? 'لسه ما بدأتش' : `خلصت ${countWords(done)} من ثلاثة`}
+                  {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
+                </p>
+              </div>
+              <div className="row">
+                {onOpenAdhkari ? (
+                  <button type="button" className="ghost-button small" onClick={onOpenAdhkari}>
+                    أذكاري
+                  </button>
+                ) : null}
+                <button type="button" className="ghost-button small" onClick={onOpenWird}>
+                  افتح الورد
+                </button>
+              </div>
             </div>
-            <button type="button" className="ghost-button small" onClick={onOpenWird}>
-              افتح الورد
-            </button>
+          </article>
+        ) : null}
+
+        <article className="card prayer-card">
+          <div className="prayer-head">
+            <div className="prayer-next">
+              <span className="prayer-kicker">الصلاة القادمة · {prayerCity.name}</span>
+              <div className="prayer-main-line">
+                <strong className="prayer-name">{nextPrayer.name}</strong>
+                <span className="prayer-clock">
+                  <Num>{nextPrayer.timeLabel}</Num>
+                </span>
+                <span className="muted small">
+                  باقي <Num>{nextPrayer.remainingLabel}</Num>
+                </span>
+              </div>
+            </div>
+            <div className="row">
+              {onSettings ? (
+                <select
+                  className="prayer-city-select"
+                  value={prayerCity.id}
+                  onChange={(e) => onSettings({ prayerCityId: e.target.value })}
+                  aria-label="اختيار المدينة لمواقيت الصلاة"
+                >
+                  {PRAYER_CITIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => setPrayerExpanded((v) => !v)}
+              >
+                {prayerExpanded ? 'إخفاء' : 'المواقيت'}
+              </button>
+            </div>
           </div>
+
+          {prayerExpanded ? (
+            <div className="prayer-grid">
+              {allPrayers.map((row) => (
+                <div key={row.key} className={`prayer-cell${row.key === nextPrayer.key ? ' next' : ''}`}>
+                  <span className="prayer-cell-name">{row.name}</span>
+                  <span className="prayer-cell-time">
+                    <Num>{row.timeLabel}</Num>
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </article>
-      ) : null}
+      </div>
 
       {recent && recent.length > 0 && onPlay ? (
         <article className="card landing-continue">

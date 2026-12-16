@@ -7,7 +7,9 @@ import reciterSeed from '../shared/content/reciters.json'
 import seriesData from '../shared/content/series.json'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
+import adhkarData from '../shared/content/adhkar.json'
 import quranRaw from '../shared/content/quran.json'
+import { buildBackupPayload, parseBackupJson } from '../shared/backup.js'
 import { mergeChannels, type SeedChannel } from '../shared/channels.js'
 import { findSeriesSource } from '../shared/directory.js'
 import { bi, splitBi } from '../shared/i18n-error.js'
@@ -19,15 +21,19 @@ import {
   type QuranDataset
 } from '../shared/mushaf.js'
 import type {
+  AdhkarCategory,
   AppState,
   Channel,
   ChannelLessons,
   DownloadJob,
   DownloadRequest,
   DuaCategory,
+  HadithBookId,
   Lesson,
   PlaybackPosition,
+  Reflection,
   Settings,
+  TafsirBookId,
   ToolState,
   WirdDay,
   WirdItem
@@ -36,7 +42,16 @@ import { dateKey, wirdFor } from '../shared/wird.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import * as khatma from './engine/khatma.js'
 import { LESSONS_CACHE_VERSION, LESSONS_PAGE_SIZE, describeChannel, fetchChannelLessons, fetchRssLessons, fetchSeriesLessons } from './engine/lessons.js'
-import { libraryBook, libraryBooks, libraryHadith, libraryInfo, librarySearch } from './engine/library.js'
+import {
+  libraryBook,
+  libraryBooks,
+  libraryHadith,
+  libraryInfo,
+  librarySearch,
+  tafsirAyah,
+  tafsirSearch,
+  tafsirSura
+} from './engine/library.js'
 import * as playlists from './engine/playlists.js'
 import { DownloadQueue } from './engine/queue.js'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
@@ -70,15 +85,16 @@ const khatmaFile = (): string => path.join(userData(), 'khatma.json')
 const wirdLogFile = (): string => path.join(userData(), 'wird-log.json')
 const positionsFile = (): string => path.join(userData(), 'playback.json')
 const mushafFile = (): string => path.join(userData(), 'mushaf.json')
+const reflectionsFile = (): string => path.join(userData(), 'reflections.json')
 const downloadsFile = (): string => path.join(userData(), 'downloads.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
 
-/** The shipped hadith file: build/library in a checkout, resources/library when packaged. */
-const libraryFile = (): string => {
-  if (app.isPackaged) return path.join(process.resourcesPath, 'library', 'bukhari.json')
-  const fromApp = path.join(app.getAppPath(), 'build', 'library', 'bukhari.json')
+/** The shipped library folder (Bukhari, Muslim, Muyassar, Saadi, Ibn Kathir). */
+const libraryDir = (): string => {
+  if (app.isPackaged) return path.join(process.resourcesPath, 'library')
+  const fromApp = path.join(app.getAppPath(), 'build', 'library')
   if (fs.existsSync(fromApp)) return fromApp
-  return path.resolve(__dirname, '../../build/library/bukhari.json')
+  return path.resolve(__dirname, '../../build/library')
 }
 
 function defaultDownloadDir(): string {
@@ -360,13 +376,105 @@ function registerIpc(): void {
   ipcMain.handle('sabil:state', () => appState())
   ipcMain.handle('sabil:wird', () => wirdToday())
   ipcMain.handle('sabil:duas', () => duaCategories)
+  ipcMain.handle('sabil:adhkar', () => (adhkarData.categories ?? []) as AdhkarCategory[])
 
-  // المكتبة (offline Sahih al-Bukhari)
-  ipcMain.handle('sabil:library-info', () => libraryInfo(libraryFile()))
-  ipcMain.handle('sabil:library-books', () => libraryBooks(libraryFile()))
-  ipcMain.handle('sabil:library-search', (_event, query: string) => librarySearch(libraryFile(), query))
-  ipcMain.handle('sabil:library-hadith', (_event, n: number) => libraryHadith(libraryFile(), n))
-  ipcMain.handle('sabil:library-book', (_event, book: number) => libraryBook(libraryFile(), book))
+  // المكتبة والتفسير (offline Bukhari, Muslim, Muyassar, Saadi, Ibn Kathir)
+  ipcMain.handle('sabil:library-info', (_event, bookId?: HadithBookId) => libraryInfo(libraryDir(), bookId ?? 'bukhari'))
+  ipcMain.handle('sabil:library-books', (_event, bookId?: HadithBookId) => libraryBooks(libraryDir(), bookId ?? 'bukhari'))
+  ipcMain.handle('sabil:library-search', (_event, query: string, bookId?: HadithBookId) =>
+    librarySearch(libraryDir(), query, bookId ?? 'bukhari')
+  )
+  ipcMain.handle('sabil:library-hadith', (_event, n: number, bookId?: HadithBookId) =>
+    libraryHadith(libraryDir(), n, bookId ?? 'bukhari')
+  )
+  ipcMain.handle('sabil:library-book', (_event, book: number, bookId?: HadithBookId) =>
+    libraryBook(libraryDir(), book, bookId ?? 'bukhari')
+  )
+  ipcMain.handle('sabil:tafsir-ayah', (_event, bookId: TafsirBookId, sura: number, aya: number) =>
+    tafsirAyah(libraryDir(), bookId, sura, aya)
+  )
+  ipcMain.handle('sabil:tafsir-sura', (_event, bookId: TafsirBookId, sura: number) =>
+    tafsirSura(libraryDir(), bookId, sura)
+  )
+  ipcMain.handle('sabil:tafsir-search', (_event, bookId: TafsirBookId, query: string) =>
+    tafsirSearch(libraryDir(), bookId, query)
+  )
+
+  // تدبّراتي (personal Ayah reflections stored locally)
+  ipcMain.handle('sabil:reflections', (): Reflection[] => {
+    const list = readJson<Reflection[]>(reflectionsFile(), [])
+    return Array.isArray(list) ? list.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)) : []
+  })
+  ipcMain.handle('sabil:reflection-save', (_event, entry: Reflection): Reflection[] => {
+    const list = readJson<Reflection[]>(reflectionsFile(), [])
+    const next = Array.isArray(list) ? list.filter((item) => item.key !== entry.key) : []
+    if (entry.note.trim()) {
+      next.unshift({ ...entry, note: entry.note.trim(), updatedAt: Date.now() })
+    }
+    writeJson(reflectionsFile(), next)
+    return next
+  })
+  ipcMain.handle('sabil:reflection-delete', (_event, key: string): Reflection[] => {
+    const list = readJson<Reflection[]>(reflectionsFile(), [])
+    const next = Array.isArray(list) ? list.filter((item) => item.key !== key) : []
+    writeJson(reflectionsFile(), next)
+    return next
+  })
+
+  // النسخة الاحتياطية المحلية (ملف واحد أوفلاين بدون سيرفر)
+  ipcMain.handle('sabil:backup-export', async () => {
+    const payload = buildBackupPayload({
+      settings: settings() as unknown as Record<string, unknown>,
+      channels: readJson<Channel[]>(channelsFile(), []),
+      khatmas: readJson(khatmaFile(), { khatmas: [] }),
+      playlists: readJson(playlistsFile(), { version: 1, playlists: [], favorites: [] }),
+      mushaf: readJson(mushafFile(), {}),
+      wirdLog: readJson(wirdLogFile(), { days: {} }),
+      reflections: readJson<Reflection[]>(reflectionsFile(), []),
+      positions: readJson<PlaybackPosition[]>(positionsFile(), [])
+    })
+    const stamp = dateKey()
+    const picked = await dialog.showSaveDialog({
+      title: 'حفظ نسخة احتياطية من سبيل',
+      defaultPath: path.join(app.getPath('documents'), `sabil-backup-${stamp}.json`),
+      filters: [{ name: 'ملف نسخة سبيل', extensions: ['json'] }]
+    })
+    if (picked.canceled || !picked.filePath) return { ok: false, canceled: true }
+    try {
+      fs.writeFileSync(picked.filePath, JSON.stringify(payload, null, 2), 'utf8')
+      return { ok: true, path: picked.filePath }
+    } catch (err) {
+      return { ok: false, error: bi('مقدرناش نحفظ ملف النسخة الاحتياطية.', String(err)) }
+    }
+  })
+
+  ipcMain.handle('sabil:backup-import', async () => {
+    const picked = await dialog.showOpenDialog({
+      title: 'استعادة نسخة احتياطية من سبيل',
+      properties: ['openFile'],
+      filters: [{ name: 'ملف نسخة سبيل', extensions: ['json'] }]
+    })
+    if (picked.canceled || !picked.filePaths[0]) return { ok: false, canceled: true }
+    try {
+      const text = fs.readFileSync(picked.filePaths[0], 'utf8')
+      const parsed = parseBackupJson(text)
+      if (!parsed.ok) return { ok: false, error: parsed.error }
+      const d = parsed.backup.data
+      if (d.settings && typeof d.settings === 'object') {
+        saveSettings(d.settings as Partial<Settings>)
+      }
+      if (Array.isArray(d.channels)) writeJson(channelsFile(), d.channels)
+      if (d.khatmas && typeof d.khatmas === 'object') writeJson(khatmaFile(), d.khatmas)
+      if (d.playlists && typeof d.playlists === 'object') writeJson(playlistsFile(), d.playlists)
+      if (d.mushaf && typeof d.mushaf === 'object') writeJson(mushafFile(), d.mushaf)
+      if (d.wirdLog && typeof d.wirdLog === 'object') writeJson(wirdLogFile(), d.wirdLog)
+      if (Array.isArray(d.reflections)) writeJson(reflectionsFile(), d.reflections)
+      if (Array.isArray(d.positions)) writeJson(positionsFile(), d.positions)
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: bi('مقدرناش نقرا ملف النسخة الاحتياطية.', String(err)) }
+    }
+  })
 
   ipcMain.handle('sabil:channels', () => channels())
   ipcMain.handle('sabil:channel-add', async (_event, input: string) => {

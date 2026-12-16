@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { arabicError, clockTime, count, speedLabel, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, count, percentLabel, speedLabel, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import Thumb from './Thumb'
 
@@ -24,12 +24,14 @@ interface Props {
   queue: Track[]
   queueIndex: number
   cookiesFromBrowser: string | null
+  volume?: number
   favored: boolean
   onToggleFavorite: () => void
   onSelectIndex: (index: number) => void
   onNext: () => void
   onPrev: () => void
   onCookiesChange: (browser: string | null) => Promise<void>
+  onVolumeChange?: (volume: number) => void
   onClose: () => void
 }
 
@@ -87,12 +89,14 @@ export default function Player({
   queue,
   queueIndex,
   cookiesFromBrowser,
+  volume: initialVolume,
   favored,
   onToggleFavorite,
   onSelectIndex,
   onNext,
   onPrev,
   onCookiesChange,
+  onVolumeChange,
   onClose
 }: Props): React.JSX.Element {
   const mediaRef = useRef<HTMLVideoElement | null>(null)
@@ -101,6 +105,8 @@ export default function Player({
   const lastSavedAtRef = useRef<number>(0)
   const resumedForRef = useRef<string>('')
   const savedTargetRef = useRef<number>(0)
+  const volSaveTimerRef = useRef<number | null>(null)
+  const lastNonZeroVolRef = useRef<number>(1)
 
   const [mode, setMode] = useState<'local' | 'embed'>('embed')
   const [localSrc, setLocalSrc] = useState<string | null>(null)
@@ -112,6 +118,22 @@ export default function Player({
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(track.durationSeconds ?? 0)
   const [rate, setRate] = useState(1)
+  const [vol, setVol] = useState<number>(() => {
+    if (typeof initialVolume === 'number' && Number.isFinite(initialVolume)) {
+      return Math.max(0, Math.min(1, initialVolume))
+    }
+    try {
+      const saved = Number(window.localStorage.getItem('sabil.volume'))
+      if (Number.isFinite(saved) && saved >= 0 && saved <= 1) return saved
+    } catch {
+      // ignore
+    }
+    return 1
+  })
+  const [muted, setMuted] = useState(false)
+  const volRef = useRef({ vol: 1, muted: false })
+  volRef.current = { vol, muted }
+  if (vol > 0.05) lastNonZeroVolRef.current = vol
   const [sleepMinutes, setSleepMinutes] = useState<number | null>(null)
   const [sleepAt, setSleepAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -322,13 +344,15 @@ export default function Player({
 
     const onDomReady = (): void => {
       if (!alive) return
+      const curVol = volRef.current.muted ? 0 : volRef.current.vol
+      const curMuted = volRef.current.muted
       void wv
         .executeJavaScript(`(() => {
           const st = document.createElement('style');
           st.textContent = '.ytp-chrome-top,.ytp-chrome-bottom,.ytp-watermark,.ytp-pause-overlay,.ytp-gradient-top,.ytp-gradient-bottom{display:none!important;opacity:0!important;pointer-events:none!important;}';
           document.head && document.head.appendChild(st);
           const v = document.querySelector('video');
-          if (v) { v.play().catch(() => {}); }
+          if (v) { v.volume = ${curVol}; v.muted = ${curMuted}; v.play().catch(() => {}); }
         })()`)
         .catch(() => undefined)
     }
@@ -388,7 +412,11 @@ export default function Player({
               void wv.executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${target}; })()`).catch(() => undefined)
               setPosition(target)
             }
-            void wv.executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.playbackRate = ${rate}; })()`).catch(() => undefined)
+            void wv
+              .executeJavaScript(
+                `(() => { const v = document.querySelector('video'); if (v) { v.playbackRate = ${rate}; v.volume = ${volRef.current.muted ? 0 : volRef.current.vol}; v.muted = ${volRef.current.muted}; } })()`
+              )
+              .catch(() => undefined)
           }
 
           if (!snap.paused && pos > 3) savePositionNow(pos, dur)
@@ -500,7 +528,49 @@ export default function Player({
     }
   }
 
-  // Desktop media keyboard shortcuts (Space = play/pause, Arrows = -15/+15s, V = video/audio).
+  const applyVolume = useCallback(
+    (nextVol: number, nextMuted: boolean) => {
+      const clamped = Math.max(0, Math.min(1, nextVol))
+      setVol(clamped)
+      setMuted(nextMuted)
+      const effective = nextMuted ? 0 : clamped
+      if (mode === 'local') {
+        const el = mediaRef.current
+        if (el) {
+          el.muted = nextMuted
+          el.volume = effective
+        }
+      } else {
+        void webviewRef.current
+          ?.executeJavaScript(
+            `(() => { const v = document.querySelector('video'); if (v) { v.muted = ${nextMuted}; v.volume = ${effective}; } })()`
+          )
+          .catch(() => undefined)
+      }
+      try {
+        window.localStorage.setItem('sabil.volume', String(clamped))
+      } catch {
+        // ignore
+      }
+      if (onVolumeChange) {
+        if (volSaveTimerRef.current) window.clearTimeout(volSaveTimerRef.current)
+        volSaveTimerRef.current = window.setTimeout(() => {
+          onVolumeChange(Number(clamped.toFixed(2)))
+        }, 350)
+      }
+    },
+    [mode, onVolumeChange]
+  )
+
+  const toggleMute = (): void => {
+    if (muted || vol === 0) {
+      applyVolume(vol === 0 ? lastNonZeroVolRef.current || 0.8 : vol, false)
+    } else {
+      applyVolume(vol, true)
+    }
+  }
+
+  // Desktop media keyboard shortcuts (Space = play/pause, Arrows = seek/volume, M = mute, V = video/audio).
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       const target = event.target as HTMLElement | null
@@ -523,6 +593,14 @@ export default function Player({
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
         skip(-15)
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        applyVolume(vol + 0.1, false)
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        applyVolume(vol - 0.1, vol - 0.1 <= 0.01)
+      } else if (event.key.toLowerCase() === 'm') {
+        toggleMute()
       } else if (event.key.toLowerCase() === 'v') {
         setShowVideo((v) => !v)
       }
@@ -573,6 +651,8 @@ export default function Player({
               const el = event.currentTarget
               if (Number.isFinite(el.duration) && el.duration > 0) setDuration(el.duration)
               el.playbackRate = rate
+              el.muted = volRef.current.muted
+              el.volume = volRef.current.muted ? 0 : volRef.current.vol
               setLoading(false)
               if (resumedForRef.current !== track.videoId) {
                 resumedForRef.current = track.videoId
@@ -756,6 +836,32 @@ export default function Player({
             >
               {showVideo ? 'فيديو' : 'صوت'}
             </button>
+
+            <div className="player-volume" role="group" aria-label="مستوى الصوت">
+              <button
+                type="button"
+                className={`icon-button${muted || vol === 0 ? ' active-gold' : ''}`}
+                onClick={toggleMute}
+                title={muted || vol === 0 ? 'إلغاء الكتم (M)' : 'كتم الصوت (M)'}
+                aria-label={muted || vol === 0 ? 'إلغاء الكتم' : 'كتم الصوت'}
+              >
+                {muted || vol === 0 ? '🔇' : vol < 0.5 ? '🔉' : '🔊'}
+              </button>
+              <input
+                type="range"
+                className="player-volume-slider"
+                min={0}
+                max={100}
+                step={5}
+                value={muted ? 0 : Math.round(vol * 100)}
+                onChange={(e) => {
+                  const pct = Number(e.target.value)
+                  applyVolume(pct / 100, pct === 0)
+                }}
+                aria-label="مستوى الصوت"
+                title={`الصوت ${percentLabel(muted ? 0 : Math.round(vol * 100))}`}
+              />
+            </div>
 
             <select
               className="player-select"

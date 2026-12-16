@@ -1,0 +1,228 @@
+/**
+ * Single-source multi-book Library & Tafsir indexing/search helpers (zero Node fs deps).
+ * Shared cleanly between Desktop (Node main process) and Android (WebView lazy asset loader).
+ */
+import { foldForSearch } from './arabic.js'
+import type {
+  HadithBookId,
+  LibraryBook,
+  LibraryCatalogEntry,
+  LibraryHadith,
+  LibraryInfo,
+  TafsirBookId,
+  TafsirSearchHit
+} from './types.js'
+
+export const LIBRARY_CATALOG: LibraryCatalogEntry[] = [
+  {
+    id: 'bukhari',
+    kind: 'hadith',
+    title: 'صحيح البخاري',
+    author: 'الإمام محمد بن إسماعيل البخاري',
+    subtitle: 'الجامع المسند الصحيح كاملًا بترقيمه الأصلي'
+  },
+  {
+    id: 'muslim',
+    kind: 'hadith',
+    title: 'صحيح مسلم',
+    author: 'الإمام مسلم بن الحجاج النيسابوري',
+    subtitle: 'المسند الصحيح كاملًا بترقيمه الأصلي'
+  },
+  {
+    id: 'tafsir-muyassar',
+    kind: 'tafsir',
+    title: 'التفسير الميسّر',
+    author: 'نخبة من العلماء — مجمع الملك فهد',
+    subtitle: 'تفسير واضح ومختصر لكل آيات القرآن'
+  },
+  {
+    id: 'tafsir-saadi',
+    kind: 'tafsir',
+    title: 'تفسير السعدي',
+    author: 'الشيخ عبد الرحمن بن ناصر السعدي',
+    subtitle: 'تيسير الكريم الرحمن في تفسير كلام المنان'
+  },
+  {
+    id: 'tafsir-ibn-kathir',
+    kind: 'tafsir',
+    title: 'تفسير ابن كثير',
+    author: 'الإمام إسماعيل بن عمر بن كثير',
+    subtitle: 'تفسير القرآن العظيم بالمأثور'
+  }
+]
+
+export const TAFSIR_BOOKS: Array<{ id: TafsirBookId; shortName: string; title: string; author: string }> = [
+  { id: 'tafsir-muyassar', shortName: 'الميسّر', title: 'التفسير الميسّر', author: 'مجمع الملك فهد' },
+  { id: 'tafsir-saadi', shortName: 'السعدي', title: 'تفسير السعدي', author: 'الشيخ عبد الرحمن السعدي' },
+  { id: 'tafsir-ibn-kathir', shortName: 'ابن كثير', title: 'تفسير ابن كثير', author: 'الإمام ابن كثير' }
+]
+
+export interface RawHadithFile {
+  id?: string
+  title?: string
+  author?: string
+  source?: string
+  edition?: string
+  licence?: string
+  sourceUrl?: string
+  sectionCount?: number
+  hadiths?: Array<{ n?: number; book?: number; text?: string }>
+}
+
+export interface IndexedHadith extends LibraryHadith {
+  plain: string
+}
+
+export interface IndexedHadithBook {
+  id: HadithBookId
+  info: LibraryInfo
+  entries: IndexedHadith[]
+}
+
+export function indexHadithFile(id: HadithBookId, raw: RawHadithFile): IndexedHadithBook {
+  const entries: IndexedHadith[] = (raw.hadiths ?? []).map((item) => {
+    const text = String(item.text ?? '').trim()
+    return {
+      n: Number(item.n ?? 0),
+      book: Number(item.book ?? 0),
+      text,
+      plain: foldForSearch(text)
+    }
+  })
+  const meta = LIBRARY_CATALOG.find((c) => c.id === id)
+  return {
+    id,
+    entries,
+    info: {
+      id,
+      title: raw.title ?? meta?.title ?? id,
+      author: raw.author ?? meta?.author ?? '',
+      source: raw.source ?? 'fawazahmed0/hadith-api',
+      edition: raw.edition ?? `ara-${id}`,
+      licence: raw.licence ?? 'Unlicense',
+      sourceUrl: raw.sourceUrl ?? '',
+      count: entries.length,
+      sections: raw.sectionCount ?? 0
+    }
+  }
+}
+
+export function hadithBooksSummary(indexed: IndexedHadithBook): LibraryBook[] {
+  const counts = new Map<number, number>()
+  for (const entry of indexed.entries) {
+    counts.set(entry.book, (counts.get(entry.book) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .map(([book, count]) => ({ book, count }))
+    .sort((a, b) => (a.book === 0 ? 1 : b.book === 0 ? -1 : a.book - b.book))
+}
+
+export function searchHadithIndex(
+  indexed: IndexedHadithBook,
+  query: string,
+  limit = 40
+): { total: number; hits: LibraryHadith[] } {
+  const words = foldForSearch(query).split(' ').filter(Boolean)
+  if (words.length === 0) return { total: 0, hits: [] }
+  const hits: LibraryHadith[] = []
+  let total = 0
+  for (const entry of indexed.entries) {
+    if (!words.every((w) => entry.plain.includes(w))) continue
+    total += 1
+    if (hits.length < limit) hits.push({ n: entry.n, book: entry.book, text: entry.text })
+  }
+  return { total, hits }
+}
+
+export interface RawTafsirFile {
+  id?: string
+  title?: string
+  author?: string
+  source?: string
+  slug?: string
+  licence?: string
+  sourceUrl?: string
+  suraCount?: number
+  ayahCount?: number
+  /** Optional deduplicated text pool (referenced by 0-based indices inside `suras`). */
+  pool?: string[]
+  suras?: Array<Array<string | number>>
+}
+
+function resolveTafsirCell(raw: RawTafsirFile, cell: string | number | undefined): string | null {
+  if (typeof cell === 'string') return cell.trim() || null
+  if (typeof cell === 'number' && cell >= 0 && Array.isArray(raw.pool)) {
+    const text = raw.pool[cell]
+    return typeof text === 'string' && text.trim().length > 0 ? text.trim() : null
+  }
+  return null
+}
+
+export function tafsirAyahFromFile(raw: RawTafsirFile | null, sura: number, aya: number): string | null {
+  if (!raw || !Array.isArray(raw.suras)) return null
+  const suraList = raw.suras[sura - 1]
+  if (!Array.isArray(suraList)) return null
+  return resolveTafsirCell(raw, suraList[aya - 1])
+}
+
+export function tafsirSuraFromFile(raw: RawTafsirFile | null, sura: number): string[] {
+  if (!raw || !Array.isArray(raw.suras)) return []
+  const suraList = raw.suras[sura - 1]
+  if (!Array.isArray(suraList)) return []
+  return suraList.map((cell) => resolveTafsirCell(raw, cell) ?? '')
+}
+
+export function searchTafsirFile(
+  raw: RawTafsirFile | null,
+  query: string,
+  limit = 35
+): { total: number; hits: TafsirSearchHit[] } {
+  if (!raw || !Array.isArray(raw.suras)) return { total: 0, hits: [] }
+  const words = foldForSearch(query).split(' ').filter(Boolean)
+  if (words.length === 0) return { total: 0, hits: [] }
+
+  // Fast path when pool is present: search unique commentary blocks once!
+  if (Array.isArray(raw.pool)) {
+    const matchingPool = new Set<number>()
+    for (let i = 0; i < raw.pool.length; i++) {
+      const folded = foldForSearch(raw.pool[i] ?? '')
+      if (words.every((w) => folded.includes(w))) matchingPool.add(i)
+    }
+    if (matchingPool.size === 0) return { total: 0, hits: [] }
+    const hits: TafsirSearchHit[] = []
+    const seenBlocks = new Set<number>()
+    let total = 0
+    for (let s = 0; s < raw.suras.length; s++) {
+      const ayahs = raw.suras[s]
+      if (!Array.isArray(ayahs)) continue
+      for (let a = 0; a < ayahs.length; a++) {
+        const cell = ayahs[a]
+        if (typeof cell !== 'number' || !matchingPool.has(cell) || seenBlocks.has(cell)) continue
+        seenBlocks.add(cell)
+        total += 1
+        if (hits.length < limit) {
+          hits.push({ sura: s + 1, aya: a + 1, text: raw.pool[cell] ?? '' })
+        }
+      }
+    }
+    return { total, hits }
+  }
+
+  const hits: TafsirSearchHit[] = []
+  let total = 0
+  for (let s = 0; s < raw.suras.length; s++) {
+    const ayahs = raw.suras[s]
+    if (!Array.isArray(ayahs)) continue
+    for (let a = 0; a < ayahs.length; a++) {
+      const text = resolveTafsirCell(raw, ayahs[a])
+      if (!text) continue
+      const folded = foldForSearch(text)
+      if (!words.every((w) => folded.includes(w))) continue
+      total += 1
+      if (hits.length < limit) {
+        hits.push({ sura: s + 1, aya: a + 1, text })
+      }
+    }
+  }
+  return { total, hits }
+}

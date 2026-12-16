@@ -1,247 +1,504 @@
 import { useCallback, useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
-import type { LibraryBook, LibraryHadith, LibraryInfo } from '../../../shared/types'
-import { arabicError, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { LIBRARY_CATALOG } from '../../../shared/library-core'
+import type {
+  HadithBookId,
+  LibraryBook,
+  LibraryBookId,
+  LibraryHadith,
+  LibraryInfo,
+  TafsirBookId,
+  TafsirSearchHit
+} from '../../../shared/types'
+import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 
+interface SuraMeta {
+  n: number
+  name: string
+  ayahs: number
+}
+
 /**
- * المكتبة — صحيح البخاري كما هو في الملف اللي بنشحنه.
- *
- * ما فيش نص ديني بيتكتب هنا: كل حديث جاي من الملف بمتنه ورقمه، والدرجة
- * اللي بتظهر هي درجة الكتاب نفسه، مش درجة مفصّلة مخترعة لكل حديث. وأسماء
- * الأبواب مش موجودة بالعربي في المصدر، فبتظهر بأرقامها لحد ما تيجي قائمة
- * عربية متحقَّقة.
+ * المكتبة الشاملة أوفلاين (ديسك توب + أندرويد):
+ * - صحيح البخاري وصحيح مسلم كاملين بنصهم الأصلي وترقيمهم.
+ * - كتب التفسير (التفسير الميسّر، تفسير السعدي، تفسير ابن كثير) سورة بسورة وبالبحث الكامل.
  */
 export default function Library(): React.JSX.Element {
+  const [selectedBook, setSelectedBook] = useState<LibraryBookId>('bukhari')
   const [info, setInfo] = useState<LibraryInfo | null>(null)
   const [books, setBooks] = useState<LibraryBook[]>([])
+  const [suras, setSuras] = useState<SuraMeta[]>([])
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<LibraryHadith[]>([])
+  const [tafsirHits, setTafsirHits] = useState<TafsirSearchHit[]>([])
+  const [suraAyahs, setSuraAyahs] = useState<string[]>([])
+  const [openSura, setOpenSura] = useState<number | null>(null)
   const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(false)
   const [missing, setMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [openBook, setOpenBook] = useState<number | null>(null)
-  const [open, setOpen] = useState<LibraryHadith | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [openHadith, setOpenHadith] = useState<LibraryHadith | null>(null)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
+  const catalogEntry = LIBRARY_CATALOG.find((c) => c.id === selectedBook) ?? LIBRARY_CATALOG[0]
+  const isTafsir = catalogEntry.kind === 'tafsir'
+
+  // Load 114 Sura names once for Tafsir browsing.
   useEffect(() => {
-    void (async () => {
-      try {
-        const [next, list] = await Promise.all([window.sabil.libraryInfo(), window.sabil.libraryBooks()])
-        setInfo(next)
-        setBooks(list)
-        setMissing(next === null)
-      } catch (err) {
-        setError(arabicError(String(err)))
-      }
-    })()
+    void window.sabil
+      .mushafMeta()
+      .then((meta) => {
+        const list = (meta as { suras?: SuraMeta[] })?.suras
+        if (Array.isArray(list)) setSuras(list)
+      })
+      .catch(() => undefined)
   }, [])
 
+  // Reset and load book metadata when switching between Bukhari / Muslim / Tafsir books.
+  useEffect(() => {
+    let alive = true
+    setQuery('')
+    setResults([])
+    setTafsirHits([])
+    setSuraAyahs([])
+    setOpenBook(null)
+    setOpenSura(null)
+    setOpenHadith(null)
+    setTotal(0)
+    setMissing(false)
+    setError(null)
+
+    if (isTafsir) {
+      setInfo(null)
+      setBooks([])
+      return
+    }
+
+    setLoading(true)
+    const hadithId = selectedBook as HadithBookId
+    void (async () => {
+      try {
+        const [nextInfo, bookList] = await Promise.all([
+          window.sabil.libraryInfo(hadithId),
+          window.sabil.libraryBooks(hadithId)
+        ])
+        if (!alive) return
+        setInfo(nextInfo)
+        setBooks(bookList ?? [])
+        setMissing(nextInfo === null)
+      } catch (err) {
+        if (alive) setError(arabicError(String(err)))
+      } finally {
+        if (alive) setLoading(false)
+      }
+    })()
+
+    return () => {
+      alive = false
+    }
+  }, [selectedBook, isTafsir])
+
+  // Debounced full-text search across the selected book (Hadith or Tafsir).
   useEffect(() => {
     const text = query.trim()
     if (text.length < 2) {
       setResults([])
+      setTafsirHits([])
       setTotal(0)
       return
     }
     let live = true
     const timer = window.setTimeout(() => {
-      void window.sabil
-        .librarySearch(text)
-        .then((found) => {
-          if (!live) return
-          setResults(found.hits)
-          setTotal(found.total)
-          setMissing(found.missing === true)
-          setError(null)
-        })
-        .catch((err) => {
-          if (live) setError(arabicError(String(err)))
-        })
-    }, 140)
+      setLoading(true)
+      if (isTafsir) {
+        void window.sabil
+          .tafsirSearch(selectedBook as TafsirBookId, text)
+          .then((found) => {
+            if (!live) return
+            setTafsirHits(found.hits ?? [])
+            setTotal(found.total ?? 0)
+            setMissing(found.missing === true)
+            setError(null)
+          })
+          .catch((err) => {
+            if (live) setError(arabicError(String(err)))
+          })
+          .finally(() => {
+            if (live) setLoading(false)
+          })
+      } else {
+        void window.sabil
+          .librarySearch(text, selectedBook as HadithBookId)
+          .then((found) => {
+            if (!live) return
+            setResults(found.hits ?? [])
+            setTotal(found.total ?? 0)
+            setMissing(found.missing === true)
+            setError(null)
+          })
+          .catch((err) => {
+            if (live) setError(arabicError(String(err)))
+          })
+          .finally(() => {
+            if (live) setLoading(false)
+          })
+      }
+    }, 180)
     return () => {
       live = false
       window.clearTimeout(timer)
     }
-  }, [query])
+  }, [query, selectedBook, isTafsir])
 
-  const openBookNow = useCallback(async (book: number) => {
-    setOpenBook(book)
-    setQuery('')
-    try {
-      const list = await window.sabil.libraryBook(book)
-      setResults(list)
-      setTotal(list.length)
-      setError(null)
-    } catch (err) {
-      setError(arabicError(String(err)))
-    }
-  }, [])
+  const openBookNow = useCallback(
+    async (book: number) => {
+      setOpenBook(book)
+      setQuery('')
+      setLoading(true)
+      try {
+        const list = await window.sabil.libraryBook(book, selectedBook as HadithBookId)
+        setResults(list ?? [])
+        setTotal(list?.length ?? 0)
+        setError(null)
+      } catch (err) {
+        setError(arabicError(String(err)))
+      } finally {
+        setLoading(false)
+      }
+    },
+    [selectedBook]
+  )
 
-  const copy = useCallback((hadith: LibraryHadith) => {
-    void copyTextUniversal(`${hadith.text}\n\nصحيح البخاري، حديث ${toArabicDigits(hadith.n)}`).then((ok) => {
+  const openSuraNow = useCallback(
+    async (suraNumber: number) => {
+      setOpenSura(suraNumber)
+      setQuery('')
+      setLoading(true)
+      try {
+        const res = await window.sabil.tafsirSura(selectedBook as TafsirBookId, suraNumber)
+        setSuraAyahs(res.ayahs ?? [])
+        setMissing(res.missing === true)
+        setError(null)
+      } catch (err) {
+        setError(arabicError(String(err)))
+      } finally {
+        setLoading(false)
+      }
+    },
+    [selectedBook]
+  )
+
+  const copyText = useCallback((key: string, body: string) => {
+    void copyTextUniversal(body).then((ok) => {
       if (!ok) return
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
+      setCopiedKey(key)
+      window.setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1600)
     })
   }, [])
 
-  if (missing) {
-    return (
-      <section className="page">
-        <header className="page-head">
-          <div>
-            <h1 className="display">المكتبة</h1>
-            <p className="muted">ملف الأحاديث مش موجود في النسخة دي.</p>
-          </div>
-        </header>
-      </section>
-    )
-  }
-
   const metaCounts = info ? countSentence([{ value: info.sections }, { value: info.count }]) : null
+  const suraNameOf = (n: number): string => suras.find((s) => s.n === n)?.name ?? `سورة ${pageNumber(n)}`
 
   return (
     <section className="page">
       <header className="page-head">
         <div>
           <h1 className="display">المكتبة</h1>
-          <p className="muted">صحيح البخاري كامل، بنصه المطبوع ورقم كل حديث، وبحث في كل حديث.</p>
-          {metaCounts ? (
-            <p className="library-meta">
-              <span>
-                <Num>{metaCounts[0]}</Num> كتاب
-              </span>
-              <span>·</span>
-              <span>
-                <Num>{metaCounts[1]}</Num> حديث
-              </span>
-            </p>
-          ) : null}
+          <p className="muted">صحيح البخاري وصحيح مسلم وكتب التفسير الموثّقة — كاملة أوفلاين بدون إنترنت.</p>
         </div>
       </header>
 
+      <div className="chips" role="tablist" aria-label="اختار الكتاب" style={{ marginBottom: 14 }}>
+        {LIBRARY_CATALOG.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            aria-selected={selectedBook === entry.id}
+            className={`chip${selectedBook === entry.id ? ' active' : ''}`}
+            onClick={() => setSelectedBook(entry.id)}
+          >
+            {entry.title}
+          </button>
+        ))}
+      </div>
+
+      <article className="card library-book-banner">
+        <div>
+          <h2 className="card-title" style={{ margin: 0 }}>
+            {catalogEntry.title}
+          </h2>
+          <p className="muted small" style={{ margin: '2px 0 0' }}>
+            {catalogEntry.author} · {catalogEntry.subtitle}
+          </p>
+        </div>
+        {!isTafsir && metaCounts ? (
+          <p className="library-meta" style={{ margin: 0 }}>
+            <span>
+              <Num>{metaCounts[0]}</Num> كتاب
+            </span>
+            <span>·</span>
+            <span>
+              <Num>{metaCounts[1]}</Num> حديث
+            </span>
+          </p>
+        ) : isTafsir ? (
+          <p className="library-meta" style={{ margin: 0 }}>
+            <span>
+              <Num>١١٤</Num> سورة
+            </span>
+          </p>
+        ) : null}
+      </article>
+
       {error ? <p className="notice error">{error}</p> : null}
+
+      {missing ? (
+        <div className="notice" style={{ marginTop: 10 }}>
+          <p>ملف «{catalogEntry.title}» مش موجود في البناء المحلي الحالي. شغّل أمر بناء المكتبة أو نزّل آخر ريليز.</p>
+        </div>
+      ) : null}
 
       <div className="library-search">
         <input
           type="text"
           className="search-input"
           value={query}
-          placeholder="دوّر في البخاري… كلمة أو أكتر"
+          placeholder={`دوّر في ${catalogEntry.title}… كلمة أو أكتر`}
           onChange={(event) => {
             setOpenBook(null)
+            setOpenSura(null)
             setQuery(event.target.value)
           }}
         />
       </div>
 
-      {query.trim().length < 2 && openBook === null ? (
-        <>
-          <p className="muted small">اختار كتاب، أو اكتب في البحث.</p>
-          <div className="library-books">
-            {books.map((entry) => (
-              <button
-                key={entry.book}
-                type="button"
-                className="library-book"
-                onClick={() => void openBookNow(entry.book)}
-              >
-                <span>
-                  {entry.book === 0 ? (
-                    'من غير رقم كتاب'
-                  ) : (
-                    <>
-                      كتاب <Num>{pageNumber(entry.book)}</Num>
-                    </>
-                  )}
-                </span>
-                <span className="muted small">
-                  <Num>{toArabicDigits(entry.count)}</Num> حديث
-                </span>
-              </button>
-            ))}
-          </div>
-        </>
-      ) : null}
+      {loading ? <p className="muted small">بنفتح الكتاب…</p> : null}
 
-      {openBook !== null ? (
-        <div className="library-bar">
-          <span className="muted small">
-            {openBook === 0 ? (
-              'من غير رقم كتاب'
-            ) : (
-              <>
-                كتاب <Num>{pageNumber(openBook)}</Num>
-              </>
-            )}
-          </span>
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              setOpenBook(null)
-              setResults([])
-              setTotal(0)
-            }}
-          >
-            كل الكتب
-          </button>
-        </div>
-      ) : null}
-
-      {query.trim().length >= 2 ? (
-        <p className="muted small">
-          {total === 0 ? (
-            'مفيش حديث فيه الكلمات دي.'
-          ) : (
-            <>
-              <Num>{toArabicDigits(total)}</Num> حديث فيه الكلمات دي.
-            </>
-          )}
-        </p>
-      ) : null}
-
-      <ul className="library-list">
-        {results.map((hadith) => (
-          <li key={`${hadith.book}-${hadith.n}`} className="card library-card">
-            <p className="card-body library-text">{hadith.text}</p>
-            <div className="card-foot">
-              <button type="button" className="link" onClick={() => setOpen(hadith)}>
-                صحيح البخاري · حديث <Num>{pageNumber(hadith.n)}</Num>
-              </button>
-              <span className="badge">صحيح</span>
+      {/* ---------------- HADITH MODE (Bukhari & Muslim) ---------------- */}
+      {!isTafsir && !missing ? (
+        query.trim().length < 2 && openBook === null ? (
+          <>
+            <p className="muted small">اختار رقم كتاب، أو اكتب في البحث فوق.</p>
+            <div className="library-books">
+              {books.map((entry) => (
+                <button
+                  key={entry.book}
+                  type="button"
+                  className="library-book"
+                  onClick={() => void openBookNow(entry.book)}
+                >
+                  <span>
+                    {entry.book === 0 ? (
+                      'من غير رقم كتاب'
+                    ) : (
+                      <>
+                        كتاب <Num>{pageNumber(entry.book)}</Num>
+                      </>
+                    )}
+                  </span>
+                  <span className="muted small">
+                    <Num>{toArabicDigits(entry.count)}</Num>
+                  </span>
+                </button>
+              ))}
             </div>
-          </li>
-        ))}
-      </ul>
+          </>
+        ) : (
+          <div className="library-results">
+            <div className="library-bar">
+              {openBook !== null ? (
+                <button
+                  type="button"
+                  className="ghost-button small"
+                  onClick={() => {
+                    setOpenBook(null)
+                    setResults([])
+                  }}
+                >
+                  → كل الكتب
+                </button>
+              ) : null}
+              <span className="muted small">
+                {openBook !== null ? (
+                  <>
+                    {openBook === 0 ? 'من غير رقم كتاب' : <>كتاب <Num>{pageNumber(openBook)}</Num></>} ·{' '}
+                    <Num>{count(results.length)}</Num> حديث
+                  </>
+                ) : (
+                  <>
+                    <Num>{count(total)}</Num> نتيجة
+                  </>
+                )}
+              </span>
+            </div>
 
-      {info ? (
-        <p className="muted small library-source">
-          النص من <Ltr>{info.source}</Ltr> (رخصة <Ltr>{info.licence}</Ltr>)، من غير تعديل. الدرجة المعروضة هي درجة
-          الكتاب: البخاري كله صحيح. أسماء الأبواب بالعربي مش في المصدر، فبتظهر بأرقامها بدل ما نكتبها من عندنا.
-        </p>
+            {results.length === 0 && !loading ? (
+              <p className="muted small">ملقيناش حديث فيه الكلمات دي.</p>
+            ) : (
+              <ul className="hadith-list">
+                {results.map((h) => (
+                  <li key={`${h.book}-${h.n}`} className="card hadith-card">
+                    <div className="hadith-head">
+                      <span className="hadith-num">
+                        {catalogEntry.title} · حديث <Num>{toArabicDigits(h.n)}</Num>
+                      </span>
+                      <div className="row">
+                        <button
+                          type="button"
+                          className="ghost-button small"
+                          onClick={() =>
+                            copyText(`h-${h.n}`, `${h.text}\n\n${catalogEntry.title}، حديث ${toArabicDigits(h.n)}`)
+                          }
+                        >
+                          {copiedKey === `h-${h.n}` ? 'اتنسخ ✓' : 'نسخ'}
+                        </button>
+                        <button type="button" className="ghost-button small" onClick={() => setOpenHadith(h)}>
+                          افتح
+                        </button>
+                      </div>
+                    </div>
+                    <p className="hadith-body">{h.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
       ) : null}
 
-      {open ? (
-        <div className="search-backdrop" onClick={() => setOpen(null)}>
-          <div className="search-panel library-detail" onClick={(event) => event.stopPropagation()}>
+      {/* ---------------- TAFSIR MODE (Muyassar, Saadi, Ibn Kathir) ---------------- */}
+      {isTafsir && !missing ? (
+        query.trim().length >= 2 ? (
+          <div className="library-results">
             <div className="library-bar">
               <span className="muted small">
-                صحيح البخاري · حديث <Num>{pageNumber(open.n)}</Num>
+                <Num>{count(total)}</Num> نتيجة في {catalogEntry.title}
               </span>
-              <span className="badge">صحيح</span>
             </div>
-            <p className="library-detail-text">{open.text}</p>
+            {tafsirHits.length === 0 && !loading ? (
+              <p className="muted small">ملقيناش نتيجة مطابقة في {catalogEntry.title}.</p>
+            ) : (
+              <ul className="hadith-list">
+                {tafsirHits.map((hit, i) => (
+                  <li key={`${hit.sura}-${hit.aya}-${i}`} className="card hadith-card">
+                    <div className="hadith-head">
+                      <span className="hadith-num">
+                        سورة {suraNameOf(hit.sura)} · آية <Num>{pageNumber(hit.aya)}</Num>
+                      </span>
+                      <button
+                        type="button"
+                        className="ghost-button small"
+                        onClick={() =>
+                          copyText(
+                            `t-${hit.sura}-${hit.aya}`,
+                            `${hit.text}\n\n— ${catalogEntry.title}، سورة ${suraNameOf(hit.sura)} آية ${pageNumber(hit.aya)}`
+                          )
+                        }
+                      >
+                        {copiedKey === `t-${hit.sura}-${hit.aya}` ? 'اتنسخ ✓' : 'نسخ'}
+                      </button>
+                    </div>
+                    <p className="hadith-body">{hit.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : openSura === null ? (
+          <>
+            <p className="muted small">اختار سورة لقراءة تفسيرها، أو اكتب كلمة في البحث فوق.</p>
+            <div className="library-books">
+              {suras.map((s) => (
+                <button key={s.n} type="button" className="library-book" onClick={() => void openSuraNow(s.n)}>
+                  <span>
+                    <Num>{pageNumber(s.n)}</Num>. {s.name}
+                  </span>
+                  <span className="muted small">
+                    <Num>{count(s.ayahs, true)}</Num> آية
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="library-results">
             <div className="library-bar">
-              <button type="button" className="link" onClick={() => copy(open)}>
-                {copied ? 'اتنسخ' : 'انسخ الحديث'}
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => {
+                  setOpenSura(null)
+                  setSuraAyahs([])
+                }}
+              >
+                → كل السور
               </button>
-              <button type="button" className="link" onClick={() => setOpen(null)}>
-                اقفل
+              <strong>
+                {catalogEntry.title} — سورة {suraNameOf(openSura)}
+              </strong>
+            </div>
+            <ul className="hadith-list">
+              {suraAyahs.map((text, idx) =>
+                text ? (
+                  <li key={idx} className="card hadith-card">
+                    <div className="hadith-head">
+                      <span className="hadith-num">
+                        سورة {suraNameOf(openSura)} · الآية <Num>{pageNumber(idx + 1)}</Num>
+                      </span>
+                      <button
+                        type="button"
+                        className="ghost-button small"
+                        onClick={() =>
+                          copyText(
+                            `s-${openSura}-${idx + 1}`,
+                            `${text}\n\n— ${catalogEntry.title}، سورة ${suraNameOf(openSura)} آية ${pageNumber(idx + 1)}`
+                          )
+                        }
+                      >
+                        {copiedKey === `s-${openSura}-${idx + 1}` ? 'اتنسخ ✓' : 'نسخ'}
+                      </button>
+                    </div>
+                    <p className="hadith-body">{text}</p>
+                  </li>
+                ) : null
+              )}
+            </ul>
+          </div>
+        )
+      ) : null}
+
+      {openHadith ? (
+        <div className="sheet-backdrop" onClick={() => setOpenHadith(null)}>
+          <div className="sheet" role="dialog" aria-label={catalogEntry.title} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-title-row">
+              <h2 className="card-title">
+                {catalogEntry.title} · حديث <Num>{toArabicDigits(openHadith.n)}</Num>
+              </h2>
+              <button type="button" className="ghost-button small sheet-close" onClick={() => setOpenHadith(null)}>
+                × إغلاق
               </button>
             </div>
-            <p className="muted small">النص زي ما هو من المصدر، من غير تعديل.</p>
+            <p className="hadith-full">{openHadith.text}</p>
+            <div className="row" style={{ marginTop: 12 }}>
+              <button
+                type="button"
+                className="primary small"
+                onClick={() =>
+                  copyText(
+                    `modal-${openHadith.n}`,
+                    `${openHadith.text}\n\n${catalogEntry.title}، حديث ${toArabicDigits(openHadith.n)}`
+                  )
+                }
+              >
+                {copiedKey === `modal-${openHadith.n}` ? 'اتنسخ الحديث ✓' : 'نسخ الحديث'}
+              </button>
+              <span className="muted small">
+                المصدر: <Ltr>{info?.source || 'fawazahmed0/hadith-api'}</Ltr>
+              </span>
+            </div>
           </div>
         </div>
       ) : null}

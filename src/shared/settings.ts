@@ -17,11 +17,19 @@ export function defaultSettings(downloadDir: string): Settings {
     favouriteReciters: [],
     ytdlpPath: null,
     ffmpegPath: null,
-    cookiesFromBrowser: null
+    cookiesFromBrowser: null,
+    autoKhatma: true,
+    prayerCityId: 'cairo',
+    prayerMethod: 'auto',
+    prayerMadhhab: 'shafi',
+    tafsirBook: 'tafsir-muyassar',
+    volume: 1
   }
 }
 
 const QUALITIES = new Set(['best', '1080', '720', '480'])
+const PRAYER_METHODS = new Set(['auto', 'egypt', 'makkah', 'mwl', 'karachi'])
+const TAFSIR_BOOKS = new Set(['tafsir-muyassar', 'tafsir-saadi', 'tafsir-ibn-kathir'])
 
 export function normalizeSettings(input: Partial<Settings> | null, downloadDir: string): Settings {
   const base = defaultSettings(downloadDir)
@@ -46,6 +54,19 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
     ytdlpPath: typeof input.ytdlpPath === 'string' && input.ytdlpPath.trim() ? input.ytdlpPath : null,
     ffmpegPath: typeof input.ffmpegPath === 'string' && input.ffmpegPath.trim() ? input.ffmpegPath : null,
     cookiesFromBrowser:
-      typeof input.cookiesFromBrowser === 'string' && input.cookiesFromBrowser.trim() ? input.cookiesFromBrowser : null
+      typeof input.cookiesFromBrowser === 'string' && input.cookiesFromBrowser.trim() ? input.cookiesFromBrowser : null,
+    autoKhatma: input.autoKhatma !== false,
+    prayerCityId: typeof input.prayerCityId === 'string' && input.prayerCityId.trim() ? input.prayerCityId : base.prayerCityId,
+    prayerMethod: PRAYER_METHODS.has(String(input.prayerMethod))
+      ? (input.prayerMethod as Settings['prayerMethod'])
+      : base.prayerMethod,
+    prayerMadhhab: input.prayerMadhhab === 'hanafi' ? 'hanafi' : 'shafi',
+    tafsirBook: TAFSIR_BOOKS.has(String(input.tafsirBook))
+      ? (input.tafsirBook as Settings['tafsirBook'])
+      : base.tafsirBook,
+    volume:
+      typeof input.volume === 'number' && Number.isFinite(input.volume)
+        ? Math.max(0, Math.min(1, input.volume))
+        : base.volume
   }
 }

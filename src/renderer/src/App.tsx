@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { PlaylistItem } from '../../shared/playlists'
-import type { AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
+import type { AdhkarCategory, AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
 import { arabicError } from './lib/format'
+import Adhkari from './components/Adhkari'
 import DownloadTray from './components/DownloadTray'
 import Duas from './components/Duas'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -20,13 +21,14 @@ import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
 import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'adhkar' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
+  { id: 'adhkar', label: 'أذكاري' },
   { id: 'playlists', label: 'قوائمي' },
   { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
@@ -41,6 +43,7 @@ export default function App(): React.JSX.Element {
   const [bootError, setBootError] = useState<string | null>(null)
   const [wird, setWird] = useState<WirdDay | null>(null)
   const [duas, setDuas] = useState<DuaCategory[]>([])
+  const [adhkar, setAdhkar] = useState<AdhkarCategory[]>([])
   const [jobs, setJobs] = useState<DownloadJob[]>([])
   const [favorites, setFavorites] = useState<PlaylistItem[]>([])
   const [tab, setTab] = useState<Tab>(() => {
@@ -61,10 +64,11 @@ export default function App(): React.JSX.Element {
   const loadBoot = useCallback(async () => {
     setBootError(null)
     try {
-      const [next, day, categories, list, places, favs] = await Promise.all([
+      const [next, day, categories, adhkarCats, list, places, favs] = await Promise.all([
         window.sabil.state(),
         window.sabil.wird(),
         window.sabil.duas(),
+        window.sabil.adhkar(),
         window.sabil.jobs(),
         window.sabil.positions(),
         window.sabil.favorites() as Promise<PlaylistItem[]>
@@ -72,6 +76,7 @@ export default function App(): React.JSX.Element {
       setState(next)
       setWird(day)
       setDuas(categories)
+      setAdhkar(adhkarCats ?? [])
       setJobs(list)
       setRecent(places)
       setFavorites(favs ?? [])
@@ -262,7 +267,9 @@ export default function App(): React.JSX.Element {
                 settings={state.settings}
                 favIds={favIds}
                 onToggleFavorite={(item) => void toggleFavorite(item)}
+                onSettings={(patch) => void patchSettings(patch)}
                 onOpenWird={() => setTab('wird')}
+                onOpenAdhkari={() => setTab('adhkar')}
                 onPlay={play}
                 onPlayQueue={playQueue}
               />
@@ -281,6 +288,7 @@ export default function App(): React.JSX.Element {
               <UpdateLine />
             </>
           ) : null}
+          {tab === 'adhkar' ? <Adhkari categories={adhkar} /> : null}
           {tab === 'mushaf' ? (
             <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} onPlay={play} />
           ) : null}
@@ -324,6 +332,7 @@ export default function App(): React.JSX.Element {
               state={state}
               onSettings={patchSettings}
               onTools={(tools) => setState((prev) => (prev ? { ...prev, tools } : prev))}
+              onRestored={() => void loadBoot()}
             />
           ) : null}
         </ErrorBoundary>
@@ -335,6 +344,7 @@ export default function App(): React.JSX.Element {
           queue={queue}
           queueIndex={queueIndex}
           cookiesFromBrowser={state.settings.cookiesFromBrowser}
+          volume={state.settings.volume}
           favored={favIds.has(track.videoId)}
           onToggleFavorite={() =>
             void toggleFavorite({
@@ -350,6 +360,7 @@ export default function App(): React.JSX.Element {
           onNext={nextTrack}
           onPrev={prevTrack}
           onCookiesChange={(browser) => patchSettings({ cookiesFromBrowser: browser })}
+          onVolumeChange={(volume) => void patchSettings({ volume })}
           onClose={() => {
             setQueue([])
             setQueueIndex(0)

@@ -1,20 +1,26 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
+  AdhkarCategory,
   AppState,
   Channel,
   ChannelLessons,
   DownloadJob,
   DownloadRequest,
   DuaCategory,
+  HadithBookId,
   Lesson,
   LibraryBook,
   LibraryHadith,
   LibraryInfo,
   LibrarySearchResult,
   PlaybackPosition,
+  Reflection,
   SaveResult,
   Settings,
   StreamSource,
+  TafsirAyahResult,
+  TafsirBookId,
+  TafsirSearchResult,
   ToolProgress,
   ToolState,
   WirdDay
@@ -29,12 +35,33 @@ const api = {
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
   wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
   duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),
+  adhkar: (): Promise<AdhkarCategory[]> => ipcRenderer.invoke('sabil:adhkar'),
 
-  libraryInfo: (): Promise<LibraryInfo | null> => ipcRenderer.invoke('sabil:library-info'),
-  libraryBooks: (): Promise<LibraryBook[]> => ipcRenderer.invoke('sabil:library-books'),
-  librarySearch: (query: string): Promise<LibrarySearchResult> => ipcRenderer.invoke('sabil:library-search', query),
-  libraryHadith: (n: number): Promise<LibraryHadith | null> => ipcRenderer.invoke('sabil:library-hadith', n),
-  libraryBook: (book: number): Promise<LibraryHadith[]> => ipcRenderer.invoke('sabil:library-book', book),
+  libraryInfo: (bookId?: HadithBookId): Promise<LibraryInfo | null> =>
+    ipcRenderer.invoke('sabil:library-info', bookId ?? 'bukhari'),
+  libraryBooks: (bookId?: HadithBookId): Promise<LibraryBook[]> =>
+    ipcRenderer.invoke('sabil:library-books', bookId ?? 'bukhari'),
+  librarySearch: (query: string, bookId?: HadithBookId): Promise<LibrarySearchResult> =>
+    ipcRenderer.invoke('sabil:library-search', query, bookId ?? 'bukhari'),
+  libraryHadith: (n: number, bookId?: HadithBookId): Promise<LibraryHadith | null> =>
+    ipcRenderer.invoke('sabil:library-hadith', n, bookId ?? 'bukhari'),
+  libraryBook: (book: number, bookId?: HadithBookId): Promise<LibraryHadith[]> =>
+    ipcRenderer.invoke('sabil:library-book', book, bookId ?? 'bukhari'),
+  tafsirAyah: (bookId: TafsirBookId, sura: number, aya: number): Promise<TafsirAyahResult> =>
+    ipcRenderer.invoke('sabil:tafsir-ayah', bookId, sura, aya),
+  tafsirSura: (bookId: TafsirBookId, sura: number): Promise<{ ayahs: string[]; missing?: boolean }> =>
+    ipcRenderer.invoke('sabil:tafsir-sura', bookId, sura),
+  tafsirSearch: (bookId: TafsirBookId, query: string): Promise<TafsirSearchResult> =>
+    ipcRenderer.invoke('sabil:tafsir-search', bookId, query),
+
+  reflections: (): Promise<Reflection[]> => ipcRenderer.invoke('sabil:reflections'),
+  reflectionSave: (entry: Reflection): Promise<Reflection[]> => ipcRenderer.invoke('sabil:reflection-save', entry),
+  reflectionDelete: (key: string): Promise<Reflection[]> => ipcRenderer.invoke('sabil:reflection-delete', key),
+
+  backupExport: (): Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }> =>
+    ipcRenderer.invoke('sabil:backup-export'),
+  backupImport: (): Promise<{ ok: boolean; canceled?: boolean; error?: string }> =>
+    ipcRenderer.invoke('sabil:backup-import'),
 
   channels: (): Promise<Channel[]> => ipcRenderer.invoke('sabil:channels'),
   addChannel: (input: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-add', input),

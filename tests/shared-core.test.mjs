@@ -14,6 +14,9 @@ import { mergeChannels, normalizeSeedChannels, parseChannelInput } from '../src/
 import { matchTafsirForSura, TASBIH_PRESETS } from '../src/shared/companion.ts'
 import { buildDirectory, curatedShelves } from '../src/shared/directory.ts'
 import { extractRssFeedTitle, parsePodcastRss } from '../src/shared/rss.ts'
+import { computePrayerTimes, findPrayerCity, formatPrayerClock, nextPrayerInfo } from '../src/shared/prayer.ts'
+import { indexHadithFile, LIBRARY_CATALOG, searchHadithIndex, searchTafsirFile, tafsirAyahFromFile } from '../src/shared/library-core.ts'
+import { buildBackupPayload, parseBackupJson } from '../src/shared/backup.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const quran = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/quran.json'), 'utf8'))
@@ -148,4 +151,80 @@ test('matchTafsirForSura pairs sura-specific and complete-Quran tafsir offline a
   assert.ok(naba.some((s) => s.title.includes('جزء عم')))
   assert.ok(TASBIH_PRESETS.length >= 6)
   assert.ok(TASBIH_PRESETS.every((p) => p.phrase.length > 0 && p.target > 0))
+})
+
+test('offline astronomical prayer times match Cairo and Makkah bounds and compute nextPrayerInfo', () => {
+  const summerCairo = computePrayerTimes(new Date(2026, 5, 21), findPrayerCity('cairo'), { tzOffsetHours: 2 })
+  assert.ok(summerCairo.fajr >= 180 && summerCairo.fajr <= 260, `unexpected Cairo Fajr: ${summerCairo.fajr}`)
+  assert.ok(summerCairo.dhuhr >= 695 && summerCairo.dhuhr <= 730, `unexpected Cairo Dhuhr: ${summerCairo.dhuhr}`)
+  assert.ok(summerCairo.maghrib >= 1115 && summerCairo.maghrib <= 1160, `unexpected Cairo Maghrib: ${summerCairo.maghrib}`)
+  assert.ok(summerCairo.fajr < summerCairo.sunrise && summerCairo.sunrise < summerCairo.dhuhr)
+  assert.ok(summerCairo.dhuhr < summerCairo.asr && summerCairo.asr < summerCairo.maghrib && summerCairo.maghrib < summerCairo.isha)
+
+  const hanafi = computePrayerTimes(new Date(2026, 5, 21), findPrayerCity('cairo'), { tzOffsetHours: 2, madhhab: 'hanafi' })
+  assert.ok(hanafi.asr > summerCairo.asr, 'Hanafi Asr must be later than Shafi Asr')
+
+  const makkah = computePrayerTimes(new Date(2026, 0, 15), findPrayerCity('makkah'), { tzOffsetHours: 3 })
+  assert.equal(makkah.isha - makkah.maghrib, 90, 'Umm al-Qura Isha is +90 min after Maghrib')
+  assert.ok(formatPrayerClock(makkah.fajr).includes('ص'))
+
+  const next = nextPrayerInfo(new Date(2026, 5, 21, 13, 0), summerCairo)
+  assert.equal(next.key, 'asr')
+  assert.ok(next.remainingMinutes > 0)
+})
+
+test('multi-book library-core indexes hadith books and resolves deduplicated pool tafsir cleanly', () => {
+  assert.equal(LIBRARY_CATALOG.length, 5)
+  const indexed = indexHadithFile('muslim', {
+    title: 'صحيح مسلم',
+    hadiths: [
+      { n: 1, book: 1, text: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ' },
+      { n: 2, book: 1, text: 'الدِّينُ النَّصِيحَةُ' }
+    ]
+  })
+  assert.equal(indexed.info.count, 2)
+  const hRes = searchHadithIndex(indexed, 'النصيحة')
+  assert.equal(hRes.total, 1)
+  assert.equal(hRes.hits[0].n, 2)
+
+  const rawTafsir = {
+    pool: ['الحمد لله رب العالمين: الثناء على الله بصفاته', 'الرحمن الرحيم: ذو الرحمة الواسعة'],
+    suras: [[0, 0, 1]]
+  }
+  assert.equal(tafsirAyahFromFile(rawTafsir, 1, 1), rawTafsir.pool[0])
+  assert.equal(tafsirAyahFromFile(rawTafsir, 1, 2), rawTafsir.pool[0])
+  assert.equal(tafsirAyahFromFile(rawTafsir, 1, 3), rawTafsir.pool[1])
+  const tHits = searchTafsirFile(rawTafsir, 'الرحمة')
+  assert.equal(tHits.total, 1)
+  assert.equal(tHits.hits[0].aya, 3)
+  // Deduplicated pool hits should not repeat the same block twice for consecutive ayahs:
+  const tDedup = searchTafsirFile(rawTafsir, 'الثناء')
+  assert.equal(tDedup.total, 1)
+})
+
+test('backup payload round-trips cleanly and rejects invalid files with Arabic error', () => {
+  const payload = buildBackupPayload({
+    settings: { theme: 'dark', autoKhatma: true },
+    reflections: [{ key: '1:1', sura: 1, aya: 1, page: 1, suraName: 'الفاتحة', ayahText: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', note: 'خاطرة', updatedAt: 1 }]
+  })
+  const parsed = parseBackupJson(JSON.stringify(payload))
+  assert.equal(parsed.ok, true)
+  if (parsed.ok) {
+    assert.equal(parsed.backup.version, 1)
+    assert.equal(parsed.backup.data.reflections?.length, 1)
+  }
+  const bad = parseBackupJson('{"not":"sabil"}')
+  assert.equal(bad.ok, false)
+})
+
+test('adhkar.json contains authentic Hisn al-Muslim categories with Arabic text and positive repeats', () => {
+  const adhkar = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/adhkar.json'), 'utf8'))
+  assert.ok(Array.isArray(adhkar.categories) && adhkar.categories.length >= 6)
+  const totalItems = adhkar.categories.reduce((acc, c) => acc + c.items.length, 0)
+  assert.ok(totalItems >= 60, `expected >= 60 adhkar items, got ${totalItems}`)
+  for (const cat of adhkar.categories) {
+    for (const item of cat.items) {
+      assert.ok(item.id && item.text.length > 5 && item.repeat >= 1)
+    }
+  }
 })
