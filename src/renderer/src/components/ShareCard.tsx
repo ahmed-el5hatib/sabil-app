@@ -128,6 +128,7 @@ export default function ShareCard({
   const [showSubtitle, setShowSubtitle] = useState(Boolean(effective.subtitle))
   const [saved, setSaved] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [busy, setBusy] = useState<'save' | 'share' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -291,6 +292,7 @@ export default function ShareCard({
   const save = async (): Promise<void> => {
     const canvas = canvasRef.current
     if (!canvas) return
+    setBusy('save')
     setError(null)
     setSaved(null)
     const stamp = dateKey()
@@ -299,31 +301,63 @@ export default function ShareCard({
       const dataUrl = canvas.toDataURL('image/png')
       if (typeof window.sabil?.saveImage === 'function') {
         const result = await window.sabil.saveImage(dataUrl, fileName)
-        if (result.ok && result.path) setSaved(`اتحفظت في: ${result.path}`)
-        else if (result.reason !== 'canceled') setError('مقدرتش أحفظ الصورة.')
-        return
-      }
-      // Mobile / web fallback: Web Share API with PNG File first, else direct blob download
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-      if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        try {
-          const file = new File([blob], fileName, { type: 'image/png' })
-          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: 'بطاقة من سبيل' })
-            setSaved('تمت مشاركة البطاقة بنجاح.')
-            return
-          }
-        } catch {
-          // fall through to download link
+        if (result.ok) {
+          setSaved(result.path ? `✓ اتحفظت الصورة في: ${result.path}` : '✓ اتحفظت الصورة بنجاح.')
+        } else if (result.reason !== 'canceled') {
+          setError(result.error || 'مقدرتش أحفظ الصورة.')
         }
+        return
       }
       const a = document.createElement('a')
       a.href = dataUrl
       a.download = fileName
+      document.body.appendChild(a)
       a.click()
-      setSaved('تم تجهيز الصورة للتحميل.')
+      document.body.removeChild(a)
+      setSaved('✓ تم تجهيز الصورة للتحميل.')
     } catch (err) {
       setError(arabicError(String(err)))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const shareOrCopyImage = async (): Promise<void> => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    setBusy('share')
+    setError(null)
+    setSaved(null)
+    const stamp = dateKey()
+    const fileName = `sabil-${effective.kind}-${stamp}.png`
+    try {
+      const dataUrl = canvas.toDataURL('image/png')
+      // 1. Native Android Share Sheet (WhatsApp, Telegram, Instagram, etc.)
+      if (typeof window.sabil?.shareImage === 'function') {
+        const result = await window.sabil.shareImage(dataUrl, fileName)
+        if (result.ok) setSaved('✓ اتفتحت نافذة المشاركة.')
+        else setError(result.error || 'مقدرتش أفتح نافذة المشاركة.')
+        return
+      }
+      // 2. Desktop / Chromium Clipboard image copy (paste directly with Ctrl+V into WhatsApp/Telegram!)
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (blob && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+        setSaved('✓ اتنسخت الصورة — الصقها في أي محادثة مباشرة.')
+        return
+      }
+      // 3. Web Share API fallback if available
+      if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        const file = new File([blob], fileName, { type: 'image/png' })
+        await navigator.share({ files: [file], title: 'بطاقة من سبيل' })
+        setSaved('✓ تمت مشاركة البطاقة.')
+        return
+      }
+      setError('اضغط «حفظ الصورة» لحفظ البطاقة على جهازك.')
+    } catch (err) {
+      setError(arabicError(String(err)))
+    } finally {
+      setBusy(null)
     }
   }
 
@@ -396,12 +430,19 @@ export default function ShareCard({
         {saved ? <p className="muted small share-saved">{saved}</p> : null}
         {error ? <p className="notice error">{error}</p> : null}
 
-        <div className="modal-actions">
+        <div className="modal-actions share-actions">
+          <button type="button" className="primary" disabled={busy !== null} onClick={() => void save()}>
+            {busy === 'save' ? 'بيحفظ…' : typeof window.sabil?.shareImage === 'function' ? 'حفظ في المعرض' : 'حفظ الصورة'}
+          </button>
+          <button type="button" className="ghost-button" disabled={busy !== null} onClick={() => void shareOrCopyImage()}>
+            {busy === 'share'
+              ? 'بيجهّز…'
+              : typeof window.sabil?.shareImage === 'function'
+                ? 'مشاركة الصورة'
+                : 'نسخ الصورة'}
+          </button>
           <button type="button" className="ghost-button" onClick={() => void copyPlain()}>
             {copied ? '✓ اتنسخ النص' : 'نسخ النص'}
-          </button>
-          <button type="button" className="primary" onClick={() => void save()}>
-            حفظ / مشاركة الصورة
           </button>
         </div>
       </div>

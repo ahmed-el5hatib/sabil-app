@@ -4070,14 +4070,26 @@ button {
 .share-preview-wrap {
   display: flex;
   justify-content: center;
+  align-items: center;
   background: rgba(0, 0, 0, 0.08);
   border-radius: 12px;
   padding: 8px;
 }
 
-.share-preview-wrap.story .share-canvas {
-  max-height: 440px;
+.share-preview-wrap .share-canvas {
+  max-height: min(44vh, 360px);
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.share-preview-wrap.story .share-canvas {
+  max-height: min(46vh, 380px);
+  width: auto;
+}
+
+.share-actions {
+  flex-wrap: wrap;
 }
 
 .share-saved {

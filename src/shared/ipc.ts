@@ -37,4 +37,5 @@ export interface SaveResult {
   ok: boolean
   path?: string
   reason?: string
+  error?: string
 }
