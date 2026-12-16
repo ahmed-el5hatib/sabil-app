@@ -107,6 +107,19 @@ export default function Player({
   const savedTargetRef = useRef<number>(0)
   const volSaveTimerRef = useRef<number | null>(null)
   const lastNonZeroVolRef = useRef<number>(1)
+  const userPausedRef = useRef<boolean>(false)
+  const showVideoRef = useRef<boolean>(track.kind === 'video')
+  const wvReadyRef = useRef<boolean>(false)
+
+  const execWv = useCallback((code: string): Promise<unknown> => {
+    const wv = webviewRef.current
+    if (!wv || !wvReadyRef.current) return Promise.resolve(undefined)
+    try {
+      return Promise.resolve(wv.executeJavaScript(code)).catch(() => undefined)
+    } catch {
+      return Promise.resolve(undefined)
+    }
+  }, [])
 
   const [mode, setMode] = useState<'local' | 'embed'>('embed')
   const [localSrc, setLocalSrc] = useState<string | null>(null)
@@ -169,6 +182,15 @@ export default function Player({
   }, [track.videoId, track.playlistId, track.kind])
 
   useEffect(() => {
+    showVideoRef.current = showVideo
+    if (mode !== 'embed' || !wvReadyRef.current) return
+    const q = showVideo ? `'small', 'hd720'` : `'tiny', 'small'`
+    void execWv(
+      `(() => { const p = document.getElementById('movie_player'); if (p && p.setPlaybackQualityRange) { try { p.setPlaybackQualityRange(${q}); } catch {} } })()`
+    )
+  }, [showVideo, mode, execWv])
+
+  useEffect(() => {
     if (cookiesFromBrowser) setRemedyBrowser(cookiesFromBrowser)
   }, [cookiesFromBrowser])
 
@@ -183,6 +205,7 @@ export default function Player({
     setPosition(0)
     setDuration(track.durationSeconds ?? 0)
     resumedForRef.current = ''
+    userPausedRef.current = false
     savedTargetRef.current = track.startSeconds && track.startSeconds > 3 ? track.startSeconds : 0
 
     void (async () => {
@@ -290,7 +313,7 @@ export default function Player({
         if (mode === 'local') {
           mediaRef.current?.pause()
         } else {
-          void webviewRef.current?.executeJavaScript(`document.querySelector('video')?.pause()`).catch(() => undefined)
+          void execWv(`document.querySelector('video')?.pause()`)
         }
         setPlaying(false)
       }
@@ -342,19 +365,26 @@ export default function Player({
       setError('مفيش اتصال بيوتيوب دلوقتي. اتأكد من النت أو نزّل الدرس عشان يشتغل أوفلاين.')
     }
 
+    const startedAt = Date.now()
+    let everReady = false
+    let autoKickTries = 0
+    wvReadyRef.current = false
+
     const onDomReady = (): void => {
       if (!alive) return
+      wvReadyRef.current = true
       const curVol = volRef.current.muted ? 0 : volRef.current.vol
       const curMuted = volRef.current.muted
-      void wv
-        .executeJavaScript(`(() => {
+      const qRange = showVideoRef.current ? `'small', 'hd720'` : `'tiny', 'small'`
+      void execWv(`(() => {
           const st = document.createElement('style');
           st.textContent = '.ytp-chrome-top,.ytp-chrome-bottom,.ytp-watermark,.ytp-pause-overlay,.ytp-gradient-top,.ytp-gradient-bottom{display:none!important;opacity:0!important;pointer-events:none!important;}';
           document.head && document.head.appendChild(st);
+          const p = document.getElementById('movie_player');
+          if (p && p.setPlaybackQualityRange) { try { p.setPlaybackQualityRange(${qRange}); } catch {} }
           const v = document.querySelector('video');
           if (v) { v.volume = ${curVol}; v.muted = ${curMuted}; v.play().catch(() => {}); }
         })()`)
-        .catch(() => undefined)
     }
 
     wv.addEventListener('did-fail-load', onFailLoad)
@@ -362,12 +392,34 @@ export default function Player({
 
     const poll = window.setInterval(() => {
       if (!alive) return
-      void wv
-        .executeJavaScript(`(() => {
+      if (!everReady && Date.now() - startedAt > 12_000) {
+        setLoading(false)
+        setChallenged(true)
+        setError('التشغيل بياخد وقت طويل. جرّب «جرّب تاني» أو شغّله بكوكيز المتصفح.')
+        return
+      }
+      if (!wvReadyRef.current) return
+      const shouldKick = !userPausedRef.current && autoKickTries < 14
+      const qRange = showVideoRef.current ? `'small', 'hd720'` : `'tiny', 'small'`
+      void execWv(`(() => {
           const errEl = document.querySelector('.ytp-error-content-wrap-reason, .ytp-error-content-wrap-subreason, .ytp-error');
           const errText = errEl ? (errEl.textContent || '').trim() : '';
+          const p = document.getElementById('movie_player');
           const v = document.querySelector('video');
-          if (!v) return { ready: false, errText };
+          if (!v) {
+            if (${shouldKick}) {
+              const btn = document.querySelector('.ytp-large-play-button');
+              if (btn) btn.click();
+            }
+            return { ready: false, errText };
+          }
+          if (${shouldKick} && v.paused && !v.ended && v.currentTime < 1) {
+            if (p && p.setPlaybackQualityRange) { try { p.setPlaybackQualityRange(${qRange}); } catch {} }
+            v.play().catch(() => {
+              const btn = document.querySelector('.ytp-large-play-button');
+              if (btn) btn.click();
+            });
+          }
           return {
             ready: true,
             errText,
@@ -395,7 +447,12 @@ export default function Player({
             setError('يوتيوب وقف تشغيل التضمين للدرس ده (محتاج جلسة متصفح أو تسجيل دخول).')
             return
           }
-          if (!snap.ready) return
+          if (!snap.ready) {
+            autoKickTries += 1
+            return
+          }
+          everReady = true
+          if (snap.paused && !snap.ended && (snap.currentTime ?? 0) < 1) autoKickTries += 1
           setLoading(false)
           setError(null)
           setChallenged(false)
@@ -409,29 +466,28 @@ export default function Player({
             resumedForRef.current = track.videoId
             const target = savedTargetRef.current
             if (target > 3 && target < dur - 5) {
-              void wv.executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${target}; })()`).catch(() => undefined)
+              void execWv(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${target}; })()`)
               setPosition(target)
             }
-            void wv
-              .executeJavaScript(
-                `(() => { const v = document.querySelector('video'); if (v) { v.playbackRate = ${rate}; v.volume = ${volRef.current.muted ? 0 : volRef.current.vol}; v.muted = ${volRef.current.muted}; } })()`
-              )
-              .catch(() => undefined)
+            void execWv(
+              `(() => { const p = document.getElementById('movie_player'); if (p && p.setPlaybackQualityRange) { try { p.setPlaybackQualityRange(${qRange}); } catch {} } const v = document.querySelector('video'); if (v) { v.playbackRate = ${rate}; v.volume = ${volRef.current.muted ? 0 : volRef.current.vol}; v.muted = ${volRef.current.muted}; } })()`
+            )
           }
 
           if (!snap.paused && pos > 3) savePositionNow(pos, dur)
           if (snap.ended) handleFinished()
         })
         .catch(() => undefined)
-    }, 450)
+    }, 350)
 
     return () => {
       alive = false
+      wvReadyRef.current = false
       window.clearInterval(poll)
       wv.removeEventListener('did-fail-load', onFailLoad)
       wv.removeEventListener('dom-ready', onDomReady)
     }
-  }, [mode, embedUrl, track.videoId, rate, savePositionNow, handleFinished])
+  }, [mode, embedUrl, track.videoId, rate, savePositionNow, handleFinished, execWv])
 
   const togglePlay = (): void => {
     if (mode === 'local') {
@@ -445,10 +501,7 @@ export default function Player({
       }
       return
     }
-    const wv = webviewRef.current
-    if (!wv) return
-    void wv
-      .executeJavaScript(`(() => {
+    void execWv(`(() => {
         const v = document.querySelector('video');
         if (!v) return false;
         if (v.paused) { v.play().catch(() => {}); return true; }
@@ -457,11 +510,11 @@ export default function Player({
       })()`)
       .then((nextPlaying) => {
         if (typeof nextPlaying === 'boolean') {
+          userPausedRef.current = !nextPlaying
           setPlaying(nextPlaying)
           if (!nextPlaying) savePositionNow(position, duration, true)
         }
       })
-      .catch(() => undefined)
   }
 
   const seekTo = (value: number): void => {
@@ -470,9 +523,7 @@ export default function Player({
     if (mode === 'local') {
       if (mediaRef.current) mediaRef.current.currentTime = clamped
     } else {
-      void webviewRef.current
-        ?.executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${clamped}; })()`)
-        .catch(() => undefined)
+      void execWv(`(() => { const v = document.querySelector('video'); if (v) v.currentTime = ${clamped}; })()`)
     }
   }
 
@@ -483,9 +534,7 @@ export default function Player({
     if (mode === 'local') {
       if (mediaRef.current) mediaRef.current.playbackRate = value
     } else {
-      void webviewRef.current
-        ?.executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.playbackRate = ${value}; })()`)
-        .catch(() => undefined)
+      void execWv(`(() => { const v = document.querySelector('video'); if (v) v.playbackRate = ${value}; })()`)
     }
   }
 
@@ -541,11 +590,9 @@ export default function Player({
           el.volume = effective
         }
       } else {
-        void webviewRef.current
-          ?.executeJavaScript(
-            `(() => { const v = document.querySelector('video'); if (v) { v.muted = ${nextMuted}; v.volume = ${effective}; } })()`
-          )
-          .catch(() => undefined)
+        void execWv(
+          `(() => { const v = document.querySelector('video'); if (v) { v.muted = ${nextMuted}; v.volume = ${effective}; } })()`
+        )
       }
       try {
         window.localStorage.setItem('sabil.volume', String(clamped))

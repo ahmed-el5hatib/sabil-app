@@ -206,7 +206,7 @@ export default function Landing({
       return
     }
     const fallbackTrack: Track = {
-      videoId: `pl:${entry.playlistId}`,
+      videoId: entry.firstVideoId || `pl:${entry.playlistId}`,
       playlistId: entry.playlistId,
       title: entry.title,
       channel: entry.author,

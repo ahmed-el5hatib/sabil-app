@@ -910,7 +910,8 @@ function createWindow(): void {
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
-      webviewTag: true
+      webviewTag: true,
+      backgroundThrottling: false
     }
   })
 
@@ -947,6 +948,7 @@ function createWindow(): void {
 }
 
 app.setName('Sabil')
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 if (process.env['SABIL_USER_DATA']) app.setPath('userData', process.env['SABIL_USER_DATA'] as string)
 if (process.env['SABIL_THEME'] === 'dark') nativeTheme.themeSource = 'dark'
 if (process.env['SABIL_THEME'] === 'cream' || process.env['SABIL_THEME'] === 'light') nativeTheme.themeSource = 'light'
@@ -954,6 +956,7 @@ if (process.env['SABIL_THEME'] === 'cream' || process.env['SABIL_THEME'] === 'li
 // Lock down every <webview> guest so YouTube embeds can never pop open a browser or navigate away.
 app.on('web-contents-created', (_event, contents) => {
   if (contents.getType() === 'webview') {
+    contents.setBackgroundThrottling(false)
     contents.setWindowOpenHandler(() => ({ action: 'deny' }))
     contents.on('will-navigate', (event, url) => {
       if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\//i.test(url)) {
