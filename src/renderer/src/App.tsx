@@ -258,6 +258,7 @@ export default function App(): React.JSX.Element {
             <>
               <Landing
                 wird={wird}
+                recent={recent}
                 settings={state.settings}
                 favIds={favIds}
                 onToggleFavorite={(item) => void toggleFavorite(item)}
@@ -281,7 +282,7 @@ export default function App(): React.JSX.Element {
             </>
           ) : null}
           {tab === 'mushaf' ? (
-            <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} />
+            <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} onPlay={play} />
           ) : null}
           {tab === 'lessons' ? (
             <Lessons

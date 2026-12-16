@@ -9,8 +9,10 @@ export interface Track {
   playlistId?: string | null
   /** A file on this machine (downloaded lesson or test check). */
   localPath?: string | null
-  /** Direct licensed audio URL (e.g. mp3quran.net). */
+  /** Direct licensed audio URL (e.g. mp3quran.net or podcast RSS). */
   audioUrl?: string | null
+  /** Optional resume position in seconds (e.g. from «كمّل اللي بدأته»). */
+  startSeconds?: number | null
   title: string
   channel: string | null
   durationSeconds: number | null
@@ -159,7 +161,7 @@ export default function Player({
     setPosition(0)
     setDuration(track.durationSeconds ?? 0)
     resumedForRef.current = ''
-    savedTargetRef.current = 0
+    savedTargetRef.current = track.startSeconds && track.startSeconds > 3 ? track.startSeconds : 0
 
     void (async () => {
       try {
@@ -497,6 +499,37 @@ export default function Player({
       setRemedyBusy(false)
     }
   }
+
+  // Desktop media keyboard shortcuts (Space = play/pause, Arrows = -15/+15s, V = video/audio).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.code === 'Space') {
+        event.preventDefault()
+        togglePlay()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        skip(15)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        skip(-15)
+      } else if (event.key.toLowerCase() === 'v') {
+        setShowVideo((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const remaining = Math.max(0, duration - position)
   const hasPrev = queueIndex > 0

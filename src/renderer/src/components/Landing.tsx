@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { PlaylistItem } from '../../../shared/playlists'
-import type { Lesson, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
-import { arabicError, count, countWords, humanDuration } from '../lib/format'
+import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
+import { arabicError, clockTime, count, countWords, humanDuration } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -9,6 +9,7 @@ import Thumb from './Thumb'
 
 interface Props {
   wird: WirdDay | null
+  recent?: PlaybackPosition[]
   settings?: Settings
   favIds?: Set<string>
   onToggleFavorite?: (item: PlaylistItem) => void
@@ -46,6 +47,7 @@ function episodeLabel(n: number): React.JSX.Element {
 
 export default function Landing({
   wird,
+  recent,
   settings,
   favIds,
   onToggleFavorite,
@@ -274,6 +276,50 @@ export default function Landing({
             <button type="button" className="ghost-button small" onClick={onOpenWird}>
               افتح الورد
             </button>
+          </div>
+        </article>
+      ) : null}
+
+      {recent && recent.length > 0 && onPlay ? (
+        <article className="card landing-continue">
+          <div className="fresh-head">
+            <h2 className="card-title">كمّل اللي بدأته</h2>
+          </div>
+          <div className="continue">
+            {recent.slice(0, 3).map((item) => (
+              <button
+                key={item.videoId}
+                type="button"
+                className="continue-item"
+                onClick={() =>
+                  onPlay({
+                    videoId: item.videoId,
+                    playlistId: item.playlistId ?? null,
+                    audioUrl: item.audioUrl ?? null,
+                    startSeconds: item.seconds,
+                    title: item.title,
+                    channel: item.channel,
+                    durationSeconds: item.durationSeconds,
+                    kind: item.audioUrl ? 'audio' : audioOnly ? 'audio' : 'video'
+                  })
+                }
+              >
+                <Thumb
+                  videoId={item.videoId.startsWith('rss:') || item.videoId.startsWith('audio:') ? null : item.videoId}
+                  playlistId={item.playlistId}
+                  title={item.title}
+                  subtitle={item.channel}
+                  size="sm"
+                />
+                <span className="continue-text">
+                  <span className="clamp">{item.title}</span>
+                  {item.channel ? <span className="muted small">{item.channel}</span> : null}
+                </span>
+                <span className="muted small">
+                  <Num>{clockTime(item.seconds)}</Num>
+                </span>
+              </button>
+            ))}
           </div>
         </article>
       ) : null}

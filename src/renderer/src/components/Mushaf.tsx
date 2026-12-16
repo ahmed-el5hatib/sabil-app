@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { copyTextUniversal, matchTafsirForSura } from '../../../shared/companion'
 import { groupReciters, pageOfAyah } from '../../../shared/mushaf'
-import type { RecitationEdition } from '../../../shared/types'
+import type { RecitationEdition, SeriesEntry } from '../../../shared/types'
 import { arabicError, clockTime, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
+import type { Track } from './Player'
 
 interface Sura {
   n: number
@@ -51,7 +53,19 @@ function marker(n: number): string {
   return `\u06DD${toArabicDigits(n)}`
 }
 
-function PageView({ data }: { data: PageData }): React.JSX.Element {
+function PageView({
+  data,
+  hifzMode,
+  revealed,
+  selectedAyah,
+  onSelectAyah
+}: {
+  data: PageData
+  hifzMode: boolean
+  revealed: Set<number>
+  selectedAyah: number | null
+  onSelectAyah: (item: PageAyah) => void
+}): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
   const [size, setSize] = useState(22)
 
@@ -101,13 +115,23 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
                 {block.name}
               </div>
             ) : (
-              <span className="mushaf-ayah" key={`a-${block.item.number}`} data-ayah={block.item.number} data-aya={block.item.aya}>
-                {block.head}
-                <span className="nowrap">
-                  {block.tail}
-                  <span className="mushaf-marker" data-marker={block.item.number}>
-                    {marker(block.item.aya)}
+              <span
+                className={`mushaf-ayah${selectedAyah === block.item.number ? ' selected' : ''}${
+                  hifzMode && !revealed.has(block.item.number) ? ' hifz-blur' : ''
+                }`}
+                key={`a-${block.item.number}`}
+                data-ayah={block.item.number}
+                data-aya={block.item.aya}
+                onClick={() => onSelectAyah(block.item)}
+              >
+                <span className="mushaf-ayah-body">
+                  {block.head}
+                  <span className="nowrap">
+                    {block.tail}
                   </span>
+                </span>
+                <span className="mushaf-marker" data-marker={block.item.number}>
+                  {marker(block.item.aya)}
                 </span>{' '}
               </span>
             )
@@ -124,18 +148,29 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
 export default function Mushaf({
   settings,
   onSettings,
-  startPage
+  startPage,
+  onPlay
 }: {
-  settings: { favouriteReciters?: string[] } | null
+  settings: { favouriteReciters?: string[]; audioOnly?: boolean } | null
   onSettings: (patch: { favouriteReciters: string[] }) => void
   startPage?: number | null
+  onPlay?: (track: Track) => void
 }): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
-  const [index, setIndex] = useState<'sura' | 'juz' | 'page' | null>(null)
+  const [hifzMode, setHifzMode] = useState(false)
+  const [revealed, setRevealed] = useState<Set<number>>(() => new Set())
+  const [selectedAyah, setSelectedAyah] = useState<PageAyah | null>(null)
+  const [ayahCopied, setAyahCopied] = useState(false)
+  const [ayahFontSize, setAyahFontSize] = useState(26)
+  const [index, setIndex] = useState<'sura' | 'juz' | 'page' | 'bookmarks' | 'tafsir' | null>(null)
+  const [allSeries, setAllSeries] = useState<SeriesEntry[]>([])
+  const [repeatCount, setRepeatCount] = useState<1 | 3 | 5 | 0>(1)
+  const repeatDoneRef = useRef(0)
+  const touchSwipeRef = useRef<{ x: number; y: number } | null>(null)
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [reciters, setReciters] = useState<RecitationEdition[]>([])
@@ -221,13 +256,42 @@ export default function Mushaf({
   useEffect(() => {
     void (async () => {
       try {
-        const seed = (await window.sabil.reciters()) as { reciters: RecitationEdition[] }
+        const [seed, seriesPayload] = await Promise.all([
+          window.sabil.reciters() as Promise<{ reciters: RecitationEdition[] }>,
+          window.sabil.series() as Promise<{ series?: SeriesEntry[] }>
+        ])
         setReciters(seed.reciters ?? [])
+        setAllSeries(seriesPayload?.series ?? [])
       } catch {
         // non-blocking
       }
     })()
   }, [])
+
+  // Reset Hifz reveals and selected ayah when turning the page.
+  useEffect(() => {
+    setRevealed(new Set())
+    setSelectedAyah(null)
+    setAyahCopied(false)
+  }, [page])
+
+  // Keyboard page turning (RTL: ArrowLeft = next page, ArrowRight = previous page).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        go(page + 1)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        go(page - 1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go, page])
 
   useEffect(() => {
     if (reciter || reciters.length === 0) return
@@ -292,7 +356,7 @@ export default function Mushaf({
     [reciters, reciter, favourites]
   )
 
-  const startRecite = async (): Promise<void> => {
+  const startRecite = async (startAtAyahIndex = 0): Promise<void> => {
     if (!reciter || !suraInfo) return
     setReciting(true)
     setReciteNote(null)
@@ -307,8 +371,9 @@ export default function Mushaf({
         setPlaying(false)
         return
       }
+      repeatDoneRef.current = 0
       setFiles(plan.files)
-      setAudioIndex(0)
+      setAudioIndex(Math.max(0, Math.min(startAtAyahIndex, plan.files.length - 1)))
       setPos(0)
       setDur(0)
       setDownloaded(plan.local)
@@ -319,6 +384,97 @@ export default function Mushaf({
     } finally {
       setReciting(false)
     }
+  }
+
+  const tafsirForSura = useMemo(
+    () => (suraInfo ? matchTafsirForSura(allSeries, suraInfo.name, suraInfo.n) : []),
+    [allSeries, suraInfo]
+  )
+
+  const handleAyahTap = (item: PageAyah): void => {
+    if (hifzMode) {
+      setRevealed((prev) => {
+        const next = new Set(prev)
+        if (next.has(item.number)) next.delete(item.number)
+        else next.add(item.number)
+        return next
+      })
+    }
+    setSelectedAyah((cur) => (cur?.number === item.number ? null : item))
+    setAyahCopied(false)
+  }
+
+  const copySelectedAyah = async (): Promise<void> => {
+    if (!selectedAyah || !meta) return
+    const sName = meta.suras[selectedAyah.sura - 1]?.name ?? ''
+    const formatted = `﴿${selectedAyah.text}﴾\n— سورة ${sName}، الآية ${pageNumber(selectedAyah.aya)}`
+    const ok = await copyTextUniversal(formatted)
+    if (ok) {
+      setAyahCopied(true)
+      window.setTimeout(() => setAyahCopied(false), 1800)
+    }
+  }
+
+  const playTafsirEntry = (entry: SeriesEntry): void => {
+    if (!onPlay) return
+    const wantAudio = settings?.audioOnly ?? true
+    if (entry.rssUrl && typeof window.sabil.rssLessons === 'function') {
+      void window.sabil
+        .rssLessons(entry.rssUrl, 60)
+        .then((eps) => {
+          if (eps && eps[0]) {
+            onPlay({
+              videoId: eps[0].videoId,
+              audioUrl: eps[0].audioUrl ?? eps[0].url,
+              title: eps[0].title,
+              channel: entry.author,
+              durationSeconds: eps[0].durationSeconds,
+              kind: 'audio'
+            })
+          }
+        })
+        .catch(() => undefined)
+      return
+    }
+    if (!entry.playlistId) return
+    onPlay({
+      videoId: entry.firstVideoId || `pl:${entry.playlistId}`,
+      playlistId: entry.playlistId,
+      title: entry.title,
+      channel: entry.author,
+      durationSeconds: null,
+      kind: wantAudio ? 'audio' : 'video'
+    })
+  }
+
+  const cycleRepeat = (): void => {
+    const order: Array<1 | 3 | 5 | 0> = [1, 3, 5, 0]
+    const next = order[(order.indexOf(repeatCount) + 1) % order.length]
+    repeatDoneRef.current = 0
+    setRepeatCount(next)
+  }
+
+  const onTouchStart = (event: React.TouchEvent): void => {
+    const p = event.touches[0]
+    // Ignore touches starting on the right edge (reserved for the Android navigation drawer).
+    if (p.clientX > window.innerWidth - 36) {
+      touchSwipeRef.current = null
+      return
+    }
+    touchSwipeRef.current = { x: p.clientX, y: p.clientY }
+  }
+
+  const onTouchEnd = (event: React.TouchEvent): void => {
+    const start = touchSwipeRef.current
+    touchSwipeRef.current = null
+    if (!start) return
+    const p = event.changedTouches[0]
+    const dx = p.clientX - start.x
+    const dy = Math.abs(p.clientY - start.y)
+    if (dy > 55 || Math.abs(dx) < 58) return
+    // In RTL Mushaf, swiping right pulls the next page from the left (like turning a real Arabic page).
+    if (dx > 0) go(page + 1)
+    else go(page - 1)
   }
 
   const stopRecite = (): void => {
@@ -472,6 +628,16 @@ export default function Mushaf({
             setDur(event.currentTarget.duration || 0)
           }}
           onEnded={() => {
+            if (repeatCount === 0 || repeatDoneRef.current + 1 < repeatCount) {
+              repeatDoneRef.current += 1
+              const el = audioRef.current
+              if (el) {
+                el.currentTime = 0
+                void el.play().catch(() => setPlaying(false))
+              }
+              return
+            }
+            repeatDoneRef.current = 0
             if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
             else setPlaying(false)
           }}
@@ -490,6 +656,15 @@ export default function Mushaf({
             </button>
             <button type="button" className="icon-button" onClick={() => skipBy(15)} title="تقدّم ١٥ ثانية">
               <Num>{toArabicDigits(15)}</Num>↻
+            </button>
+            <button
+              type="button"
+              className={`icon-button${repeatCount !== 1 ? ' active-gold' : ''}`}
+              onClick={cycleRepeat}
+              title="تكرار للحفظ والمراجعة"
+            >
+              تكرار:{' '}
+              {repeatCount === 0 ? '∞' : repeatCount === 5 ? 'خمس مرات' : <Num>{`${toArabicDigits(repeatCount)}×`}</Num>}
             </button>
             <span className="muted small">
               <Num>{clockTime(pos)}</Num>
@@ -611,9 +786,56 @@ export default function Mushaf({
             <button type="button" className={`chip${mode === 'ayah' ? ' active' : ''}`} onClick={() => setMode('ayah')}>
               آية آية
             </button>
+            <button
+              type="button"
+              className={`chip${hifzMode ? ' active' : ''}`}
+              onClick={() => {
+                setHifzMode((v) => !v)
+                setRevealed(new Set())
+              }}
+              title="يخفي نص الآيات وتضغط على الآية لإظهارها أثناء الحفظ"
+            >
+              وضع الحفظ
+            </button>
           </div>
+          {mode === 'ayah' ? (
+            <div className="row">
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => setAyahFontSize((s) => Math.max(18, s - 2))}
+                title="تصغير الخط"
+              >
+                أ−
+              </button>
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => setAyahFontSize((s) => Math.min(38, s + 2))}
+                title="تكبير الخط"
+              >
+                أ+
+              </button>
+            </div>
+          ) : null}
         </div>
       </header>
+
+      {hifzMode ? (
+        <div className="hifz-bar">
+          <span className="muted small">وضع الحفظ شغّال — اضغط على أي آية عشان تظهرها وتختبر حفظك.</span>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={() => {
+              if (revealed.size >= data.ayahs.length) setRevealed(new Set())
+              else setRevealed(new Set(data.ayahs.map((a) => a.number)))
+            }}
+          >
+            {revealed.size >= data.ayahs.length ? 'إخفاء الكل' : 'إظهار الكل'}
+          </button>
+        </div>
+      ) : null}
 
       <div className="mushaf-bar">
         <div className="row">
@@ -626,6 +848,22 @@ export default function Mushaf({
           <button type="button" className="ghost-button small" onClick={() => setIndex(index === 'page' ? null : 'page')}>
             الصفحات
           </button>
+          <button
+            type="button"
+            className={`ghost-button small${index === 'bookmarks' ? ' active' : ''}`}
+            onClick={() => setIndex(index === 'bookmarks' ? null : 'bookmarks')}
+          >
+            العلامات{data.bookmarks.length > 0 ? ` (${count(data.bookmarks.length, true)})` : ''}
+          </button>
+          {tafsirForSura.length > 0 ? (
+            <button
+              type="button"
+              className={`ghost-button small${index === 'tafsir' ? ' active' : ''}`}
+              onClick={() => setIndex(index === 'tafsir' ? null : 'tafsir')}
+            >
+              تفسير {suraName ? `سورة ${suraName}` : 'السورة'}
+            </button>
+          ) : null}
         </div>
         <div className="row mushaf-search">
           <input
@@ -723,6 +961,95 @@ export default function Mushaf({
         </div>
       ) : null}
 
+      {index === 'bookmarks' ? (
+        <div className="mushaf-index">
+          {data.bookmarks.length === 0 ? (
+            <p className="muted small" style={{ margin: '4px 6px' }}>
+              لسه ما علّمتش صفحات. دوس «علّم الصفحة» عشان ترجع لها في أي وقت.
+            </p>
+          ) : (
+            data.bookmarks.map((bm) => (
+              <button
+                key={bm}
+                type="button"
+                className={`index-item${bm === page ? ' active' : ''}`}
+                onClick={() => {
+                  go(bm)
+                  setIndex(null)
+                }}
+              >
+                <span>
+                  صفحة <Num>{pageNumber(bm)}</Num>
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      ) : null}
+
+      {index === 'tafsir' && suraInfo ? (
+        <div className="mushaf-tafsir">
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+            <strong>دروس تفسير {suraName ? `سورة ${suraName}` : 'السورة'}</strong>
+            <button type="button" className="link" onClick={() => setIndex(null)}>
+              إغلاق
+            </button>
+          </div>
+          <div className="mushaf-tafsir-list">
+            {tafsirForSura.map((entry) => (
+              <div key={entry.playlistId ?? entry.rssUrl ?? entry.title} className="mushaf-tafsir-row">
+                <div className="mushaf-tafsir-text">
+                  <span className="mushaf-tafsir-title">{entry.title}</span>
+                  <span className="muted small">
+                    {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
+                  </span>
+                </div>
+                {onPlay ? (
+                  <button
+                    type="button"
+                    className="primary small"
+                    onClick={() => {
+                      playTafsirEntry(entry)
+                      setIndex(null)
+                    }}
+                  >
+                    استمع
+                  </button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {selectedAyah ? (
+        <div className="ayah-action-bar" role="region" aria-label="خيارات الآية">
+          <div className="ayah-action-preview">
+            <span className="ayah-action-ref">
+              سورة {meta.suras[selectedAyah.sura - 1]?.name} · آية <Num>{pageNumber(selectedAyah.aya)}</Num>
+            </span>
+            <span className="ayah-action-text">{selectedAyah.text}</span>
+          </div>
+          <div className="row">
+            <button type="button" className="ghost-button small" onClick={() => void copySelectedAyah()}>
+              {ayahCopied ? 'اتنسخت ✓' : 'نسخ الآية'}
+            </button>
+            {chosen?.ayahBase && suraInfo && selectedAyah.sura === suraInfo.n ? (
+              <button
+                type="button"
+                className="primary small"
+                onClick={() => void startRecite(Math.max(0, selectedAyah.aya - 1))}
+              >
+                اسمع من هنا
+              </button>
+            ) : null}
+            <button type="button" className="ghost-button small" onClick={() => setSelectedAyah(null)}>
+              ✕
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {matches ? (
         <div className="mushaf-results">
           <div className="row">
@@ -752,20 +1079,37 @@ export default function Mushaf({
         </div>
       ) : null}
 
-      {mode === 'page' ? (
-        <PageView data={data} />
-      ) : (
-        <div className="mushaf-ayat">
-          {data.ayahs.map((item) => (
-            <div className="ayah-row" key={item.number}>
-              <span className="ayah-text">{item.text}</span>
-              <span className="muted small ayah-ref">
-                {meta.suras[item.sura - 1]?.name} · <Num>{pageNumber(item.aya)}</Num>
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {mode === 'page' ? (
+          <PageView
+            data={data}
+            hifzMode={hifzMode}
+            revealed={revealed}
+            selectedAyah={selectedAyah?.number ?? null}
+            onSelectAyah={handleAyahTap}
+          />
+        ) : (
+          <div className="mushaf-ayat">
+            {data.ayahs.map((item) => {
+              const isHidden = hifzMode && !revealed.has(item.number)
+              return (
+                <div
+                  className={`ayah-row${selectedAyah?.number === item.number ? ' selected' : ''}${isHidden ? ' hifz-blur' : ''}`}
+                  key={item.number}
+                  onClick={() => handleAyahTap(item)}
+                >
+                  <span className="ayah-text" style={{ fontSize: `${ayahFontSize}px` }}>
+                    {item.text}
+                  </span>
+                  <span className="muted small ayah-ref">
+                    {meta.suras[item.sura - 1]?.name} · <Num>{pageNumber(item.aya)}</Num>
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
 
       <div className="mushaf-nav">
         <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>

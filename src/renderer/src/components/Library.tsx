@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { copyTextUniversal } from '../../../shared/companion'
 import type { LibraryBook, LibraryHadith, LibraryInfo } from '../../../shared/types'
 import { arabicError, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
@@ -78,9 +79,11 @@ export default function Library(): React.JSX.Element {
   }, [])
 
   const copy = useCallback((hadith: LibraryHadith) => {
-    void navigator.clipboard.writeText(`${hadith.text}\n\nصحيح البخاري، حديث ${toArabicDigits(hadith.n)}`).catch(() => undefined)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1600)
+    void copyTextUniversal(`${hadith.text}\n\nصحيح البخاري، حديث ${toArabicDigits(hadith.n)}`).then((ok) => {
+      if (!ok) return
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    })
   }, [])
 
   if (missing) {

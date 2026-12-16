@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { arabicError, clockTime, count, countWords, todayLabel } from '../lib/format'
+import { arabicError, clockTime, count, countWords, toArabicDigits, todayLabel } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
 import Thumb from './Thumb'
@@ -24,6 +24,8 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
   const [done, setDone] = useState<string[]>([])
   const [streak, setStreak] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [dhikrCount, setDhikrCount] = useState(0)
+  const [duaCount, setDuaCount] = useState(0)
 
   useEffect(() => {
     if (!wird) return
@@ -111,9 +113,25 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
           <div className="card-foot">
             <span className="ref">{wird.dhikr.ref}</span>
             {wird.dhikr.repeat && wird.dhikr.repeat > 1 ? (
-              <span className="badge">
-                <Num>{count(wird.dhikr.repeat, true)}</Num> مرة
-              </span>
+              <button
+                type="button"
+                className={`dua-counter${dhikrCount >= wird.dhikr.repeat ? ' done' : ''}`}
+                onClick={() => {
+                  const target = wird.dhikr.repeat ?? 1
+                  const next = dhikrCount + 1 > target ? 0 : dhikrCount + 1
+                  setDhikrCount(next)
+                  if (next === target && !done.includes('dhikr')) void toggle('dhikr')
+                }}
+                title="اضغط للعدّ"
+              >
+                {dhikrCount >= wird.dhikr.repeat ? (
+                  <>✓ تم (<Num>{count(wird.dhikr.repeat, true)}</Num>)</>
+                ) : (
+                  <>
+                    <Num>{toArabicDigits(dhikrCount)}</Num> / <Num>{toArabicDigits(wird.dhikr.repeat)}</Num>
+                  </>
+                )}
+              </button>
             ) : null}
             {tick('dhikr')}
           </div>
@@ -125,9 +143,25 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
           <div className="card-foot">
             <span className="ref">{wird.dua.ref}</span>
             {wird.dua.repeat && wird.dua.repeat > 1 ? (
-              <span className="badge">
-                <Num>{count(wird.dua.repeat, true)}</Num> مرة
-              </span>
+              <button
+                type="button"
+                className={`dua-counter${duaCount >= wird.dua.repeat ? ' done' : ''}`}
+                onClick={() => {
+                  const target = wird.dua.repeat ?? 1
+                  const next = duaCount + 1 > target ? 0 : duaCount + 1
+                  setDuaCount(next)
+                  if (next === target && !done.includes('dua')) void toggle('dua')
+                }}
+                title="اضغط للعدّ"
+              >
+                {duaCount >= wird.dua.repeat ? (
+                  <>✓ تم (<Num>{count(wird.dua.repeat, true)}</Num>)</>
+                ) : (
+                  <>
+                    <Num>{toArabicDigits(duaCount)}</Num> / <Num>{toArabicDigits(wird.dua.repeat)}</Num>
+                  </>
+                )}
+              </button>
             ) : null}
             {tick('dua')}
           </div>
@@ -148,10 +182,11 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
                     videoId: item.videoId,
                     playlistId: item.playlistId ?? null,
                     audioUrl: item.audioUrl ?? null,
+                    startSeconds: item.seconds,
                     title: item.title,
                     channel: item.channel,
                     durationSeconds: item.durationSeconds,
-                    kind: audioOnly ? 'audio' : 'video'
+                    kind: item.audioUrl ? 'audio' : audioOnly ? 'audio' : 'video'
                   })
                 }
               >

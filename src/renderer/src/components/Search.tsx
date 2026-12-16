@@ -131,21 +131,43 @@ export default function Search({
     const seriesRows: SearchRow[] = seriesList
       .filter(
         (entry) =>
-          normaliseArabic(entry.title).includes(needle) ||
-          normaliseArabic(entry.author).includes(needle) ||
-          normaliseArabic(entry.category).includes(needle)
+          Boolean(entry.playlistId || entry.rssUrl) &&
+          (normaliseArabic(entry.title).includes(needle) ||
+            normaliseArabic(entry.author).includes(needle) ||
+            normaliseArabic(entry.category).includes(needle))
       )
       .sort((a, b) => rank(a.title) - rank(b.title))
       .slice(0, 6)
       .map((entry) => ({
-        key: `sr-${entry.playlistId}`,
+        key: `sr-${entry.playlistId ?? entry.rssUrl ?? entry.title}`,
         label: entry.title,
         sub: (
           <>
             {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
+            {entry.rssUrl ? ' · صوت مباشر' : ''}
           </>
         ),
         run: () => {
+          if (entry.rssUrl && typeof window.sabil.rssLessons === 'function') {
+            void window.sabil
+              .rssLessons(entry.rssUrl, 80)
+              .then((eps) => {
+                if (!eps || eps.length === 0) return
+                const tracks: Track[] = eps.map((ep) => ({
+                  videoId: ep.videoId,
+                  audioUrl: ep.audioUrl ?? ep.url,
+                  title: ep.title,
+                  channel: entry.author,
+                  durationSeconds: ep.durationSeconds,
+                  kind: 'audio'
+                }))
+                if (onPlayQueue) onPlayQueue(tracks, 0)
+                else onPlay(tracks[0])
+              })
+              .catch(() => undefined)
+            return
+          }
+          if (!entry.playlistId) return
           const track: Track = {
             videoId: `pl:${entry.playlistId}`,
             playlistId: entry.playlistId,
@@ -178,13 +200,17 @@ export default function Search({
       }))
 
     const channelRows: SearchRow[] = channels
-      .filter((entry) => normaliseArabic(entry.name).includes(needle))
+      .filter(
+        (entry) =>
+          normaliseArabic(entry.name).includes(needle) ||
+          (entry.person ? normaliseArabic(entry.person).includes(needle) : false)
+      )
       .sort((a, b) => rank(a.name) - rank(b.name))
       .slice(0, 6)
       .map((entry) => ({
         key: `c-${entry.id}`,
         label: entry.name,
-        sub: 'قناة',
+        sub: entry.person && entry.person !== entry.name ? entry.person : 'بودكاست وقناة',
         run: () => onOpenChannel(entry.id)
       }))
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { arabicError, countSentence, fromArabicDigits, pageNumber, positionNumber } from '../lib/format'
+import { copyTextUniversal } from '../../../shared/companion'
+import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
 import { Num } from './Num'
 
 interface Part {
@@ -104,6 +105,42 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
     }
   }
 
+  const createPreset = async (presetName: string, presetParts: number): Promise<void> => {
+    try {
+      const created = (await window.sabil.khatmaCreate(presetName, presetParts, [])) as { khatmas: Khatma[] }
+      setKhatmas(created.khatmas)
+      setSelected(created.khatmas[0]?.id ?? null)
+      setNote(`اتعملت ${presetName}.`)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
+  }
+
+  const markMany = async (part: Part, amount: number): Promise<void> => {
+    if (!khatma) return
+    const unread: number[] = []
+    for (let p = part.fromPage; p <= part.toPage && unread.length < amount; p++) {
+      if (!part.read.includes(p)) unread.push(p)
+    }
+    if (unread.length === 0) {
+      setNote('الجزء ده خلص.')
+      return
+    }
+    try {
+      let latest = khatmas
+      for (const p of unread) {
+        const res = (await window.sabil.khatmaPage(khatma.id, part.id, p, true)) as { khatmas: Khatma[] }
+        latest = res.khatmas
+      }
+      setKhatmas(latest)
+      setNote(`اتعلّمت لحد صفحة ${pageNumber(unread[unread.length - 1])}.`)
+      setError(null)
+    } catch (err) {
+      setError(arabicError(String(err)))
+    }
+  }
+
   const unmarkLast = async (part: Part): Promise<void> => {
     if (!khatma || part.read.length === 0) return
     const last = part.read[part.read.length - 1]
@@ -136,11 +173,11 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
 
   const copyCode = async (): Promise<void> => {
     if (!code) return
-    try {
-      await navigator.clipboard.writeText(code)
+    const ok = await copyTextUniversal(code)
+    if (ok) {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
-    } catch {
+    } else {
       setError('مقدرناش ننسخ الكود تلقائياً. حدّده وانسخه يدوي.')
     }
   }
@@ -186,6 +223,22 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
       </header>
 
       {error ? <p className="notice error">{error}</p> : null}
+
+      <div className="khatma-presets" aria-label="خطط ختمة جاهزة">
+        <span className="muted small">خطط جاهزة:</span>
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة شهر', 30)}>
+          شهر (<Num>٣٠</Num> جزء)
+        </button>
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوعين', 14)}>
+          أسبوعين (<Num>١٤</Num> يوم)
+        </button>
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة شهرين', 60)}>
+          شهرين (<Num>٦٠</Num> حزب)
+        </button>
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوع', 7)}>
+          أسبوع (<Num>٧</Num> أجزاء)
+        </button>
+      </div>
 
       <div className="khatma-new">
         <input value={name} placeholder="اسم الختمة" onChange={(event) => setName(event.target.value)} />
@@ -244,7 +297,8 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
             <>
               <div className="khatma-total">
                 <span>
-                  اتقرأ <Num>{totalLabels[0]}</Num> من <Num>{totalLabels[1]}</Num> صفحة
+                  اتقرأ <Num>{totalLabels[0]}</Num> من <Num>{totalLabels[1]}</Num> صفحة (
+                  <Num>{percentLabel((read / khatma.totalPages) * 100)}</Num>)
                 </span>
                 <span className="part-bar">
                   <span style={{ width: `${Math.round((read / khatma.totalPages) * 100)}%` }} />
@@ -277,6 +331,11 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
                         <button type="button" className="ghost-button small" onClick={() => void markNext(part)}>
                           علّمت صفحة
                         </button>
+                        {total - part.read.length >= 2 ? (
+                          <button type="button" className="ghost-button small" onClick={() => void markMany(part, 5)}>
+                            +خمس صفحات
+                          </button>
+                        ) : null}
                         {part.read.length > 0 ? (
                           <button type="button" className="ghost-button small" onClick={() => void unmarkLast(part)}>
                             تراجع

@@ -11,6 +11,7 @@ import { buildMushafMeta, buildMushafPage, pageOfAyah, searchMushaf } from '../s
 import { createPlaylistData, FAVORITES_ID, toggleFavoriteData } from '../src/shared/playlists.ts'
 import { createKhatmaData, deleteKhatmaData } from '../src/shared/khatma.ts'
 import { mergeChannels, normalizeSeedChannels, parseChannelInput } from '../src/shared/channels.ts'
+import { matchTafsirForSura, TASBIH_PRESETS } from '../src/shared/companion.ts'
 import { buildDirectory, curatedShelves } from '../src/shared/directory.ts'
 import { extractRssFeedTitle, parsePodcastRss } from '../src/shared/rss.ts'
 
@@ -136,4 +137,15 @@ test('catalog removes Ragheb El-Sergani & Ayman Suwaid and groups Amgad Samir in
   const shelves = curatedShelves(seriesJson.series)
   const audioShelf = shelves.find((s) => s.id === 'audio')
   assert.ok(audioShelf && audioShelf.items.length >= 6)
+})
+
+test('matchTafsirForSura pairs sura-specific and complete-Quran tafsir offline and TASBIH_PRESETS are authentic', () => {
+  const seriesJson = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/series.json'), 'utf8'))
+  const baqara = matchTafsirForSura(seriesJson.series, 'البقرة', 2)
+  assert.ok(baqara.length >= 4)
+  assert.ok(baqara[0].title.includes('البقرة'))
+  const naba = matchTafsirForSura(seriesJson.series, 'النبأ', 78)
+  assert.ok(naba.some((s) => s.title.includes('جزء عم')))
+  assert.ok(TASBIH_PRESETS.length >= 6)
+  assert.ok(TASBIH_PRESETS.every((p) => p.phrase.length > 0 && p.target > 0))
 })
