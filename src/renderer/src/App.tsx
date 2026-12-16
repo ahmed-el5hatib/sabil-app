@@ -25,7 +25,7 @@ type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'du
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
-  { id: 'lessons', label: 'دروس' },
+  { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
   { id: 'playlists', label: 'قوائمي' },
   { id: 'khatma', label: 'ختمة' },

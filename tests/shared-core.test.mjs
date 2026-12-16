@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url'
 import { buildMushafMeta, buildMushafPage, pageOfAyah, searchMushaf } from '../src/shared/mushaf.ts'
 import { createPlaylistData, FAVORITES_ID, toggleFavoriteData } from '../src/shared/playlists.ts'
 import { createKhatmaData, deleteKhatmaData } from '../src/shared/khatma.ts'
-import { mergeChannels } from '../src/shared/channels.ts'
+import { mergeChannels, normalizeSeedChannels, parseChannelInput } from '../src/shared/channels.ts'
+import { buildDirectory, curatedShelves } from '../src/shared/directory.ts'
+import { extractRssFeedTitle, parsePodcastRss } from '../src/shared/rss.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const quran = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/quran.json'), 'utf8'))
@@ -67,4 +69,71 @@ test('mergeChannels preserves userAdded channels as playable', () => {
   const custom = merged.find((c) => c.id === 'user-1')
   assert.ok(custom)
   assert.equal(custom.userAdded, true)
+})
+
+test('parseChannelInput accepts every YouTube playlist/channel variant and podcast RSS URLs', () => {
+  const pl1 = parseChannelInput('https://youtube.com/playlist?list=PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc&si=yrfcxh-PJ6SBM4xu')
+  assert.equal(pl1.kind, 'playlist')
+  assert.equal(pl1.id, 'pl:PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc')
+  assert.equal(pl1.url, 'https://www.youtube.com/playlist?list=PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc')
+
+  const pl2 = parseChannelInput('شاهد القائمة: https://youtu.be/ztiQvFf81wk?list=PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ&si=abc')
+  assert.equal(pl2.kind, 'playlist')
+  assert.equal(pl2.playlistId, 'PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ')
+
+  const pl3 = parseChannelInput('music.youtube.com/playlist?list=PLSa2IjQHgMfk')
+  assert.equal(pl3.kind, 'playlist')
+  assert.equal(pl3.playlistId, 'PLSa2IjQHgMfk')
+
+  const pl4 = parseChannelInput('https://m.youtube.com/watch?v=RhTxjl_W_BM&list=PLCpK4282MCT-lBXi4Nodjzq1TDZsK9qwr')
+  assert.equal(pl4.kind, 'playlist')
+  assert.equal(pl4.playlistId, 'PLCpK4282MCT-lBXi4Nodjzq1TDZsK9qwr')
+
+  const ch = parseChannelInput('https://www.youtube.com/@ZadAmgadSamir/playlists')
+  assert.equal(ch.kind, 'channel')
+  assert.equal(ch.url, 'https://www.youtube.com/@ZadAmgadSamir/videos')
+
+  const rss = parseChannelInput('https://feeds.simplecast.com/flyig0Ev')
+  assert.equal(rss.kind, 'rss')
+  assert.ok(rss.id.startsWith('rss:'))
+})
+
+test('parsePodcastRss extracts audio enclosures, Arabic titles, and durations', () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+    <channel>
+      <title><![CDATA[بودكاست وعي]]></title>
+      <item>
+        <title><![CDATA[وعي ١١٥ | عمرو بن الجموح]]></title>
+        <guid>waie-115</guid>
+        <enclosure url="https://feeds.soundcloud.com/stream/123.mp3" type="audio/mpeg" />
+        <itunes:duration>01:05:30</itunes:duration>
+      </item>
+    </channel>
+  </rss>`
+  assert.equal(extractRssFeedTitle(xml), 'بودكاست وعي')
+  const eps = parsePodcastRss(xml, 10)
+  assert.equal(eps.length, 1)
+  assert.equal(eps[0].title, 'وعي ١١٥ | عمرو بن الجموح')
+  assert.equal(eps[0].audioUrl, 'https://feeds.soundcloud.com/stream/123.mp3')
+  assert.equal(eps[0].durationSeconds, 3930)
+  assert.ok(eps[0].videoId.startsWith('rss:'))
+})
+
+test('catalog removes Ragheb El-Sergani & Ayman Suwaid and groups Amgad Samir into one person', () => {
+  const channelsJson = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/channels.json'), 'utf8'))
+  const seriesJson = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/series.json'), 'utf8'))
+  const channels = normalizeSeedChannels(channelsJson.channels)
+  assert.equal(channels.some((c) => c.id === 'UCKtLDrh3IgxwcZtxiTvOQAA' || c.id === 'UCCFclvIzI-oqdzQcJ-OOhEg'), false)
+
+  const dir = buildDirectory(channels, seriesJson.series)
+  assert.ok(dir.people[0].name.includes('الشعراوي'))
+  assert.ok(dir.people[1].name.includes('أمجد سمير'))
+  const amgadMatches = [...dir.people, ...dir.podcasts].filter((p) => p.name.includes('أمجد سمير'))
+  assert.equal(amgadMatches.length, 1)
+  assert.ok(amgadMatches[0].sources.length >= 20)
+
+  const shelves = curatedShelves(seriesJson.series)
+  const audioShelf = shelves.find((s) => s.id === 'audio')
+  assert.ok(audioShelf && audioShelf.items.length >= 6)
 })

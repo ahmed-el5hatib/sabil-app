@@ -1,9 +1,9 @@
 {
   "note": "السلاسل من الكتالوجين اللي جابهم صاحب التطبيق. العنوان والمؤلف وعدد الحلقات زي ما في الملف، والتصنيف مشتّق من العنوان ومكان القناة.",
   "counts": {
-    "series": 283,
-    "people": 43,
-    "channels": 46
+    "series": 285,
+    "people": 42,
+    "channels": 50
   },
   "categories": [
     "تفسير",
@@ -209,16 +209,6 @@
       "category": "تجويد"
     },
     {
-      "title": "عبدالرشيد صوفي — تلاوات",
-      "author": "إسلام أون لاين",
-      "channelName": "IslamOnline - إسلام أون لاين",
-      "channelId": "apple:1676027535",
-      "playlistId": null,
-      "episodes": 114,
-      "kind": "podcast",
-      "category": "بودكاست"
-    },
-    {
       "title": "السيرة النبوية",
       "author": "محمد إلهامي",
       "channelName": "محمد إلهامي",
@@ -276,7 +266,8 @@
       "playlistId": null,
       "episodes": 100,
       "kind": "podcast",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "rssUrl": "https://media.rss.com/ayman-abdel-rahim/feed.xml"
     },
     {
       "title": "شرح المقنع في فقه الإمام أحمد (نسخة البث)",
@@ -378,7 +369,8 @@
       "playlistId": null,
       "episodes": 68,
       "kind": "podcast",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "rssUrl": "https://www.omnycontent.com/d/playlist/93ede1a5-f219-4562-a4af-b0c100d3da54/f939c71c-0ed7-4e75-95d5-b1a701186caa/db09f41f-4c42-4edb-846d-b1a70119cc47/podcast.rss"
     },
     {
       "title": "سورة النساء",
@@ -389,16 +381,6 @@
       "episodes": 59,
       "kind": "videos",
       "category": "تفسير"
-    },
-    {
-      "title": "قرآنيات إسلام أون لاين",
-      "author": "إسلام أون لاين",
-      "channelName": "IslamOnline - إسلام أون لاين",
-      "channelId": "apple:1676027535",
-      "playlistId": null,
-      "episodes": 58,
-      "kind": "podcast",
-      "category": "بودكاست"
     },
     {
       "title": "سورة آل عمران",
@@ -558,7 +540,8 @@
       "playlistId": null,
       "episodes": 36,
       "kind": "podcast",
-      "category": "بودكاست"
+      "category": "بودكاست",
+      "rssUrl": "https://anchor.fm/s/dd9b02ac/podcast/rss"
     },
     {
       "title": "قواعد السير إلى الله تعالى",
@@ -1069,16 +1052,6 @@
       "episodes": 20,
       "kind": "videos",
       "category": "تزكية"
-    },
-    {
-      "title": "السلسلة الميسرة لتعليم التجويد",
-      "author": "إسلام أون لاين",
-      "channelName": "IslamOnline - إسلام أون لاين",
-      "channelId": "apple:1676027535",
-      "playlistId": null,
-      "episodes": 20,
-      "kind": "podcast",
-      "category": "بودكاست"
     },
     {
       "title": "سورة النور",
@@ -2895,6 +2868,61 @@
       "episodes": 4,
       "kind": "videos",
       "category": "تزكية"
+    },
+    {
+      "title": "صوتيات إسلام أون لاين",
+      "author": "إسلام أون لاين",
+      "channelName": "IslamOnline - إسلام أون لاين",
+      "channelId": "apple:1676027535",
+      "playlistId": null,
+      "episodes": 500,
+      "kind": "podcast",
+      "category": "بودكاست",
+      "rssUrl": "https://feeds.soundcloud.com/users/soundcloud:users:35646196/sounds.rss"
+    },
+    {
+      "title": "فاهم بودكاست — النسخة الصوتية",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "rss:fahem",
+      "episodes": 92,
+      "rssUrl": "https://feeds.simplecast.com/flyig0Ev",
+      "playlistId": null,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست وعي — النسخة الصوتية",
+      "author": "بودكاست وعي",
+      "channelName": "وعي",
+      "channelId": "rss:waie",
+      "episodes": 115,
+      "rssUrl": "https://feeds.soundcloud.com/users/soundcloud:users:1073536591/sounds.rss",
+      "playlistId": null,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "بودكاست أسرار القرآن — النسخة الصوتية",
+      "author": "أسرار القرآن",
+      "channelName": "أسرار القرآن",
+      "channelId": "rss:asrar",
+      "episodes": 301,
+      "rssUrl": "https://anchor.fm/s/101391d0c/podcast/rss",
+      "playlistId": null,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "فقه النفس — النسخة الصوتية",
+      "author": "د. عبد الرحمن ذاكر الهاشمي",
+      "channelName": "فقه النفس — مكاني",
+      "channelId": "rss:feqh-nafs",
+      "episodes": 90,
+      "rssUrl": "https://anchor.fm/s/ef921ef0/podcast/rss",
+      "playlistId": null,
+      "kind": "podcast",
+      "category": "بودكاست"
     }
   ]
 }

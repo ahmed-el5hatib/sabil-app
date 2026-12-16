@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  buildDirectory,
+  curatedShelves,
+  isYouTubeUrl,
+  seriesAsChannel,
+  type DirectoryPerson,
+  type DirectorySource
+} from '../../../shared/directory'
 import type { PlaylistItem } from '../../../shared/playlists'
-import type { AppState, Channel, ChannelLessons, Lesson, Settings, ToolState } from '../../../shared/types'
+import type { AppState, Channel, ChannelLessons, Lesson, SeriesEntry, Settings, ToolState } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
-import { arabicError, clockTime, errorDetail, humanDuration, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, count, errorDetail, humanDuration, pageNumber, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -22,9 +30,14 @@ interface Props {
   onPlayQueue?: (tracks: Track[], at?: number) => void
 }
 
-/** A channel whose lessons come from one playlist he chose, not from a channel tab. */
+type ViewMode = 'people' | 'shelves' | 'mine'
+
 function isPlaylistSource(channel: Channel | null | undefined): boolean {
   return Boolean(channel?.url && /[?&]list=/.test(channel.url))
+}
+
+function isRssSource(channel: Channel | null | undefined): boolean {
+  return Boolean(channel?.url && !isYouTubeUrl(channel.url))
 }
 
 interface Placement {
@@ -34,8 +47,6 @@ interface Placement {
 }
 
 function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
-  // The uploaders write the ayah numbers in Arabic-Indic digits («آية ١٧٩-١٨١»),
-  // and \d does not match those, so they are folded before the range is read.
   const text = normaliseArabic(title).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
   for (const sura of suras) {
@@ -51,14 +62,10 @@ function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: 
 }
 
 function splitTitle(title: string): { name: string; detail: string } {
-  // The channel name is already on the header, so a row does not repeat it.
   const trimmed = title
     .trim()
     .replace(/^(?:الشيخ\s+)?الشعراوي\s*[|:،-]\s*/, '')
     .trim()
-  // «… تفسير سورة الأعراف، (آية ١٧٩-١٨١)»: the bracketed part is what tells two
-  // parts of one sura apart, and it is the first thing a clamped line loses.
-  // It goes on its own line, in the uploader's own words.
   const bracketed = /[،,]?\s*\(([^()]+)\)\s*$/.exec(trimmed)
   if (bracketed) {
     return {
@@ -71,6 +78,16 @@ function splitTitle(title: string): { name: string; detail: string } {
   return { name: parts[0].trim(), detail: parts.slice(1).join(' — ').trim() }
 }
 
+function sourceCountLabel(n: number): React.JSX.Element {
+  if (n === 1) return <>مصدر واحد</>
+  if (n === 2) return <>مصدران</>
+  return (
+    <>
+      <Num>{count(n, true)}</Num> {n <= 10 ? 'مصادر' : 'مصدر'}
+    </>
+  )
+}
+
 export default function Lessons({
   channels,
   settings,
@@ -81,7 +98,11 @@ export default function Lessons({
   onPlayQueue,
   focusChannel
 }: Props): React.JSX.Element {
-  const [selected, setSelected] = useState<string | null>(null)
+  const [view, setView] = useState<ViewMode>('people')
+  const [series, setSeries] = useState<SeriesEntry[]>([])
+  const [personFilter, setPersonFilter] = useState('')
+  const [selectedPersonKey, setSelectedPersonKey] = useState<string | null>(null)
+  const [activeSource, setActiveSource] = useState<Channel | null>(null)
   const [lessons, setLessons] = useState<ChannelLessons | null>(null)
   const [loading, setLoading] = useState(false)
   const [suras, setSuras] = useState<Array<{ n: number; name: string; tname?: string }>>([])
@@ -92,31 +113,57 @@ export default function Lessons({
   const [adding, setAdding] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
   const [busyAdd, setBusyAdd] = useState(false)
-  const [downloading, setDownloading] = useState<{ url: string; videoId?: string; title: string; channel?: string; scope: 'single' | 'playlist' } | null>(null)
+  const [downloading, setDownloading] = useState<{
+    url: string
+    videoId?: string
+    title: string
+    channel?: string
+    scope: 'single' | 'playlist'
+  } | null>(null)
+  const paneRef = useRef<HTMLDivElement | null>(null)
 
   const teaching = useMemo(() => channels.filter((entry) => (entry.kind ?? 'lesson') === 'lesson'), [channels])
-  const channel = teaching.find((entry) => entry.id === selected) ?? null
-  const channelReady = Boolean(channel && channel.url && (channel.verified || channel.userAdded || isPlaylistSource(channel)))
+  const userChannels = useMemo(() => teaching.filter((entry) => entry.userAdded), [teaching])
+  const directory = useMemo(() => buildDirectory(teaching, series), [teaching, series])
+  const allPeople = useMemo(() => [...directory.people, ...directory.podcasts], [directory])
+  const shelves = useMemo(() => curatedShelves(series, 10), [series])
 
-  const load = useCallback(
-    async (channelId: string, request: { force?: boolean; more?: boolean } = {}) => {
-      setLoading(true)
-      try {
-        const result = await window.sabil.lessons(channelId, request)
-        setLessons(result)
-      } catch (err) {
-        setLessons({ channelId, lessons: [], total: null, hasMore: false, fetchedAt: null, error: arabicError(String(err)) })
-      } finally {
-        setLoading(false)
-      }
-    },
-    []
+  const filteredDirectory = useMemo(() => {
+    const q = normaliseArabic(personFilter.trim())
+    if (!q) return directory
+    const matches = (p: DirectoryPerson): boolean =>
+      normaliseArabic(p.name).includes(q) || p.sources.some((s) => normaliseArabic(s.title).includes(q))
+    return {
+      people: directory.people.filter(matches),
+      podcasts: directory.podcasts.filter(matches)
+    }
+  }, [directory, personFilter])
+
+  const selectedPerson = useMemo(
+    () => allPeople.find((p) => p.key === selectedPersonKey) ?? allPeople[0] ?? null,
+    [allPeople, selectedPersonKey]
   )
+
+  useEffect(() => {
+    void window.sabil
+      .series()
+      .then((data) => setSeries(((data as { series?: SeriesEntry[] })?.series ?? []).filter((s) => Boolean(s.playlistId || s.rssUrl))))
+      .catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     void window.sabil
       .playlists()
       .then((next) => setPlaylists((next as Array<{ id: string; name: string }>) ?? []))
+      .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    void window.sabil
+      .mushafMeta()
+      .then((meta) => {
+        setSuras((meta as { suras: Array<{ n: number; name: string; tname?: string }> }).suras)
+      })
       .catch(() => undefined)
   }, [])
 
@@ -129,33 +176,58 @@ export default function Lessons({
         setPlaces(map)
       })
       .catch(() => undefined)
-  }, [selected])
+  }, [activeSource?.id])
+
+  // Focus a specific channel when jumped to from global search.
+  useEffect(() => {
+    if (!focusChannel) return
+    const owner = allPeople.find((p) => p.sources.some((s) => s.channel.id === focusChannel))
+    if (owner) {
+      setView('people')
+      setSelectedPersonKey(owner.key)
+      const src = owner.sources.find((s) => s.channel.id === focusChannel)
+      if (src) setActiveSource(src.channel)
+    }
+  }, [focusChannel, allPeople])
+
+  // Select first person & source on initial load.
+  useEffect(() => {
+    if (!selectedPersonKey && allPeople.length > 0) {
+      setSelectedPersonKey(allPeople[0].key)
+    }
+  }, [allPeople, selectedPersonKey])
 
   useEffect(() => {
-    void window.sabil
-      .mushafMeta()
-      .then((meta) => {
-        setSuras((meta as { suras: Array<{ n: number; name: string; tname?: string }> }).suras)
-      })
-      .catch(() => undefined)
+    if (view !== 'people' || !selectedPerson) return
+    const belongs = activeSource && selectedPerson.sources.some((s) => s.channel.id === activeSource.id)
+    if (!belongs && selectedPerson.sources[0]) {
+      setActiveSource(selectedPerson.sources[0].channel)
+    }
+  }, [view, selectedPerson, activeSource])
+
+  const load = useCallback(async (source: Channel, request: { force?: boolean; more?: boolean } = {}) => {
+    setLoading(true)
+    try {
+      if (isRssSource(source) && typeof window.sabil.rssLessons === 'function') {
+        const items = await window.sabil.rssLessons(source.url, 120, request.force === true)
+        setLessons({ channelId: source.id, lessons: items, total: items.length, hasMore: false, fetchedAt: Date.now(), error: null })
+      } else {
+        const result = await window.sabil.lessons(source.id, request)
+        setLessons(result)
+      }
+    } catch (err) {
+      setLessons({ channelId: source.id, lessons: [], total: null, hasMore: false, fetchedAt: null, error: arabicError(String(err)) })
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
-    if (!focusChannel) return
-    if (channels.some((entry) => entry.id === focusChannel)) setSelected(focusChannel)
-  }, [focusChannel, channels])
-
-  useEffect(() => {
-    if (selected) return
-    const first = teaching.find((entry) => entry.url && (entry.verified || entry.userAdded || isPlaylistSource(entry)))
-    if (first) setSelected(first.id)
-  }, [teaching, selected])
-
-  useEffect(() => {
-    if (!selected || !channelReady) return
+    if (!activeSource) return
     setLessons(null)
-    void load(selected)
-  }, [selected, channelReady, load])
+    setQuery('')
+    void load(activeSource)
+  }, [activeSource?.id, load])
 
   const addChannel = async (): Promise<void> => {
     const input = adding.trim()
@@ -167,7 +239,10 @@ export default function Lessons({
       onChannels(next)
       setAdding('')
       const added = next[next.length - 1]
-      if (added) setSelected(added.id)
+      if (added) {
+        setView('mine')
+        setActiveSource(added)
+      }
     } catch (err) {
       setAddError(arabicError(String(err)))
     } finally {
@@ -179,8 +254,8 @@ export default function Lessons({
     try {
       const next = await window.sabil.removeChannel(id)
       onChannels(next)
-      if (selected === id) {
-        setSelected(null)
+      if (activeSource?.id === id) {
+        setActiveSource(null)
         setLessons(null)
       }
     } catch (err) {
@@ -206,7 +281,7 @@ export default function Lessons({
     try {
       let targetId = playlistId
       if (playlistId === '__new__') {
-        const created = (await window.sabil.playlistCreate(channel?.name || 'قائمة جديدة')) as {
+        const created = (await window.sabil.playlistCreate(activeSource?.name || 'قائمة جديدة')) as {
           playlists: Array<{ id: string; name: string }>
         }
         targetId = created.playlists[0]?.id ?? ''
@@ -216,8 +291,9 @@ export default function Lessons({
       await window.sabil.playlistAdd(targetId, {
         videoId: lesson.videoId,
         title,
-        channel: channel?.name ?? '',
-        durationSeconds: lesson.durationSeconds ?? 0
+        channel: activeSource?.person || activeSource?.name || '',
+        durationSeconds: lesson.durationSeconds ?? 0,
+        audioUrl: lesson.audioUrl ?? null
       })
       setAddedFeedback((prev) => ({ ...prev, [lesson.videoId]: 'اتضاف' }))
     } catch (err) {
@@ -230,9 +306,6 @@ export default function Lessons({
       const place = placeOf(lesson.title, suras)
       if (place.sura === null) return lesson.title
       const name = suras.find((item) => item.n === place.sura)?.name ?? ''
-      // No readable range means we have nothing better than what the uploader
-      // wrote, so his own words stay: a made-up «تفسير سورة كذا» would be the same
-      // line for every part of that sura.
       if (place.from === null) return lesson.title
       const range =
         place.to && place.to !== place.from
@@ -276,14 +349,16 @@ export default function Lessons({
   )
 
   const playFromRow = (lesson: Lesson, title: string): void => {
-    const kind: 'audio' | 'video' = settings.audioOnly ? 'audio' : 'video'
+    const defaultKind: 'audio' | 'video' = settings.audioOnly ? 'audio' : 'video'
+    const label = activeSource?.person || activeSource?.name || null
     if (onPlayQueue && lessonRows.length > 1) {
       const tracks: Track[] = lessonRows.map((row) => ({
         videoId: row.lesson.videoId,
+        audioUrl: row.lesson.audioUrl ?? null,
         title: row.title,
-        channel: channel?.name ?? null,
+        channel: label,
         durationSeconds: row.lesson.durationSeconds,
-        kind
+        kind: row.lesson.audioUrl ? 'audio' : defaultKind
       }))
       const startAt = Math.max(0, tracks.findIndex((t) => t.videoId === lesson.videoId))
       onPlayQueue(tracks, startAt)
@@ -291,10 +366,11 @@ export default function Lessons({
     }
     onPlay({
       videoId: lesson.videoId,
+      audioUrl: lesson.audioUrl ?? null,
       title,
-      channel: channel?.name ?? null,
+      channel: label,
       durationSeconds: lesson.durationSeconds,
-      kind
+      kind: lesson.audioUrl ? 'audio' : defaultKind
     })
   }
 
@@ -306,17 +382,64 @@ export default function Lessons({
     return { done: false, time: clockTime(place.seconds) }
   }
 
+  const openShelfSeries = (entry: SeriesEntry): void => {
+    const ch = seriesAsChannel(entry)
+    setActiveSource(ch)
+    window.setTimeout(() => paneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
+
+  const renderPersonItem = (person: DirectoryPerson): React.JSX.Element => {
+    const hasAudio = person.sources.some((s) => s.type === 'series' && Boolean(s.series.rssUrl))
+    const isActive = selectedPerson?.key === person.key && view === 'people'
+    return (
+      <li key={person.key}>
+        <button
+          type="button"
+          className={`channel${isActive ? ' active' : ''}`}
+          onClick={() => {
+            setView('people')
+            setSelectedPersonKey(person.key)
+            if (person.sources[0]) setActiveSource(person.sources[0].channel)
+          }}
+        >
+          <span className="channel-name">{person.name}</span>
+          <span className="channel-state">
+            {sourceCountLabel(person.sources.length)}
+            {hasAudio ? ' · صوت مباشر' : ''}
+          </span>
+        </button>
+      </li>
+    )
+  }
+
+  const renderSourceChip = (src: DirectorySource): React.JSX.Element => {
+    const isRss = isRssSource(src.channel)
+    const active = activeSource?.id === src.channel.id
+    return (
+      <button
+        key={src.key}
+        type="button"
+        className={`chip${active ? ' active' : ''}`}
+        onClick={() => setActiveSource(src.channel)}
+        title={src.title}
+      >
+        {src.type === 'channel' ? (isPlaylistSource(src.channel) ? src.title : `قناة: ${src.title}`) : src.title}
+        {isRss ? <span className="chip-count">صوت مباشر</span> : null}
+      </button>
+    )
+  }
+
   return (
     <section className="page lessons">
       <header className="page-head">
         <div>
-          <h1 className="display">دروس</h1>
-          <p className="muted">قنوات المشايخ الموثّقة، والتشغيل كامل جوّه سبيل.</p>
+          <h1 className="display">بودكاست</h1>
+          <p className="muted">المشايخ والبودكاست الدينية والقوائم المتنوعة — كل شيخ مجمّع في مكان واحد.</p>
         </div>
         <div className="row">
           <input
             className="input"
-            placeholder="الصق رابط قناة أو @اسم"
+            placeholder="الصق رابط قناة أو قائمة تشغيل أو بودكاست"
             value={adding}
             onChange={(event) => setAdding(event.target.value)}
             onKeyDown={(event) => {
@@ -324,69 +447,180 @@ export default function Lessons({
             }}
           />
           <button type="button" className="ghost-button" disabled={busyAdd} onClick={() => void addChannel()}>
-            {busyAdd ? 'بيضيف…' : 'أضف قناة'}
+            {busyAdd ? 'بيضيف…' : 'أضف رابط'}
           </button>
         </div>
       </header>
 
       {addError ? <p className="notice error">{addError}</p> : null}
 
-      <div className="lessons-body">
-        <ul className="channel-list">
-          {teaching.map((entry) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                className={`channel${selected === entry.id ? ' active' : ''}${entry.verified || entry.userAdded ? '' : ' pending'}`}
-                onClick={() => setSelected(entry.id)}
-              >
-                <span className="channel-name">{entry.name}</span>
-                <span className="channel-state">
-                  {entry.verified ? 'قناة رسمية' : entry.userAdded ? 'أضفتها بنفسك' : isPlaylistSource(entry) ? 'قائمة من قناة تانية' : 'لسه بتتحقق'}
-                </span>
-              </button>
-              {entry.userAdded ? (
-                <button type="button" className="remove" title="شيل القناة" onClick={() => void removeChannel(entry.id)}>
-                  ×
-                </button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+      <div className="chips" style={{ marginBottom: 14 }}>
+        <button type="button" className={`chip${view === 'people' ? ' active' : ''}`} onClick={() => setView('people')}>
+          المشايخ والبودكاست
+          <span className="chip-count">
+            <Num>{count(allPeople.length, true)}</Num>
+          </span>
+        </button>
+        <button type="button" className={`chip${view === 'shelves' ? ' active' : ''}`} onClick={() => setView('shelves')}>
+          قوائم متنوعة
+          <span className="chip-count">
+            <Num>{count(shelves.length, true)}</Num>
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`chip${view === 'mine' ? ' active' : ''}`}
+          onClick={() => {
+            setView('mine')
+            if (userChannels[0]) setActiveSource(userChannels[0])
+          }}
+        >
+          قنواتك وقوائمك
+          {userChannels.length > 0 ? (
+            <span className="chip-count">
+              <Num>{count(userChannels.length, true)}</Num>
+            </span>
+          ) : null}
+        </button>
+      </div>
 
-        <div className="lesson-pane">
-          {!channel ? (
-            <div className="pad">
-              <p className="muted">اختار قناة من القايمة على اليمين.</p>
+      {view === 'shelves' ? (
+        <div className="shelves-layout">
+          <div className="shelves-grid">
+            {shelves.map((shelf) => (
+              <article key={shelf.id} className="card shelf-card">
+                <h2 className="card-title" style={{ margin: 0 }}>
+                  {shelf.title}
+                </h2>
+                <p className="muted small" style={{ margin: '2px 0 10px' }}>
+                  {shelf.subtitle}
+                </p>
+                <ul className="shelf-items">
+                  {shelf.items.map((item) => {
+                    const isSel = activeSource?.id === seriesAsChannel(item).id
+                    return (
+                      <li key={`${shelf.id}-${item.playlistId ?? item.rssUrl ?? item.title}`}>
+                        <button
+                          type="button"
+                          className={`shelf-item-btn${isSel ? ' active' : ''}`}
+                          onClick={() => openShelfSeries(item)}
+                        >
+                          <Thumb
+                            videoId={item.firstVideoId}
+                            playlistId={item.playlistId}
+                            title={item.title}
+                            subtitle={item.author}
+                            size="sm"
+                          />
+                          <span className="shelf-item-text">
+                            <span className="shelf-item-title">{item.title}</span>
+                            <span className="muted small">
+                              {item.author}
+                              {item.rssUrl ? ' · صوت مباشر' : ''}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="lessons-body">
+        {view !== 'shelves' ? (
+          <div className="directory-col">
+            {view === 'people' ? (
+              <>
+                <input
+                  className="input"
+                  style={{ width: '100%', marginBottom: 8 }}
+                  value={personFilter}
+                  placeholder="ابحث عن شيخ أو بودكاست…"
+                  onChange={(e) => setPersonFilter(e.target.value)}
+                />
+                <ul className="channel-list">
+                  {filteredDirectory.people.length > 0 ? (
+                    <li className="dir-section-head">المشايخ والعلماء</li>
+                  ) : null}
+                  {filteredDirectory.people.map(renderPersonItem)}
+                  {filteredDirectory.podcasts.length > 0 ? (
+                    <li className="dir-section-head">البودكاست الدينية</li>
+                  ) : null}
+                  {filteredDirectory.podcasts.map(renderPersonItem)}
+                </ul>
+              </>
+            ) : (
+              <ul className="channel-list">
+                {userChannels.length === 0 ? (
+                  <li className="muted small pad">
+                    لسه ما ضفتش قنوات أو قوائم بنفسك. الصق أي رابط قناة أو قائمة يوتيوب أو بودكاست فوق.
+                  </li>
+                ) : (
+                  userChannels.map((entry) => (
+                    <li key={entry.id}>
+                      <button
+                        type="button"
+                        className={`channel${activeSource?.id === entry.id ? ' active' : ''}`}
+                        onClick={() => setActiveSource(entry)}
+                      >
+                        <span className="channel-name">{entry.name}</span>
+                        <span className="channel-state">{entry.note ?? 'أضفتها بنفسك'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="remove"
+                        title="شيل الرابط"
+                        onClick={() => void removeChannel(entry.id)}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
+          </div>
+        ) : null}
+
+        <div className="lesson-pane" ref={paneRef}>
+          {view === 'people' && selectedPerson && selectedPerson.sources.length > 1 ? (
+            <div className="person-sources-bar">
+              <div className="person-sources-head">
+                <strong>{selectedPerson.name}</strong>
+                <span className="muted small">{sourceCountLabel(selectedPerson.sources.length)} مجمّعة هنا</span>
+              </div>
+              <div className="person-sources-chips">{selectedPerson.sources.map(renderSourceChip)}</div>
             </div>
-          ) : !channelReady ? (
+          ) : null}
+
+          {!activeSource ? (
             <div className="pad">
-              <p className="muted">
-                {channel.name}: القناة لسه بتتحقق. مش هنعرض ولا نشغّل حاجة باسمها قبل ما نتأكد إنها قناته الرسمية.
-              </p>
-              {channel.note ? <p className="muted small">{channel.note}</p> : null}
+              <p className="muted">اختار شيخ أو بودكاست أو سلسلة عشان تتصفح الحلقات وتشغّلها.</p>
             </div>
           ) : (
             <>
               <div className="lesson-pane-head">
                 <h2 className="card-title">
-                  {channel.name}
-                  {channel.verified ? (
-                    <span className="badge verified" title={channel.note ?? ''}>
+                  {activeSource.name}
+                  {isRssSource(activeSource) ? (
+                    <span className="badge verified">صوت مباشر · أوفلاين</span>
+                  ) : activeSource.verified ? (
+                    <span className="badge verified" title={activeSource.note ?? ''}>
                       موثّقة
                     </span>
                   ) : null}
                 </h2>
-                {channel.sourceName ? <span className="muted small channel-source">{channel.sourceName}</span> : null}
-                {isPlaylistSource(channel) && channel.note ? (
-                  <p className="muted small channel-credit">{channel.note}</p>
-                ) : null}
+                {activeSource.note ? <p className="muted small channel-credit">{activeSource.note}</p> : null}
                 <button
                   type="button"
                   className="ghost-button small"
-                  onClick={() => void load(channel.id, { force: true })}
+                  onClick={() => void load(activeSource, { force: true })}
                   disabled={loading}
-                  title="يجيب آخر الدروس من القناة"
+                  title="يجيب آخر الحلقات"
                 >
                   {loading ? 'بيجيب…' : 'تحديث القائمة'}
                 </button>
@@ -396,7 +630,7 @@ export default function Lessons({
                 <input
                   className="input"
                   value={query}
-                  placeholder="دوّر في دروس القناة"
+                  placeholder="دوّر في الحلقات"
                   onChange={(event) => setQuery(event.target.value)}
                 />
               </div>
@@ -419,7 +653,12 @@ export default function Lessons({
                     </li>
                   ) : (
                     <li key={row.lesson.videoId}>
-                      <Thumb videoId={row.lesson.videoId} title={row.title} subtitle={channel.name} size="md" />
+                      <Thumb
+                        videoId={row.lesson.videoId.startsWith('rss:') ? null : row.lesson.videoId}
+                        title={row.title}
+                        subtitle={activeSource.person || activeSource.name}
+                        size="md"
+                      />
                       <div className="lesson-text">
                         <button type="button" className="lesson-title" onClick={() => playFromRow(row.lesson, row.title)}>
                           {splitTitle(row.title).name}
@@ -433,6 +672,7 @@ export default function Lessons({
                               <Num>{humanDuration(row.lesson.durationSeconds)}</Num>
                             </span>
                           ) : null}
+                          {row.lesson.audioUrl ? <span className="progress-label">صوت مباشر</span> : null}
                           {(() => {
                             const prog = progressOf(row.lesson.videoId)
                             if (!prog) return null
@@ -458,8 +698,9 @@ export default function Lessons({
                               onToggleFavorite({
                                 videoId: row.lesson.videoId,
                                 title: row.title,
-                                channel: channel.name,
-                                durationSeconds: row.lesson.durationSeconds ?? 0
+                                channel: activeSource.person || activeSource.name,
+                                durationSeconds: row.lesson.durationSeconds ?? 0,
+                                audioUrl: row.lesson.audioUrl ?? null
                               })
                             }
                             title={favIds?.has(row.lesson.videoId) ? 'شيل من المفضلة' : 'أضف للمفضلة'}
@@ -486,15 +727,29 @@ export default function Lessons({
                         <button
                           type="button"
                           className="ghost-button small"
-                          onClick={() =>
-                            setDownloading({
-                              url: row.lesson.url,
-                              videoId: row.lesson.videoId,
-                              title: row.title,
-                              channel: channel.name,
-                              scope: 'single'
-                            })
-                          }
+                          onClick={() => {
+                            if (row.lesson.audioUrl) {
+                              void window.sabil.startDownload({
+                                url: row.lesson.audioUrl,
+                                videoId: row.lesson.videoId,
+                                title: row.title,
+                                channel: activeSource.person || activeSource.name,
+                                scope: 'single',
+                                quality: settings.quality,
+                                audioOnly: true,
+                                sourceKind: 'licensed'
+                              })
+                              setAddedFeedback((prev) => ({ ...prev, [row.lesson.videoId]: 'بدأ التنزيل' }))
+                            } else {
+                              setDownloading({
+                                url: row.lesson.url,
+                                videoId: row.lesson.videoId,
+                                title: row.title,
+                                channel: activeSource.person || activeSource.name,
+                                scope: 'single'
+                              })
+                            }
+                          }}
                         >
                           نزّل
                         </button>
@@ -509,7 +764,7 @@ export default function Lessons({
                   <button
                     type="button"
                     className="ghost-button"
-                    onClick={() => void load(channel.id, { more: true })}
+                    onClick={() => void load(activeSource, { more: true })}
                     disabled={loading}
                   >
                     {loading ? 'بيجيب…' : 'حمّل المزيد'}
@@ -522,25 +777,27 @@ export default function Lessons({
                 </div>
               ) : null}
               {lessons && lessons.lessons.length === 0 && !loading && !lessons.error ? (
-                <p className="muted pad">مفيش دروس ظاهرة في القناة دي.</p>
+                <p className="muted pad">مفيش حلقات ظاهرة هنا دلوقتي.</p>
               ) : null}
 
-              <div className="row end">
-                <button
-                  type="button"
-                  className="ghost-button"
-                  onClick={() =>
-                    setDownloading({
-                      url: channel.url,
-                      title: `${channel.name} — القناة كلها`,
-                      channel: channel.name,
-                      scope: 'playlist'
-                    })
-                  }
-                >
-                  نزّل القناة كلها
-                </button>
-              </div>
+              {!isRssSource(activeSource) ? (
+                <div className="row end">
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() =>
+                      setDownloading({
+                        url: activeSource.url,
+                        title: `${activeSource.name} — القائمة كلها`,
+                        channel: activeSource.person || activeSource.name,
+                        scope: 'playlist'
+                      })
+                    }
+                  >
+                    نزّل القائمة كلها
+                  </button>
+                </div>
+              ) : null}
             </>
           )}
         </div>

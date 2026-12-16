@@ -15,7 +15,8 @@
           "id": "PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc",
           "title": "تفسير القرآن الكريم لفضيلة الشيخ محمد متولي الشعراوي"
         }
-      ]
+      ],
+      "person": "الشيخ محمد متولي الشعراوي"
     },
     {
       "id": "UCtF3YygTiodnYSw8vD3UJtQ",
@@ -59,7 +60,8 @@
           "id": "PLiTKQO5a7ZXk638FPDSpyWQt_Ybwmbhdz",
           "title": "فواصل جوال الشيخ"
         }
-      ]
+      ],
+      "person": "الشيخ محمد بن صالح العثيمين"
     },
     {
       "id": "UC7naRnmAOTwDPu738W2SljQ",
@@ -103,7 +105,8 @@
           "id": "PLy3WKANoSSM-wuVv9QREZ9QJU5XDJKna-",
           "title": "روائع ذكرى السنة الهجرية ١٤٤١"
         }
-      ]
+      ],
+      "person": "د. محمد راتب النابلسي"
     },
     {
       "id": "UCSdyoKDGT4Y8p6PFeeoCNnw",
@@ -147,7 +150,8 @@
           "id": "PLAwFv2Pp2unxwOzPVmt_4brmhlkcMYH_W",
           "title": "الشيخ محمد صديق المنشاوي - الجزء ٢ كاملا - مُرتَّل | Sheikh Al-Menshawy - Juz' ٢ - Murattal"
         }
-      ]
+      ],
+      "person": "الشيخ محمد صديق المنشاوي"
     },
     {
       "id": "UCt2q-yViX-xRLjt3Si81EFQ",
@@ -191,7 +195,8 @@
           "id": "PL-umNy4ftCFEcD-oHJIm-B7x1buGyWRju",
           "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٢٧ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' ٢٧ - Mujawad"
         }
-      ]
+      ],
+      "person": "الشيخ عبد الباسط عبد الصمد"
     },
     {
       "id": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
@@ -219,52 +224,8 @@
           "id": "PLeMWTwP-JUojDcWwEu5aVcYDqOHufwa6O",
           "title": "المصحف المرتل للشيخ ياسر الدوسري"
         }
-      ]
-    },
-    {
-      "id": "UCKtLDrh3IgxwcZtxiTvOQAA",
-      "name": "أ.د أيمن سويد",
-      "category": "تجويد",
-      "url": "https://www.youtube.com/channel/UCKtLDrh3IgxwcZtxiTvOQAA/videos",
-      "channelId": "UCKtLDrh3IgxwcZtxiTvOQAA",
-      "verified": true,
-      "note": null,
-      "sourceName": "Dr. Ayman Swaid",
-      "kind": "lesson",
-      "series": [
-        {
-          "id": "PLIrf_65Z3tD4",
-          "title": "تلقين سورة الأنفال - التلاوة المنهجية"
-        },
-        {
-          "id": "PLT_D3IhlcK68",
-          "title": "How to pronounce Quranic words"
-        },
-        {
-          "id": "PLPOBrN0AKyVs",
-          "title": "تلقين سورة آل عمران - التلاوة المنهجية"
-        },
-        {
-          "id": "PLJi21Zen45zT8_MwsbCgMjDrfNosRl2cz",
-          "title": "فوائد"
-        },
-        {
-          "id": "PLJi21Zen45zTf4hrlsDznvuBxEV91Cr9M",
-          "title": "المنظومات العلمية - مُسرَّعة"
-        },
-        {
-          "id": "PLJi21Zen45zT8XT2u_9a8r_61VWq1BCK7",
-          "title": "برنامج شموس القُرَّاء"
-        },
-        {
-          "id": "PLJi21Zen45zSiKtEd1zAlATEFcvOO2c2X",
-          "title": "برنامج شرح منظومة المفيد في التجويد"
-        },
-        {
-          "id": "PLJi21Zen45zTRjnApAsUVv8utyqG2W3zE",
-          "title": "شرح كتاب التجويد المصور AR"
-        }
-      ]
+      ],
+      "person": "أ.د. ياسر الدوسري"
     },
     {
       "id": "UCszBO4J7l4d0YtmVuod3hLA",
@@ -296,7 +257,8 @@
           "id": "PLE8ViOPYAsfiHiHI3Soan7d61Jc5fUxFr",
           "title": "برنامج تصحيح التلاوة والقراءة الصحيح للسور"
         }
-      ]
+      ],
+      "person": "أ.د. أحمد عيسى المعصراوي"
     },
     {
       "id": "UCzUq5H8yLQSVZs2FROXpnhw",
@@ -341,52 +303,8 @@
           "id": "PLTMg8pDoNCXN-CFTtECTUfN6qG7axDnFu",
           "title": "بودكاست تدبر | قطر"
         }
-      ]
-    },
-    {
-      "id": "UCCFclvIzI-oqdzQcJ-OOhEg",
-      "name": "د. راغب السرجاني",
-      "category": "السيرة",
-      "url": "https://www.youtube.com/channel/UCCFclvIzI-oqdzQcJ-OOhEg/videos",
-      "channelId": "UCCFclvIzI-oqdzQcJ-OOhEg",
-      "verified": true,
-      "note": null,
-      "sourceName": "Dr. Ragheb El Sergany",
-      "kind": "lesson",
-      "series": [
-        {
-          "id": "PLLzNOxnsSovI",
-          "title": "قصة الدولة الأموية"
-        },
-        {
-          "id": "PLORv40z5iItU",
-          "title": "قصة الفتنة الكبرى"
-        },
-        {
-          "id": "PLSVWH21xe614XZ4vDrwULvD4i-q7f0tTe",
-          "title": "رقائق نسائية"
-        },
-        {
-          "id": "PLSVWH21xe614RW46OKvZ2zcvCIOOGjTlQ",
-          "title": "قصة الإمام أبي حنيفة"
-        },
-        {
-          "id": "PLSVWH21xe616RMxWgN76OF4jEWbZXLUHQ",
-          "title": "قصة الدجال"
-        },
-        {
-          "id": "PLSVWH21xe614dtepdlYr95CFUflR5NakO",
-          "title": "حول ميلاد الرسول ﷺ"
-        },
-        {
-          "id": "PLSVWH21xe617nPX1hhiH5kjpuGqNS32gX",
-          "title": "فتوح الشام في خلافة عمر رضي الله عنه"
-        },
-        {
-          "id": "PLSVWH21xe614Ib-4WXXCRCJCkStWcThuf",
-          "title": "رقائق تاريخية الجزء الثاني [مواقف نسائية]"
-        }
-      ]
+      ],
+      "person": "الهيئة العالمية لتدبر القرآن"
     },
     {
       "id": "UCch6Y4YgssEzMa4Q5zw4xjw",
@@ -430,7 +348,8 @@
           "id": "PLSUcSqxe9RhyzChEgdcVphQbUqZgyWlWU",
           "title": "أسماء الله الحسنى"
         }
-      ]
+      ],
+      "person": "الشيخ سمير مصطفى"
     },
     {
       "id": "UCpPZKwayH_pWPF20Ls0hgVw",
@@ -474,7 +393,8 @@
           "id": "PLbDRORmj0gyfpGAgCRnEV9alfDYeERC53",
           "title": "برنامج هل يستويان الشيخ نبيل العوضي"
         }
-      ]
+      ],
+      "person": "الشيخ نبيل العوضي"
     },
     {
       "id": "UCTW4teojDBh2Bs2cDSMgztA",
@@ -514,7 +434,8 @@
           "id": "PLATlJNRzYr-Can0iz6A_P33ENlBSJiz20",
           "title": "مقتطفات من برنامج الرسول القائد"
         }
-      ]
+      ],
+      "person": "د. طارق السويدان"
     },
     {
       "id": "UCq08B8SVstq81m8h1p7pwNg",
@@ -530,7 +451,8 @@
           "id": "PLi_yNrNVVgA80Fn15A5lHj7GvtO7pbkdy",
           "title": "بودكاست تفسير"
         }
-      ]
+      ],
+      "person": "بودكاست تفسير"
     },
     {
       "id": "UCuIayeub56xP83u7u-_d-SQ",
@@ -574,7 +496,8 @@
           "id": "PLPkYGF_v57Yg",
           "title": "سلسلة من نبيك؟"
         }
-      ]
+      ],
+      "person": "فاهم بودكاست"
     },
     {
       "id": "UC2qcjzOEX3lxE73cyroWdiw",
@@ -610,7 +533,8 @@
           "id": "PLCpK4282MCT94ZoU8XWWF1Sj3b-3tV2oB",
           "title": "التدين والالتزام"
         }
-      ]
+      ],
+      "person": "بودكاست وعي"
     },
     {
       "id": "UCs5PKuBHoUUYsK1dU9IIv_A",
@@ -654,7 +578,8 @@
           "id": "PL_pD7IW9jwEfsIeqDEXC1F-Prxw8zYcOi",
           "title": "تخيل — زيد المصري"
         }
-      ]
+      ],
+      "person": "بصمة بودكاست"
     },
     {
       "id": "UCP9NJYmjFXKA5iWcwZlgpvQ",
@@ -674,7 +599,8 @@
           "id": "PLJYMQNmoJ7gw",
           "title": "لقاءات د. أحمد العربي"
         }
-      ]
+      ],
+      "person": "نوركاست"
     },
     {
       "id": "UCWjr_TFNGqU8rzFyJiIHvdQ",
@@ -694,7 +620,8 @@
           "id": "PLPXi7Vao8IylB-u_yL-S2wWztvRxwiA0H",
           "title": "بودكاست مع الرسول ﷺ"
         }
-      ]
+      ],
+      "person": "مكتبة استديو"
     },
     {
       "id": "UCQ2X_YPmdjBOjVq6dLbO0pQ",
@@ -726,7 +653,8 @@
           "id": "PLlXQj2VGUTmfOrpzgytlcIlu38pQWh4UJ",
           "title": "عالمغرب — الموسم الثاني"
         }
-      ]
+      ],
+      "person": "بودكاست إيه المشكلة"
     },
     {
       "id": "UCv1QTqaLS4nNaeziuwpajfA",
@@ -742,7 +670,8 @@
           "id": "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ",
           "title": "بودكاست لعله خير"
         }
-      ]
+      ],
+      "person": "ضياء عليان"
     },
     {
       "id": "UCWuYtTivDaaoSRLyty3WaJw",
@@ -758,7 +687,8 @@
           "id": "PLSa2IjQHgMfk",
           "title": "بودكاست ومواعظ د. أحمد العربي"
         }
-      ]
+      ],
+      "person": "د. أحمد العربي"
     },
     {
       "id": "UC2hgUdruvEzm4-sxTWrP2zg",
@@ -782,7 +712,8 @@
           "id": "PLvGpI5t1gJ8TwquZ03YvJECMhiCoQYxoT",
           "title": "لقاءات وبودكاست فقه النفس"
         }
-      ]
+      ],
+      "person": "د. عبد الرحمن ذاكر الهاشمي"
     },
     {
       "id": "UC38egz1nPucBqZaoTXEG0iQ",
@@ -802,7 +733,8 @@
           "id": "PLv36DbX-QPt-hzEHWH-CBfd6v_d2-YlnL",
           "title": "بودكاست سراج"
         }
-      ]
+      ],
+      "person": "بودكاست سراج"
     },
     {
       "id": "UCBoe29aQT-zMECFyyyO7H4Q",
@@ -847,7 +779,8 @@
           "id": "PLH4NxcjPhgknv0xuQyLQCSCilTgAriQ4R",
           "title": "المستوى (٣) - العقيدة - الدورة (٢)"
         }
-      ]
+      ],
+      "person": "أكاديمية زاد"
     },
     {
       "id": "UCs-1QyjRkCYY74fl97xK9BA",
@@ -871,7 +804,8 @@
           "id": "PLUhH24OUuhbk",
           "title": "دورة أمة"
         }
-      ]
+      ],
+      "person": "أمجد سمير"
     },
     {
       "id": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -903,7 +837,8 @@
           "id": "PLIi5nfiD0RbO3Om_tOxK_JwMaViuNbHBu",
           "title": "معلومة × دقيقة"
         }
-      ]
+      ],
+      "person": "أمجد سمير"
     },
     {
       "id": "UCF3kYy_SVFZVj5-YbFriKpQ",
@@ -914,7 +849,8 @@
       "verified": true,
       "note": null,
       "kind": "lesson",
-      "series": []
+      "series": [],
+      "person": "د. أحمد العربي"
     },
     {
       "id": "UCwttCEi9Fq1DgTd5Anil6rQ",
@@ -959,7 +895,8 @@
           "id": "PLZsfh6VJEoDA",
           "title": "حلقات برنامج نفوس - مصطفى حسني - رمضان ١٤٤٦ - ٢٠٢٥"
         }
-      ]
+      ],
+      "person": "مصطفى حسني"
     }
   ],
   "seriesNote": "السلاسل دي مقروءة من صفحة القنوات نفسها على يوتيوب وقت البناء، مش مخمّنة من العناوين."

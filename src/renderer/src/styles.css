@@ -2910,3 +2910,111 @@ button {
   background: transparent;
 }
 .lesson-more { display: flex; align-items: center; gap: 10px; margin: 10px 0 18px; }
+
+/* ------------------------------------------- unified podcast directory & shelves */
+
+.directory-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dir-section-head {
+  padding: 10px 8px 4px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--bronze);
+  border-bottom: 1px solid var(--line);
+  margin-top: 6px;
+}
+
+.dir-section-head:first-child {
+  margin-top: 0;
+}
+
+.person-sources-bar {
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--hover-bg);
+}
+
+.person-sources-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.person-sources-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+.shelves-layout {
+  margin-bottom: 16px;
+}
+
+.shelves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.shelf-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.shelf-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.shelf-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  text-align: right;
+}
+
+.shelf-item-btn:hover {
+  background: var(--hover-bg);
+  border-color: var(--line);
+}
+
+.shelf-item-btn.active {
+  background: var(--gold-soft);
+  border-color: var(--bronze);
+}
+
+.shelf-item-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shelf-item-title {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

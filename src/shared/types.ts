@@ -22,6 +22,8 @@ export interface Channel {
   kind?: 'lesson' | 'recitation'
   /** The topic the catalogue lists it under: تفسير، تجويد، سيرة… */
   category?: string | null
+  /** The person (sheikh / podcast) this source belongs to, so scattered channels group together. */
+  person?: string | null
   addedAt: number
 }
 
@@ -30,12 +32,14 @@ export interface SeriesEntry {
   author: string
   channelId: string
   channelName?: string
-  playlistId: string
+  playlistId: string | null
   episodes: number
   category: string
   kind: 'podcast' | 'videos'
   /** Optional representative video id for thumbnail caching. */
   firstVideoId?: string | null
+  /** Optional official podcast RSS feed URL for direct licensed audio playback & download. */
+  rssUrl?: string | null
 }
 
 export interface Lesson {

@@ -11,7 +11,21 @@ import { bi } from '../../../shared/i18n-error.js'
 import { httpRequest } from '../http.js'
 import type { DownloadAdapter, DownloadAdapterResult, DownloadRunContext } from './types.js'
 
-const LICENSED_HOSTS = ['mp3quran.net', 'archive.org']
+const LICENSED_HOSTS = [
+  'mp3quran.net',
+  'archive.org',
+  'feeds.soundcloud.com',
+  'anchor.fm',
+  'cloudfront.net',
+  'omny.fm',
+  'omnycontent.com',
+  'simplecast.com',
+  'pscrb.fm',
+  'podtrac.com',
+  'rss.com',
+  'buzzsprout.com',
+  'spreaker.com'
+]
 const MEDIA_EXT = /\.(mp3|m4a|ogg|opus|wav|aac|mp4|webm)(\?.*)?$/i
 
 function isLicensedUrl(rawUrl: string): boolean {

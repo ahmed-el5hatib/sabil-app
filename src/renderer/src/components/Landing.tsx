@@ -74,7 +74,7 @@ export default function Landing({
     void (async () => {
       try {
         const data = (await window.sabil.series()) as { series: SeriesEntry[] }
-        setSeries((data.series ?? []).filter((entry) => Boolean(entry.playlistId)))
+        setSeries((data.series ?? []).filter((entry) => Boolean(entry.playlistId || entry.rssUrl)))
       } catch (err) {
         setLoadError(arabicError(String(err)))
       }
@@ -125,7 +125,12 @@ export default function Landing({
     setLoadingSeries(true)
     void loadPlaylists()
     try {
-      const list = (await window.sabil.seriesLessons(entry.playlistId, Math.max(60, entry.episodes))) as Lesson[]
+      const limit = Math.max(60, Math.min(120, entry.episodes || 80))
+      const list = entry.rssUrl
+        ? ((await window.sabil.rssLessons?.(entry.rssUrl, limit)) as Lesson[])
+        : entry.playlistId
+          ? ((await window.sabil.seriesLessons(entry.playlistId, limit)) as Lesson[])
+          : []
       setEpisodes(list ?? [])
       if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
     } catch (error) {
@@ -136,18 +141,38 @@ export default function Landing({
   }
 
   const playSeriesAll = (entry: SeriesEntry, list: Lesson[], startAt = 0): void => {
-    const kind: 'audio' | 'video' = audioOnly ? 'audio' : 'video'
+    const kind: 'audio' | 'video' = entry.rssUrl || audioOnly ? 'audio' : 'video'
     if (list.length > 0) {
       const tracks: Track[] = list.map((lesson) => ({
         videoId: lesson.videoId,
-        playlistId: entry.playlistId,
+        playlistId: entry.playlistId ?? null,
+        audioUrl: lesson.audioUrl ?? null,
         title: lesson.title,
         channel: entry.author,
         durationSeconds: lesson.durationSeconds,
-        kind
+        kind: lesson.audioUrl ? 'audio' : kind
       }))
       if (onPlayQueue) onPlayQueue(tracks, startAt)
       else onPlay?.(tracks[startAt] ?? tracks[0])
+      return
+    }
+    if (entry.rssUrl && !entry.playlistId) {
+      void (async () => {
+        try {
+          const fetched = (await window.sabil.rssLessons?.(entry.rssUrl!, Math.max(60, entry.episodes || 80))) as Lesson[]
+          if (fetched && fetched.length > 0) {
+            playSeriesAll(entry, fetched, 0)
+            return
+          }
+        } catch {
+          // open sheet to show clear error
+        }
+        void showSeries(entry)
+      })()
+      return
+    }
+    if (!entry.playlistId) {
+      void showSeries(entry)
       return
     }
     const fallbackTrack: Track = {
@@ -178,7 +203,8 @@ export default function Landing({
         title: lesson.title,
         channel: author,
         durationSeconds: lesson.durationSeconds ?? 0,
-        playlistId: openSeries?.playlistId ?? null
+        playlistId: openSeries?.playlistId ?? null,
+        audioUrl: lesson.audioUrl ?? null
       })
       setAddedFeedback((prev) => ({ ...prev, [lesson.videoId]: 'اتضاف' }))
     } catch (err) {
@@ -383,6 +409,7 @@ export default function Landing({
                         <span className="series-title">{entry.title}</span>
                         <span className="series-meta">
                           {episodeLabel(entry.episodes)}
+                          {entry.rssUrl ? ' · صوت مباشر' : ''}
                           {category === null ? ` · ${entry.category}` : ''}
                         </span>
                       </span>
@@ -465,7 +492,8 @@ export default function Landing({
                             title: lesson.title,
                             channel: openSeries.author,
                             durationSeconds: lesson.durationSeconds ?? 0,
-                            playlistId: openSeries.playlistId
+                            playlistId: openSeries.playlistId,
+                            audioUrl: lesson.audioUrl ?? null
                           })
                         }
                         title={favIds?.has(lesson.videoId) ? 'شيل من المفضلة' : 'أضف للمفضلة'}
@@ -495,15 +523,29 @@ export default function Landing({
                       <button
                         type="button"
                         className="ghost-button small"
-                        onClick={() =>
-                          setDownloading({
-                            url: lesson.url,
-                            videoId: lesson.videoId,
-                            title: lesson.title,
-                            channel: openSeries.author,
-                            scope: 'single'
-                          })
-                        }
+                        onClick={() => {
+                          if (lesson.audioUrl) {
+                            void window.sabil.startDownload({
+                              url: lesson.audioUrl,
+                              videoId: lesson.videoId,
+                              title: lesson.title,
+                              channel: openSeries.author,
+                              scope: 'single',
+                              quality: settings?.quality ?? 'best',
+                              audioOnly: true,
+                              sourceKind: 'licensed'
+                            })
+                            setAddedFeedback((prev) => ({ ...prev, [lesson.videoId]: 'بدأ التنزيل' }))
+                          } else {
+                            setDownloading({
+                              url: lesson.url,
+                              videoId: lesson.videoId,
+                              title: lesson.title,
+                              channel: openSeries.author,
+                              scope: 'single'
+                            })
+                          }
+                        }}
                       >
                         نزّل
                       </button>

@@ -9,6 +9,7 @@ import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
 import { mergeChannels, type SeedChannel } from '../shared/channels.js'
+import { findSeriesSource } from '../shared/directory.js'
 import { bi, splitBi } from '../shared/i18n-error.js'
 import {
   buildMushafMeta,
@@ -34,7 +35,7 @@ import type {
 import { dateKey, wirdFor } from '../shared/wird.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import * as khatma from './engine/khatma.js'
-import { LESSONS_CACHE_VERSION, LESSONS_PAGE_SIZE, describeChannel, fetchChannelLessons, fetchSeriesLessons } from './engine/lessons.js'
+import { LESSONS_CACHE_VERSION, LESSONS_PAGE_SIZE, describeChannel, fetchChannelLessons, fetchRssLessons, fetchSeriesLessons } from './engine/lessons.js'
 import { libraryBook, libraryBooks, libraryHadith, libraryInfo, librarySearch } from './engine/library.js'
 import * as playlists from './engine/playlists.js'
 import { DownloadQueue } from './engine/queue.js'
@@ -140,7 +141,9 @@ interface LessonsRequest {
 }
 
 async function lessonsFor(channelId: string, request: LessonsRequest = {}): Promise<ChannelLessons> {
-  const channel = channels().find((entry) => entry.id === channelId)
+  const channel =
+    channels().find((entry) => entry.id === channelId) ??
+    findSeriesSource(seriesData.series as unknown as import('../shared/types.js').SeriesEntry[], channelId)
   const empty = (error: string, cached?: CacheEntry): ChannelLessons => ({
     channelId,
     lessons: cached?.lessons ?? [],
@@ -225,6 +228,38 @@ async function seriesLessonsFor(playlistId: string, limit = 80, force = false): 
     if (hasCached) {
       return { lessons: cached.lessons!, cached: true, error: null }
     }
+    throw err
+  }
+}
+
+async function rssLessonsFor(rssUrl: string, limit = 120, force = false): Promise<{ lessons: Lesson[]; cached: boolean; error: string | null }> {
+  let cleanUrl: URL
+  try {
+    cleanUrl = new URL(rssUrl)
+  } catch {
+    throw new Error(bi('رابط البودكاست مش سليم.', 'bad rss url'))
+  }
+  if (cleanUrl.protocol !== 'https:' && cleanUrl.protocol !== 'http:') {
+    throw new Error(bi('رابط البودكاست مش سليم.', 'bad rss protocol'))
+  }
+  let hash = 2166136261
+  for (let i = 0; i < cleanUrl.href.length; i++) {
+    hash = Math.imul(hash ^ cleanUrl.href.charCodeAt(i), 16777619) >>> 0
+  }
+  const cacheFile = path.join(seriesCacheDir(), `rss-${hash.toString(36)}.json`)
+  const cached = readJson<{ fetchedAt?: number; lessons?: Lesson[] }>(cacheFile, {})
+  const hasCached = Array.isArray(cached.lessons) && cached.lessons.length > 0
+  if (!force && hasCached && cached.fetchedAt && Date.now() - cached.fetchedAt < SERIES_CACHE_MS) {
+    return { lessons: cached.lessons!, cached: true, error: null }
+  }
+  try {
+    const lessons = await fetchRssLessons(cleanUrl.href, limit)
+    if (lessons.length > 0) {
+      writeJson(cacheFile, { fetchedAt: Date.now(), lessons })
+    }
+    return { lessons, cached: false, error: null }
+  } catch (err) {
+    if (hasCached) return { lessons: cached.lessons!, cached: true, error: null }
     throw err
   }
 }
@@ -345,6 +380,11 @@ function registerIpc(): void {
 
   ipcMain.handle('sabil:series-lessons', async (_event, playlistId: string, limit?: number, force?: boolean) => {
     const res = await seriesLessonsFor(playlistId, Math.max(1, Math.min(120, limit ?? 80)), force === true)
+    return res.lessons
+  })
+
+  ipcMain.handle('sabil:rss-lessons', async (_event, rssUrl: string, limit?: number, force?: boolean) => {
+    const res = await rssLessonsFor(rssUrl, Math.max(1, Math.min(200, limit ?? 120)), force === true)
     return res.lessons
   })
 

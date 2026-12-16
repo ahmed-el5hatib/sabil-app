@@ -7,7 +7,10 @@
  * always works out of the box even without yt-dlp.
  */
 import type { Channel, Lesson } from '../../shared/types.js'
+import { parseChannelInput } from '../../shared/channels.js'
+import { isYouTubeUrl } from '../../shared/directory.js'
 import { bi } from '../../shared/i18n-error.js'
+import { extractRssFeedTitle, parsePodcastRss } from '../../shared/rss.js'
 import { excludedLesson } from './lesson-filter.js'
 import { listPlaylistInfo, type YtDlpTool } from './ytdlp.js'
 
@@ -236,6 +239,16 @@ async function fetchHtml(url: string, timeoutMs = 15_000): Promise<string> {
   }
 }
 
+/** Fetch direct audio episodes from an official Podcast RSS feed (zero yt-dlp). */
+export async function fetchRssLessons(rssUrl: string, limit = 120): Promise<Lesson[]> {
+  const xml = await fetchHtml(rssUrl, 15_000)
+  const episodes = parsePodcastRss(xml, Math.max(1, Math.min(200, limit)))
+  if (episodes.length === 0) {
+    throw new Error(bi('ملقيناش حلقات صوتية في رابط البودكاست ده.', 'empty rss feed'))
+  }
+  return episodes
+}
+
 /** Fetch playlist lessons without needing yt-dlp: HTML ytInitialData -> RSS -> yt-dlp fallback. */
 export async function fetchSeriesLessons(
   playlistId: string,
@@ -293,6 +306,13 @@ export async function fetchSeriesLessons(
 export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<LessonsPage> {
   const count = Math.max(1, Math.min(200, options.count ?? options.limit ?? LESSONS_PAGE_SIZE))
   const start = Math.max(1, Math.round(options.start ?? 1))
+
+  // Official Podcast RSS feed (direct licensed MP3/M4A audio — zero YouTube / zero yt-dlp).
+  if (channel.url && !isYouTubeUrl(channel.url)) {
+    const items = await fetchRssLessons(channel.url, count)
+    return { lessons: items, total: items.length, hasMore: false, hidden: 0 }
+  }
+
   const playlist = isPlaylistSource(channel)
   const plMatch = /[?&]list=([\w-]{10,})/.exec(channel.url)
 
@@ -399,28 +419,49 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
   throw new Error(bi('مش قادرين نجيب دروس القناة دلوقتي. اتأكد من الاتصال وجرّب تاني.', 'channel fetch failed'))
 }
 
-/** Resolve a channel's display name and id from a link or handle; works with or without yt-dlp. */
+/** Resolve a channel, playlist, or podcast RSS feed from any link or handle; works with or without yt-dlp. */
 export async function describeChannel(
   input: string,
   tool: YtDlpTool | null,
   cookiesFromBrowser?: string | null
 ): Promise<Channel> {
-  const raw = input.trim()
-  const fromChannelUrl = /youtube\.com\/channel\/(UC[\w-]{20,})/.exec(raw)
-  const cleanUrl = (/^https?:\/\//i.test(raw)
-    ? raw
-    : `https://www.youtube.com/${raw.startsWith('@') ? raw : `@${raw}`}`
-  )
-    .replace(/\/+$/, '')
-    .replace(/\/(videos|shorts|streams|featured)$/, '')
-  const videosUrl = /[?&]list=/.test(cleanUrl) ? cleanUrl : `${cleanUrl}/videos`
+  const parsed = parseChannelInput(input)
+
+  // Official Podcast RSS feed
+  if (parsed.kind === 'rss') {
+    let title = parsed.fallbackName
+    try {
+      const xml = await fetchHtml(parsed.url, 15_000)
+      const feedTitle = extractRssFeedTitle(xml)
+      if (feedTitle) title = feedTitle
+      const items = parsePodcastRss(xml, 1)
+      if (items.length === 0) {
+        throw new Error(bi('رابط البودكاست ده مفيهوش حلقات صوتية.', 'no rss items'))
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('حلقات')) throw err
+      throw new Error(bi('مش قادرين نوصل لرابط البودكاست ده. اتأكد من الرابط والاتصال وجرّب تاني.', String(err)))
+    }
+    return {
+      id: parsed.id,
+      name: title,
+      url: parsed.url,
+      channelId: null,
+      verified: false,
+      userAdded: true,
+      note: 'بودكاست صوتي أضفته بنفسك',
+      category: 'بودكاست',
+      person: title,
+      addedAt: Date.now()
+    }
+  }
 
   let name = ''
-  let resolvedChannelId = fromChannelUrl ? fromChannelUrl[1] : null
+  let resolvedChannelId = parsed.channelId
 
   if (tool) {
     try {
-      const summary = await listPlaylistInfo(videosUrl, {
+      const summary = await listPlaylistInfo(parsed.url, {
         tool,
         cookiesFromBrowser: cookiesFromBrowser ?? null,
         previewLimit: 1
@@ -431,30 +472,35 @@ export async function describeChannel(
     }
   }
 
-  if (!name || !resolvedChannelId) {
+  if (!name || (!resolvedChannelId && parsed.kind === 'channel')) {
     try {
-      const html = await fetchHtml(`${videosUrl}${videosUrl.includes('?') ? '&' : '?'}hl=ar`)
-      const cidMatch = /"externalId":"(UC[\w-]{20,})"/.exec(html) ?? /"channelId":"(UC[\w-]{20,})"/.exec(html)
-      if (cidMatch) resolvedChannelId = cidMatch[1]
+      const html = await fetchHtml(`${parsed.url}${parsed.url.includes('?') ? '&' : '?'}hl=ar`)
+      if (parsed.kind === 'channel') {
+        const cidMatch = /"externalId":"(UC[\w-]{20,})"/.exec(html) ?? /"channelId":"(UC[\w-]{20,})"/.exec(html)
+        if (cidMatch) resolvedChannelId = cidMatch[1]
+      }
       const titleMatch = /<meta property="og:title" content="([^"]+)"/.exec(html) ?? /<title>([^<]+)<\/title>/.exec(html)
       if (titleMatch) {
         name = decodeXmlEntities(titleMatch[1]).replace(/\s*-\s*YouTube\s*$/i, '').trim()
       }
     } catch {
-      if (!name) {
-        throw new Error(bi('مش قادرين نوصل للقناة دي. اتأكد من الرابط والاتصال وجرّب تاني.', 'could not resolve channel'))
-      }
+      // Fall back cleanly to fallbackName when playlist/channel URL itself is valid
     }
   }
 
+  const finalId = parsed.kind === 'playlist' ? parsed.id : (resolvedChannelId ?? parsed.id)
+  const finalName = name || parsed.fallbackName
+
   return {
-    id: resolvedChannelId ?? cleanUrl,
-    name: name || raw,
-    url: videosUrl,
+    id: finalId,
+    name: finalName,
+    url: parsed.url,
     channelId: resolvedChannelId,
     verified: false,
     userAdded: true,
-    note: 'قناة أضفتها بنفسك',
+    note: parsed.kind === 'playlist' ? 'قائمة تشغيل أضفتها بنفسك' : 'قناة أضفتها بنفسك',
+    category: 'قنواتك',
+    person: finalName,
     addedAt: Date.now()
   }
 }
