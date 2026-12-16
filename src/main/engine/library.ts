@@ -84,7 +84,7 @@ export function librarySearch(
 export function libraryHadith(dirOrFile: string, n: number, bookId: HadithBookId = 'bukhari'): LibraryHadith | null {
   const indexed = loadHadith(dirOrFile, bookId)
   const found = indexed?.entries.find((entry) => entry.n === n)
-  return found ? { n: found.n, book: found.book, text: found.text } : null
+  return found ? { n: found.n, book: found.book, text: found.text, chapterTitle: found.chapterTitle } : null
 }
 
 export function libraryBook(dirOrFile: string, book: number, bookId: HadithBookId = 'bukhari'): LibraryHadith[] {
@@ -92,7 +92,7 @@ export function libraryBook(dirOrFile: string, book: number, bookId: HadithBookI
   if (!indexed) return []
   return indexed.entries
     .filter((entry) => entry.book === book)
-    .map((entry) => ({ n: entry.n, book: entry.book, text: entry.text }))
+    .map((entry) => ({ n: entry.n, book: entry.book, text: entry.text, chapterTitle: entry.chapterTitle }))
 }
 
 export function tafsirAyah(dirOrFile: string, bookId: TafsirBookId, sura: number, aya: number): TafsirAyahResult {

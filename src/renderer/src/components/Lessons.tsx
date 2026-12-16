@@ -147,7 +147,9 @@ export default function Lessons({
   useEffect(() => {
     void window.sabil
       .series()
-      .then((data) => setSeries(((data as { series?: SeriesEntry[] })?.series ?? []).filter((s) => Boolean(s.playlistId || s.rssUrl))))
+      .then((data) =>
+        setSeries(((data as { series?: SeriesEntry[] })?.series ?? []).filter((s) => Boolean(s.playlistId || s.rssUrl || s.archiveId)))
+      )
       .catch(() => undefined)
   }, [])
 

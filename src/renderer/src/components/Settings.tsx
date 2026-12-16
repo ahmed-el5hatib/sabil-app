@@ -469,9 +469,10 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
           الأذكار والأدعية من حصن المسلم (<Ltr>rn0x/Adhkar-json</Ltr>). صفحات المصحف على ترتيب مصحف المدينة، وتقسيم السطور
           جوه الصفحة من عندنا مش من النسخة المطبوعة. الخط القرآني <Ltr>Amiri Quran</Ltr> (بترخيص <Ltr>SIL OFL</Ltr>)،
           والخط المقصود على المدى الطويل <Ltr>KFGQPC</Ltr>، وبيتبدّل من غير ما يتغيّر النص. التلاوات من{' '}
-          <Ltr>mp3quran.net</Ltr>، بتتسمع وتتنزّل من عندهم وقت التشغيل، ومش متضمّنة في التطبيق. صحيح البخاري وصحيح مسلم
-          في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr> برخصة <Ltr>Unlicense</Ltr>، والتفسير الميسّر وتفسير السعدي
-          وتفسير ابن كثير من <Ltr>spa5k/tafsir_api</Ltr>، من غير تعديل.
+          <Ltr>mp3quran.net</Ltr>، والدورة الصوتية المباشرة من <Ltr>archive.org</Ltr>، ومش متضمّنة في التطبيق. صحيح
+          البخاري وصحيح مسلم في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr>، ورياض الصالحين وبلوغ المرام والأدب
+          المفرد والأربعون النووية من <Ltr>AhmedBaset/hadith-json</Ltr>، والتفسير الميسّر وتفسير السعدي وتفسير ابن كثير
+          من <Ltr>spa5k/tafsir_api</Ltr>، من غير تعديل.
         </p>
         <div className="setting-row">
           <span className="muted small path">{REPO_URL}</span>

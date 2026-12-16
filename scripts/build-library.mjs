@@ -93,26 +93,51 @@ async function buildHadithBook(cfg, outDir, cacheDir, gzip) {
 
   const hash = createHash('sha256').update(raw).digest('hex')
   const parsed = JSON.parse(raw)
-  const sections = parsed.metadata?.sections ?? {}
-  const hadiths = (parsed.hadiths ?? [])
-    .map((item) => ({
-      n: Number(item.hadithnumber ?? 0),
-      book: Number(item.reference?.book ?? 0),
-      text: String(item.text ?? '').trim()
-    }))
-    .filter((item) => item.text.length > 0)
+
+  let hadiths = []
+  let chapters = undefined
+  let sectionCount = 0
+
+  if (cfg.format === 'ahmedbaset') {
+    const chMap = {}
+    for (const ch of parsed.chapters ?? []) {
+      const id = Number(ch.id ?? 0)
+      const label = String(ch.arabic ?? '').replace(/\u0640+/g, '').replace(/\s+/g, ' ').trim()
+      if (label) chMap[String(id)] = label
+    }
+    chapters = chMap
+    sectionCount = Object.keys(chMap).length || 1
+    hadiths = (parsed.hadiths ?? [])
+      .map((item, idx) => ({
+        n: Number(item.idInBook ?? item.id ?? idx + 1),
+        book: Number(item.chapterId ?? 0),
+        text: String(item.arabic ?? '').trim()
+      }))
+      .filter((item) => item.text.length > 0)
+  } else {
+    const sections = parsed.metadata?.sections ?? {}
+    sectionCount = Object.keys(sections).length
+    hadiths = (parsed.hadiths ?? [])
+      .map((item) => ({
+        n: Number(item.hadithnumber ?? 0),
+        book: Number(item.reference?.book ?? 0),
+        text: String(item.text ?? '').trim()
+      }))
+      .filter((item) => item.text.length > 0)
+  }
 
   const payload = {
     id: cfg.id,
     title: cfg.title,
     author: cfg.author,
-    source: 'fawazahmed0/hadith-api',
+    source: cfg.source ?? 'fawazahmed0/hadith-api',
     edition: cfg.edition,
-    licence: 'Unlicense',
+    licence: cfg.licence ?? 'Unlicense',
     sourceUrl: cfg.urls[0],
     sourceSha256: hash,
     fetchedAt: new Date().toISOString(),
-    sectionCount: Object.keys(sections).length,
+    sectionCount,
+    ...(chapters ? { chapters } : {}),
     hadiths
   }
 
@@ -215,6 +240,58 @@ const HADITH_BOOKS = [
       'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json',
       'https://raw.githubusercontent.com/fawazahmed0/hadith-api/main/editions/ara-muslim.min.json'
     ]
+  },
+  {
+    id: 'riyad-salihin',
+    title: 'رياض الصالحين',
+    author: 'الإمام يحيى بن شرف النووي',
+    edition: 'riyad_assalihin',
+    format: 'ahmedbaset',
+    source: 'AhmedBaset/hadith-json',
+    licence: 'MIT / Public Domain Hadith Text',
+    urls: [
+      'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/riyad_assalihin.json',
+      'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/other_books/riyad_assalihin.json'
+    ]
+  },
+  {
+    id: 'bulugh-maram',
+    title: 'بلوغ المرام',
+    author: 'الحافظ ابن حجر العسقلاني',
+    edition: 'bulugh_almaram',
+    format: 'ahmedbaset',
+    source: 'AhmedBaset/hadith-json',
+    licence: 'MIT / Public Domain Hadith Text',
+    urls: [
+      'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/bulugh_almaram.json',
+      'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/other_books/bulugh_almaram.json'
+    ]
+  },
+  {
+    id: 'adab-mufrad',
+    title: 'الأدب المفرد',
+    author: 'الإمام محمد بن إسماعيل البخاري',
+    edition: 'aladab_almufrad',
+    format: 'ahmedbaset',
+    source: 'AhmedBaset/hadith-json',
+    licence: 'MIT / Public Domain Hadith Text',
+    urls: [
+      'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/aladab_almufrad.json',
+      'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/other_books/aladab_almufrad.json'
+    ]
+  },
+  {
+    id: 'nawawi40',
+    title: 'الأربعون النووية',
+    author: 'الإمام يحيى بن شرف النووي',
+    edition: 'nawawi40',
+    format: 'ahmedbaset',
+    source: 'AhmedBaset/hadith-json',
+    licence: 'MIT / Public Domain Hadith Text',
+    urls: [
+      'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/forties/nawawi40.json',
+      'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/forties/nawawi40.json'
+    ]
   }
 ]
 
@@ -246,4 +323,4 @@ for (const book of HADITH_BOOKS) {
 for (const book of TAFSIR_BOOKS) {
   await buildTafsirBook(book, outDir, cacheDir, gzip)
 }
-console.log('[library] All 5 offline books built successfully.')
+console.log('[library] All 9 offline books built successfully.')

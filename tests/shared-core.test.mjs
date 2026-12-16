@@ -14,6 +14,8 @@ import { mergeChannels, normalizeSeedChannels, parseChannelInput } from '../src/
 import { matchTafsirForSura, TASBIH_PRESETS } from '../src/shared/companion.ts'
 import { buildDirectory, curatedShelves } from '../src/shared/directory.ts'
 import { extractRssFeedTitle, parsePodcastRss } from '../src/shared/rss.ts'
+import { extractArchiveId, parseArchiveAudioMetadata } from '../src/shared/archive.ts'
+import { parseEpubBytes, parsePlainTextBook, stripHtmlToText } from '../src/shared/ebooks.ts'
 import { computePrayerTimes, findPrayerCity, formatPrayerClock, nextPrayerInfo } from '../src/shared/prayer.ts'
 import { indexHadithFile, LIBRARY_CATALOG, searchHadithIndex, searchTafsirFile, tafsirAyahFromFile } from '../src/shared/library-core.ts'
 import { buildBackupPayload, parseBackupJson } from '../src/shared/backup.ts'
@@ -173,19 +175,22 @@ test('offline astronomical prayer times match Cairo and Makkah bounds and comput
   assert.ok(next.remainingMinutes > 0)
 })
 
-test('multi-book library-core indexes hadith books and resolves deduplicated pool tafsir cleanly', () => {
-  assert.equal(LIBRARY_CATALOG.length, 5)
-  const indexed = indexHadithFile('muslim', {
-    title: 'صحيح مسلم',
+test('multi-book library-core indexes hadith books with Arabic chapter titles and resolves deduplicated pool tafsir cleanly', () => {
+  assert.equal(LIBRARY_CATALOG.length, 9)
+  const indexed = indexHadithFile('riyad-salihin', {
+    title: 'رياض الصالحين',
+    chapters: { '1': 'كتاب الإخلاص' },
     hadiths: [
       { n: 1, book: 1, text: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ' },
       { n: 2, book: 1, text: 'الدِّينُ النَّصِيحَةُ' }
     ]
   })
   assert.equal(indexed.info.count, 2)
+  assert.equal(indexed.chapters[1], 'كتاب الإخلاص')
   const hRes = searchHadithIndex(indexed, 'النصيحة')
   assert.equal(hRes.total, 1)
   assert.equal(hRes.hits[0].n, 2)
+  assert.equal(hRes.hits[0].chapterTitle, 'كتاب الإخلاص')
 
   const rawTafsir = {
     pool: ['الحمد لله رب العالمين: الثناء على الله بصفاته', 'الرحمن الرحيم: ذو الرحمة الواسعة'],
@@ -227,4 +232,95 @@ test('adhkar.json contains authentic Hisn al-Muslim categories with Arabic text 
       assert.ok(item.id && item.text.length > 5 && item.repeat >= 1)
     }
   }
+})
+
+test('archive.ts extracts Archive.org audio courses and series.json includes Ma La Yasa al-Muslim Jahluhu courses', () => {
+  assert.equal(extractArchiveId('https://archive.org/details/sawi-ma-la-yasa3-mus-jahloh'), 'sawi-ma-la-yasa3-mus-jahloh')
+  const eps = parseArchiveAudioMetadata('sawi-ma-la-yasa3-mus-jahloh', {
+    files: [
+      { name: '002.mp3', title: '02 أركان الإيمان', length: '1150.6', source: 'original' },
+      { name: '001.mp3', title: '01 مقدمة', length: '18:10', source: 'original' },
+      { name: '001_64kb.mp3', title: 'dup', length: '18:10', source: 'derivative' }
+    ]
+  })
+  assert.equal(eps.length, 2)
+  assert.equal(eps[0].title, '01 مقدمة')
+  assert.equal(eps[0].durationSeconds, 1090)
+  assert.equal(eps[0].audioUrl, 'https://archive.org/download/sawi-ma-la-yasa3-mus-jahloh/001.mp3')
+  assert.equal(eps[1].durationSeconds, 1151)
+
+  const seriesJson = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/series.json'), 'utf8'))
+  const shelves = curatedShelves(seriesJson.series)
+  const essentials = shelves.find((s) => s.id === 'essentials')
+  assert.ok(essentials && essentials.items.some((s) => s.archiveId === 'sawi-ma-la-yasa3-mus-jahloh'))
+})
+
+test('ebooks.ts paginates Arabic plain text and parses a valid stored EPUB archive cleanly', async () => {
+  const txt = parsePlainTextBook('الفقرة الأولى في العقيدة.\n\nالفقرة الثانية في العبادات.', 'ما لا يسع المسلم جهله.txt')
+  assert.equal(txt.title, 'ما لا يسع المسلم جهله')
+  assert.equal(txt.pages.length, 1)
+  assert.ok(txt.pages[0].text.includes('العقيدة'))
+
+  const stripped = stripHtmlToText('<html><body><h1>باب الإخلاص</h1><p>إنما الأعمال بالنيات</p></body></html>')
+  assert.equal(stripped.heading, 'باب الإخلاص')
+  assert.ok(stripped.text.includes('إنما الأعمال بالنيات'))
+
+  // Build a minimal valid STORED (method=0) ZIP/EPUB in memory to verify parseEpubBytes end-to-end
+  function makeZip(entries) {
+    const enc = new TextEncoder()
+    const locals = []
+    const centrals = []
+    let offset = 0
+    for (const [name, content] of entries) {
+      const nameB = enc.encode(name)
+      const dataB = enc.encode(content)
+      const lh = new Uint8Array(30 + nameB.length + dataB.length)
+      const lv = new DataView(lh.buffer)
+      lv.setUint32(0, 0x04034b50, true)
+      lv.setUint16(4, 20, true)
+      lv.setUint16(8, 0, true)
+      lv.setUint32(18, dataB.length, true)
+      lv.setUint32(22, dataB.length, true)
+      lv.setUint16(26, nameB.length, true)
+      lh.set(nameB, 30)
+      lh.set(dataB, 30 + nameB.length)
+      locals.push(lh)
+
+      const ch = new Uint8Array(46 + nameB.length)
+      const cv = new DataView(ch.buffer)
+      cv.setUint32(0, 0x02014b50, true)
+      cv.setUint16(6, 20, true)
+      cv.setUint16(10, 0, true)
+      cv.setUint32(20, dataB.length, true)
+      cv.setUint32(24, dataB.length, true)
+      cv.setUint16(28, nameB.length, true)
+      cv.setUint32(42, offset, true)
+      ch.set(nameB, 46)
+      centrals.push(ch)
+      offset += lh.length
+    }
+    const cdSize = centrals.reduce((s, a) => s + a.length, 0)
+    const eocd = new Uint8Array(22)
+    const ev = new DataView(eocd.buffer)
+    ev.setUint32(0, 0x06054b50, true)
+    ev.setUint16(8, entries.length, true)
+    ev.setUint16(10, entries.length, true)
+    ev.setUint32(12, cdSize, true)
+    ev.setUint32(16, offset, true)
+    const out = new Uint8Array(offset + cdSize + 22)
+    let p = 0
+    for (const a of [...locals, ...centrals, eocd]) { out.set(a, p); p += a.length }
+    return out
+  }
+
+  const epub = makeZip([
+    ['META-INF/container.xml', '<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>'],
+    ['OEBPS/content.opf', '<package><metadata><dc:title>كتاب تجريبي</dc:title><dc:creator>مؤلف</dc:creator></metadata><manifest><item id="c1" href="ch1.xhtml"/></manifest><spine><itemref idref="c1"/></spine></package>'],
+    ['OEBPS/ch1.xhtml', '<html><body><h1>الفصل الأول</h1><p>هذا نص عربي تجريبي لقراءة الكتب الأوفلاين في سبيل.</p></body></html>']
+  ])
+  const parsed = await parseEpubBytes(epub, 'fallback.epub')
+  assert.equal(parsed.title, 'كتاب تجريبي')
+  assert.equal(parsed.author, 'مؤلف')
+  assert.equal(parsed.chapters[0].title, 'الفصل الأول')
+  assert.ok(parsed.pages[0].text.includes('نص عربي تجريبي'))
 })

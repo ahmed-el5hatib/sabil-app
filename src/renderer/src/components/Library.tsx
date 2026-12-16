@@ -11,6 +11,7 @@ import type {
   TafsirSearchHit
 } from '../../../shared/types'
 import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import MyBooks from './MyBooks'
 import { Ltr, Num } from './Num'
 
 interface SuraMeta {
@@ -25,7 +26,7 @@ interface SuraMeta {
  * - كتب التفسير (التفسير الميسّر، تفسير السعدي، تفسير ابن كثير) سورة بسورة وبالبحث الكامل.
  */
 export default function Library(): React.JSX.Element {
-  const [selectedBook, setSelectedBook] = useState<LibraryBookId>('bukhari')
+  const [selectedBook, setSelectedBook] = useState<LibraryBookId | 'my-books'>('bukhari')
   const [info, setInfo] = useState<LibraryInfo | null>(null)
   const [books, setBooks] = useState<LibraryBook[]>([])
   const [suras, setSuras] = useState<SuraMeta[]>([])
@@ -42,8 +43,9 @@ export default function Library(): React.JSX.Element {
   const [openHadith, setOpenHadith] = useState<LibraryHadith | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
+  const isMyBooks = selectedBook === 'my-books'
   const catalogEntry = LIBRARY_CATALOG.find((c) => c.id === selectedBook) ?? LIBRARY_CATALOG[0]
-  const isTafsir = catalogEntry.kind === 'tafsir'
+  const isTafsir = !isMyBooks && catalogEntry.kind === 'tafsir'
 
   // Load 114 Sura names once for Tafsir browsing.
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function Library(): React.JSX.Element {
     setMissing(false)
     setError(null)
 
-    if (isTafsir) {
+    if (isMyBooks || isTafsir) {
       setInfo(null)
       setBooks([])
       return
@@ -86,8 +88,18 @@ export default function Library(): React.JSX.Element {
         ])
         if (!alive) return
         setInfo(nextInfo)
-        setBooks(bookList ?? [])
+        const list = bookList ?? []
+        setBooks(list)
         setMissing(nextInfo === null)
+        // Auto-open single-section books like الأربعون النووية immediately!
+        if (list.length === 1 && nextInfo !== null) {
+          const single = await window.sabil.libraryBook(list[0].book, hadithId)
+          if (alive) {
+            setOpenBook(list[0].book)
+            setResults(single ?? [])
+            setTotal(single?.length ?? 0)
+          }
+        }
       } catch (err) {
         if (alive) setError(arabicError(String(err)))
       } finally {
@@ -98,10 +110,11 @@ export default function Library(): React.JSX.Element {
     return () => {
       alive = false
     }
-  }, [selectedBook, isTafsir])
+  }, [selectedBook, isTafsir, isMyBooks])
 
   // Debounced full-text search across the selected book (Hadith or Tafsir).
   useEffect(() => {
+    if (isMyBooks) return
     const text = query.trim()
     if (text.length < 2) {
       setResults([])
@@ -150,7 +163,7 @@ export default function Library(): React.JSX.Element {
       live = false
       window.clearTimeout(timer)
     }
-  }, [query, selectedBook, isTafsir])
+  }, [query, selectedBook, isTafsir, isMyBooks])
 
   const openBookNow = useCallback(
     async (book: number) => {
@@ -200,13 +213,16 @@ export default function Library(): React.JSX.Element {
 
   const metaCounts = info ? countSentence([{ value: info.sections }, { value: info.count }]) : null
   const suraNameOf = (n: number): string => suras.find((s) => s.n === n)?.name ?? `سورة ${pageNumber(n)}`
+  const openBookMeta = openBook !== null ? books.find((b) => b.book === openBook) ?? null : null
 
   return (
     <section className="page">
       <header className="page-head">
         <div>
           <h1 className="display">المكتبة</h1>
-          <p className="muted">صحيح البخاري وصحيح مسلم وكتب التفسير الموثّقة — كاملة أوفلاين بدون إنترنت.</p>
+          <p className="muted">
+            كتب الحديث والفقه والأخلاق والتفسير الموثّقة كاملة أوفلاين — بالإضافة لقارئ «كتبي» لملفاتك الخاصة.
+          </p>
         </div>
       </header>
 
@@ -223,7 +239,21 @@ export default function Library(): React.JSX.Element {
             {entry.title}
           </button>
         ))}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isMyBooks}
+          className={`chip${isMyBooks ? ' active' : ''}`}
+          onClick={() => setSelectedBook('my-books')}
+        >
+          كتبي (ملفاتي)
+        </button>
       </div>
+
+      {isMyBooks ? (
+        <MyBooks />
+      ) : (
+        <>
 
       <article className="card library-book-banner">
         <div>
@@ -291,7 +321,9 @@ export default function Library(): React.JSX.Element {
                   onClick={() => void openBookNow(entry.book)}
                 >
                   <span>
-                    {entry.book === 0 ? (
+                    {entry.title ? (
+                      entry.title
+                    ) : entry.book === 0 ? (
                       'من غير رقم كتاب'
                     ) : (
                       <>
@@ -309,7 +341,7 @@ export default function Library(): React.JSX.Element {
         ) : (
           <div className="library-results">
             <div className="library-bar">
-              {openBook !== null ? (
+              {openBook !== null && books.length > 1 ? (
                 <button
                   type="button"
                   className="ghost-button small"
@@ -324,8 +356,16 @@ export default function Library(): React.JSX.Element {
               <span className="muted small">
                 {openBook !== null ? (
                   <>
-                    {openBook === 0 ? 'من غير رقم كتاب' : <>كتاب <Num>{pageNumber(openBook)}</Num></>} ·{' '}
-                    <Num>{count(results.length)}</Num> حديث
+                    {openBookMeta?.title ? (
+                      openBookMeta.title
+                    ) : openBook === 0 ? (
+                      'من غير رقم كتاب'
+                    ) : (
+                      <>
+                        كتاب <Num>{pageNumber(openBook)}</Num>
+                      </>
+                    )}{' '}
+                    · <Num>{count(results.length)}</Num> حديث
                   </>
                 ) : (
                   <>
@@ -343,7 +383,8 @@ export default function Library(): React.JSX.Element {
                   <li key={`${h.book}-${h.n}`} className="card hadith-card">
                     <div className="hadith-head">
                       <span className="hadith-num">
-                        {catalogEntry.title} · حديث <Num>{toArabicDigits(h.n)}</Num>
+                        {catalogEntry.title}
+                        {h.chapterTitle ? ` · ${h.chapterTitle}` : ''} · حديث <Num>{toArabicDigits(h.n)}</Num>
                       </span>
                       <div className="row">
                         <button
@@ -502,6 +543,8 @@ export default function Library(): React.JSX.Element {
           </div>
         </div>
       ) : null}
+        </>
+      )}
     </section>
   )
 }

@@ -40,6 +40,8 @@ export interface SeriesEntry {
   firstVideoId?: string | null
   /** Optional official podcast RSS feed URL for direct licensed audio playback & download. */
   rssUrl?: string | null
+  /** Optional public Archive.org audio collection id (direct licensed MP3 playback & download). */
+  archiveId?: string | null
 }
 
 export interface Lesson {
@@ -205,7 +207,13 @@ export interface StreamSource {
   kind: 'audio' | 'video'
 }
 
-export type HadithBookId = 'bukhari' | 'muslim'
+export type HadithBookId =
+  | 'bukhari'
+  | 'muslim'
+  | 'riyad-salihin'
+  | 'bulugh-maram'
+  | 'adab-mufrad'
+  | 'nawawi40'
 export type TafsirBookId = 'tafsir-muyassar' | 'tafsir-saadi' | 'tafsir-ibn-kathir'
 export type LibraryBookId = HadithBookId | TafsirBookId
 
@@ -222,6 +230,7 @@ export interface LibraryHadith {
   n: number
   book: number
   text: string
+  chapterTitle?: string
 }
 
 export interface LibraryInfo {
@@ -239,6 +248,7 @@ export interface LibraryInfo {
 export interface LibraryBook {
   book: number
   count: number
+  title?: string
 }
 
 export interface LibrarySearchResult {

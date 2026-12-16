@@ -3612,3 +3612,48 @@ button {
   accent-color: var(--gold-on-navy);
   cursor: pointer;
 }
+
+/* My Books («كتبي») offline personal reader */
+
+.mybooks-shelf,
+.mybooks-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mybooks-page {
+  padding: 22px 24px;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mybooks-chapter {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--bronze);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mybooks-text {
+  margin: 0;
+  line-height: 2.05;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mybooks-pdf-wrap {
+  padding: 12px;
+}
+
+.mybooks-pdf-frame {
+  width: 100%;
+  height: min(72vh, 660px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}

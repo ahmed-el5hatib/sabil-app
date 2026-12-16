@@ -91,6 +91,8 @@ const api = {
     ipcRenderer.invoke('sabil:series-lessons', playlistId, limit, force === true),
   rssLessons: (rssUrl: string, limit?: number, force?: boolean): Promise<Lesson[]> =>
     ipcRenderer.invoke('sabil:rss-lessons', rssUrl, limit, force === true),
+  archiveLessons: (archiveId: string, limit?: number, force?: boolean): Promise<Lesson[]> =>
+    ipcRenderer.invoke('sabil:archive-lessons', archiveId, limit, force === true),
 
   thumb: (videoId: string): Promise<string | null> => ipcRenderer.invoke('sabil:thumb', videoId),
   seriesThumb: (playlistId: string): Promise<string | null> => ipcRenderer.invoke('sabil:series-thumb', playlistId),

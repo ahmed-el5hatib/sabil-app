@@ -27,14 +27,16 @@ export function isYouTubeUrl(url: string): boolean {
 }
 
 /** Stable id for a curated series, usable anywhere a channel id is accepted. */
-export function seriesKey(entry: Pick<SeriesEntry, 'playlistId' | 'rssUrl' | 'title'>): string {
+export function seriesKey(entry: Pick<SeriesEntry, 'playlistId' | 'rssUrl' | 'archiveId' | 'title'>): string {
   if (entry.playlistId) return `pl:${entry.playlistId}`
+  if (entry.archiveId) return `archive:${entry.archiveId}`
   if (entry.rssUrl) return `feed:${hashText(entry.rssUrl)}`
   return `series:${hashText(entry.title)}`
 }
 
-export function seriesSourceUrl(entry: Pick<SeriesEntry, 'playlistId' | 'rssUrl'>): string {
+export function seriesSourceUrl(entry: Pick<SeriesEntry, 'playlistId' | 'rssUrl' | 'archiveId'>): string {
   if (entry.playlistId) return `https://www.youtube.com/playlist?list=${entry.playlistId}`
+  if (entry.archiveId) return `https://archive.org/details/${entry.archiveId}`
   return entry.rssUrl ?? ''
 }
 
@@ -135,7 +137,7 @@ export function buildDirectory(channels: Channel[], series: SeriesEntry[]): Dire
   }
 
   for (const entry of series) {
-    if (!entry.playlistId && !entry.rssUrl) continue
+    if (!entry.playlistId && !entry.rssUrl && !entry.archiveId) continue
     if (entry.category === 'تلاوات') continue
     const group = touch(entry.author || entry.channelName || entry.title)
     // Avoid duplicating a playlist that is already listed as one of this person's channels.
@@ -190,17 +192,23 @@ export interface Shelf {
 
 /** «قوائم متنوعة»: curated shelves drawn from the shipped catalogue. */
 export function curatedShelves(series: SeriesEntry[], perShelf = 12): Shelf[] {
-  const playable = series.filter((s) => (s.playlistId || s.rssUrl) && s.category !== 'تلاوات')
+  const playable = series.filter((s) => (s.playlistId || s.rssUrl || s.archiveId) && s.category !== 'تلاوات')
   const byEpisodes = (a: SeriesEntry, b: SeriesEntry): number => b.episodes - a.episodes
   const pick = (predicate: (s: SeriesEntry) => boolean, sort = byEpisodes): SeriesEntry[] =>
     playable.filter(predicate).sort(sort).slice(0, perShelf)
 
   const shelves: Shelf[] = [
     {
+      id: 'essentials',
+      title: 'ما لا يسع المسلم جهله وتأسيس الدين',
+      subtitle: 'دورات صوتية ومرئية في أصول العقيدة والفقه والعبادات',
+      items: pick((s) => /ما لا يسع|أصول الإيمان|الأربعين|العقيدة|التأسيس/.test(s.title))
+    },
+    {
       id: 'start',
       title: 'ابدأ من هنا',
       subtitle: 'سلاسل مرتبة وسهلة للبداية',
-      items: pick((s) => /مبتدئ|التعريفية|الميسر|ميسرة|المتكاملة|بداية|أصول الإيمان|الأربعين/.test(s.title), (a, b) => a.episodes - b.episodes)
+      items: pick((s) => /مبتدئ|التعريفية|الميسر|ميسرة|المتكاملة|بداية|أصول الإيمان|الأربعين|ما لا يسع/.test(s.title), (a, b) => a.episodes - b.episodes)
     },
     {
       id: 'tafsir',
@@ -210,9 +218,9 @@ export function curatedShelves(series: SeriesEntry[], perShelf = 12): Shelf[] {
     },
     {
       id: 'audio',
-      title: 'بودكاست صوتي تسمعه في أي وقت',
-      subtitle: 'بيكمّل والشاشة مقفولة ويتنزّل أوفلاين',
-      items: pick((s) => Boolean(s.rssUrl))
+      title: 'دورات وبودكاست صوتية مباشرة',
+      subtitle: 'بتكمّل والشاشة مقفولة وبتتنزّل أوفلاين من غير يوتيوب',
+      items: pick((s) => Boolean(s.archiveId || s.rssUrl))
     },
     {
       id: 'podcast',

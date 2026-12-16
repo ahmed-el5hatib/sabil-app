@@ -2923,6 +2923,50 @@
       "playlistId": null,
       "kind": "podcast",
       "category": "بودكاست"
+    },
+    {
+      "title": "سلسلة ما لا يسع المسلم جهله (الدورة الصوتية الكاملة)",
+      "author": "أ.د. صلاح الصاوي",
+      "channelName": "أ.د. صلاح الصاوي — أرشيف صوتي مباشر",
+      "channelId": "archive:sawi-ma-la-yasa3-mus-jahloh",
+      "episodes": 124,
+      "archiveId": "sawi-ma-la-yasa3-mus-jahloh",
+      "playlistId": null,
+      "kind": "podcast",
+      "category": "عقيدة"
+    },
+    {
+      "title": "ما لا يسع المسلم جهله — السلسلة المختصرة",
+      "author": "أ.د. صلاح الصاوي",
+      "channelName": "Dr. Salah Al-Sawy",
+      "channelId": "pl:PLYWrgWzpiqgGjJgvE8IeB82PbnQTUPaa8",
+      "episodes": 15,
+      "playlistId": "PLYWrgWzpiqgGjJgvE8IeB82PbnQTUPaa8",
+      "firstVideoId": "cUZqJBx530c",
+      "kind": "videos",
+      "category": "عقيدة"
+    },
+    {
+      "title": "دورة ما لا يسع المسلم جهله — شيخ العمود",
+      "author": "الشيخ أنس السلطان",
+      "channelName": "شيخ العمود",
+      "channelId": "pl:PLwLn320Hrd5-tiuSAAQUT63X7XlzgtkjK",
+      "episodes": 11,
+      "playlistId": "PLwLn320Hrd5-tiuSAAQUT63X7XlzgtkjK",
+      "firstVideoId": "RKmCyEQ5X8A",
+      "kind": "videos",
+      "category": "عقيدة"
+    },
+    {
+      "title": "شرح كتاب ما لا يسع المسلم جهله (كامل)",
+      "author": "د. عبد الرحمن الشمراني",
+      "channelName": "قناة د. عبد الرحمن الشمراني",
+      "channelId": "pl:PLOZSwENZHmB3OcnAamL7WZADdiIRDhCwy",
+      "episodes": 100,
+      "playlistId": "PLOZSwENZHmB3OcnAamL7WZADdiIRDhCwy",
+      "firstVideoId": "KStfzIUhgCM",
+      "kind": "videos",
+      "category": "عقيدة"
     }
   ]
 }

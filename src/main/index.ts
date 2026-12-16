@@ -9,6 +9,7 @@ import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import adhkarData from '../shared/content/adhkar.json'
 import quranRaw from '../shared/content/quran.json'
+import { extractArchiveId, parseArchiveAudioMetadata } from '../shared/archive.js'
 import { buildBackupPayload, parseBackupJson } from '../shared/backup.js'
 import { mergeChannels, type SeedChannel } from '../shared/channels.js'
 import { findSeriesSource } from '../shared/directory.js'
@@ -171,6 +172,23 @@ async function lessonsFor(channelId: string, request: LessonsRequest = {}): Prom
   if (!channel) return empty('القناة دي مش موجودة في القايمة.')
   if (!channel.url) return empty('القناة دي لسه بتتحقق، ومعلهاش رابط لسه.')
 
+  const archiveId = extractArchiveId(channel.url)
+  if (archiveId) {
+    try {
+      const res = await archiveLessonsFor(archiveId, 200, request.force === true)
+      return {
+        channelId,
+        lessons: res.lessons,
+        total: res.lessons.length,
+        hasMore: false,
+        fetchedAt: Date.now(),
+        error: null
+      }
+    } catch (err) {
+      return empty(err instanceof Error ? err.message : String(err))
+    }
+  }
+
   const cache = readJson<Record<string, CacheEntry>>(lessonsCacheFile(), {})
   const cached = cache[channelId]
   const fresh = cached && (cached.version ?? 0) === LESSONS_CACHE_VERSION
@@ -277,6 +295,44 @@ async function rssLessonsFor(rssUrl: string, limit = 120, force = false): Promis
   } catch (err) {
     if (hasCached) return { lessons: cached.lessons!, cached: true, error: null }
     throw err
+  }
+}
+
+async function archiveLessonsFor(
+  archiveId: string,
+  limit = 200,
+  force = false
+): Promise<{ lessons: Lesson[]; cached: boolean; error: string | null }> {
+  const cleanId = String(archiveId ?? '').trim()
+  if (!/^[A-Za-z0-9._-]{2,}$/.test(cleanId)) {
+    throw new Error(bi('معرّف الدورة الصوتية مش سليم.', 'bad archive id'))
+  }
+  const cacheFile = path.join(seriesCacheDir(), `archive-${cleanId}.json`)
+  const cached = readJson<{ fetchedAt?: number; lessons?: Lesson[] }>(cacheFile, {})
+  const hasCached = Array.isArray(cached.lessons) && cached.lessons.length > 0
+  if (!force && hasCached && cached.fetchedAt && Date.now() - cached.fetchedAt < SERIES_CACHE_MS) {
+    return { lessons: cached.lessons!, cached: true, error: null }
+  }
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 20_000)
+    const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(cleanId)}`, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Sabil/1.0' }
+    })
+    clearTimeout(timer)
+    if (!res.ok) throw new Error(bi('مقدرناش نفتح أرشيف الدورة دلوقتي.', `archive HTTP ${res.status}`))
+    const json = await res.json()
+    const lessons = parseArchiveAudioMetadata(cleanId, json, limit)
+    if (lessons.length > 0) {
+      writeJson(cacheFile, { fetchedAt: Date.now(), lessons })
+    }
+    return { lessons, cached: false, error: null }
+  } catch (err) {
+    if (hasCached) return { lessons: cached.lessons!, cached: true, error: null }
+    throw err instanceof Error
+      ? err
+      : new Error(bi('مفيش اتصال بـ Archive.org دلوقتي. جرّب تاني.', String(err)))
   }
 }
 
@@ -493,6 +549,11 @@ function registerIpc(): void {
 
   ipcMain.handle('sabil:rss-lessons', async (_event, rssUrl: string, limit?: number, force?: boolean) => {
     const res = await rssLessonsFor(rssUrl, Math.max(1, Math.min(200, limit ?? 120)), force === true)
+    return res.lessons
+  })
+
+  ipcMain.handle('sabil:archive-lessons', async (_event, archiveId: string, limit?: number, force?: boolean) => {
+    const res = await archiveLessonsFor(archiveId, Math.max(1, Math.min(250, limit ?? 200)), force === true)
     return res.lessons
   })
 

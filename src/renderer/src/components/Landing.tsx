@@ -100,7 +100,7 @@ export default function Landing({
     void (async () => {
       try {
         const data = (await window.sabil.series()) as { series: SeriesEntry[] }
-        setSeries((data.series ?? []).filter((entry) => Boolean(entry.playlistId || entry.rssUrl)))
+        setSeries((data.series ?? []).filter((entry) => Boolean(entry.playlistId || entry.rssUrl || entry.archiveId)))
       } catch (err) {
         setLoadError(arabicError(String(err)))
       }
@@ -151,12 +151,14 @@ export default function Landing({
     setLoadingSeries(true)
     void loadPlaylists()
     try {
-      const limit = Math.max(60, Math.min(120, entry.episodes || 80))
-      const list = entry.rssUrl
-        ? ((await window.sabil.rssLessons?.(entry.rssUrl, limit)) as Lesson[])
-        : entry.playlistId
-          ? ((await window.sabil.seriesLessons(entry.playlistId, limit)) as Lesson[])
-          : []
+      const limit = Math.max(60, Math.min(200, entry.episodes || 80))
+      const list = entry.archiveId
+        ? ((await window.sabil.archiveLessons?.(entry.archiveId, limit)) as Lesson[])
+        : entry.rssUrl
+          ? ((await window.sabil.rssLessons?.(entry.rssUrl, limit)) as Lesson[])
+          : entry.playlistId
+            ? ((await window.sabil.seriesLessons(entry.playlistId, limit)) as Lesson[])
+            : []
       setEpisodes(list ?? [])
       if (!list || list.length === 0) setSeriesNote('السلسلة دي مفيهاش حلقات ظاهرة دلوقتي.')
     } catch (error) {
@@ -167,7 +169,7 @@ export default function Landing({
   }
 
   const playSeriesAll = (entry: SeriesEntry, list: Lesson[], startAt = 0): void => {
-    const kind: 'audio' | 'video' = entry.rssUrl || audioOnly ? 'audio' : 'video'
+    const kind: 'audio' | 'video' = entry.rssUrl || entry.archiveId || audioOnly ? 'audio' : 'video'
     if (list.length > 0) {
       const tracks: Track[] = list.map((lesson) => ({
         videoId: lesson.videoId,
@@ -182,10 +184,12 @@ export default function Landing({
       else onPlay?.(tracks[startAt] ?? tracks[0])
       return
     }
-    if (entry.rssUrl && !entry.playlistId) {
+    if ((entry.archiveId || entry.rssUrl) && !entry.playlistId) {
       void (async () => {
         try {
-          const fetched = (await window.sabil.rssLessons?.(entry.rssUrl!, Math.max(60, entry.episodes || 80))) as Lesson[]
+          const fetched = entry.archiveId
+            ? ((await window.sabil.archiveLessons?.(entry.archiveId, Math.max(60, entry.episodes || 150))) as Lesson[])
+            : ((await window.sabil.rssLessons?.(entry.rssUrl!, Math.max(60, entry.episodes || 80))) as Lesson[])
           if (fetched && fetched.length > 0) {
             playSeriesAll(entry, fetched, 0)
             return
@@ -541,7 +545,7 @@ export default function Landing({
                         <span className="series-title">{entry.title}</span>
                         <span className="series-meta">
                           {episodeLabel(entry.episodes)}
-                          {entry.rssUrl ? ' · صوت مباشر' : ''}
+                          {entry.rssUrl || entry.archiveId ? ' · صوت مباشر' : ''}
                           {category === null ? ` · ${entry.category}` : ''}
                         </span>
                       </span>

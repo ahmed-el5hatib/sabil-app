@@ -29,6 +29,34 @@ export const LIBRARY_CATALOG: LibraryCatalogEntry[] = [
     subtitle: 'المسند الصحيح كاملًا بترقيمه الأصلي'
   },
   {
+    id: 'riyad-salihin',
+    kind: 'hadith',
+    title: 'رياض الصالحين',
+    author: 'الإمام يحيى بن شرف النووي',
+    subtitle: 'جامع الآداب والرقائق والأخلاق — ٢٠ كتابًا بعناوينها'
+  },
+  {
+    id: 'bulugh-maram',
+    kind: 'hadith',
+    title: 'بلوغ المرام',
+    author: 'الحافظ ابن حجر العسقلاني',
+    subtitle: 'أحاديث الأحكام في العبادات والمعاملات — ١٦ كتابًا'
+  },
+  {
+    id: 'adab-mufrad',
+    kind: 'hadith',
+    title: 'الأدب المفرد',
+    author: 'الإمام محمد بن إسماعيل البخاري',
+    subtitle: 'في البر والصلة والأخلاق والآداب الإسلامية'
+  },
+  {
+    id: 'nawawi40',
+    kind: 'hadith',
+    title: 'الأربعون النووية',
+    author: 'الإمام يحيى بن شرف النووي',
+    subtitle: 'جوامع الكلم وأصول الدين التي لا غنى للمسلم عنها'
+  },
+  {
     id: 'tafsir-muyassar',
     kind: 'tafsir',
     title: 'التفسير الميسّر',
@@ -66,6 +94,8 @@ export interface RawHadithFile {
   licence?: string
   sourceUrl?: string
   sectionCount?: number
+  /** Optional Arabic chapter titles keyed by chapter/book number (e.g. Riyad al-Salihin, Bulugh al-Maram). */
+  chapters?: Record<string, string>
   hadiths?: Array<{ n?: number; book?: number; text?: string }>
 }
 
@@ -76,22 +106,35 @@ export interface IndexedHadith extends LibraryHadith {
 export interface IndexedHadithBook {
   id: HadithBookId
   info: LibraryInfo
+  chapters: Record<number, string>
   entries: IndexedHadith[]
 }
 
 export function indexHadithFile(id: HadithBookId, raw: RawHadithFile): IndexedHadithBook {
+  const chapters: Record<number, string> = {}
+  if (raw.chapters && typeof raw.chapters === 'object') {
+    for (const [k, v] of Object.entries(raw.chapters)) {
+      const num = Number(k)
+      if (Number.isFinite(num) && typeof v === 'string' && v.trim()) {
+        chapters[num] = v.trim()
+      }
+    }
+  }
   const entries: IndexedHadith[] = (raw.hadiths ?? []).map((item) => {
     const text = String(item.text ?? '').trim()
+    const book = Number(item.book ?? 0)
     return {
       n: Number(item.n ?? 0),
-      book: Number(item.book ?? 0),
+      book,
       text,
+      chapterTitle: chapters[book],
       plain: foldForSearch(text)
     }
   })
   const meta = LIBRARY_CATALOG.find((c) => c.id === id)
   return {
     id,
+    chapters,
     entries,
     info: {
       id,
@@ -102,7 +145,7 @@ export function indexHadithFile(id: HadithBookId, raw: RawHadithFile): IndexedHa
       licence: raw.licence ?? 'Unlicense',
       sourceUrl: raw.sourceUrl ?? '',
       count: entries.length,
-      sections: raw.sectionCount ?? 0
+      sections: raw.sectionCount ?? Object.keys(chapters).length
     }
   }
 }
@@ -113,7 +156,7 @@ export function hadithBooksSummary(indexed: IndexedHadithBook): LibraryBook[] {
     counts.set(entry.book, (counts.get(entry.book) ?? 0) + 1)
   }
   return [...counts.entries()]
-    .map(([book, count]) => ({ book, count }))
+    .map(([book, count]) => ({ book, count, title: indexed.chapters[book] }))
     .sort((a, b) => (a.book === 0 ? 1 : b.book === 0 ? -1 : a.book - b.book))
 }
 
@@ -129,7 +172,9 @@ export function searchHadithIndex(
   for (const entry of indexed.entries) {
     if (!words.every((w) => entry.plain.includes(w))) continue
     total += 1
-    if (hits.length < limit) hits.push({ n: entry.n, book: entry.book, text: entry.text })
+    if (hits.length < limit) {
+      hits.push({ n: entry.n, book: entry.book, text: entry.text, chapterTitle: entry.chapterTitle })
+    }
   }
   return { total, hits }
 }
