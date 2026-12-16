@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  addLessonNote,
+  deleteLessonNote,
+  loadLessonNotes,
+  type LessonNote
+} from '../../../shared/lesson-notes'
+import { recordListenSeconds } from '../../../shared/stats'
 import { arabicError, clockTime, count, percentLabel, speedLabel, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import Thumb from './Thumb'
@@ -126,7 +133,26 @@ export default function Player({
   const [isOfflineCopy, setIsOfflineCopy] = useState(false)
   const [showVideo, setShowVideo] = useState(track.kind === 'video')
   const [showQueue, setShowQueue] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [noteDraft, setNoteDraft] = useState('')
+  const [noteStampSec, setNoteStampSec] = useState(0)
+  const [trackNotes, setTrackNotes] = useState<LessonNote[]>(() =>
+    loadLessonNotes().filter((n) => n.videoId === track.videoId)
+  )
+
+  useEffect(() => {
+    setTrackNotes(loadLessonNotes().filter((n) => n.videoId === track.videoId))
+    setNotesOpen(false)
+    setNoteDraft('')
+  }, [track.videoId])
+
   const [playing, setPlaying] = useState(false)
+  // Record active listening time for the local 28-day Worship & Learning Insights dashboard.
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => recordListenSeconds(15), 15_000)
+    return () => window.clearInterval(timer)
+  }, [playing])
   const [loading, setLoading] = useState(true)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(track.durationSeconds ?? 0)
@@ -662,6 +688,91 @@ export default function Player({
 
   return (
     <section className="player-shell" aria-label="المشغل">
+      {notesOpen ? (
+        <div className="player-queue-drawer player-notes-drawer" role="region" aria-label="فوائد الدرس">
+          <div className="player-queue-head">
+            <span className="card-title" style={{ margin: 0, fontSize: 16 }}>
+              فوائد الدرس (<Num>{count(trackNotes.length)}</Num>) · عند <Num>{clockTime(noteStampSec)}</Num>
+            </span>
+            <button type="button" className="icon-button" onClick={() => setNotesOpen(false)} title="اقفل الفوائد">
+              ✕
+            </button>
+          </div>
+          <div className="player-note-compose">
+            <input
+              className="input"
+              style={{ flex: 1 }}
+              value={noteDraft}
+              autoFocus
+              placeholder="اكتب فائدة سمعتها في اللحظة دي…"
+              onChange={(e) => setNoteDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && noteDraft.trim()) {
+                  const all = addLessonNote({
+                    videoId: track.videoId,
+                    playlistId: track.playlistId ?? null,
+                    audioUrl: track.audioUrl ?? null,
+                    title: track.title,
+                    channel: track.channel,
+                    seconds: noteStampSec,
+                    text: noteDraft
+                  })
+                  setTrackNotes(all.filter((n) => n.videoId === track.videoId))
+                  setNoteDraft('')
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="primary small"
+              disabled={!noteDraft.trim()}
+              onClick={() => {
+                const all = addLessonNote({
+                  videoId: track.videoId,
+                  playlistId: track.playlistId ?? null,
+                  audioUrl: track.audioUrl ?? null,
+                  title: track.title,
+                  channel: track.channel,
+                  seconds: noteStampSec,
+                  text: noteDraft
+                })
+                setTrackNotes(all.filter((n) => n.videoId === track.videoId))
+                setNoteDraft('')
+              }}
+            >
+              احفظ
+            </button>
+          </div>
+          {trackNotes.length > 0 ? (
+            <ul className="player-queue-list">
+              {trackNotes.map((entry) => (
+                <li key={entry.id} className="player-note-row">
+                  <button
+                    type="button"
+                    className="player-note-jump"
+                    onClick={() => seekTo(entry.seconds)}
+                    title="ارجع للثانية دي"
+                  >
+                    <span className="player-badge">
+                      <Num>{clockTime(entry.seconds)}</Num>
+                    </span>
+                    <span className="player-note-text">{entry.text}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    onClick={() => setTrackNotes(deleteLessonNote(entry.id).filter((n) => n.videoId === track.videoId))}
+                    title="حذف الفائدة"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       {showQueue && queue.length > 1 ? (
         <div className="player-queue-drawer" role="region" aria-label="قائمة التشغيل الحالية">
           <div className="player-queue-head">
@@ -873,6 +984,18 @@ export default function Player({
               title={favored ? 'شيل من المفضلة' : 'أضف للمفضلة'}
             >
               {favored ? '★' : '☆'}
+            </button>
+
+            <button
+              type="button"
+              className={`icon-button${notesOpen || trackNotes.length > 0 ? ' active-gold' : ''}`}
+              onClick={() => {
+                if (!notesOpen) setNoteStampSec(Math.floor(position))
+                setNotesOpen((v) => !v)
+              }}
+              title="سجّل فائدة عند التوقيت الحالي"
+            >
+              + فائدة{trackNotes.length > 0 ? ` (${toArabicDigits(trackNotes.length)})` : ''}
             </button>
 
             <button

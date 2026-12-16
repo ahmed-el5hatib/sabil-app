@@ -3659,3 +3659,428 @@ button {
   border-radius: 10px;
   background: #fff;
 }
+
+/* ------------------------------------------- v0.21.0: Hijri, Qibla, Nudges, Insights, Hifz, 99 Names, Notes, Card Studio */
+
+.hijri-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bronze);
+  margin-bottom: 2px;
+}
+
+.prayer-extras {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.qibla-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qibla-compass {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--ink);
+}
+
+.qibla-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qibla-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.night-thirds {
+  display: flex;
+  gap: 10px;
+}
+
+.night-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.ibadah-nudges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.ibadah-nudge-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--bronze);
+}
+
+.ibadah-nudge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ibadah-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--bronze);
+}
+
+.ibadah-title {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* Worship & Learning 28-Day Insights Dashboard */
+
+.insights-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.insights-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.insights-goal-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.insights-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.insights-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.insights-kpi-val {
+  font-size: 20px;
+  color: var(--bronze);
+}
+
+.heatmap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.heatmap-cell {
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--hover-bg);
+}
+
+.heatmap-cell.lv-1 {
+  background: rgba(176, 141, 87, 0.22);
+  color: var(--ink);
+}
+
+.heatmap-cell.lv-2 {
+  background: rgba(176, 141, 87, 0.45);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.heatmap-cell.lv-3 {
+  background: rgba(176, 141, 87, 0.72);
+  color: #10182b;
+  font-weight: 700;
+}
+
+.heatmap-cell.lv-4 {
+  background: var(--navy-fixed);
+  border-color: var(--gold);
+  color: var(--gold-on-navy);
+  font-weight: 700;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.heatmap-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  display: inline-block;
+}
+
+.heatmap-dot.lv-0 { background: var(--hover-bg); }
+.heatmap-dot.lv-1 { background: rgba(176, 141, 87, 0.22); }
+.heatmap-dot.lv-2 { background: rgba(176, 141, 87, 0.45); }
+.heatmap-dot.lv-3 { background: rgba(176, 141, 87, 0.72); }
+.heatmap-dot.lv-4 { background: var(--navy-fixed); border-color: var(--gold); }
+
+/* Mushaf Paper Modes & Smart Hifz Cue Blur & Sunnah Surahs Strip */
+
+.mushaf-sheet[data-paper='white'],
+.mushaf-ayat[data-paper='white'] {
+  background: #ffffff;
+  color: #121826;
+}
+
+.mushaf-sheet[data-paper='white'] .mushaf-frame {
+  background: #ffffff;
+  border-color: rgba(154, 116, 32, 0.35);
+}
+
+.mushaf-sheet[data-paper='night'],
+.mushaf-ayat[data-paper='night'] {
+  background: #0d1424;
+  color: #efe7d8;
+}
+
+.mushaf-sheet[data-paper='night'] .mushaf-frame {
+  background: #10192d;
+  border-color: rgba(214, 177, 74, 0.32);
+}
+
+.mushaf-sheet[data-paper='night'] .mushaf-page,
+.mushaf-sheet[data-paper='night'] .mushaf-ayah,
+.mushaf-ayat[data-paper='night'] .ayah-row {
+  color: #efe7d8;
+}
+
+.mushaf-ayat[data-paper='night'] .ayah-row {
+  background: #121c33;
+  border-color: rgba(239, 231, 216, 0.12);
+}
+
+.hifz-cue-blur {
+  filter: blur(7px);
+  opacity: 0.35;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+.mushaf-index-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sunnah-surahs-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+}
+
+/* 99 Names of Allah Grid */
+
+.names-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.names-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.name-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  text-align: center;
+}
+
+.name-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.name-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bronze);
+}
+
+.name-calligraphy {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.5;
+  color: var(--bronze);
+}
+
+.name-meaning {
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* Timestamped Lesson Notes («فوائدي») */
+
+.lesson-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.lesson-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lesson-note-title {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.lesson-note-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.player-note-compose {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.player-note-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.player-note-jump {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  text-align: right;
+  cursor: pointer;
+}
+
+.player-note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+
+/* Universal Calligraphy Card Studio */
+
+.share-studio {
+  width: min(560px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.share-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-themes,
+.share-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.share-preview-wrap {
+  display: flex;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.share-preview-wrap.story .share-canvas {
+  max-height: 440px;
+  width: auto;
+}
+
+.share-saved {
+  margin: 0;
+  word-break: break-word;
+}

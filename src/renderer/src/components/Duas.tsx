@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
+import { recordTasbihTick } from '../../../shared/stats'
 import type { DuaCategory } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
 import { normaliseArabic } from '../lib/arabic'
 import { count, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
+import ShareCard, { type ShareCardPayload } from './ShareCard'
 
 const TASBIH_STORE_KEY = 'sabil.tasbih.v1'
 
@@ -63,6 +65,7 @@ export default function Duas({
   const [active, setActive] = useState(initialCategory || categories[0]?.id || '')
   const [query, setQuery] = useState('')
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
   const [duaCounts, setDuaCounts] = useState<Record<string, number>>({})
   const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih())
   const [presetId, setPresetId] = useState<string>(TASBIH_PRESETS[0].id)
@@ -122,6 +125,7 @@ export default function Duas({
 
   const tapTasbih = (): void => {
     pulse()
+    recordTasbihTick()
     setTasbih((prev) => {
       const today = dateKey()
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
@@ -326,6 +330,19 @@ export default function Duas({
                       <button
                         type="button"
                         className="ghost-button small"
+                        onClick={() =>
+                          setCardPayload({
+                            kind: 'dua',
+                            text: item.text,
+                            reference: item.ref
+                          })
+                        }
+                      >
+                        بطاقة
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost-button small"
                         onClick={() => void copyDua(key, item.text, item.ref)}
                       >
                         {copiedKey === key ? 'اتنسخ ✓' : 'نسخ'}
@@ -339,6 +356,7 @@ export default function Duas({
           </ul>
         </>
       )}
+      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

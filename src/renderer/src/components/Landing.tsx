@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
+import { dailyIbadahNudges, toHijriDate } from '../../../shared/hijri'
 import type { PlaylistItem } from '../../../shared/playlists'
-import { computePrayerTimes, findPrayerCity, nextPrayerInfo, PRAYER_CITIES, prayerRows } from '../../../shared/prayer'
+import {
+  computeNightThirds,
+  computePrayerTimes,
+  computeQibla,
+  findPrayerCity,
+  nextPrayerInfo,
+  PRAYER_CITIES,
+  prayerRows
+} from '../../../shared/prayer'
 import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
-import { arabicError, clockTime, count, countWords, humanDuration } from '../lib/format'
+import { arabicError, clockTime, count, countWords, humanDuration, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -17,6 +26,8 @@ interface Props {
   onSettings?: (patch: Partial<Settings>) => void
   onOpenWird: () => void
   onOpenAdhkari?: () => void
+  onOpenMushafPage?: (page: number) => void
+  onOpenDuas?: () => void
   onPlay?: (track: Track) => void
   onPlayQueue?: (tracks: Track[], at?: number) => void
 }
@@ -57,6 +68,8 @@ export default function Landing({
   onSettings,
   onOpenWird,
   onOpenAdhkari,
+  onOpenMushafPage,
+  onOpenDuas,
   onPlay,
   onPlayQueue
 }: Props): React.JSX.Element {
@@ -93,6 +106,10 @@ export default function Landing({
   )
   const nextPrayer = useMemo(() => nextPrayerInfo(now, prayerSchedule), [now, prayerSchedule])
   const allPrayers = useMemo(() => prayerRows(prayerSchedule), [prayerSchedule])
+  const qibla = useMemo(() => computeQibla(prayerCity), [prayerCity])
+  const nightThirds = useMemo(() => computeNightThirds(prayerSchedule), [prayerSchedule])
+  const hijriToday = useMemo(() => toHijriDate(now), [now])
+  const nudges = useMemo(() => dailyIbadahNudges(now, prayerSchedule), [now, prayerSchedule])
 
   const audioOnly = settings?.audioOnly ?? true
 
@@ -296,6 +313,7 @@ export default function Landing({
           <article className="card wird-card compact">
             <div className="wird-line">
               <div>
+                <div className="hijri-kicker">{hijriToday.formatted}</div>
                 <h2 className="card-title">ورد اليوم</h2>
                 <p className="muted small">
                   {done === 0 ? 'لسه ما بدأتش' : `خلصت ${countWords(done)} من ثلاثة`}
@@ -356,19 +374,86 @@ export default function Landing({
           </div>
 
           {prayerExpanded ? (
-            <div className="prayer-grid">
-              {allPrayers.map((row) => (
-                <div key={row.key} className={`prayer-cell${row.key === nextPrayer.key ? ' next' : ''}`}>
-                  <span className="prayer-cell-name">{row.name}</span>
-                  <span className="prayer-cell-time">
-                    <Num>{row.timeLabel}</Num>
-                  </span>
+            <>
+              <div className="prayer-grid">
+                {allPrayers.map((row) => (
+                  <div key={row.key} className={`prayer-cell${row.key === nextPrayer.key ? ' next' : ''}`}>
+                    <span className="prayer-cell-name">{row.name}</span>
+                    <span className="prayer-cell-time">
+                      <Num>{row.timeLabel}</Num>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="prayer-extras">
+                <div className="qibla-box">
+                  <svg className="qibla-compass" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
+                    <text x="24" y="9" textAnchor="middle" fontSize="6.5" fill="currentColor" opacity="0.55">ش</text>
+                    <g transform={`rotate(${qibla.bearingDeg} 24 24)`}>
+                      <polygon points="24,8 27.5,24 24,21 20.5,24" fill="var(--gold)" />
+                      <polygon points="24,40 27.5,24 24,27 20.5,24" fill="currentColor" opacity="0.28" />
+                    </g>
+                    <circle cx="24" cy="24" r="2.2" fill="var(--ink)" />
+                  </svg>
+                  <div className="qibla-meta">
+                    <span className="qibla-title">
+                      اتجاه القبلة · {qibla.directionLabel} (<Num>{`${toArabicDigits(qibla.bearingDeg)}°`}</Num>)
+                    </span>
+                    <span className="muted small">
+                      المسافة لمكة المكرمة: <Num>{count(qibla.distanceKm, true)}</Num> كم
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
+                <div className="night-thirds">
+                  <div className="night-cell">
+                    <span className="muted small">منتصف الليل</span>
+                    <strong>
+                      <Num>{nightThirds.midnightLabel}</Num>
+                    </strong>
+                  </div>
+                  <div className="night-cell">
+                    <span className="muted small">الثلث الأخير</span>
+                    <strong>
+                      <Num>{nightThirds.lastThirdLabel}</Num>
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            </>
           ) : null}
         </article>
       </div>
+
+      {nudges.length > 0 ? (
+        <div className="ibadah-nudges">
+          {nudges.map((nudge) => (
+            <article key={nudge.id} className="card ibadah-nudge-card">
+              <div className="ibadah-nudge-text">
+                <span className="ibadah-badge">{nudge.badge}</span>
+                <strong className="ibadah-title">{nudge.title}</strong>
+                <p className="muted small" style={{ margin: 0 }}>
+                  {nudge.detail}
+                </p>
+              </div>
+              {nudge.action ? (
+                <button
+                  type="button"
+                  className="ghost-button small"
+                  onClick={() => {
+                    const a = nudge.action!
+                    if (a.kind === 'mushaf') onOpenMushafPage?.(a.page)
+                    else if (a.kind === 'adhkar') onOpenAdhkari?.()
+                    else if (a.kind === 'duas') onOpenDuas?.()
+                  }}
+                >
+                  {nudge.action.label}
+                </button>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      ) : null}
 
       {recent && recent.length > 0 && onPlay ? (
         <article className="card landing-continue">

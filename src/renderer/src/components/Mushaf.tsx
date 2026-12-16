@@ -3,10 +3,13 @@ import { copyTextUniversal, matchTafsirForSura } from '../../../shared/companion
 import type { Khatma } from '../../../shared/khatma'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
 import { groupReciters, pageOfAyah } from '../../../shared/mushaf'
+import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
+import { dateKey } from '../../../shared/wird'
 import { arabicError, clockTime, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
+import ShareCard, { type ShareCardPayload } from './ShareCard'
 
 interface Sura {
   n: number
@@ -50,6 +53,38 @@ interface Match {
 }
 
 const PAGE_LINES = 15
+const PAPER_KEY = 'sabil.mushaf.paper.v1'
+
+type PaperTheme = 'warm' | 'white' | 'night'
+type HifzLevel = 'off' | 'full' | 'cue'
+
+const SUNNAH_SURAHS: Array<{ name: string; page: number }> = [
+  { name: 'الفاتحة', page: 1 },
+  { name: 'البقرة', page: 2 },
+  { name: 'آل عمران', page: 50 },
+  { name: 'الكهف', page: 293 },
+  { name: 'يس', page: 440 },
+  { name: 'الرحمن', page: 531 },
+  { name: 'الواقعة', page: 534 },
+  { name: 'الملك', page: 562 },
+  { name: 'الإخلاص', page: 604 }
+]
+
+function splitCue(text: string): { cue: string; rest: string } {
+  const words = text.trim().split(/\s+/)
+  if (words.length <= 2) return { cue: text, rest: '' }
+  return { cue: `${words.slice(0, 2).join(' ')} `, rest: words.slice(2).join(' ') }
+}
+
+function loadPaperTheme(): PaperTheme {
+  try {
+    const v = window.localStorage.getItem(PAPER_KEY)
+    if (v === 'white' || v === 'night' || v === 'warm') return v
+  } catch {
+    // ignore
+  }
+  return 'warm'
+}
 
 function marker(n: number): string {
   return `\u06DD${toArabicDigits(n)}`
@@ -57,14 +92,16 @@ function marker(n: number): string {
 
 function PageView({
   data,
-  hifzMode,
+  paper,
+  hifzLevel,
   revealed,
   selectedAyah,
   reflectionKeys,
   onSelectAyah
 }: {
   data: PageData
-  hifzMode: boolean
+  paper: PaperTheme
+  hifzLevel: HifzLevel
   revealed: Set<number>
   selectedAyah: number | null
   reflectionKeys: Set<string>
@@ -109,19 +146,24 @@ function PageView({
   }, [data])
 
   return (
-    <div className="mushaf-sheet">
+    <div className="mushaf-sheet" data-paper={paper}>
       <div className="mushaf-frame">
         <span className="mushaf-margin">{toArabicDigits(data.juzLabel)}</span>
         <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
-          {blocks.map((block, index) =>
-            block.kind === 'sura' ? (
-              <div className="mushaf-sura" key={`s-${index}`}>
-                {block.name}
-              </div>
-            ) : (
+          {blocks.map((block, index) => {
+            if (block.kind === 'sura') {
+              return (
+                <div className="mushaf-sura" key={`s-${index}`}>
+                  {block.name}
+                </div>
+              )
+            }
+            const isHidden = hifzLevel !== 'off' && !revealed.has(block.item.number)
+            const cueSplit = isHidden && hifzLevel === 'cue' ? splitCue(block.item.text) : null
+            return (
               <span
                 className={`mushaf-ayah${selectedAyah === block.item.number ? ' selected' : ''}${
-                  hifzMode && !revealed.has(block.item.number) ? ' hifz-blur' : ''
+                  isHidden && hifzLevel === 'full' ? ' hifz-blur' : ''
                 }${reflectionKeys.has(`${block.item.sura}:${block.item.aya}`) ? ' has-note' : ''}`}
                 key={`a-${block.item.number}`}
                 data-ayah={block.item.number}
@@ -129,17 +171,24 @@ function PageView({
                 onClick={() => onSelectAyah(block.item)}
               >
                 <span className="mushaf-ayah-body">
-                  {block.head}
-                  <span className="nowrap">
-                    {block.tail}
-                  </span>
+                  {cueSplit ? (
+                    <>
+                      <span>{cueSplit.cue}</span>
+                      {cueSplit.rest ? <span className="hifz-cue-blur">{cueSplit.rest}</span> : null}
+                    </>
+                  ) : (
+                    <>
+                      {block.head}
+                      <span className="nowrap">{block.tail}</span>
+                    </>
+                  )}
                 </span>
                 <span className="mushaf-marker" data-marker={block.item.number}>
                   {marker(block.item.aya)}
                 </span>{' '}
               </span>
             )
-          )}
+          })}
         </div>
         <div className="mushaf-foot">
           <Num>{pageNumber(data.page)}</Num>
@@ -172,8 +221,14 @@ export default function Mushaf({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
-  const [hifzMode, setHifzMode] = useState(false)
+  const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
+  const [hifzLevel, setHifzLevel] = useState<HifzLevel>('off')
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set())
+  const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null)
+  const [todayPages, setTodayPages] = useState<{ done: number; goal: number }>(() => {
+    const store = loadActivityStore()
+    return { done: store.days[dateKey()]?.pages.length ?? 0, goal: store.dailyPageGoal }
+  })
   const [selectedAyah, setSelectedAyah] = useState<PageAyah | null>(null)
   const [ayahCopied, setAyahCopied] = useState(false)
   const [ayahFontSize, setAyahFontSize] = useState(26)
@@ -262,7 +317,21 @@ export default function Mushaf({
 
   useEffect(() => {
     pageEnteredAtRef.current = { page, at: Date.now() }
+    const timer = window.setTimeout(() => {
+      const next = recordPageRead(page)
+      setTodayPages({ done: next.days[dateKey()]?.pages.length ?? 0, goal: next.dailyPageGoal })
+    }, 15_000)
+    return () => window.clearTimeout(timer)
   }, [page])
+
+  const changePaper = (next: PaperTheme): void => {
+    setPaper(next)
+    try {
+      window.localStorage.setItem(PAPER_KEY, next)
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     if (settings?.tafsirBook) setTafsirBook(settings.tafsirBook)
@@ -307,17 +376,16 @@ export default function Mushaf({
   const go = useCallback(
     (target: number) => {
       const clamped = Math.max(1, Math.min(meta?.pageCount ?? 604, target))
-      // Auto-Khatma: if reader stayed on current page >= 4 seconds and turned to page + 1, mark it read.
-      if (
-        settings?.autoKhatma !== false &&
-        clamped === page + 1 &&
-        pageEnteredAtRef.current.page === page &&
-        Date.now() - pageEnteredAtRef.current.at >= 4000
-      ) {
-        const k = khatmas[0]
-        const part = k?.parts.find((p) => page >= p.fromPage && page <= p.toPage)
-        if (k && part && !part.read.includes(page)) {
-          void toggleKhatmaPage(page, true)
+      // Record page read for daily Worship Insights + Auto-Khatma when turning forward after >= 4s.
+      if (clamped === page + 1 && pageEnteredAtRef.current.page === page && Date.now() - pageEnteredAtRef.current.at >= 4000) {
+        const nextAct = recordPageRead(page)
+        setTodayPages({ done: nextAct.days[dateKey()]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
+        if (settings?.autoKhatma !== false) {
+          const k = khatmas[0]
+          const part = k?.parts.find((p) => page >= p.fromPage && page <= p.toPage)
+          if (k && part && !part.read.includes(page)) {
+            void toggleKhatmaPage(page, true)
+          }
         }
       }
       setPage(clamped)
@@ -536,7 +604,7 @@ export default function Mushaf({
   )
 
   const handleAyahTap = (item: PageAyah): void => {
-    if (hifzMode) {
+    if (hifzLevel !== 'off') {
       setRevealed((prev) => {
         const next = new Set(prev)
         if (next.has(item.number)) next.delete(item.number)
@@ -961,10 +1029,12 @@ export default function Mushaf({
         <div>
           <h1 className="display">المصحف</h1>
           <p className="muted">
-            صفحة <Num>{pageNumber(page)}</Num> من <Num>{pageNumber(meta.pageCount)}</Num> · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا
+            صفحة <Num>{pageNumber(page)}</Num> من <Num>{pageNumber(meta.pageCount)}</Num>
+            {' · '}
+            قرأت اليوم <Num>{pageNumber(todayPages.done)}</Num> من <Num>{pageNumber(todayPages.goal)}</Num>
           </p>
         </div>
-        <div className="row">
+        <div className="row" style={{ flexWrap: 'wrap' }}>
           <div className="chips">
             <button type="button" className={`chip${mode === 'page' ? ' active' : ''}`} onClick={() => setMode('page')}>
               صفحة
@@ -974,14 +1044,25 @@ export default function Mushaf({
             </button>
             <button
               type="button"
-              className={`chip${hifzMode ? ' active' : ''}`}
+              className={`chip${hifzLevel !== 'off' ? ' active' : ''}`}
               onClick={() => {
-                setHifzMode((v) => !v)
+                setHifzLevel((cur) => (cur === 'off' ? 'cue' : 'off'))
                 setRevealed(new Set())
               }}
-              title="يخفي نص الآيات وتضغط على الآية لإظهارها أثناء الحفظ"
+              title="مختبر الحفظ الذكي: أول كلمتين أو إخفاء كامل وكشف آية بآية"
             >
-              وضع الحفظ
+              مختبر الحفظ
+            </button>
+          </div>
+          <div className="chips" role="group" aria-label="ورق المصحف">
+            <button type="button" className={`chip${paper === 'warm' ? ' active' : ''}`} onClick={() => changePaper('warm')}>
+              ورقي
+            </button>
+            <button type="button" className={`chip${paper === 'white' ? ' active' : ''}`} onClick={() => changePaper('white')}>
+              أبيض
+            </button>
+            <button type="button" className={`chip${paper === 'night' ? ' active' : ''}`} onClick={() => changePaper('night')}>
+              ليلي
             </button>
           </div>
           {mode === 'ayah' ? (
@@ -1007,19 +1088,54 @@ export default function Mushaf({
         </div>
       </header>
 
-      {hifzMode ? (
+      {hifzLevel !== 'off' ? (
         <div className="hifz-bar">
-          <span className="muted small">وضع الحفظ شغّال — اضغط على أي آية عشان تظهرها وتختبر حفظك.</span>
-          <button
-            type="button"
-            className="ghost-button small"
-            onClick={() => {
-              if (revealed.size >= data.ayahs.length) setRevealed(new Set())
-              else setRevealed(new Set(data.ayahs.map((a) => a.number)))
-            }}
-          >
-            {revealed.size >= data.ayahs.length ? 'إخفاء الكل' : 'إظهار الكل'}
-          </button>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+            <button
+              type="button"
+              className={`chip${hifzLevel === 'cue' ? ' active' : ''}`}
+              onClick={() => {
+                setHifzLevel('cue')
+                setRevealed(new Set())
+              }}
+            >
+              أول كلمتين
+            </button>
+            <button
+              type="button"
+              className={`chip${hifzLevel === 'full' ? ' active' : ''}`}
+              onClick={() => {
+                setHifzLevel('full')
+                setRevealed(new Set())
+              }}
+            >
+              إخفاء كامل
+            </button>
+            <button
+              type="button"
+              className="primary small"
+              disabled={revealed.size >= data.ayahs.length}
+              onClick={() => {
+                const next = data.ayahs.find((a) => !revealed.has(a.number))
+                if (next) setRevealed((prev) => new Set([...prev, next.number]))
+              }}
+            >
+              كشف الآية التالية
+            </button>
+            <button
+              type="button"
+              className="ghost-button small"
+              onClick={() => {
+                if (revealed.size >= data.ayahs.length) setRevealed(new Set())
+                else setRevealed(new Set(data.ayahs.map((a) => a.number)))
+              }}
+            >
+              {revealed.size >= data.ayahs.length ? 'إخفاء الكل' : 'إظهار الكل'}
+            </button>
+          </div>
+          <span className="muted small">
+            مكشوف <Num>{pageNumber(revealed.size)}</Num> من <Num>{pageNumber(data.ayahs.length)}</Num>
+          </span>
         </div>
       ) : null}
 
@@ -1102,29 +1218,47 @@ export default function Mushaf({
       </div>
 
       {index === 'sura' ? (
-        <div className="mushaf-index">
-          {meta.suras.map((sura) => {
-            const pageOfSura = pageOf(sura.start)
-            return (
+        <div className="mushaf-index-wrap">
+          <div className="sunnah-surahs-strip">
+            <span className="muted small">سور مفضّلة:</span>
+            {SUNNAH_SURAHS.map((s) => (
               <button
-                key={sura.n}
+                key={s.name}
                 type="button"
-                className="index-item"
+                className="chip"
                 onClick={() => {
-                  go(pageOfSura)
+                  go(s.page)
                   setIndex(null)
                 }}
-                title={`${count(sura.ayahs, true)} آية`}
               >
-                <span>
-                  <Num>{pageNumber(sura.n)}</Num>. {sura.name}
-                </span>
-                <span className="muted small">
-                  ص <Num>{pageNumber(pageOfSura)}</Num>
-                </span>
+                {s.name}
               </button>
-            )
-          })}
+            ))}
+          </div>
+          <div className="mushaf-index">
+            {meta.suras.map((sura) => {
+              const pageOfSura = pageOf(sura.start)
+              return (
+                <button
+                  key={sura.n}
+                  type="button"
+                  className="index-item"
+                  onClick={() => {
+                    go(pageOfSura)
+                    setIndex(null)
+                  }}
+                  title={`${count(sura.ayahs, true)} آية`}
+                >
+                  <span>
+                    <Num>{pageNumber(sura.n)}</Num>. {sura.name}
+                  </span>
+                  <span className="muted small">
+                    ص <Num>{pageNumber(pageOfSura)}</Num>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       ) : null}
 
@@ -1318,6 +1452,21 @@ export default function Mushaf({
               <button type="button" className="ghost-button small" onClick={() => void copySelectedAyah()}>
                 {ayahCopied ? 'اتنسخت ✓' : 'نسخ الآية'}
               </button>
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => {
+                  const sName = meta.suras[selectedAyah.sura - 1]?.name ?? ''
+                  setSharePayload({
+                    kind: 'verse',
+                    text: selectedAyah.text,
+                    reference: `سورة ${sName} · الآية ${pageNumber(selectedAyah.aya)}`,
+                    subtitle: tafsirText ? tafsirText.slice(0, 220) : undefined
+                  })
+                }}
+              >
+                بطاقة صورة
+              </button>
               {chosen?.ayahBase && suraInfo && selectedAyah.sura === suraInfo.n ? (
                 <button
                   type="button"
@@ -1462,25 +1611,36 @@ export default function Mushaf({
         {mode === 'page' ? (
           <PageView
             data={data}
-            hifzMode={hifzMode}
+            paper={paper}
+            hifzLevel={hifzLevel}
             revealed={revealed}
             selectedAyah={selectedAyah?.number ?? null}
             reflectionKeys={reflectionKeys}
             onSelectAyah={handleAyahTap}
           />
         ) : (
-          <div className="mushaf-ayat">
+          <div className="mushaf-ayat" data-paper={paper}>
             {data.ayahs.map((item) => {
-              const isHidden = hifzMode && !revealed.has(item.number)
+              const isHidden = hifzLevel !== 'off' && !revealed.has(item.number)
+              const cueSplit = isHidden && hifzLevel === 'cue' ? splitCue(item.text) : null
               const hasNote = reflectionKeys.has(`${item.sura}:${item.aya}`)
               return (
                 <div
-                  className={`ayah-row${selectedAyah?.number === item.number ? ' selected' : ''}${isHidden ? ' hifz-blur' : ''}${hasNote ? ' has-note' : ''}`}
+                  className={`ayah-row${selectedAyah?.number === item.number ? ' selected' : ''}${
+                    isHidden && hifzLevel === 'full' ? ' hifz-blur' : ''
+                  }${hasNote ? ' has-note' : ''}`}
                   key={item.number}
                   onClick={() => handleAyahTap(item)}
                 >
                   <span className="ayah-text" style={{ fontSize: `${ayahFontSize}px` }}>
-                    {item.text}
+                    {cueSplit ? (
+                      <>
+                        <span>{cueSplit.cue}</span>
+                        {cueSplit.rest ? <span className="hifz-cue-blur">{cueSplit.rest}</span> : null}
+                      </>
+                    ) : (
+                      item.text
+                    )}
                   </span>
                   <span className="muted small ayah-ref">
                     {meta.suras[item.sura - 1]?.name} · <Num>{pageNumber(item.aya)}</Num>
@@ -1492,6 +1652,8 @@ export default function Mushaf({
           </div>
         )}
       </div>
+
+      {sharePayload ? <ShareCard payload={sharePayload} onClose={() => setSharePayload(null)} /> : null}
 
       <div className="mushaf-nav">
         <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>

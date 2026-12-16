@@ -245,3 +245,62 @@ export function nextPrayerInfo(now: Date, schedule: PrayerSchedule): NextPrayerI
     remainingLabel
   }
 }
+
+export interface QiblaInfo {
+  /** Clockwise bearing from True North in degrees (0..359). */
+  bearingDeg: number
+  /** Arabic compass quadrant label (e.g. 'جنوب شرق'). */
+  directionLabel: string
+  /** Great-circle distance to the Kaaba in km. */
+  distanceKm: number
+}
+
+const KAABA_LAT = 21.4225
+const KAABA_LNG = 39.8262
+
+/** Compute exact Qibla bearing & distance from any city (100% offline spherical trigonometry). */
+export function computeQibla(city: PrayerCity): QiblaInfo {
+  const lat1 = city.lat * DEG
+  const lng1 = city.lng * DEG
+  const lat2 = KAABA_LAT * DEG
+  const lng2 = KAABA_LNG * DEG
+  const dLng = lng2 - lng1
+
+  const y = Math.sin(dLng)
+  const x = Math.cos(lat1) * Math.tan(lat2) - Math.sin(lat1) * Math.cos(dLng)
+  let bearing = Math.atan2(y, x) * RAD
+  bearing = ((bearing % 360) + 360) % 360
+  const bearingDeg = Math.round(bearing) % 360
+
+  // Haversine great-circle distance to Makkah (km)
+  const dLat = lat2 - lat1
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
+  const distanceKm = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))
+
+  const sectors = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب']
+  const directionLabel = sectors[Math.round(bearing / 45) % 8] ?? 'جنوب شرق'
+
+  return { bearingDeg, directionLabel, distanceKm }
+}
+
+export interface NightThirds {
+  midnightMinutes: number
+  midnightLabel: string
+  lastThirdMinutes: number
+  lastThirdLabel: string
+}
+
+/** Exact Islamic midnight & start of the last third of the night (between Maghrib and Fajr). */
+export function computeNightThirds(schedule: PrayerSchedule): NightThirds {
+  const nightDuration = 1440 - schedule.maghrib + schedule.fajr
+  const midnightMinutes = (schedule.maghrib + Math.round(nightDuration / 2)) % 1440
+  const lastThirdMinutes = (schedule.maghrib + Math.round((nightDuration * 2) / 3)) % 1440
+  return {
+    midnightMinutes,
+    midnightLabel: formatPrayerClock(midnightMinutes),
+    lastThirdMinutes,
+    lastThirdLabel: formatPrayerClock(lastThirdMinutes)
+  }
+}

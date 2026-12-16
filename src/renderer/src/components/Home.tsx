@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { toHijriDate } from '../../../shared/hijri'
+import { computeWorshipSummary, loadActivityStore, setDailyPageGoal, type ActivityStore } from '../../../shared/stats'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { arabicError, clockTime, count, countWords, toArabicDigits, todayLabel } from '../lib/format'
+import { arabicError, clockTime, count, countWords, percentLabel, toArabicDigits, todayLabel } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
+import ShareCard, { type ShareCardPayload } from './ShareCard'
 import Thumb from './Thumb'
 
 interface Props {
@@ -22,10 +25,16 @@ function streakPhrase(days: number): string {
 
 export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }: Props): React.JSX.Element {
   const [done, setDone] = useState<string[]>([])
+  const [wirdDays, setWirdDays] = useState<Record<string, string[]>>({})
   const [streak, setStreak] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [dhikrCount, setDhikrCount] = useState(0)
   const [duaCount, setDuaCount] = useState(0)
+  const [activity, setActivity] = useState<ActivityStore>(() => loadActivityStore())
+  const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
+  const hijriToday = useMemo(() => toHijriDate(), [])
+  const summary = useMemo(() => computeWorshipSummary(activity, wirdDays), [activity, wirdDays])
+  const goalPct = summary.dailyPageGoal > 0 ? Math.min(100, Math.round((summary.pagesToday / summary.dailyPageGoal) * 100)) : 0
 
   useEffect(() => {
     if (!wird) return
@@ -35,6 +44,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
         const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
         if (!alive) return
         setDone(log.days[wird.dateKey] ?? [])
+        setWirdDays(log.days ?? {})
         setStreak(log.streak ?? 0)
       } catch (err) {
         if (alive) setError(arabicError(String(err)))
@@ -55,6 +65,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
         streak: number
       }
       setDone(result.days[wird.dateKey] ?? [])
+      setWirdDays(result.days ?? {})
       setStreak(result.streak)
     } catch (err) {
       setError(arabicError(String(err)))
@@ -85,7 +96,9 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
       <header className="page-head">
         <div>
           <h1 className="display">ورد اليوم</h1>
-          <p className="muted">{todayLabel()}</p>
+          <p className="muted">
+            {hijriToday.formatted} · {todayLabel()}
+          </p>
           <p className="muted small wird-progress">
             خلصت {countWords(done.length)} من ثلاثة
             {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
@@ -96,8 +109,19 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
       {error ? <p className="notice error">{error}</p> : null}
 
       <article className="card verse">
-        <button type="button" className="verse-share" onClick={onShare}>
-          شارك
+        <button
+          type="button"
+          className="verse-share"
+          onClick={() => {
+            setCardPayload({
+              kind: 'verse',
+              text: wird.verse.text,
+              reference: wird.verse.ref
+            })
+            void onShare
+          }}
+        >
+          بطاقة ومشاركة
         </button>
         <p className="verse-text">{wird.verse.text}</p>
         <div className="card-foot">
@@ -204,9 +228,105 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
         </article>
       ) : null}
 
+      <article className="card insights-card">
+        <div className="insights-head">
+          <div>
+            <h2 className="card-title" style={{ margin: 0 }}>
+              إنجازك في آخر <Num>{toArabicDigits(28)}</Num> يومًا
+            </h2>
+            <p className="muted small" style={{ margin: '2px 0 0' }}>
+              محفوظ على جهازك أوفلاين — نشاطك في المصحف والورد والأذكار والدروس.
+            </p>
+          </div>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <span className="muted small">هدف القراءة اليومي:</span>
+            {[2, 4, 8, 10, 20].map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                className={`chip${summary.dailyPageGoal === goal ? ' active' : ''}`}
+                onClick={() => setActivity(setDailyPageGoal(goal))}
+              >
+                <Num>{toArabicDigits(goal)}</Num> ص
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="insights-goal-bar">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span className="muted small">
+              قراءة المصحف اليوم: <Num>{toArabicDigits(summary.pagesToday)}</Num> من{' '}
+              <Num>{toArabicDigits(summary.dailyPageGoal)}</Num> صفحات
+            </span>
+            <span className="muted small">
+              <Num>{percentLabel(goalPct)}</Num>
+            </span>
+          </div>
+          <div className="part-bar">
+            <span style={{ width: `${goalPct}%` }} />
+          </div>
+        </div>
+
+        <div className="insights-kpis">
+          <div className="insights-kpi">
+            <strong className="insights-kpi-val">
+              <Num>{count(summary.pagesTotal, true)}</Num>
+            </strong>
+            <span className="muted small">صفحة مقروءة</span>
+          </div>
+          <div className="insights-kpi">
+            <strong className="insights-kpi-val">
+              <Num>{count(streak, true)}</Num>
+            </strong>
+            <span className="muted small">أيام الورد المتتالية</span>
+          </div>
+          <div className="insights-kpi">
+            <strong className="insights-kpi-val">
+              <Num>{count(summary.tasbihTotal, true)}</Num>
+            </strong>
+            <span className="muted small">تسبيحة مسجّلة</span>
+          </div>
+          <div className="insights-kpi">
+            <strong className="insights-kpi-val">
+              <Num>{count(summary.listenMinutesTotal, true)}</Num>
+            </strong>
+            <span className="muted small">دقيقة استماع</span>
+          </div>
+        </div>
+
+        <div className="heatmap-wrap" aria-label="خريطة الالتزام لآخر ٢٨ يومًا">
+          <div className="heatmap-grid">
+            {summary.heatmap.map((cell) => (
+              <div
+                key={cell.dateKey}
+                className={`heatmap-cell lv-${cell.level}`}
+                title={`${cell.dateKey} · ${toArabicDigits(cell.pages)} صفحة · ${toArabicDigits(cell.wirdDone)}/٣ ورد · ${toArabicDigits(cell.tasbih)} تسبيحة`}
+              >
+                <Num>{cell.dayNum}</Num>
+              </div>
+            ))}
+          </div>
+          <div className="heatmap-legend muted small">
+            <span>أقل</span>
+            <span className="heatmap-dot lv-0" />
+            <span className="heatmap-dot lv-1" />
+            <span className="heatmap-dot lv-2" />
+            <span className="heatmap-dot lv-3" />
+            <span className="heatmap-dot lv-4" />
+            <span>أكثر</span>
+            <span style={{ marginInlineStart: 'auto' }}>
+              أيام نشطة: <Num>{toArabicDigits(summary.activeDays28)}</Num> / <Num>{toArabicDigits(28)}</Num>
+            </span>
+          </div>
+        </div>
+      </article>
+
       <p className="muted small home-foot">
         الورد بيتغير لوحده كل يوم، وشغال من غير إنترنت. النصوص من مصدرها، والمرجع مكتوب معاها.
       </p>
+
+      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

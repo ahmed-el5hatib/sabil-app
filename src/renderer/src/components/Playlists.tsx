@@ -1,9 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { copyTextUniversal } from '../../../shared/companion'
+import {
+  deleteLessonNote,
+  formatNotesForCopy,
+  loadLessonNotes,
+  searchLessonNotes,
+  type LessonNote
+} from '../../../shared/lesson-notes'
 import { FAVORITES_ID, type PlaylistItem } from '../../../shared/playlists'
-import { arabicError, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
 import Thumb from './Thumb'
+
+const NOTES_VIEW_ID = '__lesson_notes__'
 
 interface List {
   id: string
@@ -36,6 +46,10 @@ export default function Playlists({
   const [code, setCode] = useState<string | null>(null)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
+  const [lessonNotes, setLessonNotes] = useState<LessonNote[]>(() => loadLessonNotes())
+  const [notesQuery, setNotesQuery] = useState('')
+
+  const filteredNotes = useMemo(() => searchLessonNotes(lessonNotes, notesQuery), [lessonNotes, notesQuery])
 
   const asTrack = (item: PlaylistItem): Track => ({
     videoId: item.videoId,
@@ -59,9 +73,12 @@ export default function Playlists({
   }, [])
 
   const isFavSelected = selected === FAVORITES_ID
-  const list = isFavSelected
-    ? { id: FAVORITES_ID, name: 'المفضلة', createdAt: 0, items: favorites }
-    : (lists.find((entry) => entry.id === selected) ?? null)
+  const isNotesSelected = selected === NOTES_VIEW_ID
+  const list = isNotesSelected
+    ? null
+    : isFavSelected
+      ? { id: FAVORITES_ID, name: 'المفضلة', createdAt: 0, items: favorites }
+      : (lists.find((entry) => entry.id === selected) ?? null)
 
   const create = async (): Promise<void> => {
     try {
@@ -222,6 +239,24 @@ export default function Playlists({
                 </span>
               </button>
             </li>
+            <li>
+              <button
+                type="button"
+                className={`playlist-item${isNotesSelected ? ' active' : ''}`}
+                onClick={() => {
+                  setSelected(NOTES_VIEW_ID)
+                  setLessonNotes(loadLessonNotes())
+                  setEditingName(null)
+                  setCode(null)
+                  setNote(null)
+                }}
+              >
+                <span className="playlist-name">✎ فوائدي</span>
+                <span className="count-pill">
+                  <Num>{toArabicDigits(lessonNotes.length)}</Num>
+                </span>
+              </button>
+            </li>
             {lists.map((entry) => (
               <li key={entry.id}>
                 <button
@@ -245,7 +280,81 @@ export default function Playlists({
         </aside>
 
         <div className="playlist-main">
-          {list ? (
+          {isNotesSelected ? (
+            <>
+              <div className="playlist-head">
+                <h2 className="card-title">فوائدي وملاحظات الدروس</h2>
+                {filteredNotes.length > 0 ? (
+                  <button
+                    type="button"
+                    className="ghost-button small"
+                    onClick={() => {
+                      void copyTextUniversal(formatNotesForCopy(filteredNotes)).then((ok) => {
+                        if (ok) setNote('اتنسخت كل الفوائد.')
+                      })
+                    }}
+                  >
+                    نسخ الكل
+                  </button>
+                ) : null}
+              </div>
+              <input
+                className="input"
+                style={{ width: '100%', marginBottom: 10 }}
+                value={notesQuery}
+                placeholder="دوّر في فوائدك أو اسم الدرس أو الشيخ…"
+                onChange={(e) => setNotesQuery(e.target.value)}
+              />
+              {filteredNotes.length === 0 ? (
+                <p className="muted small">
+                  {lessonNotes.length === 0
+                    ? 'لسه ما سجّلتش فوائد. وأنت بتسمع أي درس أو بودكاست اضغط «+ فائدة» في المشغّل عشان تحفظ الفائدة بالتوقيت الدقيق.'
+                    : 'مفيش فائدة مطابقة للبحث ده.'}
+                </p>
+              ) : (
+                <ul className="lesson-notes-list">
+                  {filteredNotes.map((entry) => (
+                    <li key={entry.id} className="card lesson-note-card">
+                      <div className="lesson-note-top">
+                        <div>
+                          <strong className="lesson-note-title">{entry.title}</strong>
+                          {entry.channel ? <span className="muted small"> · {entry.channel}</span> : null}
+                        </div>
+                        <div className="row" style={{ gap: 6 }}>
+                          <button
+                            type="button"
+                            className="primary small"
+                            onClick={() =>
+                              onPlay({
+                                videoId: entry.videoId,
+                                playlistId: entry.playlistId ?? null,
+                                audioUrl: entry.audioUrl ?? null,
+                                startSeconds: entry.seconds,
+                                title: entry.title,
+                                channel: entry.channel,
+                                durationSeconds: null,
+                                kind: entry.audioUrl ? 'audio' : audioOnly ? 'audio' : 'video'
+                              })
+                            }
+                          >
+                            شغّل عند <Num>{clockTime(entry.seconds)}</Num>
+                          </button>
+                          <button
+                            type="button"
+                            className="row-remove"
+                            onClick={() => setLessonNotes(deleteLessonNote(entry.id))}
+                          >
+                            احذف
+                          </button>
+                        </div>
+                      </div>
+                      <p className="lesson-note-body">{entry.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : list ? (
             <>
               <div className="playlist-head">
                 {editingName !== null ? (

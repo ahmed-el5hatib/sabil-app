@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
+import names99Data from '../../../shared/content/names99.json'
+import { recordAdhkarCompleted, recordTasbihTick } from '../../../shared/stats'
 import type { AdhkarCategory } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
 import { normaliseArabic } from '../lib/arabic'
 import { count, countSentence, percentLabel, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
+import ShareCard, { type ShareCardPayload } from './ShareCard'
+
+interface AllahName {
+  n: number
+  name: string
+  meaning: string
+}
+
+const NAMES_99: AllahName[] = (names99Data as { names: AllahName[] }).names ?? []
 
 const ADHKAR_LOG_KEY = 'sabil.adhkar.log.v1'
 const TASBIH_STORE_KEY = 'sabil.tasbih.v1'
@@ -100,14 +111,24 @@ function timeGreeting(): string {
 }
 
 export default function Adhkari({ categories }: { categories: AdhkarCategory[] }): React.JSX.Element {
-  const [view, setView] = useState<'adhkar' | 'tasbih'>('adhkar')
+  const [view, setView] = useState<'adhkar' | 'tasbih' | 'names'>('adhkar')
   const [active, setActive] = useState<string>(() => defaultCategoryForHour(categories))
   const [query, setQuery] = useState('')
+  const [namesQuery, setNamesQuery] = useState('')
   const [log, setLog] = useState<DailyAdhkarLog>(() => loadAdhkarLog())
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
   const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih())
   const [presetId, setPresetId] = useState<string>(TASBIH_PRESETS[0].id)
   const [freeMode, setFreeMode] = useState(false)
+
+  const filteredNames = useMemo(() => {
+    const needle = normaliseArabic(namesQuery.trim())
+    if (!needle) return NAMES_99
+    return NAMES_99.filter(
+      (item) => normaliseArabic(item.name).includes(needle) || normaliseArabic(item.meaning).includes(needle)
+    )
+  }, [namesQuery])
 
   useEffect(() => {
     if (!active && categories.length > 0) {
@@ -140,6 +161,7 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
       const base = prev.day === today ? prev : { day: today, counts: {} }
       const cur = base.counts[id] ?? 0
       const nextVal = cur + 1 > target ? 0 : cur + 1
+      if (nextVal === target) recordAdhkarCompleted()
       const updated = { day: today, counts: { ...base.counts, [id]: nextVal } }
       saveAdhkarLog(updated)
       return updated
@@ -183,6 +205,7 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
 
   const tapTasbih = (): void => {
     pulse()
+    recordTasbihTick()
     setTasbih((prev) => {
       const today = dateKey()
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
@@ -200,11 +223,15 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
     <section className="page">
       <header className="page-head">
         <div>
-          <h1 className="display">{view === 'tasbih' ? 'السبحة' : 'أذكاري'}</h1>
+          <h1 className="display">
+            {view === 'tasbih' ? 'السبحة' : view === 'names' ? 'أسماء الله الحسنى' : 'أذكاري'}
+          </h1>
           <p className="muted">
             {view === 'tasbih'
               ? 'سبحة هادية أوفلاين، بتعدّ لك الأذكار وتحفظ وردك اليومي.'
-              : `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`}
+              : view === 'names'
+                ? '«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا» — تسعة وتسعون اسمًا مع معانيها كاملة أوفلاين.'
+                : `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`}
           </p>
         </div>
         <div className="chips">
@@ -219,10 +246,60 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
               </span>
             ) : null}
           </button>
+          <button type="button" className={`chip${view === 'names' ? ' active' : ''}`} onClick={() => setView('names')}>
+            أسماء الله الحسنى
+          </button>
         </div>
       </header>
 
-      {view === 'tasbih' ? (
+      {view === 'names' ? (
+        <div className="names-wrap">
+          <input
+            className="input"
+            style={{ width: '100%' }}
+            value={namesQuery}
+            placeholder="دوّر في أسماء الله الحسنى أو معانيها…"
+            onChange={(e) => setNamesQuery(e.target.value)}
+          />
+          <div className="names-grid">
+            {filteredNames.map((entry) => (
+              <article key={entry.n} className="card name-card">
+                <div className="name-card-top">
+                  <span className="name-num">
+                    <Num>{toArabicDigits(entry.n)}</Num>
+                  </span>
+                  <div className="row" style={{ gap: 4 }}>
+                    <button
+                      type="button"
+                      className="ghost-button small"
+                      onClick={() =>
+                        setCardPayload({
+                          kind: 'name',
+                          text: entry.name,
+                          subtitle: entry.meaning,
+                          reference: `الاسم ${toArabicDigits(entry.n)} من أسماء الله الحسنى`
+                        })
+                      }
+                    >
+                      بطاقة
+                    </button>
+                    <button
+                      type="button"
+                      className="ghost-button small"
+                      onClick={() => void copyItem(`n-${entry.n}`, `${entry.name}\n${entry.meaning}`, 'أسماء الله الحسنى')}
+                    >
+                      {copiedId === `n-${entry.n}` ? '✓' : 'نسخ'}
+                    </button>
+                  </div>
+                </div>
+                <div className="name-calligraphy">{entry.name}</div>
+                <p className="muted small name-meaning">{entry.meaning}</p>
+              </article>
+            ))}
+          </div>
+          {filteredNames.length === 0 ? <p className="muted small">مفيش اسم مطابق للبحث ده.</p> : null}
+        </div>
+      ) : view === 'tasbih' ? (
         <div className="tasbih-wrap">
           <div className="chips">
             {TASBIH_PRESETS.map((preset) => {
@@ -408,6 +485,19 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
                       <button
                         type="button"
                         className="ghost-button small"
+                        onClick={() =>
+                          setCardPayload({
+                            kind: 'dhikr',
+                            text: item.text,
+                            reference: item.ref
+                          })
+                        }
+                      >
+                        بطاقة
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost-button small"
                         onClick={() => void copyItem(item.id, item.text, item.ref)}
                       >
                         {copiedId === item.id ? 'اتنسخ ✓' : 'نسخ'}
@@ -421,6 +511,7 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
           </ul>
         </>
       )}
+      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

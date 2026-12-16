@@ -13,6 +13,7 @@ import type {
 import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import MyBooks from './MyBooks'
 import { Ltr, Num } from './Num'
+import ShareCard, { type ShareCardPayload } from './ShareCard'
 
 interface SuraMeta {
   n: number
@@ -42,6 +43,7 @@ export default function Library(): React.JSX.Element {
   const [openBook, setOpenBook] = useState<number | null>(null)
   const [openHadith, setOpenHadith] = useState<LibraryHadith | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
 
   const isMyBooks = selectedBook === 'my-books'
   const catalogEntry = LIBRARY_CATALOG.find((c) => c.id === selectedBook) ?? LIBRARY_CATALOG[0]
@@ -391,6 +393,19 @@ export default function Library(): React.JSX.Element {
                           type="button"
                           className="ghost-button small"
                           onClick={() =>
+                            setCardPayload({
+                              kind: 'hadith',
+                              text: h.text,
+                              reference: `${catalogEntry.title} · حديث ${toArabicDigits(h.n)}`
+                            })
+                          }
+                        >
+                          بطاقة
+                        </button>
+                        <button
+                          type="button"
+                          className="ghost-button small"
+                          onClick={() =>
                             copyText(`h-${h.n}`, `${h.text}\n\n${catalogEntry.title}، حديث ${toArabicDigits(h.n)}`)
                           }
                         >
@@ -523,7 +538,7 @@ export default function Library(): React.JSX.Element {
               </button>
             </div>
             <p className="hadith-full">{openHadith.text}</p>
-            <div className="row" style={{ marginTop: 12 }}>
+            <div className="row" style={{ marginTop: 12, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="primary small"
@@ -536,6 +551,19 @@ export default function Library(): React.JSX.Element {
               >
                 {copiedKey === `modal-${openHadith.n}` ? 'اتنسخ الحديث ✓' : 'نسخ الحديث'}
               </button>
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() =>
+                  setCardPayload({
+                    kind: 'hadith',
+                    text: openHadith.text,
+                    reference: `${catalogEntry.title} · حديث ${toArabicDigits(openHadith.n)}`
+                  })
+                }
+              >
+                بطاقة صورة
+              </button>
               <span className="muted small">
                 المصدر: <Ltr>{info?.source || 'fawazahmed0/hadith-api'}</Ltr>
               </span>
@@ -543,6 +571,7 @@ export default function Library(): React.JSX.Element {
           </div>
         </div>
       ) : null}
+      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
         </>
       )}
     </section>

@@ -222,6 +222,16 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
             ))}
           </div>
         </div>
+        <div className="setting-row">
+          <div>
+            <div>اختصارات لوحة المفاتيح</div>
+            <div className="muted small">
+              <Ltr>Ctrl+K</Ltr> للبحث الشامل · <Ltr>Ctrl+1..9</Ltr> للتنقل بين التابات · <Ltr>Space</Ltr> تشغيل/إيقاف ·{' '}
+              <Ltr>← / →</Ltr> تقديم وتأخير <Num>١٥</Num> ثانية أو قلب صفحات المصحف · <Ltr>↑ / ↓</Ltr> الصوت ·{' '}
+              <Ltr>M</Ltr> كتم · <Ltr>V</Ltr> تبديل صوت/فيديو.
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="card">

@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import names99Data from '../../../shared/content/names99.json'
+import { loadLessonNotes, type LessonNote } from '../../../shared/lesson-notes'
 import type { Channel, DuaCategory, SeriesEntry } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
-import { arabicError, count, pageNumber } from '../lib/format'
+import { arabicError, clockTime, count, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
+
+const NAMES_99 = (names99Data as { names: Array<{ n: number; name: string; meaning: string }> }).names ?? []
 
 interface LessonHit {
   videoId: string
@@ -57,6 +61,7 @@ export default function Search({
   const [seriesList, setSeriesList] = useState<SeriesEntry[]>([])
   const [suras, setSuras] = useState<SuraHit[]>([])
   const [ayahs, setAyahs] = useState<AyahHit[]>([])
+  const [notes] = useState<LessonNote[]>(() => loadLessonNotes())
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -131,7 +136,7 @@ export default function Search({
     const seriesRows: SearchRow[] = seriesList
       .filter(
         (entry) =>
-          Boolean(entry.playlistId || entry.rssUrl) &&
+          Boolean(entry.playlistId || entry.rssUrl || entry.archiveId) &&
           (normaliseArabic(entry.title).includes(needle) ||
             normaliseArabic(entry.author).includes(needle) ||
             normaliseArabic(entry.category).includes(needle))
@@ -139,15 +144,34 @@ export default function Search({
       .sort((a, b) => rank(a.title) - rank(b.title))
       .slice(0, 6)
       .map((entry) => ({
-        key: `sr-${entry.playlistId ?? entry.rssUrl ?? entry.title}`,
+        key: `sr-${entry.playlistId ?? entry.rssUrl ?? entry.archiveId ?? entry.title}`,
         label: entry.title,
         sub: (
           <>
             {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
-            {entry.rssUrl ? ' · صوت مباشر' : ''}
+            {entry.rssUrl || entry.archiveId ? ' · صوت مباشر' : ''}
           </>
         ),
         run: () => {
+          if (entry.archiveId && typeof window.sabil.archiveLessons === 'function') {
+            void window.sabil
+              .archiveLessons(entry.archiveId, Math.max(60, entry.episodes || 150))
+              .then((eps) => {
+                if (!eps || eps.length === 0) return
+                const tracks: Track[] = eps.map((ep) => ({
+                  videoId: ep.videoId,
+                  audioUrl: ep.audioUrl ?? ep.url,
+                  title: ep.title,
+                  channel: entry.author,
+                  durationSeconds: ep.durationSeconds,
+                  kind: 'audio'
+                }))
+                if (onPlayQueue) onPlayQueue(tracks, 0)
+                else onPlay(tracks[0])
+              })
+              .catch(() => undefined)
+            return
+          }
           if (entry.rssUrl && typeof window.sabil.rssLessons === 'function') {
             void window.sabil
               .rssLessons(entry.rssUrl, 80)
@@ -169,7 +193,7 @@ export default function Search({
           }
           if (!entry.playlistId) return
           const track: Track = {
-            videoId: `pl:${entry.playlistId}`,
+            videoId: entry.firstVideoId || `pl:${entry.playlistId}`,
             playlistId: entry.playlistId,
             title: entry.title,
             channel: entry.author,
@@ -256,16 +280,62 @@ export default function Search({
       run: () => onOpenPage(entry.page)
     }))
 
+    const noteRows: SearchRow[] = notes
+      .filter(
+        (entry) =>
+          normaliseArabic(entry.text).includes(needle) ||
+          normaliseArabic(entry.title).includes(needle) ||
+          (entry.channel ? normaliseArabic(entry.channel).includes(needle) : false)
+      )
+      .slice(0, 5)
+      .map((entry) => ({
+        key: `ln-${entry.id}`,
+        label: entry.text.slice(0, 90),
+        sub: (
+          <>
+            {entry.title} · <Num>{clockTime(entry.seconds)}</Num>
+          </>
+        ),
+        run: () =>
+          onPlay({
+            videoId: entry.videoId,
+            playlistId: entry.playlistId ?? null,
+            audioUrl: entry.audioUrl ?? null,
+            startSeconds: entry.seconds,
+            title: entry.title,
+            channel: entry.channel,
+            durationSeconds: null,
+            kind: entry.audioUrl ? 'audio' : kind
+          })
+      }))
+
+    const nameRows: SearchRow[] = NAMES_99.filter(
+      (entry) => normaliseArabic(entry.name).includes(needle) || normaliseArabic(entry.meaning).includes(needle)
+    )
+      .slice(0, 4)
+      .map((entry) => ({
+        key: `nm-${entry.n}`,
+        label: `${entry.name} — ${entry.meaning.slice(0, 72)}`,
+        sub: (
+          <>
+            أسماء الله الحسنى · رقم <Num>{toArabicDigits(entry.n)}</Num>
+          </>
+        ),
+        run: () => onOpenDuas()
+      }))
+
     const out: Group[] = [
       { title: 'سلاسل', rows: seriesRows },
       { title: 'دروس', rows: lessonRows },
+      { title: 'فوائدي', rows: noteRows },
       { title: 'قنوات', rows: channelRows },
       { title: 'سور', rows: suraRows },
       { title: 'آيات', rows: ayahRows },
+      { title: 'أسماء الله الحسنى', rows: nameRows },
       { title: 'أدعية', rows: duaRows }
     ]
     return out.filter((group) => group.rows.length > 0)
-  }, [query, seriesList, lessons, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas])
+  }, [query, seriesList, lessons, notes, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas])
 
   const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
 
@@ -276,7 +346,7 @@ export default function Search({
           ref={inputRef}
           className="search-input"
           value={query}
-          placeholder="دوّر في السلاسل والدروس والقنوات والسور والآيات والأدعية"
+          placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأدعية"
           onChange={(event) => setQuery(event.target.value)}
         />
         {error ? <p className="notice error" style={{ margin: '8px 14px' }}>{error}</p> : null}

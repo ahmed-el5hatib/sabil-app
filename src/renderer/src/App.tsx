@@ -105,12 +105,20 @@ export default function App(): React.JSX.Element {
     }
   }, [state?.settings.theme])
 
-  // Ctrl+K / Cmd+K opens global search.
+  // Ctrl+K / Cmd+K opens global search; Ctrl+1..9 switches main tabs.
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setSearchOpen((open) => !open)
+        return
+      }
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && /^[1-9]$/.test(event.key)) {
+        const idx = Number(event.key) - 1
+        if (TABS[idx]) {
+          event.preventDefault()
+          setTab(TABS[idx].id)
+        }
       }
     }
     window.addEventListener('keydown', onKey)
@@ -270,6 +278,11 @@ export default function App(): React.JSX.Element {
                 onSettings={(patch) => void patchSettings(patch)}
                 onOpenWird={() => setTab('wird')}
                 onOpenAdhkari={() => setTab('adhkar')}
+                onOpenMushafPage={(page) => {
+                  setStartPage(page)
+                  setTab('mushaf')
+                }}
+                onOpenDuas={() => setTab('duas')}
                 onPlay={play}
                 onPlayQueue={playQueue}
               />
@@ -392,7 +405,16 @@ export default function App(): React.JSX.Element {
         />
       ) : null}
 
-      {sharing ? <ShareCard onClose={() => setSharing(false)} /> : null}
+      {sharing ? (
+        <ShareCard
+          payload={
+            wird
+              ? { kind: 'verse', text: wird.verse.text, reference: wird.verse.ref }
+              : undefined
+          }
+          onClose={() => setSharing(false)}
+        />
+      ) : null}
       <DownloadTray
         jobs={jobs}
         onPlayJob={(job) => {

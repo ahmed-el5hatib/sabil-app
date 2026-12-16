@@ -19,6 +19,8 @@ export interface SabilBackupV1 {
     positions?: unknown[]
     tasbih?: unknown
     adhkar?: unknown
+    activity?: unknown
+    lessonNotes?: unknown[]
   }
 }
 
