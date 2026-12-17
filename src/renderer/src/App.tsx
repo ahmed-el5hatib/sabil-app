@@ -15,6 +15,7 @@ import DownloadTray from './components/DownloadTray'
 import Duas from './components/Duas'
 import ErrorBoundary from './components/ErrorBoundary'
 import Home from './components/Home'
+import Ibtihalat from './components/Ibtihalat'
 import KhatmaScreen from './components/Khatma'
 import Landing from './components/Landing'
 import Lessons from './components/Lessons'
@@ -36,6 +37,7 @@ type Tab =
   | 'salati'
   | 'mushaf'
   | 'radio'
+  | 'ibtihalat'
   | 'lessons'
   | 'wird'
   | 'adhkar'
@@ -50,6 +52,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'radio', label: 'إذاعة القرآن' },
+  { id: 'ibtihalat', label: 'ابتهالات' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
   { id: 'adhkar', label: 'أذكاري' },
@@ -448,6 +451,14 @@ export default function App(): React.JSX.Element {
           ) : null}
           {tab === 'radio' ? (
             <Radio activeTrackId={track?.videoId ?? null} onPlayQueue={playQueue} />
+          ) : null}
+          {tab === 'ibtihalat' ? (
+            <Ibtihalat
+              activeTrackId={track?.videoId ?? null}
+              favIds={favIds}
+              onToggleFavorite={(item) => void toggleFavorite(item)}
+              onPlayQueue={playQueue}
+            />
           ) : null}
           {tab === 'wird' ? (
             <>

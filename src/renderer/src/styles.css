@@ -5032,3 +5032,213 @@ button {
   font-weight: 700;
   color: var(--ink);
 }
+
+/* ------------------------------------------- v0.25.0: Pure-Voice Ibtihalat (Zero Music) */
+
+.ibtihalat-hero {
+  background: linear-gradient(135deg, var(--navy-fixed), var(--navy-fixed-deep));
+  color: var(--on-navy);
+  border: 1px solid color-mix(in srgb, var(--gold-on-navy) 45%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ibtihalat-hero .muted {
+  color: var(--on-navy-dim);
+}
+
+.ibtihalat-pure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(232, 199, 101, 0.16);
+  border: 1px solid rgba(232, 199, 101, 0.45);
+  color: var(--gold-on-navy);
+  font-size: 12px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.ibtihalat-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ibtihalat-hero-kicker {
+  display: block;
+  font-size: 12.5px;
+  color: var(--gold-on-navy);
+  font-weight: 600;
+}
+
+.ibtihalat-hero-ghost {
+  background: rgba(244, 237, 225, 0.1);
+  color: var(--on-navy);
+  border: 1px solid rgba(244, 237, 225, 0.3);
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ibtihalat-hero-ghost:hover {
+  background: rgba(244, 237, 225, 0.18);
+}
+
+.ibtihalat-sheikhs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+
+.ibtihalat-sheikh-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: right;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ibtihalat-sheikh-card:hover {
+  border-color: var(--bronze);
+}
+
+.ibtihalat-sheikh-card.active {
+  background: var(--navy-fixed);
+  border-color: var(--gold-on-navy);
+  color: var(--on-navy);
+}
+
+.ibtihalat-sheikh-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ibtihalat-sheikh-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ibtihalat-sheikh-card.active .ibtihalat-sheikh-meta {
+  color: var(--gold-on-navy);
+}
+
+.ibtihalat-sheikh-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
+}
+
+.ibtihalat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ibtihalat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ibtihal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.ibtihal-row.active {
+  border-color: var(--bronze);
+  background: var(--gold-soft);
+}
+
+.ibtihal-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: right;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ibtihal-play-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--bronze) 35%, transparent);
+  color: var(--bronze);
+  font-size: 13px;
+}
+
+.ibtihal-row.active .ibtihal-play-icon {
+  background: var(--navy-fixed);
+  color: var(--gold-on-navy);
+  border-color: var(--navy-fixed);
+}
+
+.ibtihal-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ibtihal-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.ibtihal-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ibtihal-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
