@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
 import names99Data from '../../../shared/content/names99.json'
 import { recordAdhkarCompleted, recordTasbihTick } from '../../../shared/stats'
@@ -92,10 +92,23 @@ function saveTasbih(store: TasbihStore): void {
   }
 }
 
-function pulse(): void {
+function pulse(strong = false): void {
   try {
+    const native = (
+      window as unknown as {
+        SabilNative?: { vibrateShort?: () => void; vibrateMilestone?: () => void }
+      }
+    ).SabilNative
+    if (strong && native?.vibrateMilestone) {
+      native.vibrateMilestone()
+      return
+    }
+    if (!strong && native?.vibrateShort) {
+      native.vibrateShort()
+      return
+    }
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(14)
+      navigator.vibrate(strong ? [26, 45, 38] : 14)
     }
   } catch {
     // ignore
@@ -203,21 +216,53 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
   const progressRatio = targetCount > 0 ? Math.min(1, currentBeadCount / targetCount) : 0
   const ringCircumference = 2 * Math.PI * 78
 
-  const tapTasbih = (): void => {
-    pulse()
+  const tapTasbih = useCallback((): void => {
     recordTasbihTick()
     setTasbih((prev) => {
       const today = dateKey()
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
+      const nextCount = (base.counts[activeKey] ?? 0) + 1
+      const hitMilestone =
+        nextCount === 33 || nextCount === 100 || (targetCount > 0 && nextCount === targetCount)
+      pulse(hitMilestone)
       const updated: TasbihStore = {
         day: today,
         totalToday: base.totalToday + 1,
-        counts: { ...base.counts, [activeKey]: (base.counts[activeKey] ?? 0) + 1 }
+        counts: { ...base.counts, [activeKey]: nextCount }
       }
       saveTasbih(updated)
       return updated
     })
-  }
+  }, [activeKey, targetCount])
+
+  // Enable Android side volume-button Tasbih & Desktop Space/ArrowUp Tasbih while on the Tasbih tab!
+  useEffect(() => {
+    const win = window as unknown as {
+      SabilNative?: { setTasbihActive?: (on: boolean) => void }
+      __sabilTasbihStep?: (() => void) | null
+    }
+    if (view !== 'tasbih') {
+      win.SabilNative?.setTasbihActive?.(false)
+      win.__sabilTasbihStep = null
+      return
+    }
+    win.SabilNative?.setTasbihActive?.(true)
+    win.__sabilTasbihStep = () => tapTasbih()
+    const onKey = (event: KeyboardEvent): void => {
+      const tag = (event.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (event.code === 'Space' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        tapTasbih()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      win.SabilNative?.setTasbihActive?.(false)
+      win.__sabilTasbihStep = null
+    }
+  }, [view, tapTasbih])
 
   return (
     <section className="page">
@@ -391,6 +436,10 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
 
             <p className="muted small tasbih-total">
               مجموع تسبيحك اليوم: <Num>{toArabicDigits(tasbih.totalToday)}</Num>
+            </p>
+            <p className="muted small tasbih-hint">
+              يمكنك التسبيح بضغطة زر الصوت الجانبي على الموبايل (أو مسافة على الكمبيوتر) مع اهتزاز عند <Num>٣٣</Num> و{' '}
+              <Num>١٠٠</Num>.
             </p>
           </article>
         </div>

@@ -4,6 +4,7 @@
  *
  * Shared single-source between Desktop (Electron) and Android (AlarmManager + AdhanService).
  */
+import { toHijriDate } from './hijri.js'
 import { toArabicDigits } from './numerals.js'
 import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule } from './prayer.js'
 import type { ActivityStore } from './stats.js'
@@ -60,11 +61,26 @@ export interface AdhanPrefs {
   /** 24h HH:MM string, e.g. '22:30'. */
   eodReportTime: string
   iqamaMin: Record<FardKey, number>
+  /** Start Adhan gently and fade volume up over 5s so Fajr never startles. */
+  fadeIn: boolean
+  /** Press side Volume Up/Down button on Android to stop ringing Adhan immediately. */
+  volumeButtonStop: boolean
+  /** Optional flip phone face-down while Adhan is ringing to silence it. */
+  flipToSilence: boolean
+  /** Automatic local reminder 30m after Fajr for Morning Adhkar. */
+  morningAdhkarReminder: boolean
+  /** Automatic local reminder 30m after Asr for Evening Adhkar. */
+  eveningAdhkarReminder: boolean
+  /** Automatic Friday morning reminder for Surah Al-Kahf. */
+  fridayKahfReminder: boolean
+  /** Optional night-before reminder for Hijri White Days (13, 14, 15). */
+  whiteDaysSuhoorReminder: boolean
 }
 
 export interface DayWorshipRecord {
   fard: Record<FardKey, PrayerStatus>
   sunnah: SunnahKey[]
+  fasted?: boolean
 }
 
 export interface QadaEntry {
@@ -102,14 +118,22 @@ export function defaultAdhanPrefs(): AdhanPrefs {
       asr: 15,
       maghrib: 10,
       isha: 15
-    }
+    },
+    fadeIn: true,
+    volumeButtonStop: true,
+    flipToSilence: false,
+    morningAdhkarReminder: true,
+    eveningAdhkarReminder: true,
+    fridayKahfReminder: true,
+    whiteDaysSuhoorReminder: false
   }
 }
 
 export function emptyDayRecord(): DayWorshipRecord {
   return {
     fard: { fajr: 'none', dhuhr: 'none', asr: 'none', maghrib: 'none', isha: 'none' },
-    sunnah: []
+    sunnah: [],
+    fasted: false
   }
 }
 
@@ -157,7 +181,14 @@ export function normalizeWorshipStore(raw: unknown): WorshipStore {
     missedReminderMin,
     eodEnabled: rp.eodEnabled !== false,
     eodReportTime: eodTime,
-    iqamaMin
+    iqamaMin,
+    fadeIn: rp.fadeIn !== false,
+    volumeButtonStop: rp.volumeButtonStop !== false,
+    flipToSilence: rp.flipToSilence === true,
+    morningAdhkarReminder: rp.morningAdhkarReminder !== false,
+    eveningAdhkarReminder: rp.eveningAdhkarReminder !== false,
+    fridayKahfReminder: rp.fridayKahfReminder !== false,
+    whiteDaysSuhoorReminder: rp.whiteDaysSuhoorReminder === true
   }
 
   // Days
@@ -174,7 +205,7 @@ export function normalizeWorshipStore(raw: unknown): WorshipStore {
       const sunnah = Array.isArray(dv.sunnah)
         ? [...new Set(dv.sunnah.filter((s): s is SunnahKey => VALID_SUNNAH.has(s as SunnahKey)))]
         : []
-      days[k] = { fard, sunnah }
+      days[k] = { fard, sunnah, fasted: dv.fasted === true }
     }
   }
 
@@ -265,6 +296,77 @@ export function toggleSunnahData(store: WorshipStore, day: string, sunnah: Sunna
   return {
     ...store,
     days: { ...store.days, [day]: { ...curDay, sunnah: nextSunnah } }
+  }
+}
+
+export function toggleFastingData(store: WorshipStore, day: string): WorshipStore {
+  const curDay = store.days[day] ?? emptyDayRecord()
+  return {
+    ...store,
+    days: { ...store.days, [day]: { ...curDay, fasted: !curDay.fasted } }
+  }
+}
+
+export interface FastingRecommendation {
+  isRecommended: boolean
+  label: string
+  detail: string
+}
+
+export function fastingRecommendationForDate(date: Date): FastingRecommendation {
+  const hijri = toHijriDate(date)
+  const dow = date.getDay()
+  if (hijri.day === 13 || hijri.day === 14 || hijri.day === 15) {
+    return {
+      isRecommended: true,
+      label: `اليوم ${toArabicDigits(hijri.day)} ${hijri.monthName} — من الأيام البيض`,
+      detail: 'صيام ثلاثة أيام من كل شهر كصيام الدهر.'
+    }
+  }
+  if (dow === 1) {
+    return {
+      isRecommended: true,
+      label: 'سُنّة صيام يوم الإثنين',
+      detail: 'تُعرض الأعمال يوم الإثنين والخميس — فأحبَّ النبي ﷺ أن يُعرض عمله وهو صائم.'
+    }
+  }
+  if (dow === 4) {
+    return {
+      isRecommended: true,
+      label: 'سُنّة صيام يوم الخميس',
+      detail: 'تُعرض الأعمال يوم الإثنين والخميس — صيام تطوع مبارك.'
+    }
+  }
+  return {
+    isRecommended: false,
+    label: 'صيام التطوع',
+    detail: 'يمكنك تسجيل أي يوم تصومه تطوعًا أو قضاءً في سجل هذا الشهر.'
+  }
+}
+
+export interface FastingSummary {
+  fastedToday: boolean
+  fastedThisMonth: number
+  fastedTotal: number
+  recommendation: FastingRecommendation
+}
+
+export function computeFastingSummary(now: Date, store: WorshipStore): FastingSummary {
+  const today = dateKey(now)
+  const monthPrefix = today.slice(0, 7)
+  let fastedThisMonth = 0
+  let fastedTotal = 0
+  for (const [k, rec] of Object.entries(store.days)) {
+    if (rec.fasted) {
+      fastedTotal++
+      if (k.startsWith(monthPrefix)) fastedThisMonth++
+    }
+  }
+  return {
+    fastedToday: store.days[today]?.fasted === true,
+    fastedThisMonth,
+    fastedTotal,
+    recommendation: fastingRecommendationForDate(now)
   }
 }
 
@@ -385,6 +487,7 @@ export interface DailyWorshipReport {
   adhkarDone: number
   tasbihCount: number
   listenMinutes: number
+  fastedToday: boolean
   scorePercent: number
   headline: string
   reflection: string
@@ -458,6 +561,7 @@ export function computeDailyReport(
     adhkarDone,
     tasbihCount,
     listenMinutes,
+    fastedToday: rec.fasted === true,
     scorePercent,
     headline,
     reflection
@@ -554,7 +658,7 @@ export function computeWeeklyReport(
 export interface ScheduledAlarm {
   /** Stable integer requestCode for Android PendingIntent. */
   id: number
-  kind: 'adhan' | 'pre' | 'missed' | 'eod'
+  kind: 'adhan' | 'pre' | 'missed' | 'eod' | 'adhkar-morning' | 'adhkar-evening' | 'friday-kahf' | 'white-days'
   prayer?: FardKey
   dayKey: string
   triggerAtMs: number
@@ -562,11 +666,16 @@ export interface ScheduledAlarm {
   body: string
   /** 'makkah.mp3' | 'madinah.mp3' | 'calm.mp3' | 'takbir.mp3' | 'silent' */
   sound: string
+  /** Optional Adhan UX flags carried to Android AdhanService. */
+  fadeIn?: boolean
+  volumeButtonStop?: boolean
+  flipToSilence?: boolean
 }
 
 /**
  * Build the next 48 hours of exact local alarms (Adhan, Pre-Adhan, Missed-Prayer Nudge,
- * and End-of-Day Muhasabah Report) for BOTH Android AlarmManager and Desktop notifications.
+ * End-of-Day Muhasabah Report, Morning/Evening Adhkar, Friday Al-Kahf, and White Days)
+ * for BOTH Android AlarmManager and Desktop notifications.
  */
 export function buildUpcomingAlarms(
   now: Date,
@@ -574,7 +683,14 @@ export function buildUpcomingAlarms(
   worship: WorshipStore
 ): ScheduledAlarm[] {
   const prefs = worship.prefs
-  if (!prefs.enabled && !prefs.eodEnabled) return []
+  const anyActive =
+    prefs.enabled ||
+    prefs.eodEnabled ||
+    prefs.morningAdhkarReminder ||
+    prefs.eveningAdhkarReminder ||
+    prefs.fridayKahfReminder ||
+    prefs.whiteDaysSuhoorReminder
+  if (!anyActive) return []
 
   const nowMs = now.getTime()
   const out: ScheduledAlarm[] = []
@@ -634,7 +750,10 @@ export function buildUpcomingAlarms(
               'الصلاة خير من النوم — ',
               p.key === 'fajr' ? 'الصلاة خير من النوم · ' : 'حيّ على الصلاة · '
             ),
-            sound
+            sound,
+            fadeIn: prefs.fadeIn,
+            volumeButtonStop: prefs.volumeButtonStop,
+            flipToSilence: prefs.flipToSilence
           })
         }
 
@@ -675,6 +794,74 @@ export function buildUpcomingAlarms(
           body: 'راجع صلواتك وأذكارك ووردك قبل النوم واختم يومك بسورة الملك.',
           sound: 'silent'
         })
+      }
+    }
+
+    // 5. Morning Adhkar reminder (30 min after Fajr)
+    if (prefs.morningAdhkarReminder) {
+      const morningAt = dayStartMs + (sched.fajr + 30) * 60_000
+      if (morningAt > nowMs + 15_000) {
+        out.push({
+          id: 2100 + dayOffset,
+          kind: 'adhkar-morning',
+          dayKey: dk,
+          triggerAtMs: morningAt,
+          title: 'أذكار الصباح',
+          body: 'حصّن يومك بأذكار الصباح ووردك اليومي في سبيل.',
+          sound: 'silent'
+        })
+      }
+    }
+
+    // 6. Evening Adhkar reminder (30 min after Asr)
+    if (prefs.eveningAdhkarReminder) {
+      const eveningAt = dayStartMs + (sched.asr + 30) * 60_000
+      if (eveningAt > nowMs + 15_000) {
+        out.push({
+          id: 2200 + dayOffset,
+          kind: 'adhkar-evening',
+          dayKey: dk,
+          triggerAtMs: eveningAt,
+          title: 'أذكار المساء',
+          body: 'وقت أذكار المساء — طمأنينة لقلبك وحفظ لليلتك.',
+          sound: 'silent'
+        })
+      }
+    }
+
+    // 7. Friday Surah Al-Kahf reminder (09:00 AM on Fridays)
+    if (prefs.fridayKahfReminder && dt.getDay() === 5) {
+      const kahfAt = dayStartMs + 9 * 60 * 60_000
+      if (kahfAt > nowMs + 15_000) {
+        out.push({
+          id: 2300 + dayOffset,
+          kind: 'friday-kahf',
+          dayKey: dk,
+          triggerAtMs: kahfAt,
+          title: 'جمعة مباركة · سورة الكهف',
+          body: 'نور ما بين الجمعتين — افتح سورة الكهف وأكثر من الصلاة على النبي ﷺ.',
+          sound: 'silent'
+        })
+      }
+    }
+
+    // 8. White Days (Hijri 13/14/15) night-before reminder at 21:00
+    if (prefs.whiteDaysSuhoorReminder) {
+      const tomorrow = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1)
+      const tHijri = toHijriDate(tomorrow)
+      if (tHijri.day === 13 || tHijri.day === 14 || tHijri.day === 15) {
+        const suhoorReminderAt = dayStartMs + 21 * 60 * 60_000
+        if (suhoorReminderAt > nowMs + 15_000) {
+          out.push({
+            id: 2400 + dayOffset,
+            kind: 'white-days',
+            dayKey: dk,
+            triggerAtMs: suhoorReminderAt,
+            title: `غدًا ${toArabicDigits(tHijri.day)} ${tHijri.monthName} · من الأيام البيض`,
+            body: 'انْوِ صيام غدٍ واستعدّ للسحور — صيام ثلاثة أيام من كل شهر كصيام الدهر.',
+            sound: 'silent'
+          })
+        }
       }
     }
   }

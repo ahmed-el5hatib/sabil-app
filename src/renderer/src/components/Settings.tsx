@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
 import { computePrayerTimes, findPrayerCity, formatPrayerClock, PRAYER_CITIES } from '../../../shared/prayer'
+import { THEME_OPTIONS } from '../../../shared/settings'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
 import { arabicError, errorDetail, humanBytes } from '../lib/format'
 import { Ltr, Num } from './Num'
@@ -160,28 +161,35 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
       {saveError ? <p className="notice error">{saveError}</p> : null}
 
       <div className="card">
-        <h2 className="card-title">الشكل</h2>
-        <div className="setting-row">
-          <div>
-            <div>الوضع</div>
-            <div className="muted small">الكريمي هو الافتراضي. الغامق موجود لو تحبه.</div>
-          </div>
-          <div className="chips">
-            {([
-              ['cream', 'كريمي'],
-              ['dark', 'غامق'],
-              ['system', 'حسب النظام']
-            ] as const).map(([id, label]) => (
+        <h2 className="card-title">الشكل والثيمات</h2>
+        <p className="muted small" style={{ margin: '0 0 8px' }}>
+          اختار السمة المريحة لعينك — تتغيّر فورًا في التطبيق كله والمصحف.
+        </p>
+        <div className="theme-grid" role="radiogroup" aria-label="سمات التطبيق">
+          {THEME_OPTIONS.map((t) => {
+            const active = settings.theme === t.id
+            return (
               <button
-                key={id}
+                key={t.id}
                 type="button"
-                className={`chip${settings.theme === id ? ' active' : ''}`}
-                onClick={() => void updateSetting({ theme: id })}
+                role="radio"
+                aria-checked={active}
+                className={`theme-card${active ? ' active' : ''}`}
+                onClick={() => void updateSetting({ theme: t.id })}
               >
-                {label}
+                <div className="theme-swatches" aria-hidden="true">
+                  <span className="theme-dot" style={{ background: t.bg }} />
+                  <span className="theme-dot" style={{ background: t.bar }} />
+                  <span className="theme-dot" style={{ background: t.accent }} />
+                </div>
+                <span className="theme-name">
+                  {active ? '✓ ' : ''}
+                  {t.name}
+                </span>
+                <span className="theme-note">{t.note}</span>
               </button>
-            ))}
-          </div>
+            )
+          })}
         </div>
       </div>
 

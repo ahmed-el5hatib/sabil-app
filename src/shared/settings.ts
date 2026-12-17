@@ -2,7 +2,97 @@
  * Settings: their shape, defaults, and normalization.
  * Shared so Desktop and Android never disagree about settings semantics.
  */
-import type { Settings } from './types.js'
+import type { Settings, Theme } from './types.js'
+
+export interface ThemeMeta {
+  id: Theme
+  name: string
+  note: string
+  dark: boolean
+  bg: string
+  surface: string
+  accent: string
+  bar: string
+}
+
+export const THEME_OPTIONS: ThemeMeta[] = [
+  {
+    id: 'cream',
+    name: 'ورق المصحف',
+    note: 'كريمي دافئ وكلاسيكي',
+    dark: false,
+    bg: '#F4EDE1',
+    surface: '#FBF7EF',
+    accent: '#B08D57',
+    bar: '#14213D'
+  },
+  {
+    id: 'dark',
+    name: 'ليل المدينة',
+    note: 'كحلي ليلي مريح للعين',
+    dark: true,
+    bg: '#0F1729',
+    surface: '#16203A',
+    accent: '#E8C765',
+    bar: '#0B1220'
+  },
+  {
+    id: 'emerald',
+    name: 'الروضة الشريفة',
+    note: 'زمردي فاتح وهادئ',
+    dark: false,
+    bg: '#EFF5F1',
+    surface: '#F9FCFA',
+    accent: '#1F6E52',
+    bar: '#0F3D2E'
+  },
+  {
+    id: 'andalus',
+    name: 'أندلسي ليلي',
+    note: 'زمردي داكن مع ذهب معتّق',
+    dark: true,
+    bg: '#0B1915',
+    surface: '#122620',
+    accent: '#D7B462',
+    bar: '#07120F'
+  },
+  {
+    id: 'oled',
+    name: 'أسود فاحم (OLED)',
+    note: 'موفّر لبطارية الشاشات الداكنة',
+    dark: true,
+    bg: '#000000',
+    surface: '#0F1115',
+    accent: '#E8C765',
+    bar: '#000000'
+  },
+  {
+    id: 'sepia',
+    name: 'رقّ المخطوطات',
+    note: 'سبيا دافئ للقراءة الطويلة',
+    dark: false,
+    bg: '#EFE4CE',
+    surface: '#F7EEDF',
+    accent: '#8E5F2D',
+    bar: '#3A281A'
+  },
+  {
+    id: 'system',
+    name: 'حسب النظام',
+    note: 'يتبع الوضع الفاتح أو الداكن لجهازك',
+    dark: false,
+    bg: '#F4EDE1',
+    surface: '#16203A',
+    accent: '#C9A227',
+    bar: '#14213D'
+  }
+]
+
+const VALID_THEMES = new Set<string>(THEME_OPTIONS.map((t) => t.id))
+
+export function findThemeMeta(id: Theme | string | undefined): ThemeMeta {
+  return THEME_OPTIONS.find((t) => t.id === id) ?? THEME_OPTIONS[0]
+}
 
 export function defaultSettings(downloadDir: string): Settings {
   return {
@@ -41,7 +131,7 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
   return {
     downloadDir: typeof input.downloadDir === 'string' && input.downloadDir.trim() ? input.downloadDir : base.downloadDir,
     quality,
-    theme: input.theme === 'dark' || input.theme === 'system' ? input.theme : 'cream',
+    theme: VALID_THEMES.has(String(input.theme)) ? (input.theme as Theme) : 'cream',
     audioOnly: input.audioOnly !== false,
     showShorts: input.showShorts === true,
     maxConcurrent: Math.min(3, Math.max(1, Math.round(Number(input.maxConcurrent) || 1))),

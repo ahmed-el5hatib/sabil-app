@@ -83,7 +83,7 @@ export default function App(): React.JSX.Element {
       void window.sabil.notify?.(due.title, due.body, hasSound)
       if (hasSound) {
         setAdhanPlayingNow(true)
-        playAdhanAudio(due.sound, () => setAdhanPlayingNow(false))
+        playAdhanAudio(due.sound, () => setAdhanPlayingNow(false), { fadeIn: due.fadeIn !== false })
       }
     }
     const id = window.setInterval(check, 15_000)
@@ -136,9 +136,18 @@ export default function App(): React.JSX.Element {
     }
   }, [state?.settings.theme])
 
-  // Ctrl+K / Cmd+K opens global search; Ctrl+1..9 switches main tabs.
+  // Ctrl+K / Cmd+K opens global search; Ctrl+1..9 switches main tabs; Esc/Space stops live Adhan.
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
+      if (adhanPlayingNow && (event.key === 'Escape' || event.code === 'Space')) {
+        const tag = (event.target as HTMLElement | null)?.tagName
+        if (event.key === 'Escape' || (tag !== 'INPUT' && tag !== 'TEXTAREA')) {
+          event.preventDefault()
+          stopAdhanAudio()
+          setAdhanPlayingNow(false)
+          return
+        }
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setSearchOpen((open) => !open)
@@ -154,7 +163,7 @@ export default function App(): React.JSX.Element {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [adhanPlayingNow])
 
   const patchSettings = useCallback(async (patch: Partial<Settings>) => {
     const next = await window.sabil.updateSettings(patch)
@@ -316,7 +325,7 @@ export default function App(): React.JSX.Element {
                     setAdhanPlayingNow(false)
                   }}
                 >
-                  ⏹ إيقاف الأذان
+                  ⏹ إيقاف الأذان (<Ltr>Esc</Ltr>)
                 </button>
               ) : null}
               {activeAlarm.prayer ? (
@@ -345,6 +354,31 @@ export default function App(): React.JSX.Element {
                   }}
                 >
                   افتح تقرير اليوم
+                </button>
+              ) : null}
+              {activeAlarm.kind === 'adhkar-morning' || activeAlarm.kind === 'adhkar-evening' ? (
+                <button
+                  type="button"
+                  className="primary small"
+                  onClick={() => {
+                    setTab('adhkar')
+                    setActiveAlarm(null)
+                  }}
+                >
+                  افتح أذكاري
+                </button>
+              ) : null}
+              {activeAlarm.kind === 'friday-kahf' ? (
+                <button
+                  type="button"
+                  className="primary small"
+                  onClick={() => {
+                    setStartPage(293)
+                    setTab('mushaf')
+                    setActiveAlarm(null)
+                  }}
+                >
+                  افتح سورة الكهف
                 </button>
               ) : null}
               <button

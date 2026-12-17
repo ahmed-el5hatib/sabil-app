@@ -66,7 +66,7 @@ export interface ChannelLessons {
 
 export type Quality = 'best' | '1080' | '720' | '480'
 
-export type Theme = 'cream' | 'dark' | 'system'
+export type Theme = 'cream' | 'dark' | 'emerald' | 'andalus' | 'oled' | 'sepia' | 'system'
 
 export interface CustomLocation {
   lat: number

@@ -7,17 +7,19 @@ import {
   inferMethodForLocation,
   resolveEffectiveLocation
 } from '../src/shared/prayer.ts'
-import { defaultSettings } from '../src/shared/settings.ts'
+import { defaultSettings, normalizeSettings, THEME_OPTIONS } from '../src/shared/settings.ts'
 import { emptyActivityStore, recordPageReadData, recordTasbihTickData } from '../src/shared/stats.ts'
 import {
   buildUpcomingAlarms,
   completeQadaData,
   computeActiveIqama,
   computeDailyReport,
+  computeFastingSummary,
   computeWeeklyReport,
   detectPendingMissedPrayers,
   emptyWorshipStore,
   setPrayerStatusData,
+  toggleFastingData,
   toggleSunnahData,
   updateAdhanPrefsData
 } from '../src/shared/worship.ts'
@@ -111,4 +113,38 @@ test('Bundled offline Adhan MP3 assets exist and are valid non-empty files', () 
     assert.ok(existsSync(p), `Missing Adhan audio asset: ${name}`)
     assert.ok(statSync(p).size > 20_000, `Adhan asset too small: ${name}`)
   }
+})
+
+test('All 6 Islamic themes + system normalize cleanly, Fasting tracker and Adhkar/Friday alarms work', () => {
+  assert.equal(THEME_OPTIONS.length, 7)
+  for (const t of ['cream', 'dark', 'emerald', 'andalus', 'oled', 'sepia', 'system']) {
+    const s = normalizeSettings({ theme: t }, '')
+    assert.equal(s.theme, t)
+  }
+
+  let store = emptyWorshipStore()
+  const fri = new Date(2026, 11, 18, 4, 0) // Friday Dec 18, 2026
+  const dk = '2026-12-18'
+  store = toggleFastingData(store, dk)
+  const fast = computeFastingSummary(fri, store)
+  assert.equal(fast.fastedToday, true)
+  assert.equal(fast.fastedThisMonth, 1)
+
+  store = updateAdhanPrefsData(store, {
+    enabled: true,
+    fadeIn: true,
+    volumeButtonStop: true,
+    flipToSilence: true,
+    morningAdhkarReminder: true,
+    eveningAdhkarReminder: true,
+    fridayKahfReminder: true
+  })
+  const alarms = buildUpcomingAlarms(fri, defaultSettings(''), store)
+  const firstAdhan = alarms.find((a) => a.kind === 'adhan')
+  assert.ok(firstAdhan?.fadeIn === true)
+  assert.ok(firstAdhan?.volumeButtonStop === true)
+  assert.ok(firstAdhan?.flipToSilence === true)
+  assert.ok(alarms.some((a) => a.kind === 'adhkar-morning'))
+  assert.ok(alarms.some((a) => a.kind === 'adhkar-evening'))
+  assert.ok(alarms.some((a) => a.kind === 'friday-kahf'))
 })

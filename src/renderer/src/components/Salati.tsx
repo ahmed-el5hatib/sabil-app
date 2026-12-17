@@ -18,6 +18,7 @@ import {
   completeQadaData,
   computeActiveIqama,
   computeDailyReport,
+  computeFastingSummary,
   computeWeeklyReport,
   detectPendingMissedPrayers,
   emptyDayRecord,
@@ -29,6 +30,7 @@ import {
   saveWorshipStore,
   setPrayerStatusData,
   SUNNAH_ITEMS,
+  toggleFastingData,
   toggleSunnahData,
   updateAdhanPrefsData,
   type MuezzinId,
@@ -57,6 +59,7 @@ interface NativeBridgeExt {
   startCompass?: () => void
   stopCompass?: () => void
   stopAdhan?: () => void
+  isAdhanRinging?: () => boolean
   consumeNativeMarkedPrayers?: () => string
   vibrateShort?: () => void
 }
@@ -114,6 +117,13 @@ export default function Salati({
   const [labelDraft, setLabelDraft] = useState(() => settings.prayerCustomLocation?.label ?? '')
   const [showPostDua, setShowPostDua] = useState(false)
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
+  const [nativeRinging, setNativeRinging] = useState(() => Boolean(getNative()?.isAdhanRinging?.()))
+
+  useEffect(() => {
+    const check = (): void => setNativeRinging(Boolean(getNative()?.isAdhanRinging?.()))
+    const id = window.setInterval(check, 2000)
+    return () => window.clearInterval(id)
+  }, [])
 
   // Live compass heading (0..359 deg from True North) when available on Android or mobile browser
   const [compassHeading, setCompassHeading] = useState<number | null>(null)
@@ -203,6 +213,7 @@ export default function Salati({
     [todayKey, worship, activity, wirdDays]
   )
   const weeklyReport = useMemo(() => computeWeeklyReport(now, worship, activity), [now, worship, activity])
+  const fasting = useMemo(() => computeFastingSummary(now, worship), [now, worship])
 
   // Receive GPS coordinates back from Android native LocationManager
   useEffect(() => {
@@ -410,6 +421,26 @@ export default function Salati({
       </header>
 
       {locNote ? <p className="notice">{locNote}</p> : null}
+
+      {nativeRinging ? (
+        <div className="adhan-live-banner" role="alert">
+          <div className="adhan-live-text">
+            <strong>الأذان يعمل الآن</strong>
+            <span className="muted small">اضغط لإيقاف الصوت فورًا أو استخدم زر الصوت في جانب الهاتف.</span>
+          </div>
+          <button
+            type="button"
+            className="primary small"
+            onClick={() => {
+              getNative()?.stopAdhan?.()
+              stopAdhanAudio()
+              setNativeRinging(false)
+            }}
+          >
+            ⏹ إيقاف الأذان
+          </button>
+        </div>
+      ) : null}
 
       {travelAlertKm !== null ? (
         <article className="card ibadah-nudge-card">
@@ -636,6 +667,38 @@ export default function Salati({
               <button type="button" className="chip" onClick={() => onOpenAdhkari?.()}>
                 التسبيح اليوم: <Num>{toArabicDigits(dailyReport.tasbihCount)}</Num>
               </button>
+            </div>
+          </article>
+
+          <article className="card fasting-card">
+            <div className="fasting-head">
+              <div>
+                <span className="ibadah-badge">
+                  {fasting.recommendation.isRecommended ? 'سُنّة صيام اليوم' : 'صيام التطوع'}
+                </span>
+                <h2 className="card-title" style={{ margin: '2px 0 0' }}>
+                  {fasting.recommendation.label}
+                </h2>
+                <p className="muted small" style={{ margin: '2px 0 0' }}>
+                  {fasting.recommendation.detail}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={fasting.fastedToday ? 'primary small' : 'ghost-button small'}
+                onClick={() => applyWorship((prev) => toggleFastingData(prev, todayKey))}
+              >
+                {fasting.fastedToday ? '✓ صائم اليوم' : 'تسجيل صيام اليوم'}
+              </button>
+            </div>
+            <div className="salati-hero-foot muted small">
+              <span>
+                أيام الصيام هذا الشهر: <Num>{toArabicDigits(fasting.fastedThisMonth)}</Num>
+              </span>
+              <span>·</span>
+              <span>
+                الإجمالي المسجّل: <Num>{toArabicDigits(fasting.fastedTotal)}</Num>
+              </span>
             </div>
           </article>
 
@@ -1019,6 +1082,59 @@ export default function Salati({
 
             <div className="setting-row">
               <div>
+                <div>تدرّج صوت الأذان (Fade-In)</div>
+                <div className="muted small">يبدأ الأذان هادئًا ويعلى تدريجيًا خلال ٥ ثواني عشان ميفزّعش وقت الفجر.</div>
+              </div>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={worship.prefs.fadeIn}
+                  onChange={(e) => applyWorship((prev) => updateAdhanPrefsData(prev, { fadeIn: e.target.checked }))}
+                />
+                {worship.prefs.fadeIn ? 'مفعّل' : 'مقفول'}
+              </label>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div>إيقاف الأذان بزر الصوت الجانبي</div>
+                <div className="muted small">
+                  ضغطة واحدة على زر تعلية أو توطية الصوت في جنب الموبايل توقّف الأذان فورًا حتى والشاشة مقفولة.
+                </div>
+              </div>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={worship.prefs.volumeButtonStop}
+                  onChange={(e) =>
+                    applyWorship((prev) => updateAdhanPrefsData(prev, { volumeButtonStop: e.target.checked }))
+                  }
+                />
+                {worship.prefs.volumeButtonStop ? 'مفعّل' : 'مقفول'}
+              </label>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div>إيقاف الأذان بقلب الهاتف على وجهه</div>
+                <div className="muted small">
+                  اقلب الموبايل على وجهه لإسكات الأذان بهدوء (الحساس يعمل فقط وقت الأذان ولا يستهلك بطارية).
+                </div>
+              </div>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={worship.prefs.flipToSilence}
+                  onChange={(e) =>
+                    applyWorship((prev) => updateAdhanPrefsData(prev, { flipToSilence: e.target.checked }))
+                  }
+                />
+                {worship.prefs.flipToSilence ? 'مفعّل' : 'مقفول'}
+              </label>
+            </div>
+
+            <div className="setting-row">
+              <div>
                 <div>تقرير نهاية اليوم</div>
                 <div className="muted small">إشعار لطيف لمراجعة صلواتك وأذكارك قبل النوم.</div>
               </div>
@@ -1046,6 +1162,69 @@ export default function Salati({
                   </div>
                 ) : null}
               </div>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div>تذكير أذكار الصباح والمساء</div>
+                <div className="muted small">إشعار هادئ بعد الفجر بـ ٣٠ دقيقة لأذكار الصباح، وبعد العصر بـ ٣٠ دقيقة للمساء.</div>
+              </div>
+              <div className="row" style={{ flexWrap: 'wrap' }}>
+                <label className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={worship.prefs.morningAdhkarReminder}
+                    onChange={(e) =>
+                      applyWorship((prev) => updateAdhanPrefsData(prev, { morningAdhkarReminder: e.target.checked }))
+                    }
+                  />
+                  الصباح
+                </label>
+                <label className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={worship.prefs.eveningAdhkarReminder}
+                    onChange={(e) =>
+                      applyWorship((prev) => updateAdhanPrefsData(prev, { eveningAdhkarReminder: e.target.checked }))
+                    }
+                  />
+                  المساء
+                </label>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div>تذكير سورة الكهف يوم الجمعة</div>
+                <div className="muted small">إشعار لطيف صباح كل جمعة (٩:٠٠ ص) يفتح مباشرة على سورة الكهف.</div>
+              </div>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={worship.prefs.fridayKahfReminder}
+                  onChange={(e) =>
+                    applyWorship((prev) => updateAdhanPrefsData(prev, { fridayKahfReminder: e.target.checked }))
+                  }
+                />
+                {worship.prefs.fridayKahfReminder ? 'مفعّل' : 'مقفول'}
+              </label>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div>تذكير صيام الأيام البيض قبل السحور</div>
+                <div className="muted small">إشعار الساعة ٩:٠٠ مساءً ليلة ١٣ و ١٤ و ١٥ من كل شهر هجري.</div>
+              </div>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  checked={worship.prefs.whiteDaysSuhoorReminder}
+                  onChange={(e) =>
+                    applyWorship((prev) => updateAdhanPrefsData(prev, { whiteDaysSuhoorReminder: e.target.checked }))
+                  }
+                />
+                {worship.prefs.whiteDaysSuhoorReminder ? 'مفعّل' : 'مقفول'}
+              </label>
             </div>
           </article>
 

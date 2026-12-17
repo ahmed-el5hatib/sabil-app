@@ -9,8 +9,11 @@ import makkahMp3 from '../assets/adhan/makkah.mp3'
 import madinahMp3 from '../assets/adhan/madinah.mp3'
 import calmMp3 from '../assets/adhan/calm.mp3'
 import takbirMp3 from '../assets/adhan/takbir.mp3'
+import { toHijriDate } from '../../../shared/hijri'
+import { computePrayerScheduleForDate, formatPrayerClock } from '../../../shared/prayer'
 import type { Settings } from '../../../shared/types'
-import { buildUpcomingAlarms, type ScheduledAlarm, type WorshipStore } from '../../../shared/worship'
+import { dateKey } from '../../../shared/wird'
+import { buildUpcomingAlarms, emptyDayRecord, FARD_PRAYERS, type ScheduledAlarm, type WorshipStore } from '../../../shared/worship'
 
 const FIRED_KEY = 'sabil.adhan.fired.v1'
 
@@ -23,12 +26,21 @@ const ADHAN_URLS: Record<string, string> = {
 
 let activeAudio: HTMLAudioElement | null = null
 let activeFile: string | null = null
+let fadeTimer: number | null = null
+
+function clearFadeTimer(): void {
+  if (fadeTimer !== null) {
+    window.clearInterval(fadeTimer)
+    fadeTimer = null
+  }
+}
 
 export function adhanAssetUrl(file: string): string {
   return ADHAN_URLS[file] ?? makkahMp3
 }
 
 export function stopAdhanAudio(): void {
+  clearFadeTimer()
   if (activeAudio) {
     try {
       activeAudio.pause()
@@ -45,13 +57,20 @@ export function activeAdhanFile(): string | null {
   return activeFile
 }
 
-export function playAdhanAudio(file: string, onEnded?: () => void): boolean {
+export function playAdhanAudio(
+  file: string,
+  onEnded?: () => void,
+  options?: { fadeIn?: boolean }
+): boolean {
   stopAdhanAudio()
   try {
     const audio = new Audio(adhanAssetUrl(file))
     activeAudio = audio
     activeFile = file
+    const useFade = options?.fadeIn === true
+    audio.volume = useFade ? 0.08 : 1
     audio.onended = () => {
+      clearFadeTimer()
       if (activeAudio === audio) {
         activeAudio = null
         activeFile = null
@@ -59,19 +78,38 @@ export function playAdhanAudio(file: string, onEnded?: () => void): boolean {
       onEnded?.()
     }
     audio.onerror = () => {
+      clearFadeTimer()
       if (activeAudio === audio) {
         activeAudio = null
         activeFile = null
       }
       onEnded?.()
     }
-    void audio.play().catch(() => {
-      if (activeAudio === audio) {
-        activeAudio = null
-        activeFile = null
-      }
-      onEnded?.()
-    })
+    void audio
+      .play()
+      .then(() => {
+        if (useFade && activeAudio === audio) {
+          const startedAt = Date.now()
+          const durationMs = 5000
+          fadeTimer = window.setInterval(() => {
+            if (activeAudio !== audio) {
+              clearFadeTimer()
+              return
+            }
+            const t = Math.min(1, (Date.now() - startedAt) / durationMs)
+            audio.volume = Math.min(1, 0.08 + t * 0.92)
+            if (t >= 1) clearFadeTimer()
+          }, 120)
+        }
+      })
+      .catch(() => {
+        clearFadeTimer()
+        if (activeAudio === audio) {
+          activeAudio = null
+          activeFile = null
+        }
+        onEnded?.()
+      })
     return true
   } catch {
     return false
@@ -109,14 +147,57 @@ export function alarmDedupeKey(alarm: ScheduledAlarm): string {
 }
 
 /**
- * Push the next 48h schedule to Android's native AlarmManager (when on Android)
- * and return the scheduled alarms.
+ * Push the next 48h schedule + Home Screen Widget snapshot to Android native
+ * (when on Android) and return the scheduled alarms.
  */
 export function syncDeviceAlarms(settings: Settings | null | undefined, worship: WorshipStore): ScheduledAlarm[] {
-  const alarms = buildUpcomingAlarms(new Date(), settings, worship)
+  const now = new Date()
+  const alarms = buildUpcomingAlarms(now, settings, worship)
   try {
-    const bridge = (window as unknown as { SabilNative?: { scheduleAlarms?: (json: string) => void } }).SabilNative
+    const bridge = (
+      window as unknown as {
+        SabilNative?: {
+          scheduleAlarms?: (json: string) => void
+          updateWidgetSummary?: (json: string) => void
+        }
+      }
+    ).SabilNative
     bridge?.scheduleAlarms?.(JSON.stringify(alarms))
+    if (bridge?.updateWidgetSummary) {
+      const todayKey = dateKey(now)
+      const sched = computePrayerScheduleForDate(now, settings)
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      const tomorrowSched = computePrayerScheduleForDate(tomorrow, settings)
+      const dayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime()
+      const tomorrowStartMs = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 0, 0, 0, 0).getTime()
+      const rec = worship.days[todayKey] ?? emptyDayRecord()
+      const prayersDone = FARD_PRAYERS.filter((p) => {
+        const st = rec.fard[p.key]
+        return st === 'jamaah' || st === 'ontime' || st === 'late'
+      }).length
+      const items = [
+        ...FARD_PRAYERS.map((p) => ({
+          key: p.key,
+          name: p.name,
+          clock: formatPrayerClock(sched[p.key]),
+          atMs: dayStartMs + sched[p.key] * 60_000
+        })),
+        {
+          key: 'fajr',
+          name: 'الفجر',
+          clock: formatPrayerClock(tomorrowSched.fajr),
+          atMs: tomorrowStartMs + tomorrowSched.fajr * 60_000
+        }
+      ]
+      const payload = {
+        dayKey: todayKey,
+        city: sched.city.name,
+        hijri: toHijriDate(now).shortFormatted,
+        prayersDone,
+        items
+      }
+      bridge.updateWidgetSummary(JSON.stringify(payload))
+    }
   } catch {
     // non-blocking on desktop
   }
