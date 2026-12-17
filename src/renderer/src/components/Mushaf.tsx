@@ -384,7 +384,7 @@ export default function Mushaf({
         setMeta(next)
         const first = (await window.sabil.mushafPage(1)) as PageData
         if (!alive) return
-        const forced = Number(window.sabil.startPage ?? 0)
+        const forced = Number(startPage || window.sabil.startPage || 0)
         setPage(forced > 0 ? forced : first.lastPage || 1)
       } catch (err) {
         if (alive) setLoadError(arabicError(String(err)))
