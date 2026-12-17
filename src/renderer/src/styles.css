@@ -280,7 +280,7 @@ button {
 
 .nav-item {
   flex: none;
-  height: 34px;
+  height: 31px;
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -4090,6 +4090,390 @@ button {
 
 .share-actions {
   flex-wrap: wrap;
+}
+
+/* ------------------------------------------- v0.22.0: Salati, Adhan Live Banner, Qibla Compass & Reports */
+
+.adhan-live-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--navy-fixed);
+  color: var(--on-navy);
+  border: 1px solid var(--gold);
+}
+
+.adhan-live-banner .muted {
+  color: var(--on-navy-dim);
+}
+
+.adhan-live-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.salati-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.salati-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.salati-hero-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.iqama-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--bronze);
+}
+
+.post-adhan-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  border-inline-start: 3px solid var(--bronze);
+}
+
+.salati-nudges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.salati-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--bronze);
+}
+
+.salati-nudge.urgent {
+  border-inline-start-color: var(--danger);
+}
+
+.salati-prayer-list,
+.salati-qada-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.salati-prayer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.salati-prayer-row.is-next {
+  background: var(--gold-soft);
+}
+
+.salati-prayer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.salati-prayer-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.salati-prayer-clock {
+  font-weight: 700;
+  color: var(--bronze);
+  font-size: 15px;
+}
+
+.salati-status-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.salati-pill {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.salati-pill.active.st-jamaah,
+.salati-pill.active.st-ontime {
+  background: var(--navy-fixed);
+  border-color: var(--navy-fixed);
+  color: var(--on-navy);
+  font-weight: 600;
+}
+
+:root[data-theme='dark'] .salati-pill.active.st-jamaah,
+:root[data-theme='dark'] .salati-pill.active.st-ontime {
+  background: var(--gold-on-navy);
+  border-color: var(--gold-on-navy);
+  color: #10182b;
+}
+
+.salati-pill.active.st-late {
+  background: var(--gold-soft);
+  border-color: var(--bronze);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.salati-pill.active.st-missed {
+  background: rgba(190, 65, 55, 0.14);
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.salati-sunnah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.salati-sunnah-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: right;
+  cursor: pointer;
+}
+
+.salati-sunnah-btn.done {
+  background: var(--gold-soft);
+  border-color: var(--bronze);
+}
+
+.salati-sunnah-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.salati-synced-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.salati-qada-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.qibla-full-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.qibla-dial-wrap {
+  padding: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.qibla-dial-wrap.aligned {
+  border-color: #2e9e66;
+  box-shadow: 0 0 28px rgba(46, 158, 102, 0.28);
+}
+
+.qibla-big-svg {
+  width: min(250px, 68vw);
+  height: min(250px, 68vw);
+  display: block;
+  color: var(--ink);
+}
+
+.qibla-aligned-badge {
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 158, 102, 0.16);
+  border: 1px solid #2e9e66;
+  color: #1f7a4c;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+:root[data-theme='dark'] .qibla-aligned-badge {
+  color: #7ee2ad;
+}
+
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-score-pill {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--navy-fixed);
+  color: var(--gold-on-navy);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.weekly-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding: 8px 0;
+}
+
+.weekly-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.weekly-bar-track {
+  width: 100%;
+  max-width: 36px;
+  height: 86px;
+  border-radius: 9px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.weekly-bar-fill {
+  width: 100%;
+  background: var(--bronze);
+  border-radius: 6px 6px 0 0;
+  transition: height 250ms ease;
+}
+
+.muezzin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.muezzin-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.per-prayer-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.per-prayer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.manual-coords-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+}
+
+.offset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.offset-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  border: 1px solid var(--line);
+}
+
+.offset-val {
+  min-width: 38px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .share-saved {

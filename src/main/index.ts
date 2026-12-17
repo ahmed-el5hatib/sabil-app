@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell } from 'electron'
+import { app, BrowserWindow, Menu, Notification, dialog, ipcMain, nativeTheme, session, shell } from 'electron'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -880,6 +880,29 @@ function registerIpc(): void {
     const base64 = String(dataUrl).replace(/^data:image\/png;base64,/, '')
     fs.writeFileSync(target.filePath, Buffer.from(base64, 'base64'))
     return { ok: true, path: target.filePath }
+  })
+
+  ipcMain.handle('sabil:notify', async (_event, title: string, body: string, silent = false) => {
+    try {
+      if (Notification.isSupported()) {
+        const n = new Notification({
+          title: String(title || 'سبيل'),
+          body: String(body || ''),
+          silent: Boolean(silent)
+        })
+        n.on('click', () => {
+          if (window) {
+            if (window.isMinimized()) window.restore()
+            window.focus()
+          }
+        })
+        n.show()
+        return { ok: true }
+      }
+    } catch {
+      // ignore
+    }
+    return { ok: false }
   })
 }
 

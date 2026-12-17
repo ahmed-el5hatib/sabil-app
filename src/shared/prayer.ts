@@ -5,9 +5,12 @@
  * calculation conventions (Egyptian General Authority of Survey, Umm al-Qura, MWL, Karachi).
  */
 import { toArabicDigits } from './numerals.js'
+import type { CustomLocation, PrayerOffsets, Settings } from './types.js'
 
 export type PrayerMethodId = 'egypt' | 'makkah' | 'mwl' | 'karachi'
 export type PrayerMadhhab = 'shafi' | 'hanafi'
+export type PrayerKey = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
+export type FardKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
 
 export interface PrayerCity {
   id: string
@@ -70,6 +73,52 @@ export const PRAYER_CITIES: PrayerCity[] = [
 
 export function findPrayerCity(id: string | null | undefined): PrayerCity {
   return PRAYER_CITIES.find((c) => c.id === id) ?? PRAYER_CITIES[0]
+}
+
+/** Infer the regional Islamic calculation method for any GPS lat/lng coordinate. */
+export function inferMethodForLocation(lat: number, lng: number): PrayerMethodId {
+  // Arabian Peninsula & Gulf (Saudi, UAE, Qatar, Kuwait, Bahrain, Oman, Yemen)
+  if (lat >= 12 && lat <= 32.5 && lng >= 34.5 && lng <= 60) {
+    // Egypt & Levant west of 36.2°E & north of 22°N -> Egypt Survey
+    if (lng < 36.2 && lat >= 22) return 'egypt'
+    return 'makkah'
+  }
+  // Egypt, Sudan, Libya, Levant
+  if (lat >= 8 && lat <= 37.5 && lng >= 9 && lng <= 39.5) return 'egypt'
+  // Pakistan, India, Bangladesh, Afghanistan
+  if (lat >= 6 && lat <= 37 && lng >= 60.5 && lng <= 93) return 'karachi'
+  return 'mwl'
+}
+
+/** Great-circle Haversine distance in km between two WGS84 points. */
+export function distanceBetweenKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const r1 = lat1 * DEG
+  const r2 = lat2 * DEG
+  const dLat = (lat2 - lat1) * DEG
+  const dLng = (lng2 - lng1) * DEG
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(r1) * Math.cos(r2) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
+  return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))
+}
+
+/** Resolve the active PrayerCity (either device GPS/custom coordinates or preset city). */
+export function resolveEffectiveLocation(
+  settings?: Pick<Settings, 'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation'> | null
+): PrayerCity & { isGps: boolean } {
+  const custom: CustomLocation | null | undefined = settings?.prayerCustomLocation
+  if (settings?.prayerUseGps && custom && Number.isFinite(custom.lat) && Number.isFinite(custom.lng)) {
+    return {
+      id: 'gps',
+      name: custom.label || 'موقعك الحالي',
+      country: 'GPS',
+      lat: custom.lat,
+      lng: custom.lng,
+      method: inferMethodForLocation(custom.lat, custom.lng),
+      isGps: true
+    }
+  }
+  return { ...findPrayerCity(settings?.prayerCityId), isGps: false }
 }
 
 const DEG = Math.PI / 180
@@ -141,13 +190,19 @@ function normMin(hours: number): number {
 export function computePrayerTimes(
   date: Date,
   city: PrayerCity,
-  options?: { method?: PrayerMethodId | 'auto'; madhhab?: PrayerMadhhab; tzOffsetHours?: number }
+  options?: {
+    method?: PrayerMethodId | 'auto'
+    madhhab?: PrayerMadhhab
+    tzOffsetHours?: number
+    offsets?: PrayerOffsets
+  }
 ): PrayerSchedule {
   const methodId: PrayerMethodId =
     options?.method && options.method !== 'auto' ? options.method : city.method
   const method = PRAYER_METHODS[methodId] ?? PRAYER_METHODS.egypt
   const madhhab: PrayerMadhhab = options?.madhhab ?? 'shafi'
   const tz = typeof options?.tzOffsetHours === 'number' ? options.tzOffsetHours : -date.getTimezoneOffset() / 60
+  const off = options?.offsets ?? {}
 
   const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - city.lng / (15 * 24)
   const { decl, eqTimeHours } = solarPosition(jd + 0.5)
@@ -177,13 +232,30 @@ export function computePrayerTimes(
   return {
     city,
     method: methodId,
-    fajr: normMin(fajrH),
-    sunrise: normMin(sunriseH),
-    dhuhr: normMin(dhuhrH),
-    asr: normMin(asrH),
-    maghrib: normMin(maghribH),
-    isha: normMin(ishaH)
+    fajr: normMin(fajrH + (off.fajr ?? 0) / 60),
+    sunrise: normMin(sunriseH + (off.sunrise ?? 0) / 60),
+    dhuhr: normMin(dhuhrH + (off.dhuhr ?? 0) / 60),
+    asr: normMin(asrH + (off.asr ?? 0) / 60),
+    maghrib: normMin(maghribH + (off.maghrib ?? 0) / 60),
+    isha: normMin(ishaH + (off.isha ?? 0) / 60)
   }
+}
+
+/** Single-entry schedule helper respecting GPS/custom location, method, madhhab, and minute offsets. */
+export function computePrayerScheduleForDate(
+  date: Date,
+  settings?: Pick<
+    Settings,
+    'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation' | 'prayerMethod' | 'prayerMadhhab' | 'prayerOffsets'
+  > | null
+): PrayerSchedule & { isGps: boolean } {
+  const loc = resolveEffectiveLocation(settings)
+  const sched = computePrayerTimes(date, loc, {
+    method: settings?.prayerMethod ?? 'auto',
+    madhhab: settings?.prayerMadhhab ?? 'shafi',
+    offsets: settings?.prayerOffsets
+  })
+  return { ...sched, isGps: loc.isGps }
 }
 
 export function formatPrayerClock(minutesFromMidnight: number): string {

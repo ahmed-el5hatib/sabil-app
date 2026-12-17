@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import { existsSync, statSync } from 'node:fs'
+import test from 'node:test'
+import {
+  computePrayerScheduleForDate,
+  distanceBetweenKm,
+  inferMethodForLocation,
+  resolveEffectiveLocation
+} from '../src/shared/prayer.ts'
+import { defaultSettings } from '../src/shared/settings.ts'
+import { emptyActivityStore, recordPageReadData, recordTasbihTickData } from '../src/shared/stats.ts'
+import {
+  buildUpcomingAlarms,
+  completeQadaData,
+  computeActiveIqama,
+  computeDailyReport,
+  computeWeeklyReport,
+  detectPendingMissedPrayers,
+  emptyWorshipStore,
+  setPrayerStatusData,
+  toggleSunnahData,
+  updateAdhanPrefsData
+} from '../src/shared/worship.ts'
+
+test('GPS coordinate inference, Haversine travel distance, and minute offsets work accurately', () => {
+  assert.equal(inferMethodForLocation(21.42, 39.82), 'makkah')
+  assert.equal(inferMethodForLocation(30.04, 31.23), 'egypt')
+  assert.equal(inferMethodForLocation(51.5, -0.12), 'mwl')
+
+  const cairoToAlex = distanceBetweenKm(30.0444, 31.2357, 31.2001, 29.9187)
+  assert.ok(cairoToAlex >= 160 && cairoToAlex <= 200, `Cairo->Alex ~179km, got ${cairoToAlex}`)
+
+  const settings = {
+    ...defaultSettings(''),
+    prayerUseGps: true,
+    prayerCustomLocation: { lat: 21.4225, lng: 39.8262, label: 'مكة المكرمة' },
+    prayerOffsets: { fajr: 2, maghrib: -1 }
+  }
+  const loc = resolveEffectiveLocation(settings)
+  assert.equal(loc.isGps, true)
+  assert.equal(loc.method, 'makkah')
+
+  const base = computePrayerScheduleForDate(new Date(2026, 11, 17), { ...settings, prayerOffsets: {} })
+  const shifted = computePrayerScheduleForDate(new Date(2026, 11, 17), settings)
+  assert.equal((shifted.fajr - base.fajr + 1440) % 1440, 2)
+  assert.equal((base.maghrib - shifted.maghrib + 1440) % 1440, 1)
+})
+
+test('Worship tracker manages prayer states, Qada queue round-trip, and Sunnah toggles', () => {
+  let store = emptyWorshipStore()
+  const day = '2026-12-17'
+
+  store = setPrayerStatusData(store, day, 'fajr', 'missed')
+  assert.equal(store.qadaQueue.length, 1)
+  assert.equal(store.qadaQueue[0].prayer, 'fajr')
+
+  store = setPrayerStatusData(store, day, 'dhuhr', 'jamaah')
+  store = setPrayerStatusData(store, day, 'asr', 'ontime')
+  store = toggleSunnahData(store, day, 'duha')
+  assert.deepEqual(store.days[day].sunnah, ['duha'])
+
+  // Complete Qada -> removes from queue and marks day's Fajr as 'late' (قضاء)
+  store = completeQadaData(store, store.qadaQueue[0].id)
+  assert.equal(store.qadaQueue.length, 0)
+  assert.equal(store.days[day].fard.fajr, 'late')
+})
+
+test('Missed/expiring prayer detection, active Iqama, daily report, weekly report, and 48h alarms work', () => {
+  const settings = defaultSettings('')
+  const now = new Date(2026, 11, 17, 15, 0) // 3:00 PM Cairo
+  const sched = computePrayerScheduleForDate(now, settings)
+  let store = emptyWorshipStore()
+  const day = '2026-12-17'
+  store = setPrayerStatusData(store, day, 'fajr', 'jamaah')
+  // Leave dhuhr unmarked -> should be detected as passed (since Asr is ~2:39 PM in Dec Cairo)
+  const nudges = detectPendingMissedPrayers(now, sched, store.days[day], 25)
+  assert.ok(nudges.some((n) => n.prayer === 'dhuhr' && n.kind === 'passed'))
+
+  // Active Iqama 5 minutes after Dhuhr
+  const dhuhrTime = new Date(2026, 11, 17, Math.floor(sched.dhuhr / 60), (sched.dhuhr % 60) + 5)
+  const iq = computeActiveIqama(dhuhrTime, sched, store.prefs)
+  assert.ok(iq && iq.prayer === 'dhuhr' && iq.remainingMin === 10)
+
+  // Daily + Weekly reports
+  let act = emptyActivityStore()
+  act = recordPageReadData(act, 1, day)
+  act = recordPageReadData(act, 2, day)
+  act = recordTasbihTickData(act, 66, day)
+  const daily = computeDailyReport(day, store, act, { [day]: ['verse', 'dhikr', 'dua'] })
+  assert.equal(daily.prayersDone, 1)
+  assert.equal(daily.jamaahCount, 1)
+  assert.equal(daily.pagesRead, 2)
+  assert.ok(daily.scorePercent > 0 && daily.scorePercent <= 100)
+
+  const weekly = computeWeeklyReport(now, store, act)
+  assert.equal(weekly.days.length, 7)
+  assert.ok(weekly.weakestPrayer !== null)
+
+  // 48-hour alarm schedule contains pre, adhan, missed, and eod alarms
+  store = updateAdhanPrefsData(store, { enabled: true, preReminderMin: 10, missedReminderMin: 20, eodEnabled: true })
+  const alarms = buildUpcomingAlarms(new Date(2026, 11, 17, 4, 0), settings, store)
+  assert.ok(alarms.some((a) => a.kind === 'adhan' && a.sound === 'makkah.mp3'))
+  assert.ok(alarms.some((a) => a.kind === 'pre'))
+  assert.ok(alarms.some((a) => a.kind === 'missed'))
+  assert.ok(alarms.some((a) => a.kind === 'eod'))
+})
+
+test('Bundled offline Adhan MP3 assets exist and are valid non-empty files', () => {
+  for (const name of ['makkah.mp3', 'madinah.mp3', 'calm.mp3', 'takbir.mp3']) {
+    const p = new URL(`../src/renderer/src/assets/adhan/${name}`, import.meta.url)
+    assert.ok(existsSync(p), `Missing Adhan audio asset: ${name}`)
+    assert.ok(statSync(p).size > 20_000, `Adhan asset too small: ${name}`)
+  }
+})

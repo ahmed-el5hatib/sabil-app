@@ -68,6 +68,22 @@ export type Quality = 'best' | '1080' | '720' | '480'
 
 export type Theme = 'cream' | 'dark' | 'system'
 
+export interface CustomLocation {
+  lat: number
+  lng: number
+  label: string
+  updatedAt?: number
+}
+
+export interface PrayerOffsets {
+  fajr?: number
+  sunrise?: number
+  dhuhr?: number
+  asr?: number
+  maghrib?: number
+  isha?: number
+}
+
 export interface Settings {
   /** Cream is the default the app opens in; dark is an option. */
   theme: Theme
@@ -90,7 +106,13 @@ export interface Settings {
   autoKhatma: boolean
   /** Selected city id for 100% offline astronomical prayer times. */
   prayerCityId: string
-  /** Prayer time calculation method ('auto' uses city default). */
+  /** Whether to compute prayer times & Qibla from device GPS / custom coordinates. */
+  prayerUseGps?: boolean
+  /** Device-local GPS or manually entered coordinates (never leaves device). */
+  prayerCustomLocation?: CustomLocation | null
+  /** Optional fine-tuning minute offsets (-15..+15) per prayer to match local mosque. */
+  prayerOffsets?: PrayerOffsets
+  /** Prayer time calculation method ('auto' uses city/region default). */
   prayerMethod: 'auto' | 'egypt' | 'makkah' | 'mwl' | 'karachi'
   /** Asr juristic method ('shafi' = majority, 'hanafi'). */
   prayerMadhhab: 'shafi' | 'hanafi'

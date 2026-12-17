@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { PlaylistItem } from '../../shared/playlists'
 import type { AdhkarCategory, AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
+import {
+  loadWorshipStore,
+  POST_ADHAN_DUA,
+  saveWorshipStore,
+  setPrayerStatusData,
+  type ScheduledAlarm
+} from '../../shared/worship'
+import { playAdhanAudio, pollDueAlarms, stopAdhanAudio } from './lib/adhan-engine'
 import { arabicError } from './lib/format'
 import Adhkari from './components/Adhkari'
 import DownloadTray from './components/DownloadTray'
@@ -16,15 +24,17 @@ import Mushaf from './components/Mushaf'
 import { Ltr } from './components/Num'
 import Player, { type Track } from './components/Player'
 import Playlists from './components/Playlists'
+import Salati from './components/Salati'
 import Search from './components/Search'
 import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
 import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'adhkar' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
+type Tab = 'home' | 'salati' | 'mushaf' | 'lessons' | 'wird' | 'adhkar' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
+  { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
@@ -58,6 +68,27 @@ export default function App(): React.JSX.Element {
   const [focusChannel, setFocusChannel] = useState<string | null>(null)
   const [focusDuaCategory, setFocusDuaCategory] = useState<string | null>(null)
   const [startPage, setStartPage] = useState<number | null>(null)
+  const [salatiSubTab, setSalatiSubTab] = useState<'tracker' | 'qibla' | 'report' | 'adhan' | undefined>(undefined)
+  const [activeAlarm, setActiveAlarm] = useState<ScheduledAlarm | null>(null)
+  const [adhanPlayingNow, setAdhanPlayingNow] = useState(false)
+
+  // Local 15-second Adhan & Worship Reminder scheduler (100% offline, native Windows notifications)
+  useEffect(() => {
+    if (!state?.settings) return
+    const check = (): void => {
+      const due = pollDueAlarms(state.settings, loadWorshipStore())
+      if (!due) return
+      setActiveAlarm(due)
+      const hasSound = due.sound !== 'silent'
+      void window.sabil.notify?.(due.title, due.body, hasSound)
+      if (hasSound) {
+        setAdhanPlayingNow(true)
+        playAdhanAudio(due.sound, () => setAdhanPlayingNow(false))
+      }
+    }
+    const id = window.setInterval(check, 15_000)
+    return () => window.clearInterval(id)
+  }, [state?.settings])
 
   const track = queue[queueIndex] ?? null
 
@@ -266,6 +297,70 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="main">
+        {activeAlarm ? (
+          <div className="adhan-live-banner" role="alert">
+            <div className="adhan-live-text">
+              <strong>{activeAlarm.title}</strong>
+              <span className="muted small">{activeAlarm.body}</span>
+              {activeAlarm.kind === 'adhan' ? (
+                <span className="muted small">{POST_ADHAN_DUA.text}</span>
+              ) : null}
+            </div>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+              {adhanPlayingNow ? (
+                <button
+                  type="button"
+                  className="ghost-button small"
+                  onClick={() => {
+                    stopAdhanAudio()
+                    setAdhanPlayingNow(false)
+                  }}
+                >
+                  ⏹ إيقاف الأذان
+                </button>
+              ) : null}
+              {activeAlarm.prayer ? (
+                <button
+                  type="button"
+                  className="primary small"
+                  onClick={() => {
+                    stopAdhanAudio()
+                    setAdhanPlayingNow(false)
+                    const next = setPrayerStatusData(loadWorshipStore(), activeAlarm.dayKey, activeAlarm.prayer!, 'ontime')
+                    saveWorshipStore(next)
+                    setActiveAlarm(null)
+                  }}
+                >
+                  ✓ تمت الصلاة
+                </button>
+              ) : null}
+              {activeAlarm.kind === 'eod' ? (
+                <button
+                  type="button"
+                  className="primary small"
+                  onClick={() => {
+                    setSalatiSubTab('report')
+                    setTab('salati')
+                    setActiveAlarm(null)
+                  }}
+                >
+                  افتح تقرير اليوم
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => {
+                  stopAdhanAudio()
+                  setAdhanPlayingNow(false)
+                  setActiveAlarm(null)
+                }}
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        ) : null}
         <ErrorBoundary key={tab}>
           {tab === 'home' ? (
             <>
@@ -278,6 +373,10 @@ export default function App(): React.JSX.Element {
                 onSettings={(patch) => void patchSettings(patch)}
                 onOpenWird={() => setTab('wird')}
                 onOpenAdhkari={() => setTab('adhkar')}
+                onOpenSalati={(sub) => {
+                  setSalatiSubTab(sub)
+                  setTab('salati')
+                }}
                 onOpenMushafPage={(page) => {
                   setStartPage(page)
                   setTab('mushaf')
@@ -288,6 +387,16 @@ export default function App(): React.JSX.Element {
               />
               <UpdateLine />
             </>
+          ) : null}
+          {tab === 'salati' ? (
+            <Salati
+              settings={state.settings}
+              onSettings={patchSettings}
+              initialSubTab={salatiSubTab}
+              onOpenMushaf={() => setTab('mushaf')}
+              onOpenAdhkari={() => setTab('adhkar')}
+              onOpenWird={() => setTab('wird')}
+            />
           ) : null}
           {tab === 'wird' ? (
             <>

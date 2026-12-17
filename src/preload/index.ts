@@ -159,6 +159,8 @@ const api = {
   installTool: (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<ToolState> => ipcRenderer.invoke('sabil:install-tool', which),
   saveImage: (dataUrl: string, suggestedName: string): Promise<SaveResult> =>
     ipcRenderer.invoke('sabil:save-image', dataUrl, suggestedName),
+  notify: (title: string, body: string, silent = false): Promise<{ ok: boolean }> =>
+    ipcRenderer.invoke('sabil:notify', title, body, silent),
 
   onJobs: (cb: (jobs: DownloadJob[]) => void) => {
     const listener = (_event: unknown, jobs: DownloadJob[]): void => cb(jobs)

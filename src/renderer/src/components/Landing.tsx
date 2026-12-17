@@ -3,9 +3,8 @@ import { dailyIbadahNudges, toHijriDate } from '../../../shared/hijri'
 import type { PlaylistItem } from '../../../shared/playlists'
 import {
   computeNightThirds,
-  computePrayerTimes,
+  computePrayerScheduleForDate,
   computeQibla,
-  findPrayerCity,
   nextPrayerInfo,
   PRAYER_CITIES,
   prayerRows
@@ -26,6 +25,7 @@ interface Props {
   onSettings?: (patch: Partial<Settings>) => void
   onOpenWird: () => void
   onOpenAdhkari?: () => void
+  onOpenSalati?: (subTab?: 'tracker' | 'qibla' | 'report' | 'adhan') => void
   onOpenMushafPage?: (page: number) => void
   onOpenDuas?: () => void
   onPlay?: (track: Track) => void
@@ -68,6 +68,7 @@ export default function Landing({
   onSettings,
   onOpenWird,
   onOpenAdhkari,
+  onOpenSalati,
   onOpenMushafPage,
   onOpenDuas,
   onPlay,
@@ -95,15 +96,8 @@ export default function Landing({
     return () => window.clearInterval(id)
   }, [])
 
-  const prayerCity = useMemo(() => findPrayerCity(settings?.prayerCityId), [settings?.prayerCityId])
-  const prayerSchedule = useMemo(
-    () =>
-      computePrayerTimes(now, prayerCity, {
-        method: settings?.prayerMethod ?? 'auto',
-        madhhab: settings?.prayerMadhhab ?? 'shafi'
-      }),
-    [now, prayerCity, settings?.prayerMethod, settings?.prayerMadhhab]
-  )
+  const prayerSchedule = useMemo(() => computePrayerScheduleForDate(now, settings), [now, settings])
+  const prayerCity = prayerSchedule.city
   const nextPrayer = useMemo(() => nextPrayerInfo(now, prayerSchedule), [now, prayerSchedule])
   const allPrayers = useMemo(() => prayerRows(prayerSchedule), [prayerSchedule])
   const qibla = useMemo(() => computeQibla(prayerCity), [prayerCity])
@@ -352,10 +346,15 @@ export default function Landing({
               {onSettings ? (
                 <select
                   className="prayer-city-select"
-                  value={prayerCity.id}
-                  onChange={(e) => onSettings({ prayerCityId: e.target.value })}
+                  value={prayerSchedule.isGps ? '__gps__' : prayerCity.id}
+                  onChange={(e) => {
+                    if (e.target.value !== '__gps__') {
+                      onSettings({ prayerCityId: e.target.value, prayerUseGps: false })
+                    }
+                  }}
                   aria-label="اختيار المدينة لمواقيت الصلاة"
                 >
+                  {prayerSchedule.isGps ? <option value="__gps__">{prayerCity.name} (GPS)</option> : null}
                   {PRAYER_CITIES.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -370,6 +369,11 @@ export default function Landing({
               >
                 {prayerExpanded ? 'إخفاء' : 'المواقيت'}
               </button>
+              {onOpenSalati ? (
+                <button type="button" className="ghost-button small" onClick={() => onOpenSalati('tracker')}>
+                  صلاتي
+                </button>
+              ) : null}
             </div>
           </div>
 

@@ -20,6 +20,9 @@ export function defaultSettings(downloadDir: string): Settings {
     cookiesFromBrowser: null,
     autoKhatma: true,
     prayerCityId: 'cairo',
+    prayerUseGps: false,
+    prayerCustomLocation: null,
+    prayerOffsets: {},
     prayerMethod: 'auto',
     prayerMadhhab: 'shafi',
     tafsirBook: 'tafsir-muyassar',
@@ -57,6 +60,39 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
       typeof input.cookiesFromBrowser === 'string' && input.cookiesFromBrowser.trim() ? input.cookiesFromBrowser : null,
     autoKhatma: input.autoKhatma !== false,
     prayerCityId: typeof input.prayerCityId === 'string' && input.prayerCityId.trim() ? input.prayerCityId : base.prayerCityId,
+    prayerUseGps: input.prayerUseGps === true,
+    prayerCustomLocation:
+      input.prayerCustomLocation &&
+      typeof input.prayerCustomLocation === 'object' &&
+      typeof input.prayerCustomLocation.lat === 'number' &&
+      typeof input.prayerCustomLocation.lng === 'number' &&
+      Number.isFinite(input.prayerCustomLocation.lat) &&
+      Number.isFinite(input.prayerCustomLocation.lng) &&
+      Math.abs(input.prayerCustomLocation.lat) <= 90 &&
+      Math.abs(input.prayerCustomLocation.lng) <= 180
+        ? {
+            lat: Number(input.prayerCustomLocation.lat.toFixed(5)),
+            lng: Number(input.prayerCustomLocation.lng.toFixed(5)),
+            label:
+              typeof input.prayerCustomLocation.label === 'string' && input.prayerCustomLocation.label.trim()
+                ? input.prayerCustomLocation.label.trim().slice(0, 60)
+                : 'موقعك الحالي',
+            updatedAt:
+              typeof input.prayerCustomLocation.updatedAt === 'number' ? input.prayerCustomLocation.updatedAt : undefined
+          }
+        : null,
+    prayerOffsets: (() => {
+      const raw = input.prayerOffsets
+      if (!raw || typeof raw !== 'object') return {}
+      const out: NonNullable<Settings['prayerOffsets']> = {}
+      for (const key of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+        const v = Number((raw as Record<string, unknown>)[key])
+        if (Number.isFinite(v) && v !== 0) {
+          out[key] = Math.max(-15, Math.min(15, Math.round(v)))
+        }
+      }
+      return out
+    })(),
     prayerMethod: PRAYER_METHODS.has(String(input.prayerMethod))
       ? (input.prayerMethod as Settings['prayerMethod'])
       : base.prayerMethod,

@@ -21,6 +21,7 @@ export interface SabilBackupV1 {
     adhkar?: unknown
     activity?: unknown
     lessonNotes?: unknown[]
+    worship?: unknown
   }
 }
 
