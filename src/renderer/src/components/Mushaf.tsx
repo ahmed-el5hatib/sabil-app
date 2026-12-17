@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { copyTextUniversal, matchTafsirForSura } from '../../../shared/companion'
 import type { Khatma } from '../../../shared/khatma'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
-import { groupReciters, pageOfAyah } from '../../../shared/mushaf'
+import { groupReciters, pageOfAyah, splitLeadingBasmala } from '../../../shared/mushaf'
 import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
@@ -31,7 +31,7 @@ interface PageData {
   juzNumber?: number
   juzLabel: string
   ayahs: PageAyah[]
-  headers: Array<{ sura: number; name: string; firstAyah: number }>
+  headers: Array<{ sura: number; name: string; firstAyah: number; ayahs?: number; typeLabel?: string }>
   lastPage: number
   bookmarks: number[]
 }
@@ -54,9 +54,19 @@ interface Match {
 
 const PAGE_LINES = 15
 const PAPER_KEY = 'sabil.mushaf.paper.v1'
+const FULL_MODE_KEY = 'sabil.mushaf.full.v1'
 
-type PaperTheme = 'warm' | 'white' | 'night'
+type PaperTheme = 'warm' | 'white' | 'night' | 'oled'
 type HifzLevel = 'off' | 'full' | 'cue'
+
+const PAPER_LABELS: Record<PaperTheme, string> = {
+  warm: 'ورقي',
+  white: 'أبيض',
+  night: 'ليلي',
+  oled: 'OLED'
+}
+
+const PAPER_ORDER: PaperTheme[] = ['warm', 'white', 'night', 'oled']
 
 const SUNNAH_SURAHS: Array<{ name: string; page: number }> = [
   { name: 'الفاتحة', page: 1 },
@@ -79,7 +89,7 @@ function splitCue(text: string): { cue: string; rest: string } {
 function loadPaperTheme(): PaperTheme {
   try {
     const v = window.localStorage.getItem(PAPER_KEY)
-    if (v === 'white' || v === 'night' || v === 'warm') return v
+    if (v === 'white' || v === 'night' || v === 'warm' || v === 'oled') return v
   } catch {
     // ignore
   }
@@ -92,20 +102,30 @@ function marker(n: number): string {
 
 function PageView({
   data,
+  metaSuras,
   paper,
+  fullMode,
   hifzLevel,
   revealed,
   selectedAyah,
   reflectionKeys,
-  onSelectAyah
+  onSelectAyah,
+  onToggleHud,
+  onEdgePrev,
+  onEdgeNext
 }: {
   data: PageData
+  metaSuras: Sura[]
   paper: PaperTheme
+  fullMode: boolean
   hifzLevel: HifzLevel
   revealed: Set<number>
   selectedAyah: number | null
   reflectionKeys: Set<string>
   onSelectAyah: (item: PageAyah) => void
+  onToggleHud?: () => void
+  onEdgePrev?: () => void
+  onEdgeNext?: () => void
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
   const [size, setSize] = useState(22)
@@ -115,46 +135,118 @@ function PageView({
     if (!element) return
     const fit = (): void => {
       const available = element.clientHeight
-      if (!available) return
-      const fill = available / PAGE_LINES / 2.05
-      let candidate = Math.min(34, fill * 2.2)
+      if (!available || available < 40) return
+      const fill = available / PAGE_LINES / 2.02
+      let candidate = Math.min(fullMode ? 40 : 34, fill * 2.25)
       element.style.fontSize = `${candidate}px`
-      while (element.scrollHeight > available + 1 && candidate > 12) {
+      while (element.scrollHeight > available + 1 && candidate > 12.5) {
         candidate -= 0.5
         element.style.fontSize = `${candidate}px`
       }
       setSize(candidate)
     }
     fit()
+    const raf = window.requestAnimationFrame(fit)
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(fit)
+      ro.observe(element)
+    }
     window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
-  }, [data.page])
+    return () => {
+      window.cancelAnimationFrame(raf)
+      ro?.disconnect()
+      window.removeEventListener('resize', fit)
+    }
+  }, [data.page, fullMode])
 
   const blocks = useMemo(() => {
-    const out: Array<{ kind: 'sura'; name: string } | { kind: 'ayah'; item: PageAyah; head: string; tail: string }> = []
-    const headerAt = new Map<number, string>()
-    for (const header of data.headers) headerAt.set(header.firstAyah, header.name)
+    const out: Array<
+      | { kind: 'sura'; name: string; ayahs: number; typeLabel: string }
+      | { kind: 'basmala'; text: string }
+      | { kind: 'ayah'; item: PageAyah; head: string; tail: string }
+    > = []
+    const headerAt = new Map<number, { name: string; ayahs: number; typeLabel: string }>()
+    for (const header of data.headers) {
+      const metaSura = metaSuras.find((s) => s.n === header.sura)
+      headerAt.set(header.firstAyah, {
+        name: header.name,
+        ayahs: header.ayahs ?? metaSura?.ayahs ?? 0,
+        typeLabel: header.typeLabel ?? (metaSura?.type === 'Medinan' ? 'مدنية' : 'مكية')
+      })
+    }
     for (const item of data.ayahs) {
-      const name = headerAt.get(item.number)
-      if (name) out.push({ kind: 'sura', name })
-      const cut = item.text.lastIndexOf(' ')
-      const head = cut > 0 ? `${item.text.slice(0, cut)} ` : ''
-      const tail = cut > 0 ? item.text.slice(cut + 1) : item.text
-      out.push({ kind: 'ayah', item, head, tail })
+      const hdr = headerAt.get(item.number)
+      if (hdr) out.push({ kind: 'sura', name: hdr.name, ayahs: hdr.ayahs, typeLabel: hdr.typeLabel })
+      const split = splitLeadingBasmala(item.sura, item.aya, item.text)
+      if (split.basmala) {
+        out.push({ kind: 'basmala', text: split.basmala })
+      }
+      const cleanItem: PageAyah = split.text !== item.text ? { ...item, text: split.text } : item
+      const cut = cleanItem.text.lastIndexOf(' ')
+      const head = cut > 0 ? `${cleanItem.text.slice(0, cut)} ` : ''
+      const tail = cut > 0 ? cleanItem.text.slice(cut + 1) : cleanItem.text
+      out.push({ kind: 'ayah', item: cleanItem, head, tail })
     }
     return out
-  }, [data])
+  }, [data, metaSuras])
+
+  const runningSuraId = data.headers[0]?.sura ?? data.ayahs[0]?.sura ?? 1
+  const runningSuraName =
+    data.headers[0]?.name ?? metaSuras.find((s) => s.n === runningSuraId)?.name ?? ''
+  const isBookmarked = data.bookmarks.includes(data.page)
+  const isOpening = data.page === 1 || data.page === 2
+
+  const handleSheetClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (!fullMode) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('.mushaf-ayah')) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const xRatio = (event.clientX - rect.left) / Math.max(1, rect.width)
+    // RTL reading: left edge = next page, right edge = previous page, center = toggle HUD
+    if (xRatio <= 0.16 && onEdgeNext) {
+      onEdgeNext()
+    } else if (xRatio >= 0.84 && onEdgePrev) {
+      onEdgePrev()
+    } else if (onToggleHud) {
+      onToggleHud()
+    }
+  }
 
   return (
-    <div className="mushaf-sheet" data-paper={paper}>
-      <div className="mushaf-frame">
-        <span className="mushaf-margin">{toArabicDigits(data.juzLabel)}</span>
+    <div
+      className={`mushaf-sheet${fullMode ? ' is-full' : ''}`}
+      data-paper={paper}
+      data-side={data.page % 2 === 0 ? 'even' : 'odd'}
+      onClick={handleSheetClick}
+    >
+      <div className={`mushaf-frame${isOpening ? ' is-opening' : ''}`}>
+        {isBookmarked ? <span className="mushaf-ribbon" title="صفحة معلّمة" aria-hidden="true" /> : null}
+        <div className="mushaf-running-head">
+          <span className="mushaf-running-sura">{runningSuraName ? `سورة ${runningSuraName}` : ''}</span>
+          <span className="mushaf-running-juz">{toArabicDigits(data.juzLabel)}</span>
+        </div>
         <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
           {blocks.map((block, index) => {
             if (block.kind === 'sura') {
               return (
                 <div className="mushaf-sura" key={`s-${index}`}>
-                  {block.name}
+                  <span className="mushaf-sura-side">{block.typeLabel}</span>
+                  <span className="mushaf-sura-title">سورة {block.name}</span>
+                  <span className="mushaf-sura-side">
+                    {block.ayahs > 0 ? (
+                      <>
+                        <Num>{toArabicDigits(block.ayahs)}</Num> آية
+                      </>
+                    ) : null}
+                  </span>
+                </div>
+              )
+            }
+            if (block.kind === 'basmala') {
+              return (
+                <div className="mushaf-basmala" key={`b-${index}`}>
+                  {block.text}
                 </div>
               )
             }
@@ -168,7 +260,10 @@ function PageView({
                 key={`a-${block.item.number}`}
                 data-ayah={block.item.number}
                 data-aya={block.item.aya}
-                onClick={() => onSelectAyah(block.item)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelectAyah(block.item)
+                }}
               >
                 <span className="mushaf-ayah-body">
                   {cueSplit ? (
@@ -191,7 +286,9 @@ function PageView({
           })}
         </div>
         <div className="mushaf-foot">
-          <Num>{pageNumber(data.page)}</Num>
+          <span className="mushaf-page-badge">
+            <Num>{pageNumber(data.page)}</Num>
+          </span>
         </div>
       </div>
     </div>
@@ -222,6 +319,18 @@ export default function Mushaf({
   const [page, setPage] = useState(1)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
+  const [fullMode, setFullMode] = useState<boolean>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('full')
+      if (q === '1') return true
+      return window.localStorage.getItem(FULL_MODE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [hudOpen, setHudOpen] = useState(true)
+  const [scrubPage, setScrubPage] = useState<number | null>(null)
+  const [reciteExpanded, setReciteExpanded] = useState(false)
   const [hifzLevel, setHifzLevel] = useState<HifzLevel>('off')
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set())
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null)
@@ -332,6 +441,19 @@ export default function Mushaf({
       // ignore
     }
   }
+
+  const toggleFullMode = useCallback((next?: boolean) => {
+    setFullMode((prev) => {
+      const val = typeof next === 'boolean' ? next : !prev
+      if (val) setHudOpen(false)
+      try {
+        window.localStorage.setItem(FULL_MODE_KEY, val ? '1' : '0')
+      } catch {
+        // ignore
+      }
+      return val
+    })
+  }, [])
 
   useEffect(() => {
     if (settings?.tafsirBook) setTafsirBook(settings.tafsirBook)
@@ -471,13 +593,19 @@ export default function Mushaf({
 
   const reflectionKeys = useMemo(() => new Set(reflections.map((r) => r.key)), [reflections])
 
-  // Keyboard page turning (RTL: ArrowLeft = next page, ArrowRight = previous page).
+  // Keyboard page turning (RTL: ArrowLeft = next page, ArrowRight = previous page, Esc exits Full Mode, F toggles Full Mode).
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       const target = event.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.key === 'ArrowLeft') {
+      if (event.key === 'Escape' && fullMode) {
+        event.preventDefault()
+        toggleFullMode(false)
+      } else if (event.key.toLowerCase() === 'f') {
+        event.preventDefault()
+        toggleFullMode()
+      } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
         go(page + 1)
       } else if (event.key === 'ArrowRight') {
@@ -487,7 +615,34 @@ export default function Mushaf({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, page])
+  }, [go, page, fullMode, toggleFullMode])
+
+  // Sync Android immersive full-screen system bars, Back button exit, and Volume-key one-handed page turning!
+  useEffect(() => {
+    const win = window as unknown as {
+      SabilNative?: {
+        setImmersiveMode?: (on: boolean) => void
+        setMushafFullActive?: (on: boolean) => void
+      }
+      __sabilExitMushafFull?: (() => void) | null
+      __sabilMushafTurn?: ((delta: number) => void) | null
+    }
+    win.SabilNative?.setImmersiveMode?.(fullMode)
+    win.SabilNative?.setMushafFullActive?.(fullMode)
+    if (fullMode) {
+      win.__sabilExitMushafFull = () => toggleFullMode(false)
+      win.__sabilMushafTurn = (delta: number) => go(page + delta)
+    } else {
+      win.__sabilExitMushafFull = null
+      win.__sabilMushafTurn = null
+    }
+    return () => {
+      win.SabilNative?.setImmersiveMode?.(false)
+      win.SabilNative?.setMushafFullActive?.(false)
+      win.__sabilExitMushafFull = null
+      win.__sabilMushafTurn = null
+    }
+  }, [fullMode, go, page, toggleFullMode])
 
   useEffect(() => {
     if (reciter || reciters.length === 0) return
@@ -710,8 +865,8 @@ export default function Mushaf({
 
   const onTouchStart = (event: React.TouchEvent): void => {
     const p = event.touches[0]
-    // Ignore touches starting on the right edge (reserved for the Android navigation drawer).
-    if (p.clientX > window.innerWidth - 36) {
+    // In normal mode, ignore touches starting on the right edge (Android drawer); in Full Mode use full width!
+    if (!fullMode && p.clientX > window.innerWidth - 36) {
       touchSwipeRef.current = null
       return
     }
@@ -725,11 +880,31 @@ export default function Mushaf({
     const p = event.changedTouches[0]
     const dx = p.clientX - start.x
     const dy = Math.abs(p.clientY - start.y)
-    if (dy > 55 || Math.abs(dx) < 58) return
+    if (dy > 60 || Math.abs(dx) < 48) return
     // In RTL Mushaf, swiping right pulls the next page from the left (like turning a real Arabic page).
     if (dx > 0) go(page + 1)
     else go(page - 1)
   }
+
+  const previewInfoForPage = useCallback(
+    (pNum: number): { sura: string; juz: number } => {
+      if (!meta) return { sura: '', juz: 1 }
+      const pEntry = meta.pages[Math.max(0, Math.min(meta.pages.length - 1, pNum - 1))]
+      const startAyah = pEntry?.start ?? 0
+      let sName = meta.suras[0]?.name ?? ''
+      for (const s of meta.suras) {
+        if (s.start <= startAyah) sName = s.name
+        else break
+      }
+      let jNum = 1
+      for (const j of meta.juzs) {
+        if (j.start <= startAyah) jNum = j.n
+        else break
+      }
+      return { sura: sName, juz: jNum }
+    },
+    [meta]
+  )
 
   const stopRecite = (): void => {
     setPlaying(false)
@@ -834,8 +1009,52 @@ export default function Mushaf({
     { value: reciters.filter((entry) => entry.ayahBase).length, feminine: true }
   ])
 
+  const showReciteBar = reciteExpanded || playing || files.length > 0
+  const scrubPreview = scrubPage !== null ? previewInfoForPage(scrubPage) : null
+  const isBookmarked = data.bookmarks.includes(page)
+
+  const cyclePaper = (): void => {
+    const next = PAPER_ORDER[(PAPER_ORDER.indexOf(paper) + 1) % PAPER_ORDER.length]
+    changePaper(next)
+  }
+
+  const toggleBookmarkCurrent = (): void => {
+    void window.sabil
+      .mushafBookmark(page)
+      .then(() => window.sabil.mushafPage(page))
+      .then((next) => setData(next as PageData))
+      .catch((err) => setReciteNote(arabicError(String(err))))
+  }
+
   return (
     <section className="page mushaf">
+      <audio
+        ref={audioRef}
+        onTimeUpdate={(event) => setPos(event.currentTarget.currentTime)}
+        onLoadedMetadata={(event) => {
+          setPos(0)
+          setDur(event.currentTarget.duration || 0)
+        }}
+        onEnded={() => {
+          if (repeatCount === 0 || repeatDoneRef.current + 1 < repeatCount) {
+            repeatDoneRef.current += 1
+            const el = audioRef.current
+            if (el) {
+              el.currentTime = 0
+              void el.play().catch(() => setPlaying(false))
+            }
+            return
+          }
+          repeatDoneRef.current = 0
+          if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
+          else setPlaying(false)
+        }}
+        onError={() => {
+          setReciteNote('التلاوة مش راضية تشتغل. جرّب تاني أو نزّلها الأول.')
+          setPlaying(false)
+        }}
+      />
+      {showReciteBar ? (
       <div className="recite-bar">
         <span className="recite-label">تلاوة</span>
         <button type="button" className="reciter-current" onClick={() => setPickerOpen(true)}>
@@ -874,32 +1093,6 @@ export default function Mushaf({
         >
           {downloaded ? 'محمّلة' : 'نزّلها'}
         </button>
-        <audio
-          ref={audioRef}
-          onTimeUpdate={(event) => setPos(event.currentTarget.currentTime)}
-          onLoadedMetadata={(event) => {
-            setPos(0)
-            setDur(event.currentTarget.duration || 0)
-          }}
-          onEnded={() => {
-            if (repeatCount === 0 || repeatDoneRef.current + 1 < repeatCount) {
-              repeatDoneRef.current += 1
-              const el = audioRef.current
-              if (el) {
-                el.currentTime = 0
-                void el.play().catch(() => setPlaying(false))
-              }
-              return
-            }
-            repeatDoneRef.current = 0
-            if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
-            else setPlaying(false)
-          }}
-          onError={() => {
-            setReciteNote('التلاوة مش راضية تشتغل. جرّب تاني أو نزّلها الأول.')
-            setPlaying(false)
-          }}
-        />
         {files.length > 0 ? (
           <div className="recite-transport" role="group" aria-label="مشغل التلاوة">
             <button type="button" className="icon-button" onClick={() => setPlaying(!playing)} title={playing ? 'وقف' : 'شغّل'}>
@@ -961,6 +1154,7 @@ export default function Mushaf({
           ) : null}
         </span>
       </div>
+      ) : null}
 
       {pickerOpen ? (
         <div className="sheet-backdrop" onClick={() => setPickerOpen(false)}>
@@ -1035,6 +1229,14 @@ export default function Mushaf({
           </p>
         </div>
         <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="primary small"
+            onClick={() => toggleFullMode(true)}
+            title="وضع القراءة الكامل — ملء الشاشة (اختصار F)"
+          >
+            ⛶ ملء الشاشة
+          </button>
           <div className="chips">
             <button type="button" className={`chip${mode === 'page' ? ' active' : ''}`} onClick={() => setMode('page')}>
               صفحة
@@ -1053,17 +1255,25 @@ export default function Mushaf({
             >
               مختبر الحفظ
             </button>
+            <button
+              type="button"
+              className={`chip${reciteExpanded || playing ? ' active' : ''}`}
+              onClick={() => setReciteExpanded((v) => !v)}
+            >
+              تلاوة
+            </button>
           </div>
           <div className="chips" role="group" aria-label="ورق المصحف">
-            <button type="button" className={`chip${paper === 'warm' ? ' active' : ''}`} onClick={() => changePaper('warm')}>
-              ورقي
-            </button>
-            <button type="button" className={`chip${paper === 'white' ? ' active' : ''}`} onClick={() => changePaper('white')}>
-              أبيض
-            </button>
-            <button type="button" className={`chip${paper === 'night' ? ' active' : ''}`} onClick={() => changePaper('night')}>
-              ليلي
-            </button>
+            {PAPER_ORDER.map((pId) => (
+              <button
+                key={pId}
+                type="button"
+                className={`chip${paper === pId ? ' active' : ''}`}
+                onClick={() => changePaper(pId)}
+              >
+                {PAPER_LABELS[pId]}
+              </button>
+            ))}
           </div>
           {mode === 'ayah' ? (
             <div className="row">
@@ -1611,7 +1821,9 @@ export default function Mushaf({
         {mode === 'page' ? (
           <PageView
             data={data}
+            metaSuras={meta.suras}
             paper={paper}
+            fullMode={false}
             hifzLevel={hifzLevel}
             revealed={revealed}
             selectedAyah={selectedAyah?.number ?? null}
@@ -1621,37 +1833,313 @@ export default function Mushaf({
         ) : (
           <div className="mushaf-ayat" data-paper={paper}>
             {data.ayahs.map((item) => {
+              const header = data.headers.find((h) => h.firstAyah === item.number)
+              const metaSura = meta.suras[item.sura - 1]
+              const split = splitLeadingBasmala(item.sura, item.aya, item.text)
+              const cleanItem: PageAyah = split.text !== item.text ? { ...item, text: split.text } : item
               const isHidden = hifzLevel !== 'off' && !revealed.has(item.number)
-              const cueSplit = isHidden && hifzLevel === 'cue' ? splitCue(item.text) : null
+              const cueSplit = isHidden && hifzLevel === 'cue' ? splitCue(cleanItem.text) : null
               const hasNote = reflectionKeys.has(`${item.sura}:${item.aya}`)
               return (
-                <div
-                  className={`ayah-row${selectedAyah?.number === item.number ? ' selected' : ''}${
-                    isHidden && hifzLevel === 'full' ? ' hifz-blur' : ''
-                  }${hasNote ? ' has-note' : ''}`}
-                  key={item.number}
-                  onClick={() => handleAyahTap(item)}
-                >
-                  <span className="ayah-text" style={{ fontSize: `${ayahFontSize}px` }}>
-                    {cueSplit ? (
-                      <>
-                        <span>{cueSplit.cue}</span>
-                        {cueSplit.rest ? <span className="hifz-cue-blur">{cueSplit.rest}</span> : null}
-                      </>
-                    ) : (
-                      item.text
-                    )}
-                  </span>
-                  <span className="muted small ayah-ref">
-                    {meta.suras[item.sura - 1]?.name} · <Num>{pageNumber(item.aya)}</Num>
-                    {hasNote ? ' · ✎ تدبّر' : ''}
-                  </span>
+                <div key={item.number} className="ayah-block">
+                  {header ? (
+                    <div className="mushaf-sura">
+                      <span className="mushaf-sura-side">
+                        {header.typeLabel ?? (metaSura?.type === 'Medinan' ? 'مدنية' : 'مكية')}
+                      </span>
+                      <span className="mushaf-sura-title">سورة {header.name}</span>
+                      <span className="mushaf-sura-side">
+                        <Num>{toArabicDigits(header.ayahs ?? metaSura?.ayahs ?? 0)}</Num> آية
+                      </span>
+                    </div>
+                  ) : null}
+                  {split.basmala ? <div className="mushaf-basmala">{split.basmala}</div> : null}
+                  <div
+                    className={`ayah-row${selectedAyah?.number === item.number ? ' selected' : ''}${
+                      isHidden && hifzLevel === 'full' ? ' hifz-blur' : ''
+                    }${hasNote ? ' has-note' : ''}`}
+                    onClick={() => handleAyahTap(cleanItem)}
+                  >
+                    <span className="ayah-text" style={{ fontSize: `${ayahFontSize}px` }}>
+                      {cueSplit ? (
+                        <>
+                          <span>{cueSplit.cue}</span>
+                          {cueSplit.rest ? <span className="hifz-cue-blur">{cueSplit.rest}</span> : null}
+                        </>
+                      ) : (
+                        cleanItem.text
+                      )}
+                    </span>
+                    <span className="muted small ayah-ref">
+                      {metaSura?.name} · <Num>{pageNumber(item.aya)}</Num>
+                      {hasNote ? ' · ✎ تدبّر' : ''}
+                    </span>
+                  </div>
                 </div>
               )
             })}
           </div>
         )}
       </div>
+
+      {fullMode ? (
+        <div className="mushaf-full-overlay" data-paper={paper} role="dialog" aria-label="وضع القراءة الكامل">
+          {hudOpen ? (
+            <div className="mushaf-full-hud top">
+              <div className="row" style={{ gap: 6, minWidth: 0 }}>
+                <button
+                  type="button"
+                  className="mushaf-hud-btn"
+                  onClick={() => toggleFullMode(false)}
+                  aria-label="الخروج من ملء الشاشة"
+                >
+                  ✕ خروج
+                </button>
+                <span className="mushaf-hud-title">
+                  {suraName ? `سورة ${suraName}` : 'المصحف'} · {toArabicDigits(data.juzLabel)}
+                </span>
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                <button type="button" className="mushaf-hud-btn" onClick={cyclePaper} title="تبديل لون الورق">
+                  {PAPER_LABELS[paper]}
+                </button>
+                <button
+                  type="button"
+                  className={`mushaf-hud-btn${isBookmarked ? ' active' : ''}`}
+                  onClick={toggleBookmarkCurrent}
+                  title={isBookmarked ? 'إزالة العلامة' : 'تعليم الصفحة'}
+                >
+                  {isBookmarked ? '★' : '☆'}
+                </button>
+                {activeKhatma && activePart ? (
+                  <button
+                    type="button"
+                    className={`mushaf-hud-btn${pageInKhatma ? ' active' : ''}`}
+                    onClick={() => void toggleKhatmaPage(page, !pageInKhatma)}
+                  >
+                    {pageInKhatma ? '✓ ختمة' : '+ ختمة'}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={`mushaf-hud-btn${playing ? ' active' : ''}`}
+                  disabled={!reciter || reciting || !suraInfo}
+                  onClick={() => (playing ? stopRecite() : void startRecite())}
+                >
+                  {playing ? '❚❚' : '▶ تلاوة'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="mushaf-hud-peek"
+              onClick={() => setHudOpen(true)}
+              aria-label="إظهار أدوات القراءة"
+              title="إظهار أدوات القراءة"
+            >
+              ☰
+            </button>
+          )}
+
+          <div
+            className="mushaf-full-stage"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            onDoubleClick={() => setHudOpen((v) => !v)}
+          >
+            <PageView
+              data={data}
+              metaSuras={meta.suras}
+              paper={paper}
+              fullMode={true}
+              hifzLevel={hifzLevel}
+              revealed={revealed}
+              selectedAyah={selectedAyah?.number ?? null}
+              reflectionKeys={reflectionKeys}
+              onSelectAyah={handleAyahTap}
+              onToggleHud={() => setHudOpen((v) => !v)}
+              onEdgePrev={() => go(page - 1)}
+              onEdgeNext={() => go(page + 1)}
+            />
+          </div>
+
+          {selectedAyah ? (
+            <div className="mushaf-full-ayah-sheet" role="region" aria-label="خيارات الآية">
+              <div className="ayah-action-top">
+                <div className="ayah-action-preview">
+                  <span className="ayah-action-ref">
+                    سورة {meta.suras[selectedAyah.sura - 1]?.name} · آية <Num>{pageNumber(selectedAyah.aya)}</Num>
+                  </span>
+                  <span className="ayah-action-text">{selectedAyah.text}</span>
+                </div>
+                <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="primary small"
+                    onClick={() => {
+                      setTafsirOpen((v) => !v)
+                      setNoteOpen(false)
+                    }}
+                  >
+                    {tafsirOpen ? 'إخفاء التفسير' : 'تفسير'}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button small"
+                    onClick={() => {
+                      const existing = reflectionMap.get(`${selectedAyah.sura}:${selectedAyah.aya}`)
+                      setNoteDraft(existing?.note ?? '')
+                      setNoteOpen((v) => !v)
+                      setTafsirOpen(false)
+                    }}
+                  >
+                    تدبّر
+                  </button>
+                  <button type="button" className="ghost-button small" onClick={() => void copySelectedAyah()}>
+                    {ayahCopied ? '✓' : 'نسخ'}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button small"
+                    onClick={() => {
+                      const sName = meta.suras[selectedAyah.sura - 1]?.name ?? ''
+                      setSharePayload({
+                        kind: 'verse',
+                        text: selectedAyah.text,
+                        reference: `سورة ${sName} · الآية ${pageNumber(selectedAyah.aya)}`,
+                        subtitle: tafsirText ? tafsirText.slice(0, 220) : undefined
+                      })
+                    }}
+                  >
+                    بطاقة
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button small"
+                    onClick={() => {
+                      setSelectedAyah(null)
+                      setTafsirOpen(false)
+                      setNoteOpen(false)
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              {tafsirOpen ? (
+                <div className="ayah-tafsir-box">
+                  <div className="chips">
+                    {TAFSIR_BOOKS.map((book) => (
+                      <button
+                        key={book.id}
+                        type="button"
+                        className={`chip${tafsirBook === book.id ? ' active' : ''}`}
+                        onClick={() => {
+                          setTafsirBook(book.id)
+                          onSettings({ tafsirBook: book.id })
+                        }}
+                      >
+                        {book.shortName}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="ayah-tafsir-body">
+                    {tafsirLoading ? 'بنفتح التفسير…' : tafsirText || 'مفيش نص تفسير للآية دي.'}
+                  </p>
+                </div>
+              ) : null}
+              {noteOpen ? (
+                <div className="ayah-note-box">
+                  <textarea
+                    className="ayah-note-input"
+                    rows={2}
+                    value={noteDraft}
+                    placeholder="اكتب تدبّرك في الآية…"
+                    onChange={(e) => setNoteDraft(e.target.value)}
+                  />
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="primary small"
+                      disabled={noteSaving || !noteDraft.trim()}
+                      onClick={() => void saveReflection()}
+                    >
+                      حفظ التدبّر
+                    </button>
+                    <button type="button" className="ghost-button small" onClick={() => setNoteOpen(false)}>
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {hudOpen ? (
+            <div className="mushaf-full-hud bottom">
+              {scrubPreview && scrubPage !== null ? (
+                <div className="mushaf-scrub-preview">
+                  صفحة <Num>{pageNumber(scrubPage)}</Num> · سورة {scrubPreview.sura} · الجزء{' '}
+                  <Num>{toArabicDigits(scrubPreview.juz)}</Num>
+                </div>
+              ) : null}
+              <div className="mushaf-scrub-row">
+                <button
+                  type="button"
+                  className="mushaf-hud-btn"
+                  disabled={page <= 1}
+                  onClick={() => go(page - 1)}
+                >
+                  السابقة
+                </button>
+                <input
+                  type="range"
+                  className="mushaf-scrubber"
+                  min={1}
+                  max={meta.pageCount}
+                  dir="rtl"
+                  value={scrubPage ?? page}
+                  aria-label="الانتقال السريع بين صفحات المصحف"
+                  onChange={(e) => setScrubPage(Number(e.target.value))}
+                  onMouseUp={() => {
+                    if (scrubPage !== null) {
+                      go(scrubPage)
+                      setScrubPage(null)
+                    }
+                  }}
+                  onTouchEnd={() => {
+                    if (scrubPage !== null) {
+                      go(scrubPage)
+                      setScrubPage(null)
+                    }
+                  }}
+                  onKeyUp={() => {
+                    if (scrubPage !== null) {
+                      go(scrubPage)
+                      setScrubPage(null)
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="mushaf-hud-btn"
+                  disabled={page >= meta.pageCount}
+                  onClick={() => go(page + 1)}
+                >
+                  التالية
+                </button>
+              </div>
+              <div className="mushaf-scrub-foot">
+                <span>
+                  صفحة <Num>{pageNumber(scrubPage ?? page)}</Num> من <Num>{pageNumber(meta.pageCount)}</Num>
+                </span>
+                <span>اسحب للتقليب · المس الطرفين أو الوسط للأدوات</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {sharePayload ? <ShareCard payload={sharePayload} onClose={() => setSharePayload(null)} /> : null}
 

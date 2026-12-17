@@ -1,0 +1,212 @@
+/**
+ * Curated live Quran Radio catalog — centered around Cairo Quran Radio
+ * (إذاعة القرآن الكريم من القاهرة) plus official mp3quran.net / Qurango streams.
+ *
+ * Shared single-source between Desktop and Android.
+ */
+
+export type RadioCategory = 'live' | 'egypt' | 'haramain' | 'programs'
+
+export interface RadioStation {
+  id: string
+  name: string
+  subtitle: string
+  category: RadioCategory
+  url: string
+  featured?: boolean
+}
+
+export const RADIO_CATEGORIES: Array<{ id: RadioCategory | 'all' | 'fav'; label: string }> = [
+  { id: 'all', label: 'الكل' },
+  { id: 'live', label: 'إذاعات مباشرة' },
+  { id: 'egypt', label: 'الجيل الذهبي المصري' },
+  { id: 'haramain', label: 'قراء الحرمين' },
+  { id: 'programs', label: 'تفسير وسيرة وأذكار' },
+  { id: 'fav', label: 'المفضلة' }
+]
+
+export const RADIO_STATIONS: RadioStation[] = [
+  // 1. Live National & General Broadcasts
+  {
+    id: 'cairo-quran',
+    name: 'إذاعة القرآن الكريم من القاهرة',
+    subtitle: 'البث المباشر لإذاعة القرآن الكريم المصرية على مدار الساعة',
+    category: 'live',
+    url: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    featured: true
+  },
+  {
+    id: 'saudi-quran',
+    name: 'إذاعة القرآن الكريم — السعودية',
+    subtitle: 'البث المباشر لإذاعة القرآن الكريم من المملكة العربية السعودية',
+    category: 'live',
+    url: 'https://stream.radiojar.com/0tpy1h0kxtzuv'
+  },
+  {
+    id: 'mix-quran',
+    name: 'الإذاعة العامة المتنوعة',
+    subtitle: 'تلاوات متواصلة لنخبة من كبار قراء العالم الإسلامي',
+    category: 'live',
+    url: 'https://backup.qurango.net/radio/mix'
+  },
+  {
+    id: 'khushoo',
+    name: 'إذاعة تلاوات خاشعة',
+    subtitle: 'تلاوات مؤثرة تبعث الطمأنينة والخشوع',
+    category: 'live',
+    url: 'https://backup.qurango.net/radio/salma'
+  },
+  {
+    id: 'sakeenah',
+    name: 'إذاعة آيات السكينة',
+    subtitle: 'آيات مختارة لهدوء النفس وراحة القلب',
+    category: 'live',
+    url: 'https://backup.qurango.net/radio/sakeenah'
+  },
+  {
+    id: 'baqarah',
+    name: 'إذاعة سورة البقرة المتواصلة',
+    subtitle: 'سورة البقرة كاملة بأصوات متعددة طوال اليوم',
+    category: 'live',
+    url: 'https://backup.qurango.net/radio/albaqarah'
+  },
+
+  // 2. Egyptian Golden Generation
+  {
+    id: 'minshawi-murattal',
+    name: 'الشيخ محمد صديق المنشاوي (مرتّل)',
+    subtitle: 'المصحف المرتّل بصوت القارئ الخاشع',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi'
+  },
+  {
+    id: 'minshawi-mujawwad',
+    name: 'الشيخ محمد صديق المنشاوي (مجوّد)',
+    subtitle: 'تلاوات مجوّدة نادرة من تراث الإذاعة المصرية',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad'
+  },
+  {
+    id: 'hussary-murattal',
+    name: 'الشيخ محمود خليل الحصري (مرتّل)',
+    subtitle: 'المصحف المرتّل — ضبط وإتقان للتلاوة والحفظ',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mahmoud_khalil_alhussary'
+  },
+  {
+    id: 'hussary-mujawwad',
+    name: 'الشيخ محمود خليل الحصري (مجوّد)',
+    subtitle: 'المصحف المجوّد من إذاعة القرآن المصرية',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad'
+  },
+  {
+    id: 'abdulbasit-mujawwad',
+    name: 'الشيخ عبدالباسط عبدالصمد (مجوّد)',
+    subtitle: 'أعذب التلاوات المجوّدة من روائع الإذاعة المصرية',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad'
+  },
+  {
+    id: 'abdulbasit-murattal',
+    name: 'الشيخ عبدالباسط عبدالصمد (مرتّل)',
+    subtitle: 'المصحف المرتّل برواية حفص عن عاصم',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/abdulbasit_abdulsamad'
+  },
+  {
+    id: 'mustafa-ismail',
+    name: 'الشيخ مصطفى إسماعيل',
+    subtitle: 'روائع التلاوة المصرية الخالدة',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mustafa_ismail'
+  },
+  {
+    id: 'banna-mujawwad',
+    name: 'الشيخ محمود علي البنا (مجوّد)',
+    subtitle: 'تلاوات مجوّدة هادئة وراقية',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mahmoud_ali__albanna_mojawwad'
+  },
+  {
+    id: 'tablawi',
+    name: 'الشيخ محمد محمود الطبلاوي',
+    subtitle: 'تلاوات مختارة من مدرسة التلاوة المصرية',
+    category: 'egypt',
+    url: 'https://backup.qurango.net/radio/mohammad_altablaway'
+  },
+
+  // 3. Haramain & Contemporary Reciters
+  {
+    id: 'sudais',
+    name: 'الشيخ عبدالرحمن السديس',
+    subtitle: 'تلاوات من الحرم المكي الشريف',
+    category: 'haramain',
+    url: 'https://backup.qurango.net/radio/abdulrahman_alsudaes'
+  },
+  {
+    id: 'maher',
+    name: 'الشيخ ماهر المعيقلي',
+    subtitle: 'المصحف المرتّل من الحرم المكي',
+    category: 'haramain',
+    url: 'https://backup.qurango.net/radio/maher'
+  },
+  {
+    id: 'afasy',
+    name: 'الشيخ مشاري راشد العفاسي',
+    subtitle: 'المصحف المرتّل العذب',
+    category: 'haramain',
+    url: 'https://backup.qurango.net/radio/mishary_alafasi'
+  },
+
+  // 4. Tafsir, Seerah, Adhkar, Ruqyah & Fatwa
+  {
+    id: 'tafseer',
+    name: 'إذاعة تفسير القرآن الكريم',
+    subtitle: 'دروس وتفسير متواصل لآيات كتاب الله',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/tafseer'
+  },
+  {
+    id: 'mukhtasar-tafseer',
+    name: 'المختصر في تفسير القرآن الكريم',
+    subtitle: 'تفسير موجز وميسّر للآيات',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/mukhtasartafsir'
+  },
+  {
+    id: 'seerah-400',
+    name: 'في ظلال السيرة النبوية',
+    subtitle: '٤٠٠ حلقة متواصلة في سيرة النبي ﷺ',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/fi_zilal_alsiyra'
+  },
+  {
+    id: 'adhkar-sabah',
+    name: 'إذاعة أذكار الصباح',
+    subtitle: 'أذكار الصباح مسموعة بصوت هادئ',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/athkar_sabah'
+  },
+  {
+    id: 'adhkar-masa',
+    name: 'إذاعة أذكار المساء',
+    subtitle: 'أذكار المساء مسموعة لسكينة المساء',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/athkar_masa'
+  },
+  {
+    id: 'ruqyah',
+    name: 'إذاعة الرقية الشرعية',
+    subtitle: 'الرقية الشرعية من الكتاب والسنة',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/roqiah'
+  },
+  {
+    id: 'fatwa',
+    name: 'إذاعة الفتاوى العامة',
+    subtitle: 'إجابات شرعية ميسّرة على أسئلة الناس',
+    category: 'programs',
+    url: 'https://backup.qurango.net/radio/fatwa'
+  }
+]

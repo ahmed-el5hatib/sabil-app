@@ -24,18 +24,32 @@ import Mushaf from './components/Mushaf'
 import { Ltr } from './components/Num'
 import Player, { type Track } from './components/Player'
 import Playlists from './components/Playlists'
+import Radio from './components/Radio'
 import Salati from './components/Salati'
 import Search from './components/Search'
 import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
 import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
-type Tab = 'home' | 'salati' | 'mushaf' | 'lessons' | 'wird' | 'adhkar' | 'playlists' | 'khatma' | 'duas' | 'library' | 'settings'
+type Tab =
+  | 'home'
+  | 'salati'
+  | 'mushaf'
+  | 'radio'
+  | 'lessons'
+  | 'wird'
+  | 'adhkar'
+  | 'playlists'
+  | 'khatma'
+  | 'duas'
+  | 'library'
+  | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
+  { id: 'radio', label: 'إذاعة القرآن' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
   { id: 'adhkar', label: 'أذكاري' },
@@ -431,6 +445,9 @@ export default function App(): React.JSX.Element {
               onOpenAdhkari={() => setTab('adhkar')}
               onOpenWird={() => setTab('wird')}
             />
+          ) : null}
+          {tab === 'radio' ? (
+            <Radio activeTrackId={track?.videoId ?? null} onPlayQueue={playQueue} />
           ) : null}
           {tab === 'wird' ? (
             <>

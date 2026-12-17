@@ -5,6 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { buildMushafPage, splitLeadingBasmala } from '../src/shared/mushaf.ts'
 
 const quran = JSON.parse(readFileSync(new URL('../src/shared/content/quran.json', import.meta.url), 'utf8'))
 
@@ -55,4 +56,25 @@ test('the tashkeel is still on the text, not stripped by the build', () => {
   const marked = quran.ayahs.slice(0, 7).map((item) => item.t).join(' ')
   const harakat = (marked.match(/[\u064B-\u065F]/g) ?? []).length
   assert.ok(harakat > 40, `expected the Fatiha to carry its diacritics, found ${harakat}`)
+})
+
+test('splitLeadingBasmala cleanly separates Basmala for all 112 suras (including 95 & 97) without altering Fatiha or Tawbah', () => {
+  let separated = 0
+  for (const sura of quran.suras) {
+    const first = quran.ayahs.find((a) => a.s === sura.n && a.a === 1)
+    assert.ok(first, `missing ayah 1 for sura ${sura.n}`)
+    const res = splitLeadingBasmala(sura.n, 1, first.t)
+    if (sura.n === 1 || sura.n === 9) {
+      assert.equal(res.basmala, null, `sura ${sura.n} should not extract Basmala`)
+      assert.equal(res.text, first.t)
+    } else {
+      assert.ok(res.basmala && res.basmala.includes('بِسْمِ'), `sura ${sura.n} must extract Basmala`)
+      assert.ok(res.text.length > 0 && !res.text.startsWith('بِسْمِ'), `sura ${sura.n} ayah 1 text must follow Basmala`)
+      separated++
+    }
+  }
+  assert.equal(separated, 112)
+  const p2 = buildMushafPage(quran, 2)
+  assert.equal(p2.headers[0]?.typeLabel, 'مدنية')
+  assert.equal(p2.headers[0]?.ayahs, 286)
 })

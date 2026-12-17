@@ -293,7 +293,7 @@ export default function Player({
 
   const savePositionNow = useCallback(
     (seconds: number, total: number, force = false) => {
-      if (!track.videoId || !Number.isFinite(seconds) || seconds < 3) return
+      if (!track.videoId || track.videoId.startsWith('radio:') || !Number.isFinite(seconds) || seconds < 3) return
       const now = Date.now()
       if (!force && now - lastSavedAtRef.current < 5000) return
       lastSavedAtRef.current = now

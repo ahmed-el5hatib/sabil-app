@@ -7,6 +7,7 @@ import {
   inferMethodForLocation,
   resolveEffectiveLocation
 } from '../src/shared/prayer.ts'
+import { RADIO_STATIONS } from '../src/shared/radio.ts'
 import { defaultSettings, normalizeSettings, THEME_OPTIONS } from '../src/shared/settings.ts'
 import { emptyActivityStore, recordPageReadData, recordTasbihTickData } from '../src/shared/stats.ts'
 import {
@@ -147,4 +148,16 @@ test('All 6 Islamic themes + system normalize cleanly, Fasting tracker and Adhka
   assert.ok(alarms.some((a) => a.kind === 'adhkar-morning'))
   assert.ok(alarms.some((a) => a.kind === 'adhkar-evening'))
   assert.ok(alarms.some((a) => a.kind === 'friday-kahf'))
+})
+
+test('Quran Radio catalog features Cairo Quran Radio and valid HTTPS live streams', () => {
+  assert.ok(RADIO_STATIONS.length >= 20)
+  const cairo = RADIO_STATIONS[0]
+  assert.equal(cairo.id, 'cairo-quran')
+  assert.match(cairo.name, /القاهرة/)
+  assert.equal(cairo.url, 'https://stream.radiojar.com/8s5u5tpdtwzuv')
+  for (const st of RADIO_STATIONS) {
+    assert.ok(st.url.startsWith('https://'), `Radio ${st.id} must use HTTPS`)
+    assert.ok(st.name.trim().length > 3, `Radio ${st.id} missing Arabic name`)
+  }
 })

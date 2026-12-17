@@ -52,9 +52,32 @@ export interface MushafPageData {
   juzNumber: number
   juzLabel: string
   ayahs: Array<{ number: number; sura: number; aya: number; text: string }>
-  headers: Array<{ sura: number; name: string; firstAyah: number }>
+  headers: Array<{ sura: number; name: string; firstAyah: number; ayahs: number; typeLabel: string }>
   lastPage: number
   bookmarks: number[]
+}
+
+const CANONICAL_BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
+const LEADING_BASMALA_RE = /^بّ?ِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s+/
+
+/**
+ * Separates Tanzil's prepended Basmala from Ayah 1 at render time (without mutating
+ * the verified source dataset) so every sura except Al-Fatiha (1) and At-Tawbah (9)
+ * displays the Basmala centered on its own line below the sura banner.
+ */
+export function splitLeadingBasmala(
+  sura: number,
+  aya: number,
+  text: string
+): { basmala: string | null; text: string } {
+  if (sura === 1 || sura === 9 || aya !== 1) {
+    return { basmala: null, text }
+  }
+  const stripped = text.replace(LEADING_BASMALA_RE, '')
+  if (stripped !== text && stripped.length > 0) {
+    return { basmala: CANONICAL_BASMALA, text: stripped }
+  }
+  return { basmala: null, text }
 }
 
 export interface MushafSearchMatch {
@@ -121,7 +144,13 @@ export function buildMushafPage(
       const to = next ? next.start : quran.ayahs.length
       return page.start < to && page.end >= from
     })
-    .map(({ sura }) => ({ sura: sura.n, name: sura.name, firstAyah: sura.start }))
+    .map(({ sura }) => ({
+      sura: sura.n,
+      name: sura.name,
+      firstAyah: sura.start,
+      ayahs: sura.ayahs,
+      typeLabel: sura.type === 'Medinan' ? 'مدنية' : 'مكية'
+    }))
   let juzNumber = 1
   for (const juz of quran.juzs) {
     if (juz.start <= page.start) juzNumber = juz.n
