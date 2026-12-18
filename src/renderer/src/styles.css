@@ -5035,6 +5035,126 @@ button {
   line-height: 1.45;
 }
 
+.history-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* إحصاء السجل: ٤ أعمدة ثابتة عشان الثمانية يبانوا شبكة متساوية مش ٦ + ٢ */
+.history-summary .insights-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .history-summary .insights-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.history-date {
+  font-size: 15px;
+}
+
+.history-hijri {
+  margin-inline-start: 8px;
+}
+
+.history-fard {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.history-prayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted, #6b6b6b);
+}
+
+.history-prayer i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.history-prayer.is-jamaah {
+  border-color: color-mix(in srgb, #1f7a4d 45%, var(--line));
+  color: #1f7a4d;
+}
+
+.history-prayer.is-jamaah i {
+  background: #1f7a4d;
+}
+
+.history-prayer.is-ontime {
+  border-color: color-mix(in srgb, var(--bronze) 45%, var(--line));
+  color: var(--bronze);
+}
+
+.history-prayer.is-ontime i {
+  background: var(--bronze);
+}
+
+.history-prayer.is-late {
+  border-color: color-mix(in srgb, #b8860b 45%, var(--line));
+  color: #8a6508;
+}
+
+.history-prayer.is-late i {
+  background: #b8860b;
+}
+
+.history-prayer.is-missed {
+  border-color: color-mix(in srgb, #b03a2e 45%, var(--line));
+  color: #b03a2e;
+}
+
+.history-prayer.is-missed i {
+  background: #b03a2e;
+}
+
+.history-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.history-chip {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bronze) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--bronze) 28%, transparent);
+  color: var(--ink, #14213d);
+}
+
 .post-prayer-card {
   border-color: color-mix(in srgb, var(--bronze) 42%, var(--line));
   background: color-mix(in srgb, var(--bronze) 7%, var(--surface));

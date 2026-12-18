@@ -13,6 +13,7 @@ import {
   type FardKey
 } from '../../../shared/prayer'
 import { loadActivityStore } from '../../../shared/stats'
+import PrayerHistory from './PrayerHistory'
 import type { Settings } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
 import {
@@ -50,10 +51,10 @@ interface Props {
   onOpenMushaf?: () => void
   onOpenAdhkari?: (category?: string) => void
   onOpenWird?: () => void
-  initialSubTab?: 'tracker' | 'qibla' | 'report' | 'adhan'
+  initialSubTab?: 'tracker' | 'qibla' | 'report' | 'history' | 'adhan'
 }
 
-type SubTab = 'tracker' | 'qibla' | 'report' | 'adhan'
+type SubTab = 'tracker' | 'qibla' | 'report' | 'history' | 'adhan'
 
 interface NativeBridgeExt {
   requestLocation?: () => void
@@ -406,6 +407,7 @@ export default function Salati({
               ['tracker', 'صلاتي'],
               ['qibla', 'القبلة الحية'],
               ['report', 'التقرير'],
+              ['history', 'السجل'],
               ['adhan', 'الأذان والمواقيت']
             ] as const
           ).map(([id, label]) => (
@@ -856,6 +858,10 @@ export default function Salati({
       ) : null}
 
       {/* ============================== 3) DAILY & WEEKLY REPORT ============================== */}
+      {subTab === 'history' ? (
+        <PrayerHistory worship={worship} activity={activity} wirdDays={wirdDays} />
+      ) : null}
+
       {subTab === 'report' ? (
         <>
           <article className="card report-card">

@@ -363,3 +363,52 @@ test('Hijri follows Umm al-Qura on today, a month boundary, and another month', 
   const eve = toHijriDate(new Date(2026, 11, 9))
   assert.deepEqual([eve.year, eve.month, eve.day], [1448, 6, 29])
 })
+
+test('history reads the existing records and never counts a day that has none', async () => {
+  const { buildHistory, summariseHistory, dayHasRecord } = await import('../src/shared/history.ts')
+  const worship = {
+    version: 1,
+    prefs: {},
+    days: {
+      '2026-12-17': {
+        fard: { fajr: 'jamaah', dhuhr: 'ontime', asr: 'late', maghrib: 'ontime', isha: 'missed' },
+        sunnah: ['rawatib', 'witr'],
+        fasted: true
+      },
+      '2026-12-15': {
+        fard: { fajr: 'ontime', dhuhr: 'ontime', asr: 'ontime', maghrib: 'ontime', isha: 'ontime' },
+        sunnah: [],
+        fasted: false
+      }
+    },
+    qadaQueue: [{ id: 'q1', dateKey: '2026-12-17', prayer: 'isha', createdAt: 1 }]
+  }
+  const activity = {
+    version: 1,
+    dailyPageGoal: 4,
+    days: { '2026-12-17': { pages: [1, 2, 3], adhkarDone: 4, tasbih: 40, listenSeconds: 600 } }
+  }
+  const wirdDays = { '2026-12-17': ['a', 'b', 'c'], '2026-12-14': ['a'] }
+  const now = new Date(2026, 11, 18)
+
+  // ١٦ و١٤ ديسمبر مالهمش سجل خالص
+  assert.equal(dayHasRecord('2026-12-16', worship, activity, wirdDays), false)
+  const days = buildHistory(worship, activity, wirdDays, now, 7)
+  assert.deepEqual(days.map((d) => d.dateKey), ['2026-12-17', '2026-12-15', '2026-12-14'])
+
+  const day = days[0]
+  assert.equal(day.fardDone, 4) // جماعة + في وقتها + متأخرة + في وقتها، والفايتة مش داخلة
+  assert.equal(day.missed, 1)
+  assert.equal(day.jamaah, 1)
+  assert.equal(day.pages, 3)
+  assert.equal(day.wirdDone, 3)
+  assert.equal(day.fasted, true)
+
+  const summary = summariseHistory(days, worship.qadaQueue.length)
+  assert.equal(summary.recordedDays, 3)
+  assert.equal(summary.fardMarked, 10) // ٥ + ٥، واليوم اللي فيه ورد بس مش داخل
+  assert.equal(summary.fardDone, 9)
+  assert.equal(summary.onTimeRate, 80) // ٨ في وقتها/جماعة من ١٠
+  assert.equal(summary.qadaPending, 1)
+  assert.equal(summary.wirdFullDays, 1)
+})
