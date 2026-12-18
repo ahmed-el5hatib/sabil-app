@@ -9,6 +9,7 @@ import {
 } from '../../../shared/directory'
 import type { PlaylistItem } from '../../../shared/playlists'
 import type { AppState, Channel, ChannelLessons, Lesson, SeriesEntry, Settings, ToolState } from '../../../shared/types'
+import { episodeNumber } from '../../../shared/lessons-order'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, clockTime, count, errorDetail, humanDuration, pageNumber, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
@@ -48,6 +49,9 @@ interface Placement {
 
 function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
   const text = normaliseArabic(title).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+  // «كتاب الجمعة» أو «باب الجمعة» اسم باب في كتاب حديث، مش سورة الجمعة. من غير
+  // الشرط ده كان بياخد هيدر «سورة الجمعة» الذهبي وهو كتاب.
+  if (/(كتاب|باب|حديث)/.test(text) && !/(سورة|surah|surat)/.test(text)) return { sura: null, from: null, to: null }
   const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
   for (const sura of suras) {
     const names = [normaliseArabic(sura.name), normaliseArabic(sura.tname ?? '')].filter((name) => name.length > 2)
@@ -329,7 +333,15 @@ export default function Lessons({
       .map((row) => ({
         ...row,
         title: arabicTitle(row.lesson),
-        order: row.place.sura === null ? Number.MAX_SAFE_INTEGER : row.place.sura * 10000 + (row.place.from ?? 0)
+        order:
+          row.place.sura === null
+            ? (() => {
+                // No sura: fall back to the episode number the title carries, so
+                // an untitled-but-numbered series still reads in order.
+                const episode = episodeNumber(row.lesson.title)
+                return episode === null ? Number.MAX_SAFE_INTEGER : 1_000_000 + episode
+              })()
+            : row.place.sura * 10000 + (row.place.from ?? 0)
       }))
       .sort((a, b) => a.order - b.order)
 

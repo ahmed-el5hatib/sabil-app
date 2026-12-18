@@ -327,3 +327,11 @@ test('ebooks.ts paginates Arabic plain text and parses a valid stored EPUB archi
   assert.equal(parsed.chapters[0].title, 'الفصل الأول')
   assert.ok(parsed.pages[0].text.includes('نص عربي تجريبي'))
 })
+
+test('an unplaced lesson falls back to the episode number in its title', async () => {
+  const { episodeNumber } = await import('../src/shared/lessons-order.ts')
+  assert.equal(episodeNumber('الحلقة ١٢ — الصبر'), 12)
+  assert.equal(episodeNumber('درس (7) في العقيدة'), 7)
+  assert.equal(episodeNumber('3 - مقدمة'), 3)
+  assert.equal(episodeNumber('خطبة بلا رقم'), null)
+})
