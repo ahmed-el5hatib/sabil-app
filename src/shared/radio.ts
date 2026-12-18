@@ -210,3 +210,38 @@ export const RADIO_STATIONS: RadioStation[] = [
     url: 'https://backup.qurango.net/radio/fatwa'
   }
 ]
+
+/**
+ * بث مباشر من يوتيوب بدل ما ندور على روابط بث بتتكسر.
+ *
+ * Each entry is read at runtime: the app asks the channel for its live video,
+ * and says so plainly when the channel is not broadcasting. Only channels that
+ * answered as live when this list was written are here.
+ */
+export interface LiveRadioChannel {
+  id: string
+  name: string
+  handle: string
+  note: string
+}
+
+export const LIVE_RADIO_CHANNELS: LiveRadioChannel[] = [
+  {
+    id: 'live-cairo',
+    name: 'إذاعة القرآن الكريم من القاهرة',
+    handle: '@Quran_Radio_EG',
+    note: 'بث القناة الرسمية على يوتيوب'
+  },
+  {
+    id: 'live-makkah',
+    name: 'قناة القرآن الكريم — مكة',
+    handle: '@SaudiQuranTv',
+    note: 'بث الحرم المكي'
+  },
+  {
+    id: 'live-holy',
+    name: 'القرآن الكريم مباشر',
+    handle: '@Holy_Quran_live',
+    note: 'بث متواصل'
+  }
+]

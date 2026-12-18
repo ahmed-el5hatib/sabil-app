@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RADIO_CATEGORIES, RADIO_STATIONS, type RadioCategory, type RadioStation } from '../../../shared/radio'
+import { LIVE_RADIO_CHANNELS, RADIO_CATEGORIES, RADIO_STATIONS, type RadioCategory, type RadioStation } from '../../../shared/radio'
 import { normaliseArabic } from '../lib/arabic'
-import { count, toArabicDigits } from '../lib/format'
+import { arabicError, count, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
 
@@ -90,6 +90,35 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
 
   const cairoActive = activeTrackId === `radio:${cairo.id}`
 
+  // بث مباشر من يوتيوب: بنسأل القناة وقت الضغط، ولو مش بتبثّ بنقول له.
+  const [liveBusy, setLiveBusy] = useState<string | null>(null)
+  const [liveError, setLiveError] = useState<Record<string, string>>({})
+
+  const playLive = async (channelId: string): Promise<void> => {
+    setLiveBusy(channelId)
+    setLiveError((prev) => ({ ...prev, [channelId]: '' }))
+    try {
+      const found = (await window.sabil.radioLive(channelId)) as { videoId?: string; title?: string; channel?: string }
+      if (!found?.videoId) throw new Error('مفيش بث دلوقتي')
+      onPlayQueue(
+        [
+          {
+            videoId: found.videoId,
+            title: found.title ?? found.channel ?? 'بث مباشر',
+            channel: found.channel ?? '',
+            durationSeconds: null,
+            kind: 'video'
+          }
+        ],
+        0
+      )
+    } catch (err) {
+      setLiveError((prev) => ({ ...prev, [channelId]: arabicError(String(err)) }))
+    } finally {
+      setLiveBusy(null)
+    }
+  }
+
   return (
     <section className="page radio">
       <header className="page-head">
@@ -100,6 +129,34 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
           </p>
         </div>
       </header>
+
+      <article className="card radio-live">
+        <h2 className="card-title" style={{ margin: 0 }}>
+          بث مباشر من يوتيوب
+        </h2>
+        <p className="muted small" style={{ margin: '4px 0 10px' }}>
+          بنسأل القناة نفسها وقت الضغط لو بتبثّ؛ ولو مش بتبثّ بنقولك بدل ما نعرض بث ميت.
+        </p>
+        <div className="radio-live-grid">
+          {LIVE_RADIO_CHANNELS.map((channel) => (
+            <div key={channel.id} className="radio-live-card">
+              <button
+                type="button"
+                className="primary small"
+                disabled={liveBusy === channel.id}
+                onClick={() => void playLive(channel.id)}
+              >
+                {liveBusy === channel.id ? 'بيجرّب…' : '▶ اسمع البث'}
+              </button>
+              <div>
+                <div>{channel.name}</div>
+                <div className="muted small">{channel.note}</div>
+                {liveError[channel.id] ? <div className="muted small">{liveError[channel.id]}</div> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
 
       {!online || offlineWarn ? (
         <p className="notice">

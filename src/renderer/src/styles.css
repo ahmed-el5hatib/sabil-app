@@ -5290,3 +5290,7 @@ button {
   gap: 8px;
   margin: 10px 0 22px;
 }
+
+/* بث مباشر من يوتيوب: كارت لكل قناة، وحالته مكتوبة تحته. */
+.radio-live-grid { display: flex; flex-direction: column; gap: 10px; }
+.radio-live-card { display: flex; align-items: center; gap: 12px; }

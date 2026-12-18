@@ -66,6 +66,7 @@ import * as wirdLog from './engine/wird.js'
 import { listPlaylistInfo, resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 import { searchProseChapters } from '../shared/library-core.js'
 import { IBTIHAL_SOURCES } from '../shared/ibtihalat.js'
+import { LIVE_RADIO_CHANNELS } from '../shared/radio.js'
 
 const quranData = quranRaw as unknown as QuranDataset
 const APP_NAME = 'سبيل'
@@ -481,6 +482,40 @@ function registerIpc(): void {
    * Nothing is typed in by hand: the channel is read through the same lister
    * the lessons use, and a page that mixes forms is filtered to ابتهال uploads.
    */
+  /**
+   * Is this channel live right now?
+   *
+   * The /live tab is asked first; some channels answer there late, so the
+   * /streams tab is the fallback before we tell him it is not broadcasting.
+   */
+  ipcMain.handle('sabil:radio-live', async (_event, channelId: string) => {
+    const channel = LIVE_RADIO_CHANNELS.find((entry) => entry.id === channelId)
+    if (!channel) throw new Error(bi('القناة دي مش موجودة.', 'unknown channel'))
+    const ready = await ensureEngine()
+    const current = settings()
+    const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+    if (!tool || !ready) {
+      throw new Error(bi('محرّك التحميل لسه بيتجهّز على الجهاز. استنى شوية وجرّب تاني.', 'engine missing'))
+    }
+    const attempts = [`https://www.youtube.com/${channel.handle}/live`, `https://www.youtube.com/${channel.handle}/streams`]
+    for (const url of attempts) {
+      try {
+        const summary = await listPlaylistInfo(url, {
+          tool,
+          cookiesFromBrowser: current.cookiesFromBrowser ?? null,
+          previewLimit: 1
+        })
+        const first = summary.entries.find((entry) => entry.id && entry.title !== entry.id)
+        if (first?.id) {
+          return { videoId: first.id, title: first.title, channel: channel.name }
+        }
+      } catch {
+        // try the next tab
+      }
+    }
+    throw new Error(bi('القناة دي مش بتبثّ دلوقتي. جرّب تاني بعد شوية.', 'not live right now'))
+  })
+
   ipcMain.handle('sabil:ibtihal-source', async (_event, sourceId: string) => {
     const source = IBTIHAL_SOURCES.find((entry) => entry.id === sourceId)
     if (!source) throw new Error(bi('المصدر ده مش موجود.', 'unknown source'))
