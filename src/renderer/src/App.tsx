@@ -31,12 +31,14 @@ import Search from './components/Search'
 import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
 import Sources from './components/Sources'
+import Tilawat from './components/Tilawat'
 import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
 type Tab =
   | 'home'
   | 'salati'
   | 'mushaf'
+  | 'tilawat'
   | 'radio'
   | 'ibtihalat'
   | 'lessons'
@@ -50,12 +52,14 @@ type Tab =
   | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
+  // البودكاست أول القائمة: هو أول حاجة بيفتحها.
+  { id: 'lessons', label: 'بودكاست' },
   { id: 'home', label: 'الرئيسية' },
   { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
+  { id: 'tilawat', label: 'التلاوات' },
   { id: 'radio', label: 'إذاعة القرآن' },
   { id: 'ibtihalat', label: 'ابتهالات' },
-  { id: 'lessons', label: 'بودكاست' },
   { id: 'wird', label: 'وردي' },
   { id: 'adhkar', label: 'أذكاري' },
   { id: 'playlists', label: 'قوائمي' },
@@ -565,6 +569,7 @@ export default function App(): React.JSX.Element {
           ) : null}
           {tab === 'duas' ? <Duas categories={duas} initialCategory={focusDuaCategory} /> : null}
           {tab === 'library' ? <Library /> : null}
+          {tab === 'tilawat' ? <Tilawat onPlay={play} /> : null}
           {tab === 'sources' ? <Sources /> : null}
           {tab === 'settings' ? (
             <SettingsPanel

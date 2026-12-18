@@ -1,0 +1,115 @@
+import { useMemo, useState } from 'react'
+import recitersData from '../../../shared/content/reciters.json'
+import suraNames from '../../../shared/content/sura-names.json'
+import { normaliseArabic } from '../lib/arabic'
+import { toArabicDigits } from '../lib/format'
+import { Num } from './Num'
+import type { Track } from './Player'
+
+interface Reciter {
+  id: string
+  name: string
+  rewaya: string
+  style: string
+  ayahBase: string | null
+  surahBase: string | null
+  suras: number
+}
+
+const RECITERS = (recitersData as unknown as { reciters: Reciter[] }).reciters
+const SURAS = suraNames as unknown as Array<{ n: number; name: string; ayahs?: number }>
+
+/**
+ * التلاوات — القرآن مسموعًا، بقارئ تختاره.
+ *
+ * Its own tab, because listening to a reciter is a different act from reading
+ * the mushaf and different from the live radio. The files are mp3quran's own
+ * CDN, one sura per file, and nothing is bundled.
+ */
+export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }): React.JSX.Element {
+  const [query, setQuery] = useState('')
+  const [reciterId, setReciterId] = useState<string | null>(null)
+
+  const reciter = RECITERS.find((entry) => entry.id === reciterId) ?? null
+
+  const filtered = useMemo(() => {
+    const needle = normaliseArabic(query.trim())
+    if (!needle) return RECITERS.slice(0, 60)
+    return RECITERS.filter(
+      (entry) =>
+        normaliseArabic(entry.name).includes(needle) ||
+        normaliseArabic(entry.rewaya).includes(needle) ||
+        normaliseArabic(entry.style).includes(needle)
+    ).slice(0, 60)
+  }, [query])
+
+  const playSura = (sura: number): void => {
+    if (!reciter?.surahBase) return
+    const file = `${reciter.surahBase}${String(sura).padStart(3, '0')}.mp3`
+    const name = SURAS.find((entry) => entry.n === sura)?.name ?? String(sura)
+    onPlay({
+      videoId: `recite:${reciter.id}:${sura}`,
+      audioUrl: file,
+      title: `سورة ${name}`,
+      channel: reciter.name,
+      durationSeconds: null,
+      kind: 'audio'
+    })
+  }
+
+  return (
+    <section className="page tilawat">
+      <header className="page-head">
+        <div>
+          <h1 className="display">التلاوات</h1>
+          <p className="muted">
+            اختار قارئ، واضغط على السورة تسمعها. <Num>{toArabicDigits(RECITERS.length)}</Num> قارئًا برواياتهم،
+            والتلاوات بتتسمع من mp3quran.net وقت التشغيل.
+          </p>
+        </div>
+      </header>
+
+      <div className="library-search">
+        <input
+          type="text"
+          className="search-input"
+          value={query}
+          placeholder="دوّر باسم القارئ أو الرواية"
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+
+      {reciter ? (
+        <>
+          <div className="library-bar">
+            <button type="button" className="link" onClick={() => setReciterId(null)}>
+              كل القرّاء
+            </button>
+            <span className="muted small">
+              {reciter.name} · {reciter.rewaya}
+            </span>
+          </div>
+          <div className="tilawat-suras">
+            {SURAS.map((entry) => (
+              <button key={entry.n} type="button" className="library-book" onClick={() => playSura(entry.n)}>
+                <span>{entry.name}</span>
+                <span className="muted small">سورة {toArabicDigits(entry.n)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="tilawat-reciters">
+          {filtered.map((entry) => (
+            <button key={entry.id} type="button" className="library-book" onClick={() => setReciterId(entry.id)}>
+              <span>{entry.name}</span>
+              <span className="muted small">
+                {[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · {toArabicDigits(entry.suras)} سورة
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
