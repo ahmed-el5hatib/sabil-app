@@ -317,6 +317,12 @@ export default function Mushaf({
   const [data, setData] = useState<PageData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+
+  // تقليب الورق: الصفحة اللي بتسيب، بتفضل معروضة فوق الجديدة وهي بتتقفل — زي
+  // المصحف الورقي، الصفحتين باينين في نفس لحظة التقليب. مش بنعمل أي جلب تاني،
+  // بنعيد استخدام نفس بيانات الصفحة القديمة.
+  const [turn, setTurn] = useState<{ data: PageData; dir: 1 | -1; key: number } | null>(null)
+  const lastPageDataRef = useRef<PageData | null>(null)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
   // The mushaf opens full screen: that is how a mushaf is read. The stored
@@ -512,6 +518,16 @@ export default function Mushaf({
     },
     [khatmas, showToast]
   )
+
+  useEffect(() => {
+    if (!data) return
+    const prev = lastPageDataRef.current
+    lastPageDataRef.current = data
+    if (!prev || prev.page === data.page) return
+    setTurn({ data: prev, dir: data.page > prev.page ? 1 : -1, key: Date.now() })
+    const timer = window.setTimeout(() => setTurn(null), 440)
+    return () => window.clearTimeout(timer)
+  }, [data])
 
   const go = useCallback(
     (target: number) => {
@@ -2030,6 +2046,25 @@ export default function Mushaf({
             onTouchEnd={onTouchEnd}
             onDoubleClick={() => setHudOpen((v) => !v)}
           >
+            {turn ? (
+              <div
+                key={turn.key}
+                className={`mushaf-turn-leaf ${turn.dir > 0 ? 'is-next' : 'is-prev'}`}
+                aria-hidden="true"
+              >
+                <PageView
+                  data={turn.data}
+                  metaSuras={meta.suras}
+                  paper={paper}
+                  fullMode={true}
+                  hifzLevel={hifzLevel}
+                  revealed={revealed}
+                  selectedAyah={null}
+                  reflectionKeys={reflectionKeys}
+                  onSelectAyah={() => undefined}
+                />
+              </div>
+            ) : null}
             <PageView
               data={data}
               metaSuras={meta.suras}
