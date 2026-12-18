@@ -15,7 +15,7 @@ export const WORSHIP_STORE_KEY = 'sabil.worship.v1'
 
 export type PrayerStatus = 'none' | 'jamaah' | 'ontime' | 'late' | 'missed'
 export type SunnahKey = 'rawatib' | 'duha' | 'witr' | 'qiyam'
-export type MuezzinId = 'makkah' | 'madinah' | 'calm' | 'takbir'
+export type MuezzinId = 'basrawi' | 'khouj' | 'zaubaidi' | 'rais' | 'takbir'
 export type PrayerAlertMode = 'adhan' | 'takbir' | 'silent' | 'off'
 
 export interface FardMeta {
@@ -39,11 +39,19 @@ export const SUNNAH_ITEMS: Array<{ key: SunnahKey; name: string; note: string }>
   { key: 'qiyam', name: 'قيام الليل', note: 'ركعتان في جوف الليل أو الثلث الأخير' }
 ]
 
-export const MUEZZIN_OPTIONS: Array<{ id: MuezzinId; label: string; file: string }> = [
-  { id: 'makkah', label: 'أذان الحرم المكي', file: 'makkah.mp3' },
-  { id: 'madinah', label: 'أذان المسجد النبوي', file: 'madinah.mp3' },
-  { id: 'calm', label: 'أذان هادئ', file: 'calm.mp3' },
-  { id: 'takbir', label: 'تكبيرة قصيرة', file: 'takbir.mp3' }
+/**
+ * أصوات الأذان.
+ *
+ * كل صوت منسوب بالاسم اللي ناشره IslamHouse في مجموعة «الأذان بأصوات متعددة»
+ * (islamhouse.com/ar/audios/808260)، وكلهم مؤذنو المسجد الحرام. مفيش صوت
+ * هنا منسوب بالظن: الملف اللي مالوش مصدر مكتوب عليه «غير منسوب».
+ */
+export const MUEZZIN_OPTIONS: Array<{ id: MuezzinId; label: string; file: string; note: string }> = [
+  { id: 'basrawi', label: 'أحمد عبد الله بصراوي', file: 'basrawi.mp3', note: 'المسجد الحرام' },
+  { id: 'khouj', label: 'توفيق عبد الحفيظ خوج', file: 'khouj.mp3', note: 'المسجد الحرام' },
+  { id: 'zaubaidi', label: 'حسان رشاد زبيدي', file: 'zaubaidi.mp3', note: 'المسجد الحرام' },
+  { id: 'rais', label: 'عبد العزيز أسعد ريس', file: 'rais.mp3', note: 'المسجد الحرام' },
+  { id: 'takbir', label: 'تكبيرة قصيرة (غير منسوبة)', file: 'takbir.mp3', note: 'ملف محلي قديم بلا مصدر' }
 ]
 
 export const POST_ADHAN_DUA = {
@@ -104,7 +112,7 @@ export interface WorshipStore {
 export function defaultAdhanPrefs(): AdhanPrefs {
   return {
     enabled: true,
-    muezzin: 'makkah',
+    muezzin: 'basrawi',
     perPrayer: {
       fajr: 'adhan',
       dhuhr: 'adhan',
@@ -154,7 +162,14 @@ export function emptyWorshipStore(): WorshipStore {
 
 const VALID_STATUS = new Set<PrayerStatus>(['none', 'jamaah', 'ontime', 'late', 'missed'])
 const VALID_SUNNAH = new Set<SunnahKey>(['rawatib', 'duha', 'witr', 'qiyam'])
-const VALID_MUEZZIN = new Set<MuezzinId>(['makkah', 'madinah', 'calm', 'takbir'])
+const VALID_MUEZZIN = new Set<MuezzinId>(['basrawi', 'khouj', 'zaubaidi', 'rais', 'takbir'])
+
+/** الأصوات القديمة كانت بأسماء محطات مش أشخاص؛ بنحوّلها لأول صوت منسوب. */
+const LEGACY_MUEZZIN: Record<string, MuezzinId> = {
+  makkah: 'basrawi',
+  madinah: 'khouj',
+  calm: 'zaubaidi'
+}
 const VALID_ALERT = new Set<PrayerAlertMode>(['adhan', 'takbir', 'silent', 'off'])
 
 export function normalizeWorshipStore(raw: unknown): WorshipStore {
@@ -181,7 +196,11 @@ export function normalizeWorshipStore(raw: unknown): WorshipStore {
 
   const prefs: AdhanPrefs = {
     enabled: rp.enabled !== false,
-    muezzin: rp.muezzin && VALID_MUEZZIN.has(rp.muezzin) ? rp.muezzin : 'makkah',
+    muezzin: (() => {
+      const value = String(rp.muezzin ?? '')
+      if (VALID_MUEZZIN.has(value as MuezzinId)) return value as MuezzinId
+      return LEGACY_MUEZZIN[value] ?? 'basrawi'
+    })(),
     perPrayer,
     preReminderMin,
     missedReminderMin,
@@ -681,7 +700,7 @@ export interface ScheduledAlarm {
   triggerAtMs: number
   title: string
   body: string
-  /** 'makkah.mp3' | 'madinah.mp3' | 'calm.mp3' | 'takbir.mp3' | 'silent' */
+  /** اسم ملف الأذان (basrawi.mp3 …) أو 'silent' */
   sound: string
   /** Optional Adhan UX flags carried to Android AdhanService. */
   fadeIn?: boolean
@@ -714,7 +733,7 @@ export function buildUpcomingAlarms(
 
   const nowMs = now.getTime()
   const out: ScheduledAlarm[] = []
-  const muezzinFile = MUEZZIN_OPTIONS.find((m) => m.id === prefs.muezzin)?.file ?? 'makkah.mp3'
+  const muezzinFile = MUEZZIN_OPTIONS.find((m) => m.id === prefs.muezzin)?.file ?? 'basrawi.mp3'
 
   for (let dayOffset = 0; dayOffset <= 1; dayOffset++) {
     const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset)

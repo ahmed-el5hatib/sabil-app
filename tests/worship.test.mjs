@@ -102,14 +102,14 @@ test('Missed/expiring prayer detection, active Iqama, daily report, weekly repor
   // 48-hour alarm schedule contains pre, adhan, missed, and eod alarms
   store = updateAdhanPrefsData(store, { enabled: true, preReminderMin: 10, missedReminderMin: 20, eodEnabled: true })
   const alarms = buildUpcomingAlarms(new Date(2026, 11, 17, 4, 0), settings, store)
-  assert.ok(alarms.some((a) => a.kind === 'adhan' && a.sound === 'makkah.mp3'))
+  assert.ok(alarms.some((a) => a.kind === 'adhan' && a.sound === 'basrawi.mp3'))
   assert.ok(alarms.some((a) => a.kind === 'pre'))
   assert.ok(alarms.some((a) => a.kind === 'missed'))
   assert.ok(alarms.some((a) => a.kind === 'eod'))
 })
 
 test('Bundled offline Adhan MP3 assets exist and are valid non-empty files', () => {
-  for (const name of ['makkah.mp3', 'madinah.mp3', 'calm.mp3', 'takbir.mp3']) {
+  for (const name of ['basrawi.mp3', 'khouj.mp3', 'zaubaidi.mp3', 'rais.mp3', 'takbir.mp3']) {
     const p = new URL(`../src/renderer/src/assets/adhan/${name}`, import.meta.url)
     assert.ok(existsSync(p), `Missing Adhan audio asset: ${name}`)
     assert.ok(statSync(p).size > 20_000, `Adhan asset too small: ${name}`)

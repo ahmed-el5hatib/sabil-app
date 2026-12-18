@@ -5,9 +5,10 @@
  * - Syncs exact 48h alarms to Android's native AlarmManager when running on Android.
  * - Fires local Desktop notifications + Adhan playback on Electron without any server.
  */
-import makkahMp3 from '../assets/adhan/makkah.mp3'
-import madinahMp3 from '../assets/adhan/madinah.mp3'
-import calmMp3 from '../assets/adhan/calm.mp3'
+import basrawiMp3 from '../assets/adhan/basrawi.mp3'
+import khoujMp3 from '../assets/adhan/khouj.mp3'
+import zaubaidiMp3 from '../assets/adhan/zaubaidi.mp3'
+import raisMp3 from '../assets/adhan/rais.mp3'
 import takbirMp3 from '../assets/adhan/takbir.mp3'
 import { toHijriDate } from '../../../shared/hijri'
 import { computePrayerScheduleForDate, formatPrayerClock } from '../../../shared/prayer'
@@ -18,9 +19,10 @@ import { buildUpcomingAlarms, emptyDayRecord, FARD_PRAYERS, type ScheduledAlarm,
 const FIRED_KEY = 'sabil.adhan.fired.v1'
 
 const ADHAN_URLS: Record<string, string> = {
-  'makkah.mp3': makkahMp3,
-  'madinah.mp3': madinahMp3,
-  'calm.mp3': calmMp3,
+  'basrawi.mp3': basrawiMp3,
+  'khouj.mp3': khoujMp3,
+  'zaubaidi.mp3': zaubaidiMp3,
+  'rais.mp3': raisMp3,
   'takbir.mp3': takbirMp3
 }
 
@@ -36,7 +38,7 @@ function clearFadeTimer(): void {
 }
 
 export function adhanAssetUrl(file: string): string {
-  return ADHAN_URLS[file] ?? makkahMp3
+  return ADHAN_URLS[file] ?? basrawiMp3
 }
 
 export function stopAdhanAudio(): void {

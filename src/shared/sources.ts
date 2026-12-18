@@ -82,6 +82,15 @@ export const SOURCES: SourceEntry[] = [
     changed: 'إعادة تنسيق الفقرات فقط — النص غير مشكول كما هو'
   },
   {
+    id: 'adhan-voices',
+    title: 'أصوات الأذان',
+    use: 'أذان الصلوات الخمس أوفلاين (أربعة أصوات + تكبيرة)',
+    url: 'https://islamhouse.com/ar/audios/808260/',
+    licence: 'مجموعة «الأذان بأصوات متعددة» من IslamHouse — منسوبة بأسماء المؤذنين كما نشرها الموقع',
+    licenceUrl: 'https://islamhouse.com/ar/audios/808260/',
+    changed: 'من غير تعديل — كل ملف زي ما نُشر'
+  },
+  {
     id: 'umm-al-qura',
     title: 'التاريخ الهجري',
     use: 'التقويم الهجري في كل شاشة (اليوم، الأيام البيض، رمضان، عرفة)',
@@ -116,7 +125,7 @@ export const SOURCES: SourceEntry[] = [
  */
 export const UNDOCUMENTED: Array<{ id: string; title: string; note: string }> = [
   { id: 'tafsir', title: 'كتب التفسير (الميسّر، السعدي، ابن كثير)', note: 'ملفات التفسير مشحونة من غير سطر مصدر وترخيص في NOTICE.' },
-  { id: 'adhan', title: 'أصوات الأذان الأربعة', note: 'ملفات mp3 مشحونة من غير مصدر ولا ترخيص مكتوب.' },
+  { id: 'adhan-takbir', title: 'تكبيرة قصيرة (ملف قديم)', note: 'ملف mp3 محلي من غير مصدر ولا ترخيص مكتوب — سايبينه بس مش منسوب لأحد.' },
   { id: 'ibtihal', title: 'الابتهالات (archive.org) وتسجيلات يوتيوب', note: 'الـ٦٦ تسجيل من archive.org من غير ترخيص لكل عنصر، وقنوات يوتيوب بتتقرا وقت التشغيل.' },
   { id: 'radio', title: 'إذاعات القرآن', note: 'بث مباشر من جهات خارجية — محتاج يتوثّق مصدره.' }
 ]

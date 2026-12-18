@@ -374,7 +374,7 @@ export default function Salati({
       setPreviewPlaying(null)
       return
     }
-    const file = MUEZZIN_OPTIONS.find((m) => m.id === id)?.file ?? 'makkah.mp3'
+    const file = MUEZZIN_OPTIONS.find((m) => m.id === id)?.file ?? 'basrawi.mp3'
     setPreviewPlaying(id)
     playAdhanAudio(file, () => setPreviewPlaying((cur) => (cur === id ? null : cur)))
   }
@@ -1031,6 +1031,9 @@ export default function Salati({
                       onClick={() => applyWorship((prev) => updateAdhanPrefsData(prev, { muezzin: opt.id }))}
                     >
                       {opt.label}
+                      <span className="muted small" style={{ marginInlineStart: 6 }}>
+                        {opt.note}
+                      </span>
                     </button>
                     <button
                       type="button"
