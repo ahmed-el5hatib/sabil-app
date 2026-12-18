@@ -1,10 +1,13 @@
 /**
  * 100% offline Hijri calendar converter & contextual daily Ibadah advisor.
  *
- * Uses the standard Kuwaiti / arithmetic Islamic calendar conversion (zero network,
- * zero external dependencies) and combines Hijri date + weekday + city prayer schedule
- * to surface calm, actionable Sunnah reminders with direct in-app jumps.
+ * Uses the official Umm al-Qura calendar (the one Saudi Arabia and most apps in
+ * the Gulf print), from a bundled table of month starts covering 1343–1500 AH.
+ * The tabular Kuwaiti algorithm is kept only as a fallback outside that range.
+ * It is not a substitute: the tabular calendar can sit a day or two off Umm
+ * al-Qura depending on the month, which is exactly the bug this replaced.
  */
+import { UMM_AL_QURA_FIRST_YEAR, UMM_AL_QURA_MONTH_STARTS } from './content/umm-al-qura.js'
 import { toArabicDigits } from './numerals.js'
 import type { PrayerSchedule } from './prayer.js'
 
@@ -51,12 +54,29 @@ function gregorianToJdn(year: number, month: number, day: number): number {
   )
 }
 
-/**
- * Convert a JS Date (local calendar day) to Hijri date.
- * Uses the widely adopted tabular Islamic (Kuwaiti) epoch offset.
- */
-export function toHijriDate(date: Date = new Date()): HijriDate {
-  const jd = gregorianToJdn(date.getFullYear(), date.getMonth() + 1, date.getDate())
+const UMM_AL_QURA_STARTS = UMM_AL_QURA_MONTH_STARTS
+
+/** Umm al-Qura: which Hijri month a modified Julian day falls in, by table lookup. */
+function ummAlQuraMonth(mjd: number): { year: number; month: number; day: number } | null {
+  const starts = UMM_AL_QURA_STARTS
+  if (mjd < starts[0] || mjd >= starts[starts.length - 1] + 30) return null
+  let low = 0
+  let high = starts.length - 1
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2)
+    if (starts[mid] <= mjd) low = mid
+    else high = mid - 1
+  }
+  return {
+    year: UMM_AL_QURA_FIRST_YEAR + Math.floor(low / 12),
+    month: (low % 12) + 1,
+    day: mjd - starts[low] + 1
+  }
+}
+
+/** Tabular (Kuwaiti) conversion — fallback only, outside the Umm al-Qura table. */
+function tabularHijri(mjd: number): { year: number; month: number; day: number } {
+  const jd = mjd + 2400000
   const l0 = jd - 1948440 + 10632
   const n = Math.floor((l0 - 1) / 10631)
   let l = l0 - 10631 * n + 354
@@ -71,6 +91,17 @@ export function toHijriDate(date: Date = new Date()): HijriDate {
   const month = Math.max(1, Math.min(12, Math.floor((24 * l) / 709)))
   const day = Math.max(1, Math.min(30, l - Math.floor((709 * month) / 24)))
   const year = 30 * n + j - 30
+  return { year, month, day }
+}
+
+/**
+ * Convert a JS Date (local calendar day) to Hijri date.
+ * Umm al-Qura table first; the tabular calendar only outside its range.
+ */
+export function toHijriDate(date: Date = new Date()): HijriDate {
+  const jd = gregorianToJdn(date.getFullYear(), date.getMonth() + 1, date.getDate())
+  const mjd = jd - 2400000
+  const { year, month, day } = ummAlQuraMonth(mjd) ?? tabularHijri(mjd)
   const monthName = HIJRI_MONTHS[month - 1] ?? ''
   const weekdayName = ARABIC_WEEKDAYS[date.getDay()] ?? ''
   const shortFormatted = `${toArabicDigits(day)} ${monthName} ${toArabicDigits(year)} هـ`

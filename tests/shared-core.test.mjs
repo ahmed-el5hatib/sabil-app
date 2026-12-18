@@ -347,3 +347,19 @@ test('the post-prayer adhkar window opens right after a prayer and closes after 
   assert.equal(postPrayerWindow(at(5, 40), schedule)?.key, 'fajr') // الشروق مش صلاة
   assert.equal(postPrayerWindow(at(4, 0), schedule), null) // قبل الفجر
 })
+
+test('Hijri follows Umm al-Qura on today, a month boundary, and another month', async () => {
+  const { toHijriDate } = await import('../src/shared/hijri.ts')
+  // ١٨ ديسمبر ٢٠٢٦ = ٩ رجب ١٤٤٨ (أم القرى، مطابق لـaladhan وhijri-gregorian وcalendar.pk)
+  const today = toHijriDate(new Date(2026, 11, 18))
+  assert.deepEqual([today.year, today.month, today.day], [1448, 7, 9])
+  // بداية شعبان
+  const shaban = toHijriDate(new Date(2027, 0, 9))
+  assert.deepEqual([shaban.year, shaban.month, shaban.day], [1448, 8, 1])
+  // بداية رمضان
+  const ramadan = toHijriDate(new Date(2027, 1, 8))
+  assert.deepEqual([ramadan.year, ramadan.month, ramadan.day], [1448, 9, 1])
+  // آخر يوم في جمادى الآخرة، اليوم اللي قبل بداية رجب
+  const eve = toHijriDate(new Date(2026, 11, 9))
+  assert.deepEqual([eve.year, eve.month, eve.day], [1448, 6, 29])
+})

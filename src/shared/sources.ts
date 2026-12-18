@@ -82,6 +82,15 @@ export const SOURCES: SourceEntry[] = [
     changed: 'إعادة تنسيق الفقرات فقط — النص غير مشكول كما هو'
   },
   {
+    id: 'umm-al-qura',
+    title: 'التاريخ الهجري',
+    use: 'التقويم الهجري في كل شاشة (اليوم، الأيام البيض، رمضان، عرفة)',
+    url: 'https://github.com/dralshehri/hijridate',
+    licence: 'تقويم أم القرى الرسمي (KACST) — البيانات من مكتبة hijridate برخصة MIT',
+    licenceUrl: 'https://github.com/dralshehri/hijridate/blob/main/LICENSE',
+    changed: 'مفيش — تواريخ بدايات الشهور محفوظة زي ما هي'
+  },
+  {
     id: 'hisn',
     title: 'الأذكار والأدعية',
     use: 'أذكار الصباح والمساء، وأذكار بعد الصلاة، وأدعية المواقف',
