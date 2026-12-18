@@ -682,6 +682,8 @@ export default function Player({
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  // البث المباشر مالوش مدة ولا تقديم — الشريط بيبقى مضلّل
+  const isLiveRadio = track.videoId.startsWith('radio:')
   const remaining = Math.max(0, duration - position)
   const hasPrev = queueIndex > 0
   const hasNext = queueIndex + 1 < queue.length
@@ -916,6 +918,13 @@ export default function Player({
       ) : null}
 
       <div className="player-bar-global">
+        {isLiveRadio ? (
+          <div className="player-live-row">
+            <span className="player-live-dot" aria-hidden="true" />
+            <strong>مباشر</strong>
+            <span className="muted small">بث مباشر — مفيش تقديم ولا تأخير</span>
+          </div>
+        ) : (
         <div className="player-seek">
           <span className="player-time">
             <Num>{clockTime(position)}</Num>
@@ -941,6 +950,7 @@ export default function Player({
             )}
           </span>
         </div>
+        )}
 
         <div className="player-bottom-row">
           <div className="player-info">

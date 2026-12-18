@@ -1701,6 +1701,28 @@ button {
   color: var(--on-navy);
 }
 
+.player-live-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  color: var(--bronze);
+}
+
+.player-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c0392b;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #c0392b 22%, transparent);
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 .player-seek {
   display: grid;
   grid-template-columns: auto 1fr auto;
