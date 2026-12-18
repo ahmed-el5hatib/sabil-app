@@ -30,6 +30,7 @@ import Salati from './components/Salati'
 import Search from './components/Search'
 import SettingsPanel from './components/Settings'
 import ShareCard from './components/ShareCard'
+import Sources from './components/Sources'
 import UpdateLine, { SidebarUpdate } from './components/UpdateLine'
 
 type Tab =
@@ -45,6 +46,7 @@ type Tab =
   | 'khatma'
   | 'duas'
   | 'library'
+  | 'sources'
   | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
@@ -60,6 +62,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
   { id: 'library', label: 'المكتبة' },
+  { id: 'sources', label: 'المصادر' },
   { id: 'settings', label: 'الإعدادات' }
 ]
 
@@ -103,6 +106,9 @@ export default function App(): React.JSX.Element {
   const [salatiSubTab, setSalatiSubTab] = useState<'tracker' | 'qibla' | 'report' | 'adhan' | undefined>(undefined)
   const [activeAlarm, setActiveAlarm] = useState<ScheduledAlarm | null>(null)
   const [adhanPlayingNow, setAdhanPlayingNow] = useState(false)
+  // How much of each day's wird is done, so the wird reminder only fires when
+  // something is still unread.
+  const [wirdDoneByDay, setWirdDoneByDay] = useState<Record<string, number>>({})
 
   // Back: close what is open first, then step to the page he came from. With
   // nothing left it stays put instead of closing the app.
@@ -125,11 +131,23 @@ export default function App(): React.JSX.Element {
   }, [searchOpen, sharing])
 
 
+  useEffect(() => {
+    void window.sabil
+      .wirdLog()
+      .then((payload) => {
+        const days = (payload as { days?: Record<string, string[]> })?.days ?? {}
+        const counts: Record<string, number> = {}
+        for (const [key, list] of Object.entries(days)) counts[key] = Array.isArray(list) ? list.length : 0
+        setWirdDoneByDay(counts)
+      })
+      .catch(() => undefined)
+  }, [wird])
+
   // Local 15-second Adhan & Worship Reminder scheduler (100% offline, native Windows notifications)
   useEffect(() => {
     if (!state?.settings) return
     const check = (): void => {
-      const due = pollDueAlarms(state.settings, loadWorshipStore())
+      const due = pollDueAlarms(state.settings, loadWorshipStore(), wirdDoneByDay)
       if (!due) return
       setActiveAlarm(due)
       const hasSound = due.sound !== 'silent'
@@ -547,6 +565,7 @@ export default function App(): React.JSX.Element {
           ) : null}
           {tab === 'duas' ? <Duas categories={duas} initialCategory={focusDuaCategory} /> : null}
           {tab === 'library' ? <Library /> : null}
+          {tab === 'sources' ? <Sources /> : null}
           {tab === 'settings' ? (
             <SettingsPanel
               state={state}

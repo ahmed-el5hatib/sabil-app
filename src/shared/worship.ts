@@ -75,6 +75,10 @@ export interface AdhanPrefs {
   fridayKahfReminder: boolean
   /** Optional night-before reminder for Hijri White Days (13, 14, 15). */
   whiteDaysSuhoorReminder: boolean
+  /** Daily nudge for the wird he already records, at a time he picks. */
+  wirdReminder: boolean
+  /** 24h HH:MM, e.g. '20:00'. */
+  wirdReminderTime: string
 }
 
 export interface DayWorshipRecord {
@@ -125,7 +129,9 @@ export function defaultAdhanPrefs(): AdhanPrefs {
     morningAdhkarReminder: true,
     eveningAdhkarReminder: true,
     fridayKahfReminder: true,
-    whiteDaysSuhoorReminder: false
+    whiteDaysSuhoorReminder: false,
+    wirdReminder: false,
+    wirdReminderTime: '20:00'
   }
 }
 
@@ -188,7 +194,9 @@ export function normalizeWorshipStore(raw: unknown): WorshipStore {
     morningAdhkarReminder: rp.morningAdhkarReminder !== false,
     eveningAdhkarReminder: rp.eveningAdhkarReminder !== false,
     fridayKahfReminder: rp.fridayKahfReminder !== false,
-    whiteDaysSuhoorReminder: rp.whiteDaysSuhoorReminder === true
+    whiteDaysSuhoorReminder: rp.whiteDaysSuhoorReminder === true,
+    wirdReminder: rp.wirdReminder === true,
+    wirdReminderTime: /^\d{1,2}:\d{2}$/.test(String(rp.wirdReminderTime ?? '')) ? String(rp.wirdReminderTime) : '20:00'
   }
 
   // Days
@@ -658,7 +666,16 @@ export function computeWeeklyReport(
 export interface ScheduledAlarm {
   /** Stable integer requestCode for Android PendingIntent. */
   id: number
-  kind: 'adhan' | 'pre' | 'missed' | 'eod' | 'adhkar-morning' | 'adhkar-evening' | 'friday-kahf' | 'white-days'
+  kind:
+    | 'adhan'
+    | 'pre'
+    | 'missed'
+    | 'eod'
+    | 'adhkar-morning'
+    | 'adhkar-evening'
+    | 'friday-kahf'
+    | 'white-days'
+    | 'wird'
   prayer?: FardKey
   dayKey: string
   triggerAtMs: number
@@ -680,7 +697,9 @@ export interface ScheduledAlarm {
 export function buildUpcomingAlarms(
   now: Date,
   settings: Settings | null | undefined,
-  worship: WorshipStore
+  worship: WorshipStore,
+  /** How many wird items are done per dayKey, from the wird log. */
+  wirdDone?: Record<string, number>
 ): ScheduledAlarm[] {
   const prefs = worship.prefs
   const anyActive =
@@ -689,7 +708,8 @@ export function buildUpcomingAlarms(
     prefs.morningAdhkarReminder ||
     prefs.eveningAdhkarReminder ||
     prefs.fridayKahfReminder ||
-    prefs.whiteDaysSuhoorReminder
+    prefs.whiteDaysSuhoorReminder ||
+    prefs.wirdReminder
   if (!anyActive) return []
 
   const nowMs = now.getTime()
@@ -862,6 +882,24 @@ export function buildUpcomingAlarms(
             sound: 'silent'
           })
         }
+      }
+    }
+
+    // 9. The wird he already records: one nudge a day, only if it is not done.
+    if (prefs.wirdReminder) {
+      const [wh, wm] = prefs.wirdReminderTime.split(':').map((n) => parseInt(n, 10) || 0)
+      const wirdAt = dayStartMs + (wh * 60 + wm) * 60_000
+      const done = wirdDone?.[dk] ?? 0
+      if (wirdAt > nowMs + 15_000 && done < 3) {
+        out.push({
+          id: 2300 + dayOffset,
+          kind: 'wird',
+          dayKey: dk,
+          triggerAtMs: wirdAt,
+          title: 'وردك النهارده مستنيك',
+          body: done === 0 ? 'لسه ما قرأتش وردك. افتح سبيل واقرأ ورد اليوم.' : 'بدأت وردك ولسه ما خلصتوش — باقي شوية.',
+          sound: 'silent'
+        })
       }
     }
   }

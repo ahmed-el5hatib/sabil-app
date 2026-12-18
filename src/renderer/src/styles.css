@@ -5271,3 +5271,14 @@ button {
 .ibtihal-source-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ibtihal-source-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
 .ibtihal-source-list li:last-child { border-bottom: 0; }
+
+/* المصادر: جدول حقيقي، عمود لكل حقيقة. */
+.sources-table { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 22px; }
+.sources-row { display: grid; grid-template-columns: 1.1fr 1.6fr 1fr 1.4fr; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.sources-row.sources-head { font-weight: 600; border-bottom: 2px solid var(--line); }
+.sources-title { font-weight: 600; }
+.sources-gap-list { margin: 6px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 1000px) {
+  .sources-row { grid-template-columns: 1fr; gap: 4px; }
+  .sources-row.sources-head { display: none; }
+}

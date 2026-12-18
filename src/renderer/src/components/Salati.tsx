@@ -1212,6 +1212,35 @@ export default function Salati({
 
             <div className="setting-row">
               <div>
+                <div>تذكير الورد اليومي</div>
+                <div className="muted small">
+                  إشعار يومي في الوقت اللي تختاره، وما بيجيش إلا لو وردك لسه ما خلصش.
+                </div>
+              </div>
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <input
+                  type="time"
+                  className="input"
+                  style={{ width: 110 }}
+                  value={worship.prefs.wirdReminderTime}
+                  disabled={!worship.prefs.wirdReminder}
+                  onChange={(e) =>
+                    applyWorship((prev) => updateAdhanPrefsData(prev, { wirdReminderTime: e.target.value }))
+                  }
+                />
+                <label className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={worship.prefs.wirdReminder}
+                    onChange={(e) => applyWorship((prev) => updateAdhanPrefsData(prev, { wirdReminder: e.target.checked }))}
+                  />
+                  {worship.prefs.wirdReminder ? 'مفعّل' : 'مقفول'}
+                </label>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <div>
                 <div>تذكير صيام الأيام البيض قبل السحور</div>
                 <div className="muted small">إشعار الساعة ٩:٠٠ مساءً ليلة ١٣ و ١٤ و ١٥ من كل شهر هجري.</div>
               </div>

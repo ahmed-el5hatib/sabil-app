@@ -344,6 +344,18 @@ export default function Mushaf({
     const store = loadActivityStore()
     return { done: store.days[dateKey()]?.pages.length ?? 0, goal: store.dailyPageGoal }
   })
+  const [verseMarks, setVerseMarks] = useState<Array<{ sura: number; aya: number; page: number }>>([])
+  useEffect(() => {
+    void window.sabil
+      .mushafVerseMarks()
+      .then((payload) => setVerseMarks(payload?.marks ?? []))
+      .catch(() => undefined)
+  }, [])
+  const markedAyah = (sura: number, aya: number): boolean =>
+    verseMarks.some((mark) => mark.sura === sura && mark.aya === aya)
+  const toggleVerseMark = (sura: number, aya: number, atPage: number): void => {
+    void window.sabil.mushafVerseMark(sura, aya, atPage).then((payload) => setVerseMarks(payload?.marks ?? []))
+  }
   const [selectedAyah, setSelectedAyah] = useState<PageAyah | null>(null)
   const [ayahCopied, setAyahCopied] = useState(false)
   const [ayahFontSize, setAyahFontSize] = useState(26)
@@ -1543,6 +1555,26 @@ export default function Mushaf({
 
       {index === 'bookmarks' ? (
         <div className="mushaf-index">
+          {verseMarks.length > 0 ? (
+            <div className="mushaf-verse-marks">
+              <span className="muted small">علامات على آيات</span>
+              {verseMarks.map((mark) => (
+                <button
+                  key={`${mark.sura}-${mark.aya}`}
+                  type="button"
+                  className="index-item"
+                  onClick={() => {
+                    go(mark.page)
+                    setIndex(null)
+                  }}
+                >
+                  <span>
+                    سورة {meta.suras[mark.sura - 1]?.name ?? mark.sura} · آية <Num>{pageNumber(mark.aya)}</Num>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           {data.bookmarks.length === 0 ? (
             <p className="muted small" style={{ margin: '4px 6px' }}>
               لسه ما علّمتش صفحات. دوس «علّم الصفحة» عشان ترجع لها في أي وقت.
@@ -1689,6 +1721,14 @@ export default function Mushaf({
                 }}
               >
                 {reflectionKeys.has(`${selectedAyah.sura}:${selectedAyah.aya}`) ? 'تعديل التدبّر' : 'تدبّر'}
+              </button>
+              <button
+                type="button"
+                className={`ghost-button small${markedAyah(selectedAyah.sura, selectedAyah.aya) ? ' active' : ''}`}
+                onClick={() => toggleVerseMark(selectedAyah.sura, selectedAyah.aya, page)}
+                title="علامة على الآية نفسها"
+              >
+                {markedAyah(selectedAyah.sura, selectedAyah.aya) ? '★ علامة' : '☆ علامة'}
               </button>
               <button type="button" className="ghost-button small" onClick={() => void copySelectedAyah()}>
                 {ayahCopied ? 'اتنسخت ✓' : 'نسخ الآية'}
@@ -2037,6 +2077,14 @@ export default function Mushaf({
                     }}
                   >
                     تدبّر
+                  </button>
+                  <button
+                    type="button"
+                    className={`ghost-button small${markedAyah(selectedAyah.sura, selectedAyah.aya) ? ' active' : ''}`}
+                    onClick={() => toggleVerseMark(selectedAyah.sura, selectedAyah.aya, page)}
+                    title="علامة على الآية نفسها"
+                  >
+                    {markedAyah(selectedAyah.sura, selectedAyah.aya) ? '★ علامة' : '☆ علامة'}
                   </button>
                   <button type="button" className="ghost-button small" onClick={() => void copySelectedAyah()}>
                     {ayahCopied ? '✓' : 'نسخ'}

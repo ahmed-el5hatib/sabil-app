@@ -819,6 +819,27 @@ function registerIpc(): void {
     writeJson(mushafFile(), { ...state, bookmarks })
     return { bookmarks }
   })
+  /**
+   * A mark on an ayah, not only on a page.
+   *
+   * Kept beside the page marks in the same file, keyed by sura and ayah, with
+   * the page stored so the list can jump straight there.
+   */
+  ipcMain.handle('sabil:mushaf-verse-marks', () => {
+    const state = readJson<{ verseMarks?: Array<{ sura: number; aya: number; page: number }> }>(mushafFile(), {})
+    return { marks: state.verseMarks ?? [] }
+  })
+  ipcMain.handle('sabil:mushaf-verse-mark', (_event, sura: number, aya: number, pageNumber: number) => {
+    const state = readJson<{ verseMarks?: Array<{ sura: number; aya: number; page: number }> }>(mushafFile(), {})
+    const list = state.verseMarks ?? []
+    const exists = list.some((mark) => mark.sura === sura && mark.aya === aya)
+    const verseMarks = exists
+      ? list.filter((mark) => !(mark.sura === sura && mark.aya === aya))
+      : [...list, { sura, aya, page: pageNumber }]
+    writeJson(mushafFile(), { ...state, verseMarks })
+    return { marks: verseMarks }
+  })
+
   ipcMain.handle('sabil:mushaf-search', (_event, query: string) => ({
     matches: searchMushaf(quranData, String(query ?? ''))
   }))

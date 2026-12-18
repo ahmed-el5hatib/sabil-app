@@ -161,3 +161,22 @@ test('Quran Radio catalog features Cairo Quran Radio and valid HTTPS live stream
     assert.ok(st.name.trim().length > 3, `Radio ${st.id} missing Arabic name`)
   }
 })
+
+test('the wird reminder is its own alarm and only fires while the wird is unfinished', async () => {
+  const { buildUpcomingAlarms, defaultAdhanPrefs, emptyWorshipStore } = await import('../src/shared/worship.ts')
+  const store = emptyWorshipStore ? emptyWorshipStore() : { version: 1, prefs: defaultAdhanPrefs(), days: {}, qadaQueue: [] }
+  store.prefs = { ...defaultAdhanPrefs(), enabled: false, wirdReminder: true, wirdReminderTime: '20:00' }
+  const now = new Date(2026, 11, 18, 12, 0, 0)
+  const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+  // The builder covers 48 hours, so an unfinished wird yields today's and tomorrow's nudge.
+  const unfinished = buildUpcomingAlarms(now, null, store, { [dayKey]: 1 })
+  const wird = unfinished.filter((alarm) => alarm.kind === 'wird')
+  assert.equal(wird.length, 2)
+  assert.equal(wird[0].sound, 'silent')
+  assert.equal(new Date(wird[0].triggerAtMs).getHours(), 20)
+
+  const tomorrowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate() + 1).padStart(2, '0')}`
+  const finished = buildUpcomingAlarms(now, null, store, { [dayKey]: 3, [tomorrowKey]: 3 })
+  assert.equal(finished.filter((alarm) => alarm.kind === 'wird').length, 0)
+})

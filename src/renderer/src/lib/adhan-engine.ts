@@ -209,11 +209,12 @@ export function syncDeviceAlarms(settings: Settings | null | undefined, worship:
  */
 export function pollDueAlarms(
   settings: Settings | null | undefined,
-  worship: WorshipStore
+  worship: WorshipStore,
+  wirdDone?: Record<string, number>
 ): ScheduledAlarm | null {
   // Look back 90 seconds so an alarm at minute boundary is never skipped
   const lookback = new Date(Date.now() - 95_000)
-  const alarms = buildUpcomingAlarms(lookback, settings, worship)
+  const alarms = buildUpcomingAlarms(lookback, settings, worship, wirdDone)
   const nowMs = Date.now()
   const fired = loadFiredMap()
   for (const alarm of alarms) {

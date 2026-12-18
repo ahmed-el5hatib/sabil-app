@@ -157,6 +157,10 @@ const api = {
   mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
   mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),
   mushafBookmark: (page: number) => ipcRenderer.invoke('sabil:mushaf-bookmark', page),
+  mushafVerseMarks: (): Promise<{ marks: Array<{ sura: number; aya: number; page: number }> }> =>
+    ipcRenderer.invoke('sabil:mushaf-verse-marks'),
+  mushafVerseMark: (sura: number, aya: number, page: number) =>
+    ipcRenderer.invoke('sabil:mushaf-verse-mark', sura, aya, page),
   mushafSearch: (query: string) => ipcRenderer.invoke('sabil:mushaf-search', query),
 
   localMedia: (input: { videoId: string; localPath?: string | null; kind: 'audio' | 'video' }): Promise<StreamSource | null> =>
