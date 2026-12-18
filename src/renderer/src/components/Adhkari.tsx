@@ -493,29 +493,32 @@ export default function Adhkari({
           ) : null}
 
           {!query.trim() && current ? (
-            <article className="card adhkar-progress-card">
-              <div className="adhkar-progress-head">
-                <div>
-                  <strong>{current.title}</strong>
-                  <p className="muted small" style={{ margin: '2px 0 0' }}>
-                    {current.subtitle}
-                  </p>
-                </div>
+            <div className="adhkar-section">
+              {/* اسم القسم فوق الكارت مش جواه */}
+              <div className="adhkar-section-label">
+                <h2 className="adhkar-section-title">{current.title}</h2>
                 {catDone > 0 ? (
                   <button type="button" className="ghost-button small" onClick={resetCategory}>
                     تصفير القسم
                   </button>
                 ) : null}
               </div>
-              <div className="adhkar-progress-meta">
-                <span className="muted small">
-                  أتممت <Num>{doneLabel}</Num> من <Num>{totalLabel}</Num> (<Num>{percentLabel(catPct)}</Num>)
-                </span>
-              </div>
-              <div className="part-bar">
-                <span style={{ width: `${catPct}%` }} />
-              </div>
-            </article>
+              <article className="card adhkar-progress-card">
+                <div className="adhkar-progress-head">
+                  <p className="muted small" style={{ margin: 0 }}>
+                    {current.subtitle}
+                  </p>
+                </div>
+                <div className="adhkar-progress-meta">
+                  <span className="muted small">
+                    أتممت <Num>{doneLabel}</Num> من <Num>{totalLabel}</Num> (<Num>{percentLabel(catPct)}</Num>)
+                  </span>
+                </div>
+                <div className="part-bar">
+                  <span style={{ width: `${catPct}%` }} />
+                </div>
+              </article>
+            </div>
           ) : null}
 
           <ul className="dua-list">
