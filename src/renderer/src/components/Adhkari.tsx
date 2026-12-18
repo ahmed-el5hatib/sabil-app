@@ -36,7 +36,10 @@ function defaultCategoryForHour(categories: AdhkarCategory[]): string {
   const has = (id: string): boolean => categories.some((c) => c.id === id)
   if (hour >= 4 && hour < 6 && has('wakeup')) return 'wakeup'
   if ((hour >= 21 || hour < 4) && has('sleep')) return 'sleep'
-  if (has('morning-evening')) return 'morning-evening'
+  // بعد العصر وطوال الليل: المساء. من الفجر للعصر: الصباح.
+  if (hour >= 15 && has('evening')) return 'evening'
+  if (has('morning')) return 'morning'
+  if (has('evening')) return 'evening'
   return categories[0]?.id ?? ''
 }
 
@@ -291,9 +294,8 @@ export default function Adhkari({
               ? 'سبحة هادية أوفلاين، بتعدّ لك الأذكار وتحفظ وردك اليومي.'
               : view === 'names'
                 ? '«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا» — تسعة وتسعون اسمًا مع معانيها كاملة أوفلاين.'
-                : active === 'after-prayer'
-                  ? 'أذكار بعد السلام من الفريضة، من «حصن المسلم» — بتتقال في وقتها بعد كل صلاة.'
-                  : `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`}
+                : (categories.find((c) => c.id === active)?.subtitle ??
+                  `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`)}
           </p>
         </div>
         <div className="chips">

@@ -233,7 +233,7 @@ export function dailyIbadahNudges(now: Date = new Date(), schedule?: PrayerSched
       detail: duha
         ? 'ركعتان للضحى تُجزئان عن ثلاثمائة وستين صدقة — وحصّن يومك بالأذكار.'
         : 'حصّن صباحك بأذكار الصباح وآية الكرسي والمعوذات.',
-      action: { kind: 'adhkar', categoryId: 'morning-evening', label: 'أذكار الصباح' }
+      action: { kind: 'adhkar', categoryId: 'morning', label: 'أذكار الصباح' }
     })
   } else if (nowMin >= asr && nowMin < isha) {
     out.push({
@@ -241,7 +241,7 @@ export function dailyIbadahNudges(now: Date = new Date(), schedule?: PrayerSched
       badge: 'أذكار المساء',
       title: 'وقت أذكار المساء',
       detail: 'دقائق معدودة تملأ مساءك سكينة وحفظًا بإذن الله.',
-      action: { kind: 'adhkar', categoryId: 'morning-evening', label: 'أذكار المساء' }
+      action: { kind: 'adhkar', categoryId: 'evening', label: 'أذكار المساء' }
     })
   } else if (nowMin >= isha || nowMin < fajr) {
     // Night: Surah Al-Mulk (Mushaf page 562) + Sleep Adhkar
