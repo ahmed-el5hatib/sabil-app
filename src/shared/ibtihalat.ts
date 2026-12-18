@@ -863,3 +863,57 @@ export function ibtihalOfTheDay(now: Date = new Date()): IbtihalItem {
 export function ibtihalatCountBySheikh(sheikhId: string): number {
   return IBTIHALAT.filter((x) => x.sheikhId === sheikhId).length
 }
+
+/**
+ * ابتهالات من قنوات يوتيوب، بأسماء المبتهلين كما اختارها هو.
+ *
+ * These are listed at runtime from the channel, not typed in: a channel keeps
+ * uploading. `only` is a title filter for the pages that mix forms — the
+ * Fahni heritage page carries موشح and the Naqshbandi family page carries his
+ * Quran recitations and nasheeds, and he asked for the ابتهال uploads only.
+ *
+ * No music: he picked these channels himself on that basis. Nothing here is
+ * claimed to be audited by us.
+ */
+export interface IbtihalSource {
+  id: string
+  name: string
+  handle: string
+  bio: string
+  only?: RegExp
+}
+
+export const IBTIHAL_SOURCES: IbtihalSource[] = [
+  { id: 'src-tobar', name: 'نصر الدين طوبار', handle: '@Nasereldendoubar', bio: 'تسجيلات إذاعية بصوته' },
+  { id: 'src-torath', name: 'تراث المبتهلين', handle: '@torathalmobtahlen', bio: 'أرشيف ابتهالات الإذاعة' },
+  { id: 'src-naqshbandi', name: 'سيد النقشبندي', handle: '@الشيخسيدالنقشبندي-و9ز', bio: 'أرشيف صوتي للنقشبندي' },
+  {
+    id: 'src-naqshbandi-family',
+    name: 'صفحة عائلة النقشبندي',
+    handle: '@belalelnakshabandy7298',
+    bio: 'ابتهالات فقط — الصفحة فيها تلاوات وأناشيد كمان',
+    only: /ابتهال/
+  },
+  {
+    id: 'src-fahni',
+    name: 'تراث طه الفشني',
+    handle: '@تراثالشيخطهالفشني',
+    bio: 'ابتهالات فقط — من غير الموشحات',
+    only: /ابتهال/
+  },
+  { id: 'src-hassan', name: 'حسن قاسم', handle: '@hassan_qassem', bio: 'ابتهالات بصوته' }
+]
+
+/**
+ * البردة: «مولاي صلّي وسلّم دائماً أبداً» — خمس تسجيلات بأصوات مختلفة،
+ * كلها بصوت ومجموعة من غير آلات، وهو اللي اختارها.
+ */
+export const BURDA_VIDEOS: Array<{ videoId: string; mubtahil: string; note: string }> = [
+  { videoId: '0nEWux7NFBI', mubtahil: 'عبد العظيم العطواني', note: 'تسبيع' },
+  { videoId: 'eLCblYqIfZw', mubtahil: 'سيد النقشبندي', note: 'تسجيل الإذاعة' },
+  { videoId: 'QqFGUA4aZuU', mubtahil: 'جهاد الكالوتي', note: 'تسجيل إذاعي' },
+  { videoId: 'HTQLZr1i5LI', mubtahil: 'د. محمد وسام', note: 'تسجيل' },
+  { videoId: 'nN1zsRRujBY', mubtahil: 'محمد الطوخي', note: 'تسجيل' }
+]
+
+export const BURDA_TITLE = 'البردة — مولاي صلّي وسلّم دائماً أبداً'

@@ -63,8 +63,9 @@ import { getSeriesThumbUrl, getThumbUrl, rememberSeriesVideoId } from './engine/
 import { toolTrust } from './engine/tool-integrity.js'
 import { checkUpdatesNow, initUpdates, installUpdate, stopUpdates, updateState } from './engine/updates.js'
 import * as wirdLog from './engine/wird.js'
-import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
+import { listPlaylistInfo, resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 import { searchProseChapters } from '../shared/library-core.js'
+import { IBTIHAL_SOURCES } from '../shared/ibtihalat.js'
 
 const quranData = quranRaw as unknown as QuranDataset
 const APP_NAME = 'سبيل'
@@ -473,6 +474,36 @@ function registerIpc(): void {
       query
     )
   )
+
+  /**
+   * One ibtihal source channel, listed at runtime.
+   *
+   * Nothing is typed in by hand: the channel is read through the same lister
+   * the lessons use, and a page that mixes forms is filtered to ابتهال uploads.
+   */
+  ipcMain.handle('sabil:ibtihal-source', async (_event, sourceId: string) => {
+    const source = IBTIHAL_SOURCES.find((entry) => entry.id === sourceId)
+    if (!source) throw new Error(bi('المصدر ده مش موجود.', 'unknown source'))
+    const ready = await ensureEngine()
+    const current = settings()
+    const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+    if (!tool || !ready) {
+      throw new Error(bi('محرّك التحميل لسه بيتجهّز على الجهاز. استنى شوية وجرّب تاني.', 'engine missing'))
+    }
+    const summary = await listPlaylistInfo(`https://www.youtube.com/${source.handle}/videos`, {
+      tool,
+      cookiesFromBrowser: current.cookiesFromBrowser ?? null,
+      previewLimit: 80
+    })
+    return summary.entries
+      .filter((entry) => entry.id && entry.title !== entry.id)
+      .filter((entry) => (source.only ? source.only.test(entry.title) : true))
+      .map((entry) => ({
+        videoId: entry.id,
+        title: entry.title,
+        durationSeconds: entry.durationSeconds
+      }))
+  })
 
   ipcMain.handle('sabil:tafsir-ayah', (_event, bookId: TafsirBookId, sura: number, aya: number) =>
     tafsirAyah(libraryDir(), bookId, sura, aya)

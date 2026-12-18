@@ -59,6 +59,7 @@ const api = {
     ipcRenderer.invoke('sabil:tafsir-ayah', bookId, sura, aya),
   tafsirSura: (bookId: TafsirBookId, sura: number): Promise<{ ayahs: string[]; missing?: boolean }> =>
     ipcRenderer.invoke('sabil:tafsir-sura', bookId, sura),
+  ibtihalSource: (sourceId: string): Promise<unknown> => ipcRenderer.invoke('sabil:ibtihal-source', sourceId),
   proseInfo: (): Promise<unknown> => ipcRenderer.invoke('sabil:prose-info'),
   proseChapters: (): Promise<unknown> => ipcRenderer.invoke('sabil:prose-chapters'),
   proseChapter: (index: number): Promise<unknown> => ipcRenderer.invoke('sabil:prose-chapter', index),

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  BURDA_TITLE,
+  BURDA_VIDEOS,
   IBTIHAL_CATEGORIES,
   IBTIHALAT,
+  IBTIHAL_SOURCES,
   MUBTAHILIN,
   ibtihalAudioUrl,
   ibtihalOfTheDay,
@@ -11,7 +14,7 @@ import {
 } from '../../../shared/ibtihalat'
 import type { PlaylistItem } from '../../../shared/playlists'
 import { normaliseArabic } from '../lib/arabic'
-import { count, humanDuration, toArabicDigits } from '../lib/format'
+import { arabicError, count, humanDuration, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
 
@@ -145,6 +148,50 @@ export default function Ibtihalat({
     onPlayQueue(list.map(itemToTrack), Math.max(0, idx))
   }
 
+  // ابتهالات من قنوات: تُقرأ وقت الفتح، والاختيار هو اختياره هو.
+  const [sourceId, setSourceId] = useState<string | null>(null)
+  const [sourceItems, setSourceItems] = useState<Array<{ videoId: string; title: string; durationSeconds: number | null }>>([])
+  const [sourceBusy, setSourceBusy] = useState(false)
+  const [sourceError, setSourceError] = useState<string | null>(null)
+
+  const loadSource = async (id: string): Promise<void> => {
+    setSourceId(id)
+    setSourceBusy(true)
+    setSourceError(null)
+    setSourceItems([])
+    try {
+      const list = (await window.sabil.ibtihalSource(id)) as Array<{ videoId: string; title: string; durationSeconds: number | null }>
+      setSourceItems(Array.isArray(list) ? list : [])
+    } catch (err) {
+      setSourceError(arabicError(String(err)))
+    } finally {
+      setSourceBusy(false)
+    }
+  }
+
+  const playBurda = (index: number): void => {
+    const tracks: Track[] = BURDA_VIDEOS.map((entry) => ({
+      videoId: entry.videoId,
+      title: `${BURDA_TITLE} — ${entry.mubtahil}`,
+      channel: entry.mubtahil,
+      durationSeconds: null,
+      kind: 'audio'
+    }))
+    onPlayQueue(tracks, Math.max(0, index))
+  }
+
+  const playSource = (index: number): void => {
+    const chosen = IBTIHAL_SOURCES.find((entry) => entry.id === sourceId)
+    const tracks: Track[] = sourceItems.map((entry) => ({
+      videoId: entry.videoId,
+      title: entry.title,
+      channel: chosen?.name ?? 'ابتهالات',
+      durationSeconds: entry.durationSeconds,
+      kind: 'audio'
+    }))
+    onPlayQueue(tracks, Math.max(0, index))
+  }
+
   const startDownload = (item: IbtihalItem): void => {
     const url = ibtihalAudioUrl(item)
     const native = getNativeBridge()
@@ -242,6 +289,67 @@ export default function Ibtihalat({
             </button>
           </div>
         </div>
+      </article>
+
+      {/* البردة: طلبها بالاسم، فبتتقري كحاجة قائمة بذاتها مش فيديو شارد. */}
+      <article className="card ibtihal-feature">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <h2 className="card-title" style={{ margin: 0 }}>
+            {BURDA_TITLE}
+          </h2>
+          <button type="button" className="primary small" onClick={() => playBurda(0)}>
+            ▶ اسمع الخمسة
+          </button>
+        </div>
+        <p className="muted small" style={{ margin: '4px 0 8px' }}>
+          خمس تسجيلات بصوت ومجموعة، كل واحد باسم صاحبه — من غير آلات.
+        </p>
+        <ul className="ibtihal-source-list">
+          {BURDA_VIDEOS.map((entry, index) => (
+            <li key={entry.videoId}>
+              <button type="button" className="link" onClick={() => playBurda(index)}>
+                ▶ {entry.mubtahil}
+              </button>
+              <span className="muted small">{entry.note}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <article className="card">
+        <h2 className="card-title" style={{ margin: 0 }}>
+          ابتهالات من قنوات
+        </h2>
+        <p className="muted small" style={{ margin: '4px 0 8px' }}>
+          القنوات دي هو اللي اختارها؛ التطبيق بيعرض اللي فيها وقت الفتح ومش بيحكم بنفسه على الصوت.
+        </p>
+        <div className="chips" style={{ flexWrap: 'wrap' }}>
+          {IBTIHAL_SOURCES.map((source) => (
+            <button
+              key={source.id}
+              type="button"
+              className={`chip${sourceId === source.id ? ' active' : ''}`}
+              onClick={() => void loadSource(source.id)}
+              title={source.bio}
+            >
+              {source.name}
+            </button>
+          ))}
+        </div>
+        {sourceBusy ? <p className="muted small">بيجيب الابتهالات…</p> : null}
+        {sourceError ? <p className="notice error">{sourceError}</p> : null}
+        {sourceItems.length > 0 ? (
+          <ul className="ibtihal-source-list">
+            {sourceItems.map((entry, index) => (
+              <li key={entry.videoId}>
+                <button type="button" className="link" onClick={() => playSource(index)}>
+                  ▶ {entry.title}
+                </button>
+                <span className="muted small">{humanDuration(entry.durationSeconds)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </article>
 
       <div className="ibtihalat-sheikhs" role="tablist" aria-label="المبتهلون">
