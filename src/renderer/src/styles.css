@@ -5155,6 +5155,94 @@ button {
   color: var(--ink, #14213d);
 }
 
+.danger-button {
+  border: 1px solid color-mix(in srgb, #b03a2e 55%, transparent);
+  background: color-mix(in srgb, #b03a2e 12%, var(--surface));
+  color: #b03a2e;
+  border-radius: var(--radius-sm, 10px);
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.danger-button:hover {
+  background: color-mix(in srgb, #b03a2e 20%, var(--surface));
+}
+
+.danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reset-card {
+  border-color: color-mix(in srgb, #b03a2e 26%, var(--line));
+}
+
+.reset-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 33, 61, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.reset-box {
+  width: min(560px, 100%);
+  max-height: min(86vh, 720px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 48px rgba(20, 33, 61, 0.24);
+}
+
+.reset-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.reset-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.reset-export {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bronze) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
+}
+
+.reset-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reset-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .post-prayer-card {
   border-color: color-mix(in srgb, var(--bronze) 42%, var(--line));
   background: color-mix(in srgb, var(--bronze) 7%, var(--surface));

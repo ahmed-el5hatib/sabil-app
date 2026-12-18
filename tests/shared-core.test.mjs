@@ -412,3 +412,20 @@ test('history reads the existing records and never counts a day that has none', 
   assert.equal(summary.qadaPending, 1)
   assert.equal(summary.wirdFullDays, 1)
 })
+
+test('a backup carries the stores kept in the window, so a reset can be undone', async () => {
+  const { buildBackupPayload, parseBackupJson } = await import('../src/shared/backup.ts')
+  const payload = buildBackupPayload({
+    settings: { theme: 'warm' },
+    local: {
+      'sabil.worship.v1': JSON.stringify({ days: { '2026-12-18': { fard: { fajr: 'jamaah' } } } }),
+      'sabil.activity.v1': JSON.stringify({ days: {} })
+    }
+  })
+  const parsed = parseBackupJson(JSON.stringify(payload))
+  assert.equal(parsed.ok, true)
+  const local = parsed.backup.data.local
+  assert.ok(local && typeof local === 'object')
+  assert.ok('sabil.worship.v1' in local)
+  assert.equal(JSON.parse(local['sabil.worship.v1']).days['2026-12-18'].fard.fajr, 'jamaah')
+})

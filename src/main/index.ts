@@ -603,7 +603,7 @@ function registerIpc(): void {
   })
 
   // النسخة الاحتياطية المحلية (ملف واحد أوفلاين بدون سيرفر)
-  ipcMain.handle('sabil:backup-export', async () => {
+  ipcMain.handle('sabil:backup-export', async (_event, local?: Record<string, unknown>) => {
     const payload = buildBackupPayload({
       settings: settings() as unknown as Record<string, unknown>,
       channels: readJson<Channel[]>(channelsFile(), []),
@@ -612,7 +612,10 @@ function registerIpc(): void {
       mushaf: readJson(mushafFile(), {}),
       wirdLog: readJson(wirdLogFile(), { days: {} }),
       reflections: readJson<Reflection[]>(reflectionsFile(), []),
-      positions: readJson<PlaybackPosition[]>(positionsFile(), [])
+      positions: readJson<PlaybackPosition[]>(positionsFile(), []),
+      // اللي محفوظ في الواجهة (سجل العبادة، النشاط، الأذكار، التسبيح) — من غيره
+      // النسخة مش كاملة، وإعادة الضبط مش هتكون قابلة للرجوع.
+      ...(local && typeof local === 'object' ? { local } : {})
     })
     const stamp = dateKey()
     const picked = await dialog.showSaveDialog({
@@ -651,9 +654,81 @@ function registerIpc(): void {
       if (d.wirdLog && typeof d.wirdLog === 'object') writeJson(wirdLogFile(), d.wirdLog)
       if (Array.isArray(d.reflections)) writeJson(reflectionsFile(), d.reflections)
       if (Array.isArray(d.positions)) writeJson(positionsFile(), d.positions)
-      return { ok: true }
+      const local = (d as { local?: Record<string, unknown> }).local
+      return { ok: true, local: local && typeof local === 'object' ? local : null }
     } catch (err) {
       return { ok: false, error: bi('مقدرناش نقرا ملف النسخة الاحتياطية.', String(err)) }
+    }
+  })
+
+  /* ------------------------------------------------------- إعادة الضبط */
+
+  // الأعداد اللي المستخدم بيشوفها قبل ما يمسح — من الملفات نفسها مش من تقدير.
+  ipcMain.handle('sabil:reset-inventory', () => {
+    const mushafState = readJson<{
+      lastPage?: number
+      bookmarks?: number[]
+      verseMarks?: Array<{ sura: number; aya: number; page: number }>
+    }>(mushafFile(), {})
+    const khatmaState = readJson<{ khatmas?: unknown[] }>(khatmaFile(), { khatmas: [] })
+    const playlistState = readJson<{ playlists?: unknown[]; favorites?: unknown[] }>(playlistsFile(), {})
+    const wirdState = readJson<{ days?: Record<string, string[]> }>(wirdLogFile(), { days: {} })
+    const positions = readJson<unknown[]>(positionsFile(), [])
+    const reflections = readJson<unknown[]>(reflectionsFile(), [])
+    const channelsList = readJson<unknown[]>(channelsFile(), [])
+    const downloads = readJson<{ jobs?: unknown[] }>(downloadsFile(), { jobs: [] })
+    return {
+      bookmarks: mushafState.bookmarks?.length ?? 0,
+      verseMarks: mushafState.verseMarks?.length ?? 0,
+      khatmas: khatmaState.khatmas?.length ?? 0,
+      playlists: playlistState.playlists?.length ?? 0,
+      favorites: playlistState.favorites?.length ?? 0,
+      wirdDays: Object.values(wirdState.days ?? {}).filter((items) => Array.isArray(items) && items.length > 0).length,
+      positions: Array.isArray(positions) ? positions.length : 0,
+      reflections: Array.isArray(reflections) ? reflections.length : 0,
+      channels: Array.isArray(channelsList) ? channelsList.length : 0,
+      downloads: Array.isArray(downloads.jobs) ? downloads.jobs.length : 0
+    }
+  })
+
+  // scope = 'settings' بترجّع الإعدادات بس. scope = 'all' بتمسح السجل والبيانات كلها.
+  ipcMain.handle('sabil:reset', (_event, scope: 'settings' | 'all') => {
+    try {
+      if (scope === 'settings') {
+        writeJson(settingsFile(), normalizeSettings({}, defaultDownloadDir()))
+        return { ok: true }
+      }
+      // الملفات اللي بتمسح. المنطق: أي حاجة بيسجّلها المستخدم، مش الملفات اللي
+      // التطبيق بيبنيها من الشبكة (الدروس، الصور المصغّرة، الكاش).
+      const targets = [
+        settingsFile(),
+        mushafFile(),
+        khatmaFile(),
+        wirdLogFile(),
+        positionsFile(),
+        reflectionsFile(),
+        playlistsFile(),
+        channelsFile(),
+        lessonsSeenFile()
+      ]
+      for (const file of targets) {
+        try {
+          if (fs.existsSync(file)) fs.rmSync(file, { force: true })
+        } catch {
+          // ملف مقفول أو مش موجود — بنكمل الباقي
+        }
+      }
+      // الكاشات اللي مش بيانات مستخدم بنفضّيها كمان عشان الإعدادات ترجع لأصلها
+      for (const dir of [thumbsDir(), seriesCacheDir(), listenCacheDir()]) {
+        try {
+          if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true })
+        } catch {
+          // ignore
+        }
+      }
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: bi('مقدرناش نرجّع الإعدادات.', String(err)) }
     }
   })
 

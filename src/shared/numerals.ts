@@ -254,3 +254,19 @@ export function todayLabel(now = new Date()): string {
     return toArabicDigits(now.toLocaleDateString('ar-EG'))
   }
 }
+
+/**
+ * صيغة العدد مع المعدود: ١ يوم واحد، ٢ يومين، ٣–١٠ أيام، ١١+ يومًا.
+ * الأرقام نفسها بتفضل أرقام عربية (قاعدة الأعداد في التطبيق).
+ */
+export function arabicCount(
+  value: number,
+  forms: { one: string; two: string; few: string; many: string }
+): string {
+  const n = Math.max(0, Math.round(value))
+  if (n === 1) return forms.one
+  if (n === 2) return forms.two
+  const digits = toArabicDigits(n)
+  if (n >= 3 && n <= 10) return `${digits} ${forms.few}`
+  return `${digits} ${forms.many}`
+}

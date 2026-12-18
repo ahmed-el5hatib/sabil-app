@@ -3,7 +3,9 @@ import { TAFSIR_BOOKS } from '../../../shared/library-core'
 import { computePrayerTimes, findPrayerCity, formatPrayerClock, PRAYER_CITIES } from '../../../shared/prayer'
 import { THEME_OPTIONS } from '../../../shared/settings'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
-import { arabicError, errorDetail, humanBytes } from '../lib/format'
+import { arabicError, errorDetail, humanBytes, toArabicDigits } from '../lib/format'
+import { arabicCount } from '../../../shared/numerals'
+import { applyLocalData, clearLocalData, collectLocalData, localInventory } from '../lib/local-data'
 import { Ltr, Num } from './Num'
 import { updateText, useUpdate } from './UpdateLine'
 
@@ -32,6 +34,8 @@ const QUALITIES: Array<{ id: Settings['quality']; label: string }> = [
   { id: '480', label: 'حتى ٤٨٠' }
 ]
 
+const toAr = (value: number): string => toArabicDigits(Math.max(0, Math.round(value)))
+
 const REPO_URL = 'https://github.com/ahmed-el5hatib/sabil-app'
 const RELEASES_URL = 'https://github.com/ahmed-el5hatib/sabil-app/releases/latest'
 
@@ -47,6 +51,25 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
   const [backupNote, setBackupNote] = useState<string | null>(null)
   const [backupErr, setBackupErr] = useState<string | null>(null)
   const [backupBusy, setBackupBusy] = useState(false)
+  const [resetOpen, setResetOpen] = useState<'settings' | 'all' | null>(null)
+  const [resetWord, setResetWord] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetNote, setResetNote] = useState<string | null>(null)
+  const [inventory, setInventory] = useState<{
+    bookmarks: number
+    verseMarks: number
+    khatmas: number
+    playlists: number
+    favorites: number
+    wirdDays: number
+    positions: number
+    reflections: number
+    channels: number
+    downloads: number
+    worshipDays: number
+    activityDays: number
+    prayerMarks: number
+  } | null>(null)
 
   const prayerCity = useMemo(() => findPrayerCity(settings.prayerCityId), [settings.prayerCityId])
   const prayerPreview = useMemo(
@@ -58,12 +81,45 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
     [prayerCity, settings.prayerMethod, settings.prayerMadhhab]
   )
 
+  const openReset = async (scope: 'settings' | 'all'): Promise<void> => {
+    setResetNote(null)
+    setResetWord('')
+    setResetOpen(scope)
+    if (scope !== 'all') return
+    try {
+      const main = await window.sabil.resetInventory()
+      const local = localInventory()
+      setInventory({ ...main, worshipDays: local.worshipDays, activityDays: local.activityDays, prayerMarks: local.prayerMarks })
+    } catch {
+      setInventory(null)
+    }
+  }
+
+  const runReset = async (): Promise<void> => {
+    if (!resetOpen) return
+    if (resetOpen === 'all' && resetWord.trim() !== 'امسح') return
+    setResetBusy(true)
+    try {
+      const res = await window.sabil.resetAll(resetOpen)
+      if (!res.ok) {
+        setResetNote(arabicError(res.error ?? 'مقدرناش نرجّع الإعدادات.'))
+        return
+      }
+      if (resetOpen === 'all') clearLocalData()
+      window.location.reload()
+    } catch (err) {
+      setResetNote(arabicError(String(err)))
+    } finally {
+      setResetBusy(false)
+    }
+  }
+
   const exportBackup = async (): Promise<void> => {
     setBackupBusy(true)
     setBackupNote(null)
     setBackupErr(null)
     try {
-      const res = await window.sabil.backupExport()
+      const res = await window.sabil.backupExport(collectLocalData())
       if (res.canceled) return
       if (res.ok) setBackupNote(`✓ اتحفظت النسخة الاحتياطية بنجاح: ${res.path ?? ''}`)
       else setBackupErr(arabicError(res.error ?? 'تعذر حفظ النسخة الاحتياطية'))
@@ -80,6 +136,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
     setBackupErr(null)
     try {
       const res = await window.sabil.backupImport()
+      if (res.ok && res.local) applyLocalData(res.local)
       if (res.canceled) return
       if (res.ok) {
         setBackupNote('✓ تم استعادة بياناتك بنجاح.')
@@ -308,6 +365,22 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
         </div>
       </div>
 
+      <div className="card reset-card">
+        <h2 className="card-title">إعادة الضبط</h2>
+        <p className="muted small" style={{ margin: 0 }}>
+          فيها زرارين منفصلين، لأن واحد منهم بس هو اللي بيمسح سجلك. إرجاع الإعدادات مش بيلمس أي صلاة ولا ورد ولا
+          علامة سجّلتها.
+        </p>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button type="button" className="ghost-button small" onClick={() => void openReset('settings')}>
+            إرجاع الإعدادات للافتراضي
+          </button>
+          <button type="button" className="danger-button small" onClick={() => void openReset('all')}>
+            مسح السجل والبيانات
+          </button>
+        </div>
+      </div>
+
       <div className="card">
         <h2 className="card-title">النسخة الاحتياطية</h2>
         <p className="muted small" style={{ margin: 0 }}>
@@ -499,6 +572,141 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
           </button>
         </div>
       </div>
+
+      {resetOpen ? (
+        <div className="reset-sheet" role="dialog" aria-label="تأكيد إعادة الضبط">
+          <div className="reset-box">
+            {resetOpen === 'settings' ? (
+              <>
+                <h3 className="reset-title">إرجاع الإعدادات للافتراضي</h3>
+                <p className="muted small" style={{ margin: 0 }}>
+                  هترجع المدينة وحساب المواقيت، والمظهر، والمؤذن، وجودة التنزيل، وإعدادات المصحف — زي أول مرة فتحت
+                  التطبيق. <strong>مفيش أي سجل أو علامة أو ورد هيتمسح.</strong>
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="reset-title">مسح السجل والبيانات</h3>
+                <p className="muted small" style={{ margin: 0 }}>
+                  ده بيمسح اللي سجّلته من أول يوم، مش بس الإعدادات. الأرقام دي من السجل نفسه:
+                </p>
+                <ul className="reset-list">
+                  <li>
+                    <strong>سجل العبادة:</strong>{' '}
+                    {inventory
+                      ? arabicCount(inventory.worshipDays, {
+                          one: 'يوم واحد فيه صلاة أو سنة أو صيام',
+                          two: 'يومين فيهم صلاة أو سنة أو صيام',
+                          few: 'أيام فيهم صلاة أو سنة أو صيام',
+                          many: 'يومًا فيهم صلاة أو سنة أو صيام'
+                        })
+                      : 'بيتحسب…'}
+                    {inventory && inventory.prayerMarks > 0 ? ` (${toAr(inventory.prayerMarks)} صلاة مسجّلة)` : ''}
+                  </li>
+                  <li>
+                    <strong>الورد:</strong>{' '}
+                    {inventory
+                      ? arabicCount(inventory.wirdDays, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يومًا' })
+                      : 'بيتحسب…'}
+                  </li>
+                  <li>
+                    <strong>المصحف والأذكار والتسبيح:</strong>{' '}
+                    {inventory
+                      ? arabicCount(inventory.activityDays, {
+                          one: 'يوم واحد فيه نشاط',
+                          two: 'يومين فيهم نشاط',
+                          few: 'أيام فيها نشاط',
+                          many: 'يومًا فيها نشاط'
+                        })
+                      : 'بيتحسب…'}
+                  </li>
+                  <li>
+                    <strong>العلامات:</strong>{' '}
+                    {inventory
+                      ? `${arabicCount(inventory.bookmarks, { one: 'صفحة واحدة', two: 'صفحتين', few: 'صفحات', many: 'صفحة' })}، و${arabicCount(
+                          inventory.verseMarks,
+                          { one: 'آية واحدة', two: 'آيتين', few: 'آيات', many: 'آية' }
+                        )}`
+                      : 'بيتحسب…'}
+                  </li>
+                  <li>
+                    <strong>الختمات:</strong> {inventory ? toAr(inventory.khatmas) : '…'} · <strong>القوائم:</strong>{' '}
+                    {inventory ? toAr(inventory.playlists) : '…'} · <strong>المفضلة:</strong>{' '}
+                    {inventory ? toAr(inventory.favorites) : '…'}
+                  </li>
+                  <li>
+                    <strong>التدبّرات:</strong> {inventory ? toAr(inventory.reflections) : '…'} ·{' '}
+                    <strong>مواضع السماع:</strong> {inventory ? toAr(inventory.positions) : '…'} ·{' '}
+                    <strong>القنوات المضافة:</strong> {inventory ? toAr(inventory.channels) : '…'}
+                  </li>
+                  <li>
+                    <strong>الإعدادات:</strong> كلها ترجع زي أول مرة.
+                  </li>
+                </ul>
+                <p className="muted small" style={{ margin: 0 }}>
+                  الملفات اللي نزّلتها على جهازك مش هتتمسح من مكانها.
+                </p>
+                <div className="reset-export">
+                  <button
+                    type="button"
+                    className="primary small"
+                    disabled={backupBusy}
+                    onClick={() => {
+                      void (async () => {
+                        await exportBackup()
+                      })()
+                    }}
+                  >
+                    احفظ نسخة الأول
+                  </button>
+                  <span className="muted small">
+                    ملف واحد على جهازك، ترجّع بيه كل ده لو غيرت رأيك. لو مش عايز، كمّل من غيرها.
+                  </span>
+                </div>
+                <label className="reset-confirm">
+                  <span className="muted small">
+                    عشان نأكد إنك قاصد: اكتب كلمة <strong>امسح</strong> تحت.
+                  </span>
+                  <input
+                    className="input"
+                    value={resetWord}
+                    onChange={(event) => setResetWord(event.target.value)}
+                    placeholder="امسح"
+                    aria-label="اكتب امسح للتأكيد"
+                  />
+                </label>
+              </>
+            )}
+
+            {backupNote && resetOpen === 'all' ? <p className="notice">{backupNote}</p> : null}
+            {backupErr && resetOpen === 'all' ? <p className="notice error">{backupErr}</p> : null}
+            {resetNote ? <p className="notice error">{resetNote}</p> : null}
+
+            <div className="reset-actions">
+              <button
+                type="button"
+                className="ghost-button small"
+                disabled={resetBusy}
+                onClick={() => {
+                  setResetOpen(null)
+                  setResetWord('')
+                  setResetNote(null)
+                }}
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                className={resetOpen === 'all' ? 'danger-button small' : 'primary small'}
+                disabled={resetBusy || (resetOpen === 'all' && resetWord.trim() !== 'امسح')}
+                onClick={() => void runReset()}
+              >
+                {resetOpen === 'all' ? 'امسح كل ده نهائي' : 'أكيد، رجّع الإعدادات'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

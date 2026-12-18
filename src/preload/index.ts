@@ -73,10 +73,24 @@ const api = {
   reflectionSave: (entry: Reflection): Promise<Reflection[]> => ipcRenderer.invoke('sabil:reflection-save', entry),
   reflectionDelete: (key: string): Promise<Reflection[]> => ipcRenderer.invoke('sabil:reflection-delete', key),
 
-  backupExport: (): Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }> =>
-    ipcRenderer.invoke('sabil:backup-export'),
-  backupImport: (): Promise<{ ok: boolean; canceled?: boolean; error?: string }> =>
+  backupExport: (local?: Record<string, unknown>): Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }> =>
+    ipcRenderer.invoke('sabil:backup-export', local),
+  backupImport: (): Promise<{ ok: boolean; canceled?: boolean; error?: string; local?: Record<string, unknown> | null }> =>
     ipcRenderer.invoke('sabil:backup-import'),
+  resetInventory: (): Promise<{
+    bookmarks: number
+    verseMarks: number
+    khatmas: number
+    playlists: number
+    favorites: number
+    wirdDays: number
+    positions: number
+    reflections: number
+    channels: number
+    downloads: number
+  }> => ipcRenderer.invoke('sabil:reset-inventory'),
+  resetAll: (scope: 'settings' | 'all'): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke('sabil:reset', scope),
 
   channels: (): Promise<Channel[]> => ipcRenderer.invoke('sabil:channels'),
   addChannel: (input: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-add', input),
