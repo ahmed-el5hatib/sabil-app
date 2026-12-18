@@ -5247,3 +5247,21 @@ button {
 .library-credit { margin: 6px 0 14px; line-height: 1.9; }
 .prose-reader { max-width: 74ch; margin: 10px 0 28px; }
 .prose-reader p { font-size: 16.5px; line-height: 2.05; margin: 0 0 14px; text-align: justify; }
+
+/* One control opens the mushaf's own settings; the page itself stays a page. */
+.mushaf-gear { min-width: 38px; font-size: 18px; line-height: 1; padding: 6px 10px; }
+
+/* Mushaf settings: one sheet, over the page, closed by its own button. */
+.mushaf-settings-sheet {
+  position: fixed;
+  inset-inline-end: 18px;
+  top: 64px;
+  z-index: 400;
+  width: min(560px, 92vw);
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg, #f4ede1);
+  box-shadow: 0 18px 44px rgba(20, 33, 61, 0.22);
+}
+.mushaf-settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }

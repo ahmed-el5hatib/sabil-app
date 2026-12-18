@@ -319,15 +319,21 @@ export default function Mushaf({
   const [page, setPage] = useState(1)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
+  // The mushaf opens full screen: that is how a mushaf is read. The stored
+  // choice only overrides it once he has turned it off himself.
   const [fullMode, setFullMode] = useState<boolean>(() => {
     try {
       const q = new URLSearchParams(window.location.search).get('full')
       if (q === '1') return true
-      return window.localStorage.getItem(FULL_MODE_KEY) === '1'
+      if (q === '0') return false
+      const stored = window.localStorage.getItem(FULL_MODE_KEY)
+      return stored === null ? true : stored === '1'
     } catch {
-      return false
+      return true
     }
   })
+  // Its own settings live behind one control, not spread across the page.
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [hudOpen, setHudOpen] = useState(true)
   const [scrubPage, setScrubPage] = useState<number | null>(null)
   const [reciteExpanded, setReciteExpanded] = useState(false)
@@ -1231,8 +1237,31 @@ export default function Mushaf({
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <button
             type="button"
+            className={`ghost-button small mushaf-gear${settingsOpen ? ' active' : ''}`}
+            onClick={() => setSettingsOpen((open) => !open)}
+            aria-expanded={settingsOpen}
+            aria-label="إعدادات المصحف"
+            title="إعدادات المصحف"
+          >
+            ⋮
+          </button>
+        </div>
+      </header>
+
+      {/* The mushaf's settings live in one sheet, opened by the ⋮ at the top. */}
+      {settingsOpen ? (
+        <div className="mushaf-settings-sheet" role="dialog" aria-label="إعدادات المصحف">
+          <div className="mushaf-settings-head">
+            <span className="muted small">إعدادات المصحف</span>
+            <button type="button" className="link" onClick={() => setSettingsOpen(false)}>
+              اقفل
+            </button>
+          </div>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <button
+            type="button"
             className="primary small"
-            onClick={() => toggleFullMode(true)}
+            onClick={() => toggleFullMode(!fullMode)}
             title="وضع القراءة الكامل — ملء الشاشة (اختصار F)"
           >
             ⛶ ملء الشاشة
@@ -1295,8 +1324,10 @@ export default function Mushaf({
               </button>
             </div>
           ) : null}
+          </div>
         </div>
-      </header>
+      ) : null}
+
 
       {hifzLevel !== 'off' ? (
         <div className="hifz-bar">
@@ -1927,6 +1958,17 @@ export default function Mushaf({
                   onClick={() => (playing ? stopRecite() : void startRecite())}
                 >
                   {playing ? '❚❚' : '▶ تلاوة'}
+                </button>
+                {/* Three dots: the mushaf's own settings, opened from the top bar. */}
+                <button
+                  type="button"
+                  className={`mushaf-hud-btn${settingsOpen ? ' active' : ''}`}
+                  onClick={() => setSettingsOpen((open) => !open)}
+                  aria-expanded={settingsOpen}
+                  aria-label="إعدادات المصحف"
+                  title="إعدادات المصحف"
+                >
+                  ⋮
                 </button>
               </div>
             </div>
