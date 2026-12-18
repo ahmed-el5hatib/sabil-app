@@ -66,7 +66,7 @@ import * as wirdLog from './engine/wird.js'
 import { listPlaylistInfo, resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 import { searchProseChapters } from '../shared/library-core.js'
 import { IBTIHAL_SOURCES } from '../shared/ibtihalat.js'
-import { LIVE_RADIO_CHANNELS } from '../shared/radio.js'
+import { LIVE_RADIO_CHANNELS, RADIO_STATIONS } from '../shared/radio.js'
 
 const quranData = quranRaw as unknown as QuranDataset
 const APP_NAME = 'سبيل'
@@ -488,6 +488,37 @@ function registerIpc(): void {
    * The /live tab is asked first; some channels answer there late, so the
    * /streams tab is the fallback before we tell him it is not broadcasting.
    */
+  /**
+   * Is a stream URL alive right now?
+   *
+   * A short GET with a range header, so nothing is downloaded: a live stream
+   * answers with audio bytes, a dead one errors or answers html.
+   */
+  ipcMain.handle('sabil:radio-status', async () => {
+    const results: Record<string, boolean> = {}
+    await Promise.all(
+      RADIO_STATIONS.map(async (station) => {
+        try {
+          const controller = new AbortController()
+          const timer = setTimeout(() => controller.abort(), 6000)
+          const response = await fetch(station.url, {
+            method: 'GET',
+            headers: { Range: 'bytes=0-1024', 'User-Agent': 'Sabil/1.0' },
+            signal: controller.signal,
+            redirect: 'follow'
+          })
+          clearTimeout(timer)
+          const type = response.headers.get('content-type') ?? ''
+          results[station.id] = response.ok && (/audio|mpegurl|octet-stream/i.test(type) || type === '')
+          await response.body?.cancel?.()
+        } catch {
+          results[station.id] = false
+        }
+      })
+    )
+    return { status: results }
+  })
+
   ipcMain.handle('sabil:radio-live', async (_event, channelId: string) => {
     const channel = LIVE_RADIO_CHANNELS.find((entry) => entry.id === channelId)
     if (!channel) throw new Error(bi('القناة دي مش موجودة.', 'unknown channel'))

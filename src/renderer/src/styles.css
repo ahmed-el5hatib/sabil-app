@@ -5294,3 +5294,9 @@ button {
 /* بث مباشر من يوتيوب: كارت لكل قناة، وحالته مكتوبة تحته. */
 .radio-live-grid { display: flex; flex-direction: column; gap: 10px; }
 .radio-live-card { display: flex; align-items: center; gap: 12px; }
+
+/* نقطة حالة البث قبل ما يفتح: أخضر شغّال، رمادي لسه بنفحص، أحمر مش شغّال. */
+.radio-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; background: #b9b2a6; }
+.radio-dot.on { background: #2f9e44; }
+.radio-dot.off { background: #c92a2a; }
+.radio-resume { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

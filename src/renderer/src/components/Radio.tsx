@@ -85,6 +85,15 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
       return
     }
     setOfflineWarn(false)
+    const chosen = list[idx]
+    if (chosen) {
+      setLastId(chosen.id)
+      try {
+        window.localStorage.setItem('sabil.radio.last.v1', chosen.id)
+      } catch {
+        // ignore
+      }
+    }
     onPlayQueue(list.map(stationToTrack), Math.max(0, idx))
   }
 
@@ -92,6 +101,24 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
 
   // بث مباشر من يوتيوب: بنسأل القناة وقت الضغط، ولو مش بتبثّ بنقول له.
   const [liveBusy, setLiveBusy] = useState<string | null>(null)
+  const [status, setStatus] = useState<Record<string, boolean>>({})
+  const [lastId, setLastId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('sabil.radio.last.v1')
+    } catch {
+      return null
+    }
+  })
+
+  // فحص سريع للروابط عشان ما يفتحش بث ميت
+  useEffect(() => {
+    void window.sabil
+      .radioStatus()
+      .then((payload) => setStatus(payload?.status ?? {}))
+      .catch(() => undefined)
+  }, [])
+
+  const lastStation = RADIO_STATIONS.find((station) => station.id === lastId) ?? null
   const [liveError, setLiveError] = useState<Record<string, string>>({})
 
   const playLive = async (channelId: string): Promise<void> => {
@@ -129,6 +156,25 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
           </p>
         </div>
       </header>
+
+      {lastStation ? (
+        <article className="card radio-resume">
+          <div>
+            <div className="muted small">آخر إذاعة كنت سامعها</div>
+            <div>{lastStation.name}</div>
+          </div>
+          <button
+            type="button"
+            className="primary small"
+            onClick={() => {
+              const at = RADIO_STATIONS.findIndex((station) => station.id === lastStation.id)
+              startStation(RADIO_STATIONS, at >= 0 ? at : 0)
+            }}
+          >
+            ▶ كمّل الاستماع
+          </button>
+        </article>
+      ) : null}
 
       <article className="card radio-live">
         <h2 className="card-title" style={{ margin: 0 }}>
@@ -223,8 +269,17 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
           return (
             <article key={st.id} className={`card radio-card${isNow ? ' active' : ''}`}>
               <div className="radio-card-info">
-                <span className="radio-card-title">{st.name}</span>
-                <span className="muted small">{st.subtitle}</span>
+                <span className="radio-card-title">
+                  <span
+                    className={`radio-dot ${status[st.id] === undefined ? 'unknown' : status[st.id] ? 'on' : 'off'}`}
+                    aria-hidden="true"
+                  />
+                  {st.name}
+                </span>
+                <span className="muted small">
+                  {st.subtitle}
+                  {status[st.id] === false ? ' · الرابط مش شغّال دلوقتي' : ''}
+                </span>
               </div>
               <div className="row" style={{ gap: 4, flex: 'none' }}>
                 <button
