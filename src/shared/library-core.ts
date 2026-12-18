@@ -71,6 +71,13 @@ export const LIBRARY_CATALOG: LibraryCatalogEntry[] = [
     subtitle: 'تيسير الكريم الرحمن في تفسير كلام المنان'
   },
   {
+    id: 'qisas-anbiya',
+    kind: 'book',
+    title: 'قصص الأنبياء',
+    author: 'الإمام إسماعيل بن عمر بن كثير',
+    subtitle: 'في أخبار الأنبياء عليهم السلام، من ويكي مصدر'
+  },
+  {
     id: 'tafsir-ibn-kathir',
     kind: 'tafsir',
     title: 'تفسير ابن كثير',
@@ -267,6 +274,36 @@ export function searchTafsirFile(
       if (hits.length < limit) {
         hits.push({ sura: s + 1, aya: a + 1, text })
       }
+    }
+  }
+  return { total, hits }
+}
+
+/**
+ * Search inside a prose book.
+ *
+ * The text is unvocalised, and foldForSearch already folds hamza forms and ta
+ * marbuta, so «ادم» finds «آدم» without any diacritics being present.
+ */
+export function searchProseChapters(
+  chapters: Array<{ index: number; title: string; paragraphs: string[] }>,
+  query: string,
+  limit = 25
+): { total: number; hits: Array<{ index: number; title: string; snippet: string }> } {
+  const words = foldForSearch(query).split(' ').filter(Boolean)
+  if (words.length === 0) return { total: 0, hits: [] }
+  const hits: Array<{ index: number; title: string; snippet: string }> = []
+  let total = 0
+  for (const chapter of chapters) {
+    for (const paragraph of chapter.paragraphs) {
+      const folded = foldForSearch(paragraph)
+      if (!words.every((word) => folded.includes(word))) continue
+      total += 1
+      if (hits.length < limit) {
+        const at = Math.max(0, folded.indexOf(words[0]) - 60)
+        hits.push({ index: chapter.index, title: chapter.title, snippet: paragraph.slice(at, at + 220) })
+      }
+      break
     }
   }
   return { total, hits }

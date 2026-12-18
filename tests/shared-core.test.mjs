@@ -176,7 +176,10 @@ test('offline astronomical prayer times match Cairo and Makkah bounds and comput
 })
 
 test('multi-book library-core indexes hadith books with Arabic chapter titles and resolves deduplicated pool tafsir cleanly', () => {
-  assert.equal(LIBRARY_CATALOG.length, 9)
+  assert.equal(LIBRARY_CATALOG.length, 10)
+  // قصص الأنبياء is prose: it is a book, not a hadith collection or a tafsir.
+  const qisas = LIBRARY_CATALOG.find((entry) => entry.id === 'qisas-anbiya')
+  assert.equal(qisas?.kind, 'book')
   const indexed = indexHadithFile('riyad-salihin', {
     title: 'رياض الصالحين',
     chapters: { '1': 'كتاب الإخلاص' },

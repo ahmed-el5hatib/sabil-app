@@ -33,6 +33,14 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
 
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
+  /** Back from the mouse side button or Alt+Left: the app steps back, never closes. */
+  onGoBack: (callback: () => void): (() => void) => {
+    const handler = (): void => callback()
+    ipcRenderer.on('sabil:go-back', handler)
+    return () => {
+      ipcRenderer.removeListener('sabil:go-back', handler)
+    }
+  },
   wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
   duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),
   adhkar: (): Promise<AdhkarCategory[]> => ipcRenderer.invoke('sabil:adhkar'),
@@ -51,6 +59,10 @@ const api = {
     ipcRenderer.invoke('sabil:tafsir-ayah', bookId, sura, aya),
   tafsirSura: (bookId: TafsirBookId, sura: number): Promise<{ ayahs: string[]; missing?: boolean }> =>
     ipcRenderer.invoke('sabil:tafsir-sura', bookId, sura),
+  proseInfo: (): Promise<unknown> => ipcRenderer.invoke('sabil:prose-info'),
+  proseChapters: (): Promise<unknown> => ipcRenderer.invoke('sabil:prose-chapters'),
+  proseChapter: (index: number): Promise<unknown> => ipcRenderer.invoke('sabil:prose-chapter', index),
+  proseSearch: (query: string): Promise<unknown> => ipcRenderer.invoke('sabil:prose-search', query),
   tafsirSearch: (bookId: TafsirBookId, query: string): Promise<TafsirSearchResult> =>
     ipcRenderer.invoke('sabil:tafsir-search', bookId, query),
 

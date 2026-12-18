@@ -5242,3 +5242,8 @@ button {
   align-items: center;
   gap: 4px;
 }
+
+/* Reading a prose book: long paragraphs, generous line height, no clamp. */
+.library-credit { margin: 6px 0 14px; line-height: 1.9; }
+.prose-reader { max-width: 74ch; margin: 10px 0 28px; }
+.prose-reader p { font-size: 16.5px; line-height: 2.05; margin: 0 0 14px; text-align: justify; }

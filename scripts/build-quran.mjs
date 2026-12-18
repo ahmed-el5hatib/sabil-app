@@ -63,9 +63,17 @@ if (ayahs.length !== 6236) throw new Error(`expected 6236 ayahs, got ${ayahs.len
 
 const out = {
   source: {
-    text: 'Tanzil Uthmani text v1.1 (Feb 2021), CC BY 3.0, unmodified',
+    text: 'Tanzil Uthmani text v1.1 (Feb 2021), CC BY 3.0, unmodified, downloaded with pause marks on',
     meta: 'Tanzil quran-data.xml (CC BY), page and juz boundaries',
-    url: 'https://tanzil.net/download/'
+    url: 'https://tanzil.net/download/',
+    // The licence asks for this notice to travel with every copy of the text.
+    notice: [
+      'Tanzil Quran Text',
+      'Copyright (C) 2007-2021 Tanzil Project',
+      'License: Creative Commons Attribution 3.0',
+      'Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.',
+      'Source: Tanzil Project — https://tanzil.net'
+    ]
   },
   suras,
   pages,

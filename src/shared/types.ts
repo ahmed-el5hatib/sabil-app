@@ -237,11 +237,39 @@ export type HadithBookId =
   | 'adab-mufrad'
   | 'nawawi40'
 export type TafsirBookId = 'tafsir-muyassar' | 'tafsir-saadi' | 'tafsir-ibn-kathir'
-export type LibraryBookId = HadithBookId | TafsirBookId
+export type ProseBookId = 'qisas-anbiya'
+export type LibraryBookId = HadithBookId | TafsirBookId | ProseBookId
+
+/** A prose book: chapters kept in order and keyed by their own index. */
+export interface ProseChapter {
+  index: number
+  volume: string
+  title: string
+  paragraphs: string[]
+}
+
+export interface ProseBookInfo {
+  id: ProseBookId
+  title: string
+  author: string
+  source: string
+  licence: string
+  licenceUrl: string
+  sourceUrl: string
+  note: string
+  chapterCount: number
+  wordCount: number
+}
+
+export interface ProseChapterHit {
+  index: number
+  title: string
+  snippet: string
+}
 
 export interface LibraryCatalogEntry {
   id: LibraryBookId
-  kind: 'hadith' | 'tafsir'
+  kind: 'hadith' | 'tafsir' | 'book'
   title: string
   author: string
   subtitle: string

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlaylistItem } from '../../shared/playlists'
 import type { AdhkarCategory, AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
 import {
@@ -73,10 +73,25 @@ export default function App(): React.JSX.Element {
   const [adhkar, setAdhkar] = useState<AdhkarCategory[]>([])
   const [jobs, setJobs] = useState<DownloadJob[]>([])
   const [favorites, setFavorites] = useState<PlaylistItem[]>([])
-  const [tab, setTab] = useState<Tab>(() => {
+  const [tab, setTabState] = useState<Tab>(() => {
     const initial = window.sabil.initialTab
     return initial && VALID_TABS.has(initial) ? (initial as Tab) : 'home'
   })
+  /**
+   * The pages he came through, newest last.
+   *
+   * Back used to reach Chromium, which had nothing to go back to and closed the
+   * window. Now it walks this stack, and overlays close before a page does.
+   */
+  const trailRef = useRef<Tab[]>([])
+  const tabRef = useRef<Tab>(tab)
+  tabRef.current = tab
+  const navigate = useCallback((next: Tab) => {
+    if (next === tabRef.current) return
+    trailRef.current = [...trailRef.current, tabRef.current].slice(-50)
+    setTabState(next)
+  }, [])
+
   const [queue, setQueue] = useState<Track[]>([])
   const [queueIndex, setQueueIndex] = useState(0)
   const [recent, setRecent] = useState<PlaybackPosition[]>([])
@@ -88,6 +103,27 @@ export default function App(): React.JSX.Element {
   const [salatiSubTab, setSalatiSubTab] = useState<'tracker' | 'qibla' | 'report' | 'adhan' | undefined>(undefined)
   const [activeAlarm, setActiveAlarm] = useState<ScheduledAlarm | null>(null)
   const [adhanPlayingNow, setAdhanPlayingNow] = useState(false)
+
+  // Back: close what is open first, then step to the page he came from. With
+  // nothing left it stays put instead of closing the app.
+  useEffect(() => {
+    const off = window.sabil.onGoBack?.(() => {
+      if (searchOpen) {
+        setSearchOpen(false)
+        return
+      }
+      if (sharing) {
+        setSharing(false)
+        return
+      }
+      const previous = trailRef.current[trailRef.current.length - 1]
+      if (!previous) return
+      trailRef.current = trailRef.current.slice(0, -1)
+      setTabState(previous)
+    })
+    return () => off?.()
+  }, [searchOpen, sharing])
+
 
   // Local 15-second Adhan & Worship Reminder scheduler (100% offline, native Windows notifications)
   useEffect(() => {
@@ -174,7 +210,7 @@ export default function App(): React.JSX.Element {
         const idx = Number(event.key) - 1
         if (TABS[idx]) {
           event.preventDefault()
-          setTab(TABS[idx].id)
+          navigate(TABS[idx].id)
         }
       }
     }
@@ -307,7 +343,7 @@ export default function App(): React.JSX.Element {
               key={item.id}
               type="button"
               className={`nav-item${tab === item.id ? ' active' : ''}`}
-              onClick={() => setTab(item.id)}
+              onClick={() => navigate(item.id)}
             >
               {item.label}
             </button>
@@ -366,7 +402,7 @@ export default function App(): React.JSX.Element {
                   className="primary small"
                   onClick={() => {
                     setSalatiSubTab('report')
-                    setTab('salati')
+                    navigate('salati')
                     setActiveAlarm(null)
                   }}
                 >
@@ -378,7 +414,7 @@ export default function App(): React.JSX.Element {
                   type="button"
                   className="primary small"
                   onClick={() => {
-                    setTab('adhkar')
+                    navigate('adhkar')
                     setActiveAlarm(null)
                   }}
                 >
@@ -391,7 +427,7 @@ export default function App(): React.JSX.Element {
                   className="primary small"
                   onClick={() => {
                     setStartPage(293)
-                    setTab('mushaf')
+                    navigate('mushaf')
                     setActiveAlarm(null)
                   }}
                 >
@@ -422,17 +458,17 @@ export default function App(): React.JSX.Element {
                 favIds={favIds}
                 onToggleFavorite={(item) => void toggleFavorite(item)}
                 onSettings={(patch) => void patchSettings(patch)}
-                onOpenWird={() => setTab('wird')}
-                onOpenAdhkari={() => setTab('adhkar')}
+                onOpenWird={() => navigate('wird')}
+                onOpenAdhkari={() => navigate('adhkar')}
                 onOpenSalati={(sub) => {
                   setSalatiSubTab(sub)
-                  setTab('salati')
+                  navigate('salati')
                 }}
                 onOpenMushafPage={(page) => {
                   setStartPage(page)
-                  setTab('mushaf')
+                  navigate('mushaf')
                 }}
-                onOpenDuas={() => setTab('duas')}
+                onOpenDuas={() => navigate('duas')}
                 onPlay={play}
                 onPlayQueue={playQueue}
               />
@@ -444,9 +480,9 @@ export default function App(): React.JSX.Element {
               settings={state.settings}
               onSettings={patchSettings}
               initialSubTab={salatiSubTab}
-              onOpenMushaf={() => setTab('mushaf')}
-              onOpenAdhkari={() => setTab('adhkar')}
-              onOpenWird={() => setTab('wird')}
+              onOpenMushaf={() => navigate('mushaf')}
+              onOpenAdhkari={() => navigate('adhkar')}
+              onOpenWird={() => navigate('wird')}
             />
           ) : null}
           {tab === 'radio' ? (
@@ -485,7 +521,7 @@ export default function App(): React.JSX.Element {
               onToggleFavorite={(item) => void toggleFavorite(item)}
               onChannels={setChannels}
               onSettings={patchSettings}
-              onOpenSettings={() => setTab('settings')}
+              onOpenSettings={() => navigate('settings')}
               focusChannel={focusChannel}
               onPlay={play}
               onPlayQueue={playQueue}
@@ -505,7 +541,7 @@ export default function App(): React.JSX.Element {
             <KhatmaScreen
               onOpenPage={(page) => {
                 setStartPage(page)
-                setTab('mushaf')
+                navigate('mushaf')
               }}
             />
           ) : null}
@@ -563,15 +599,15 @@ export default function App(): React.JSX.Element {
           onPlayQueue={playQueue}
           onOpenChannel={(id) => {
             setFocusChannel(id)
-            setTab('lessons')
+            navigate('lessons')
           }}
           onOpenPage={(page) => {
             setStartPage(page)
-            setTab('mushaf')
+            navigate('mushaf')
           }}
           onOpenDuas={(catId) => {
             setFocusDuaCategory(catId ?? null)
-            setTab('duas')
+            navigate('duas')
           }}
         />
       ) : null}

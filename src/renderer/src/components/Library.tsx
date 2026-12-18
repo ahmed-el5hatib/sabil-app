@@ -7,6 +7,9 @@ import type {
   LibraryBookId,
   LibraryHadith,
   LibraryInfo,
+  ProseBookInfo,
+  ProseChapter,
+  ProseChapterHit,
   TafsirBookId,
   TafsirSearchHit
 } from '../../../shared/types'
@@ -44,10 +47,15 @@ export default function Library(): React.JSX.Element {
   const [openHadith, setOpenHadith] = useState<LibraryHadith | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
+  const [proseInfo, setProseInfo] = useState<ProseBookInfo | null>(null)
+  const [proseChapters, setProseChapters] = useState<Array<{ index: number; volume: string; title: string }>>([])
+  const [openChapter, setOpenChapter] = useState<ProseChapter | null>(null)
+  const [proseHits, setProseHits] = useState<ProseChapterHit[]>([])
 
   const isMyBooks = selectedBook === 'my-books'
   const catalogEntry = LIBRARY_CATALOG.find((c) => c.id === selectedBook) ?? LIBRARY_CATALOG[0]
   const isTafsir = !isMyBooks && catalogEntry.kind === 'tafsir'
+  const isProse = !isMyBooks && catalogEntry.kind === 'book'
 
   // Load 114 Sura names once for Tafsir browsing.
   useEffect(() => {
@@ -74,7 +82,7 @@ export default function Library(): React.JSX.Element {
     setMissing(false)
     setError(null)
 
-    if (isMyBooks || isTafsir) {
+    if (isMyBooks || isTafsir || isProse) {
       setInfo(null)
       setBooks([])
       return
@@ -112,11 +120,11 @@ export default function Library(): React.JSX.Element {
     return () => {
       alive = false
     }
-  }, [selectedBook, isTafsir, isMyBooks])
+  }, [selectedBook, isTafsir, isMyBooks, isProse])
 
   // Debounced full-text search across the selected book (Hadith or Tafsir).
   useEffect(() => {
-    if (isMyBooks) return
+    if (isMyBooks || isProse) return
     const text = query.trim()
     if (text.length < 2) {
       setResults([])
@@ -166,6 +174,48 @@ export default function Library(): React.JSX.Element {
       window.clearTimeout(timer)
     }
   }, [query, selectedBook, isTafsir, isMyBooks])
+
+  // A prose book: its chapters are keyed by their own index, since the titles repeat.
+  useEffect(() => {
+    if (!isProse) return
+    void (async () => {
+      const [infoRaw, chaptersRaw] = await Promise.all([window.sabil.proseInfo(), window.sabil.proseChapters()])
+      setProseInfo((infoRaw as ProseBookInfo) ?? null)
+      setProseChapters((chaptersRaw as Array<{ index: number; volume: string; title: string }>) ?? [])
+    })()
+  }, [isProse])
+
+  useEffect(() => {
+    if (!isProse) return
+    const text = query.trim()
+    if (text.length < 2) {
+      setProseHits([])
+      return
+    }
+    let live = true
+    const timer = window.setTimeout(() => {
+      void window.sabil.proseSearch(text).then((found) => {
+        if (!live) return
+        const payload = found as { hits?: ProseChapterHit[] }
+        setProseHits(payload.hits ?? [])
+      })
+    }, 150)
+    return () => {
+      live = false
+      window.clearTimeout(timer)
+    }
+  }, [query, isProse])
+
+  const openChapterNow = useCallback(async (index: number) => {
+    setLoading(true)
+    try {
+      const chapter = (await window.sabil.proseChapter(index)) as ProseChapter | null
+      setOpenChapter(chapter)
+      setQuery('')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   const openBookNow = useCallback(
     async (book: number) => {
@@ -282,8 +332,36 @@ export default function Library(): React.JSX.Element {
               <Num>١١٤</Num> سورة
             </span>
           </p>
+        ) : isProse && proseInfo ? (
+          <p className="library-meta" style={{ margin: 0 }}>
+            <span>
+              <Num>{toArabicDigits(proseInfo.chapterCount)}</Num> بابًا
+            </span>
+            <span>·</span>
+            <span>
+              <Num>{toArabicDigits(proseInfo.wordCount)}</Num> كلمة
+            </span>
+          </p>
         ) : null}
       </article>
+
+      {/* A text we did not write carries its credit where the book opens, not in a footnote. */}
+      {isProse && proseInfo ? (
+        <p className="muted small library-credit">
+          المصدر: ويكي مصدر، رخصة <Ltr>CC BY-SA 4.0</Ltr> — النص غير مشكول ومنقول كما هو.{' '}
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              void copyTextUniversal(proseInfo.licenceUrl)
+              setCopiedKey('licence')
+              window.setTimeout(() => setCopiedKey(null), 1600)
+            }}
+          >
+            {copiedKey === 'licence' ? 'اتنسخ رابط الرخصة' : 'انسخ رابط الرخصة'}
+          </button>
+        </p>
+      ) : null}
 
       {error ? <p className="notice error">{error}</p> : null}
 
@@ -309,8 +387,66 @@ export default function Library(): React.JSX.Element {
 
       {loading ? <p className="muted small">بنفتح الكتاب…</p> : null}
 
+      {/* ---------------- PROSE MODE (قصص الأنبياء) ---------------- */}
+      {isProse ? (
+        openChapter ? (
+          <>
+            <div className="library-bar">
+              <button type="button" className="link" onClick={() => setOpenChapter(null)}>
+                كل الأبواب
+              </button>
+              <span className="muted small">{openChapter.volume}</span>
+            </div>
+            <h2 className="card-title">{openChapter.title}</h2>
+            <article className="prose-reader">
+              {openChapter.paragraphs.map((paragraph, position) => (
+                <p key={position}>{paragraph}</p>
+              ))}
+            </article>
+          </>
+        ) : query.trim().length >= 2 ? (
+          <>
+            <p className="muted small">
+              {proseHits.length === 0 ? 'مفيش موضع فيه الكلمات دي.' : `${proseHits.length} موضع فيه الكلمات دي.`}
+            </p>
+            <ul className="library-list">
+              {proseHits.map((hit, position) => (
+                <li key={`${hit.index}-${position}`} className="card library-card">
+                  <p className="card-body library-text">{hit.snippet}</p>
+                  <div className="card-foot">
+                    <button type="button" className="link" onClick={() => void openChapterNow(hit.index)}>
+                      {/* The source titles already start with «باب» or «فصل», so the number is not glued to a second «باب». */}
+                      {hit.title} · باب {hit.index}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="muted small">اختار بابًا من الأبواب، أو اكتب في البحث فوق.</p>
+            <div className="library-books">
+              {proseChapters.map((chapter) => (
+                <button
+                  key={chapter.index}
+                  type="button"
+                  className="library-book"
+                  onClick={() => void openChapterNow(chapter.index)}
+                >
+                  <span>{chapter.title}</span>
+                  <span className="muted small">
+                    باب {chapter.index} · {chapter.volume}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )
+      ) : null}
+
       {/* ---------------- HADITH MODE (Bukhari & Muslim) ---------------- */}
-      {!isTafsir && !missing ? (
+      {!isTafsir && !isProse && !missing ? (
         query.trim().length < 2 && openBook === null ? (
           <>
             <p className="muted small">اختار رقم كتاب، أو اكتب في البحث فوق.</p>

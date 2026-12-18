@@ -9,6 +9,7 @@ import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import adhkarData from '../shared/content/adhkar.json'
 import quranRaw from '../shared/content/quran.json'
+import qisasRaw from '../shared/content/qisas.json'
 import { extractArchiveId, parseArchiveAudioMetadata } from '../shared/archive.js'
 import { buildBackupPayload, parseBackupJson } from '../shared/backup.js'
 import { mergeChannels, type SeedChannel } from '../shared/channels.js'
@@ -63,6 +64,7 @@ import { toolTrust } from './engine/tool-integrity.js'
 import { checkUpdatesNow, initUpdates, installUpdate, stopUpdates, updateState } from './engine/updates.js'
 import * as wirdLog from './engine/wird.js'
 import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
+import { searchProseChapters } from '../shared/library-core.js'
 
 const quranData = quranRaw as unknown as QuranDataset
 const APP_NAME = 'سبيل'
@@ -446,6 +448,32 @@ function registerIpc(): void {
   ipcMain.handle('sabil:library-book', (_event, book: number, bookId?: HadithBookId) =>
     libraryBook(libraryDir(), book, bookId ?? 'bukhari')
   )
+  /**
+   * قصص الأنبياء: a prose book from Arabic Wikisource (CC BY-SA 4.0).
+   *
+   * Chapters are keyed by their own index, because the titles repeat in the
+   * source. The text is unvocalised and nothing is added to it.
+   */
+  ipcMain.handle('sabil:prose-info', () => {
+    const { chapters: _chapters, ...info } = qisasRaw as unknown as Record<string, unknown> & { chapters: unknown[] }
+    return info
+  })
+  ipcMain.handle('sabil:prose-chapters', () =>
+    (qisasRaw as unknown as { chapters: Array<{ index: number; volume: string; title: string; paragraphs: string[] }> }).chapters.map(
+      (chapter) => ({ index: chapter.index, volume: chapter.volume, title: chapter.title, paragraphs: 0 })
+    )
+  )
+  ipcMain.handle('sabil:prose-chapter', (_event, index: number) => {
+    const chapters = (qisasRaw as unknown as { chapters: Array<{ index: number; volume: string; title: string; paragraphs: string[] }> }).chapters
+    return chapters.find((chapter) => chapter.index === index) ?? null
+  })
+  ipcMain.handle('sabil:prose-search', (_event, query: string) =>
+    searchProseChapters(
+      (qisasRaw as unknown as { chapters: Array<{ index: number; title: string; paragraphs: string[] }> }).chapters,
+      query
+    )
+  )
+
   ipcMain.handle('sabil:tafsir-ayah', (_event, bookId: TafsirBookId, sura: number, aya: number) =>
     tafsirAyah(libraryDir(), bookId, sura, aya)
   )
@@ -939,6 +967,30 @@ function createWindow(): void {
   })
 
   window.once('ready-to-show', () => window?.show())
+
+  /**
+   * Back walks the app's own pages.
+   *
+   * The mouse side button (app-command) and Alt+Left both used to be left to
+   * Chromium, which has no page to go back to and closes the window instead.
+   * Both now ask the renderer to step back, and the renderer decides.
+   */
+  window.on('app-command', (event, command) => {
+    if (command !== 'browser-backward') return
+    event.preventDefault()
+    window?.webContents.send('sabil:go-back')
+  })
+  // A test seam like SABIL_SHOT: send the back event once, after N ms.
+  const backAfter = Number(process.env['SABIL_GOBACK_AFTER'] ?? 0)
+  if (backAfter > 0) setTimeout(() => window?.webContents.send('sabil:go-back'), backAfter)
+
+  window.webContents.on('before-input-event', (event, input) => {
+    const backKey = input.key === 'Left' || input.key === 'BrowserBack' || input.key === 'GoBack'
+    if (input.type === 'keyDown' && (input.alt || input.meta) && backKey) {
+      event.preventDefault()
+      window?.webContents.send('sabil:go-back')
+    }
+  })
 
   const shotPath = process.env['SABIL_SHOT']
   const shotDelay = Number(process.env['SABIL_SHOT_DELAY'] ?? 2400)
