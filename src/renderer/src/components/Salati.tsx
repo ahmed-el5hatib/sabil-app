@@ -7,6 +7,7 @@ import {
   distanceBetweenKm,
   formatPrayerClock,
   nextPrayerInfo,
+  postPrayerWindow,
   PRAYER_CITIES,
   prayerRows,
   type FardKey
@@ -47,7 +48,7 @@ interface Props {
   settings: Settings
   onSettings: (patch: Partial<Settings>) => Promise<void> | void
   onOpenMushaf?: () => void
-  onOpenAdhkari?: () => void
+  onOpenAdhkari?: (category?: string) => void
   onOpenWird?: () => void
   initialSubTab?: 'tracker' | 'qibla' | 'report' | 'adhan'
 }
@@ -198,6 +199,8 @@ export default function Salati({
   const todayRec = worship.days[todayKey] ?? emptyDayRecord()
   const schedule = useMemo(() => computePrayerScheduleForDate(now, settings), [now, settings])
   const nextPrayer = useMemo(() => nextPrayerInfo(now, schedule), [now, schedule])
+  // أذكار ما بعد الصلاة بتظهر في وقتها بس: من بعد الأذان لتلات ساعات
+  const postPrayer = useMemo(() => postPrayerWindow(now, schedule), [now, schedule])
   const allRows = useMemo(() => prayerRows(schedule), [schedule])
   const qibla = useMemo(() => computeQibla(schedule.city), [schedule.city])
   const nightThirds = useMemo(() => computeNightThirds(schedule), [schedule])
@@ -531,6 +534,30 @@ export default function Salati({
               </span>
             </div>
           </article>
+
+          {postPrayer ? (
+            <article className="card post-prayer-card">
+              <div className="post-prayer-head">
+                <div>
+                  <span className="ibadah-badge">بعد الصلاة</span>
+                  <h2 className="card-title" style={{ margin: '2px 0 0' }}>
+                    أذكار ما بعد صلاة {postPrayer.name}
+                  </h2>
+                  <p className="muted small" style={{ margin: '4px 0 0' }}>
+                    {postPrayer.name} كانت <Num>{postPrayer.timeLabel}</Num> — الأذكار دي بتتقال بعد السلام
+                    من الفريضة.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="ghost-button small post-prayer-btn"
+                  onClick={() => onOpenAdhkari?.('after-prayer')}
+                >
+                  افتح الأذكار
+                </button>
+              </div>
+            </article>
+          ) : null}
 
           {pendingNudges.length > 0 ? (
             <div className="salati-nudges">

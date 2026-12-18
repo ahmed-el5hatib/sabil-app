@@ -123,10 +123,25 @@ function timeGreeting(): string {
   return 'وقت أذكار النوم'
 }
 
-export default function Adhkari({ categories }: { categories: AdhkarCategory[] }): React.JSX.Element {
+export default function Adhkari({
+  categories,
+  initialCategory
+}: {
+  categories: AdhkarCategory[]
+  initialCategory?: string
+}): React.JSX.Element {
   const [view, setView] = useState<'adhkar' | 'tasbih' | 'names'>('adhkar')
-  const [active, setActive] = useState<string>(() => defaultCategoryForHour(categories))
+  const [active, setActive] = useState<string>(
+    () => (initialCategory && categories.some((c) => c.id === initialCategory) ? initialCategory : defaultCategoryForHour(categories))
+  )
   const [query, setQuery] = useState('')
+  // A request from another tab («أذكار ما بعد الصلاة» من صلاتي) بيختار الفئة على طول
+  useEffect(() => {
+    if (!initialCategory) return
+    if (!categories.some((c) => c.id === initialCategory)) return
+    setView('adhkar')
+    setActive(initialCategory)
+  }, [initialCategory, categories])
   const [namesQuery, setNamesQuery] = useState('')
   const [log, setLog] = useState<DailyAdhkarLog>(() => loadAdhkarLog())
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -276,7 +291,9 @@ export default function Adhkari({ categories }: { categories: AdhkarCategory[] }
               ? 'سبحة هادية أوفلاين، بتعدّ لك الأذكار وتحفظ وردك اليومي.'
               : view === 'names'
                 ? '«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا» — تسعة وتسعون اسمًا مع معانيها كاملة أوفلاين.'
-                : `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`}
+                : active === 'after-prayer'
+                  ? 'أذكار بعد السلام من الفريضة، من «حصن المسلم» — بتتقال في وقتها بعد كل صلاة.'
+                  : `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`}
           </p>
         </div>
         <div className="chips">

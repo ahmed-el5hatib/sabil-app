@@ -5013,6 +5013,24 @@ button {
   line-height: 1.45;
 }
 
+.post-prayer-card {
+  border-color: color-mix(in srgb, var(--bronze) 42%, var(--line));
+  background: color-mix(in srgb, var(--bronze) 7%, var(--surface));
+}
+
+.post-prayer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.post-prayer-btn {
+  border-color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  color: var(--bronze);
+}
+
 .fasting-card {
   display: flex;
   flex-direction: column;

@@ -84,7 +84,7 @@ export const SOURCES: SourceEntry[] = [
   {
     id: 'hisn',
     title: 'الأذكار والأدعية',
-    use: 'أذكار الصباح والمساء وأدعية المواقف',
+    use: 'أذكار الصباح والمساء، وأذكار بعد الصلاة، وأدعية المواقف',
     url: 'https://www.hisnmuslim.com',
     licence: 'من كتاب «حصن المسلم» للقحطاني، وكل نص معاه مرجعه',
     licenceUrl: 'https://www.hisnmuslim.com',

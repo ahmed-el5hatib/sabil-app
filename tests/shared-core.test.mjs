@@ -335,3 +335,15 @@ test('an unplaced lesson falls back to the episode number in its title', async (
   assert.equal(episodeNumber('3 - مقدمة'), 3)
   assert.equal(episodeNumber('خطبة بلا رقم'), null)
 })
+
+test('the post-prayer adhkar window opens right after a prayer and closes after three hours', async () => {
+  const { postPrayerWindow } = await import('../src/shared/prayer.ts')
+  const schedule = { fajr: 320, sunrise: 380, dhuhr: 720, asr: 890, maghrib: 1010, isha: 1140 }
+  const at = (h, m) => new Date(2026, 11, 18, h, m)
+  assert.equal(postPrayerWindow(at(14, 55), schedule)?.key, 'asr')
+  assert.equal(postPrayerWindow(at(15, 0), schedule)?.minutesAgo, 10)
+  assert.equal(postPrayerWindow(at(18, 30), schedule)?.key, 'maghrib')
+  assert.equal(postPrayerWindow(at(23, 0), schedule), null) // أكثر من تلات ساعات بعد العشاء
+  assert.equal(postPrayerWindow(at(5, 40), schedule)?.key, 'fajr') // الشروق مش صلاة
+  assert.equal(postPrayerWindow(at(4, 0), schedule), null) // قبل الفجر
+})

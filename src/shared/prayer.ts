@@ -293,6 +293,30 @@ export function prayerRows(schedule: PrayerSchedule): Array<{ key: NextPrayerInf
   }))
 }
 
+/**
+ * The prayer whose time has just passed, while the window for its post-prayer
+ * adhkar is still open.
+ *
+ * The adhkar of «أذكار بعد الصلاة» belong to the minutes right after the
+ * salam, not to the whole day, so the app offers them only in that window.
+ * Sunrise is not a prayer and is skipped.
+ */
+export function postPrayerWindow(
+  now: Date,
+  schedule: PrayerSchedule,
+  windowMinutes = 180
+): { key: NextPrayerInfo['key']; name: string; minutesAgo: number; timeLabel: string } | null {
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const passed = prayerRows(schedule)
+    .filter((row) => row.key !== 'sunrise' && row.minutes <= nowMin)
+    .sort((a, b) => b.minutes - a.minutes)
+  const last = passed[0]
+  if (!last) return null
+  const minutesAgo = nowMin - last.minutes
+  if (minutesAgo > windowMinutes) return null
+  return { key: last.key, name: last.name, minutesAgo, timeLabel: last.timeLabel }
+}
+
 export function nextPrayerInfo(now: Date, schedule: PrayerSchedule): NextPrayerInfo {
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const rows = prayerRows(schedule)

@@ -108,6 +108,8 @@ export default function App(): React.JSX.Element {
   const [focusDuaCategory, setFocusDuaCategory] = useState<string | null>(null)
   const [startPage, setStartPage] = useState<number | null>(null)
   const [salatiSubTab, setSalatiSubTab] = useState<'tracker' | 'qibla' | 'report' | 'adhan' | undefined>(undefined)
+  // الفئة اللي تتفتح في الأذكار لما تيجي من تاب تاني (بعد الصلاة من صلاتي)
+  const [adhkarCategory, setAdhkarCategory] = useState<string | null>(null)
   const [activeAlarm, setActiveAlarm] = useState<ScheduledAlarm | null>(null)
   const [adhanPlayingNow, setAdhanPlayingNow] = useState(false)
   // How much of each day's wird is done, so the wird reminder only fires when
@@ -503,7 +505,10 @@ export default function App(): React.JSX.Element {
               onSettings={patchSettings}
               initialSubTab={salatiSubTab}
               onOpenMushaf={() => navigate('mushaf')}
-              onOpenAdhkari={() => navigate('adhkar')}
+              onOpenAdhkari={(category) => {
+                setAdhkarCategory(category ?? null)
+                navigate('adhkar')
+              }}
               onOpenWird={() => navigate('wird')}
             />
           ) : null}
@@ -530,7 +535,7 @@ export default function App(): React.JSX.Element {
               <UpdateLine />
             </>
           ) : null}
-          {tab === 'adhkar' ? <Adhkari categories={adhkar} /> : null}
+          {tab === 'adhkar' ? <Adhkari categories={adhkar} initialCategory={adhkarCategory ?? undefined} /> : null}
           {tab === 'mushaf' ? (
             <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} onPlay={play} />
           ) : null}
