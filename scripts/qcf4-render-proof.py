@@ -162,6 +162,12 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     w, h = ref.size
     ref = ref.crop((int(w * REF_INSET), int(h * REF_INSET), int(w * (1 - REF_INSET)), int(h * (1 - REF_INSET))))
     ours = Image.open(ours_path).convert('RGB')
+    # نصّ دقة الصور قبل القياس: ٥٤٠×١٠٨٠ كفاية لسماحية ٢–٣٪ وبتقلّل وقت
+    # الحساب لأقل من الربع.
+    def half(im):
+        return im.resize((max(1, im.width // 2), max(1, im.height // 2)), Image.LANCZOS)
+    ref = half(ref)
+    ours = half(ours)
 
     ref_m = text_ink(ref)
     ours_m = text_ink(ours)
