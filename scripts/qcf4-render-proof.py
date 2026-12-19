@@ -73,8 +73,18 @@ def start_server(www):
     sock.bind(('127.0.0.1', 0))
     port = sock.getsockname()[1]
     sock.close()
+    # سيرفر متعدد الخيوط: الافتراضي بيخدم طلب واحد في المرة، والتطبيق بيطلب
+    # خطوط + بيانات الصفحة مع بعض، فالصفحات كانت بتستنى بعضها ثواني.
+    serve = (
+        'import functools, http.server, socketserver, sys\n'
+        'handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[2])\n'
+        'class S(socketserver.ThreadingTCPServer):\n'
+        '    allow_reuse_address = True\n'
+        '    daemon_threads = True\n'
+        'S(("127.0.0.1", int(sys.argv[1])), handler).serve_forever()\n'
+    )
     proc = subprocess.Popen(
-        [sys.executable, '-m', 'http.server', str(port), '--directory', os.path.abspath(www)],
+        [sys.executable, '-c', serve, str(port), os.path.abspath(www)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     time.sleep(1.2)
