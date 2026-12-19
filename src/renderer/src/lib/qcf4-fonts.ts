@@ -18,22 +18,6 @@ const STORE = 'fonts'
 
 export type FontStats = { count: number; bytes: number; total: number }
 
-/** أندرويد بيقول لنا لو إحنا على واي فاي؛ على الويب/الديسكتوب مفيش قيد. */
-export function onWifiOnlyPlatform(): boolean {
-  const native = (window as { SabilNative?: { isOnWifi?: () => boolean } }).SabilNative
-  return typeof native?.isOnWifi === 'function'
-}
-
-export function isOnWifi(): boolean {
-  const native = (window as { SabilNative?: { isOnWifi?: () => boolean } }).SabilNative
-  if (typeof native?.isOnWifi !== 'function') return true
-  try {
-    return Boolean(native.isOnWifi())
-  } catch {
-    return false
-  }
-}
-
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function openDb(): Promise<IDBDatabase> {
@@ -99,12 +83,8 @@ export async function ensureFont(family: string): Promise<boolean> {
 
 /** كل الخطوط الناقصة، واحد ورا التاني. بيرجع عدد اللي اتنزّل في الجولة دي. */
 export async function prefetchAll(
-  onProgress?: (done: number, total: number) => void,
-  options?: { requireWifi?: boolean }
-): Promise<{ downloaded: number; failed: number; skipped?: 'wifi' }> {
-  if (options?.requireWifi !== false && onWifiOnlyPlatform() && !isOnWifi()) {
-    return { downloaded: 0, failed: 0, skipped: 'wifi' }
-  }
+  onProgress?: (done: number, total: number) => void
+): Promise<{ downloaded: number; failed: number }> {
   const total = QCF_FONT_FAMILIES.length
   let done = 0
   let downloaded = 0
