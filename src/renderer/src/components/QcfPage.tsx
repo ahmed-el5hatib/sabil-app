@@ -53,8 +53,6 @@ export default function QcfPage({
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
-  const [headerScale, setHeaderScale] = useState(1)
-  const headerDone = useRef(false)
 
   // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
   // قبل الرسم. لو ناقص بيتحمّل من الشبكة مرة واحدة وبيتخزن على الجهاز.
@@ -62,8 +60,6 @@ export default function QcfPage({
     let live = true
     setData(null)
     setReady(false)
-    headerDone.current = false
-    setHeaderScale(1)
     void loadQcfPage(page).then(async (p) => {
       if (!live || !p) return
       setData(p)
@@ -123,24 +119,6 @@ export default function QcfPage({
     if (!widest) return
     // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
-    // رأس السورة في المطبوعة شريط زخرفي بعرض الصفحة كامل، مش زخرفة صغيرة
-    // وسط السطر: بنقيس عرضه الفعلي مرة واحدة ونكبّره بنسبة الفرق.
-    if (!headerDone.current) {
-      const header = element.querySelector<HTMLElement>('.qcf-surah_header')
-      if (header) {
-        // العنصر نفسه بيمتد بعرض السطر، فبنقيس عرض الرسمة (نص العنصر) مش الصندوق
-        const range = document.createRange()
-        range.selectNodeContents(header)
-        const rect = range.getBoundingClientRect()
-        const width = rect.width
-        if (width > 4) {
-          headerDone.current = true
-          const factor = inner / width
-          if (factor > 1.05) setHeaderScale(factor)
-        }
-      }
-    }
-
     const ratio = inner / widest
     if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
@@ -212,12 +190,7 @@ export default function QcfPage({
                 <span
                   key={`${line.line}-${i}`}
                   className={`qcf-w qcf-${word.type}${isSelected ? ' sel' : ''}${hasNote ? ' note' : ''}`}
-                  style={{
-                    fontFamily: `'${word.font ?? data.font}', 'Amiri Quran', serif`,
-                    ...(word.type === 'surah_header' && headerScale > 1.05
-                      ? { fontSize: `${(size * fontScale * headerScale).toFixed(2)}px` }
-                      : {})
-                  }}
+                  style={{ fontFamily: `'${word.font ?? data.font}', 'Amiri Quran', serif` }}
                   data-verse={key ?? undefined}
                   onClick={() => {
                     if (parsed) onSelectAyah(parsed.sura, parsed.aya)
