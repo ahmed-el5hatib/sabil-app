@@ -12,6 +12,7 @@ import {
 import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
 import { arabicError, clockTime, count, countWords, humanDuration, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
+import SkeletonRows from './SkeletonRows'
 import { Num } from './Num'
 import type { Track } from './Player'
 import Thumb from './Thumb'
@@ -685,7 +686,7 @@ export default function Landing({
               </div>
             </div>
 
-            {loadingSeries ? <p className="muted small">بنجيب الحلقات…</p> : null}
+            {loadingSeries ? <SkeletonRows rows={5} label="بنجيب الحلقات…" /> : null}
             {seriesNote ? <p className="notice error">{seriesNote}</p> : null}
 
             <ul className="series-sheet-list">

@@ -6016,3 +6016,62 @@ button {
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------ سكيليتون التحميل
+   هيكل الصفوف اللي جاية بدل spinner: نفس ارتفاع الصف النهائي تقريبًا. */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.skeleton-thumb {
+  width: 64px;
+  height: 38px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  flex: none;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-line {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  animation: skeleton-pulse 1.4s var(--ease) infinite;
+}
+
+.skeleton-line.short {
+  width: 42%;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line {
+    animation: none;
+  }
+}
