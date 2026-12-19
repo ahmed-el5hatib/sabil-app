@@ -331,26 +331,20 @@ export default function QcfPage({
               <div
                 className="qcf-band"
                 style={{
-                  width: '83.7%',
+                  width: '89.6%',
                   height: '4%',
                   position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
-                  color: 'inherit'
+                  background: '#D8E9D8',
+                  border: '0.37% solid #FF0080',
+                  boxShadow: '0 0 0 1.5px #2CA4AB',
+                  borderRadius: '6px',
+                  color: '#111'
                 }}
               >
-                <svg
-                  viewBox="0 0 1000 100"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                >
-                  <rect x="1.5" y="2" width="997" height="96" rx="9" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.75" />
-                  <rect x="9" y="9" width="982" height="82" rx="5" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.45" />
-                  <path d="M120 50 h760" stroke="currentColor" strokeWidth="0.7" opacity="0.18" />
-                </svg>
                 {['left', 'right'].map((side) => (
                   <svg
                     key={side}
@@ -359,11 +353,12 @@ export default function QcfPage({
                     style={{
                       position: 'absolute',
                       top: '50%',
-                      [side]: '1.6%',
+                      [side]: '0.8%',
                       transform: 'translateY(-50%)',
-                      height: '74%',
+                      height: '92%',
                       width: 'auto',
-                      aspectRatio: '1'
+                      aspectRatio: '1',
+                      color: '#CC9E00'
                     }}
                   >
                     <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="4" opacity="0.55" />
