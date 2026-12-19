@@ -880,12 +880,19 @@ button {
 }
 
 .icon-button {
+  /* مربع ثابت للأزرار اللي فيها أيقونة بس، عشان كل الأيقونات تبقى بنفس المقاس */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font-size: var(--fs-small);
+  line-height: 1;
   white-space: nowrap;
 }
 
