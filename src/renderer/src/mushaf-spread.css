@@ -1,0 +1,18 @@
+/* صفحتين متقابلتين في ملء الشاشة: الصفحة الحالية على اليمين واللي بعدها على
+   الشمال، زي المصحف المفتوح. كل صفحة بتظبط مقاسها لوحدها (QcfPage). */
+.mushaf-spread {
+  display: flex;
+  flex-direction: row;
+  direction: rtl;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mushaf-spread > .qcf-page {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}

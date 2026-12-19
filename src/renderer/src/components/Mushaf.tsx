@@ -12,6 +12,7 @@ import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
 import QcfPage from './QcfPage'
+import { shouldShowSpread, leftPageOf } from '../lib/mushaf-spread'
 import { clearFonts, fontStats, prefetchAll, type FontStats } from '../lib/qcf4-fonts'
 
 interface Sura {
@@ -60,6 +61,7 @@ const PAPER_KEY = 'sabil.mushaf.paper.v1'
 const FONT_SCALE_KEY = 'sabil.mushaf.font-scale.v1'
 const TASHKEEL_KEY = 'sabil.mushaf.tashkeel.v1'
 const FULL_MODE_KEY = 'sabil.mushaf.full.v1'
+const SPREAD_KEY = 'sabil.mushaf.spread.v1'
 
 type PaperTheme = 'warm' | 'white' | 'night' | 'oled'
 type HifzLevel = 'off' | 'full' | 'cue'
@@ -379,6 +381,17 @@ export default function Mushaf({
       return true
     }
   })
+  // صفحتين جنب بعض في ملء الشاشة لما العرض يسمح، والاختيار بيتحفظ عشان
+  // يقدر يرجع لصفحة واحدة في أي وقت.
+  const [spread, setSpread] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(SPREAD_KEY) !== '0'
+    } catch {
+      return true
+    }
+  })
+  const [stageBox, setStageBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 })
+  const stageRef = useRef<HTMLDivElement | null>(null)
   // Its own settings live behind one control, not spread across the page.
   const [settingsOpen, setSettingsOpen] = useState<boolean>(() => {
     try {
@@ -657,6 +670,39 @@ export default function Mushaf({
     },
     [meta, page, settings?.autoKhatma, khatmas, toggleKhatmaPage]
   )
+
+  const toggleSpread = useCallback(() => {
+    setSpread((on) => {
+      const next = !on
+      try {
+        window.localStorage.setItem(SPREAD_KEY, next ? '1' : '0')
+      } catch {
+        /* التخزين مش متاح: بنكمل بالحالة في الذاكرة */
+      }
+      return next
+    })
+  }, [])
+
+  // قياس مساحة ملء الشاشة: صفحتين محتاجين عرض كفاية، والقرار بيتاخد من
+  // الأبعاد الحقيقية للـstage مش من عرض الشاشة.
+  useEffect(() => {
+    const element = stageRef.current
+    if (!element) return
+    const measure = (): void => {
+      const rect = element.getBoundingClientRect()
+      setStageBox((prev) =>
+        Math.abs(prev.w - rect.width) < 1 && Math.abs(prev.h - rect.height) < 1
+          ? prev
+          : { w: rect.width, h: rect.height }
+      )
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(element)
+    return () => ro.disconnect()
+    // data لازم تكون في التبعيات: الـstage مبيترسمش غير لما الصفحة تحمّل،
+    // فأول مرة الـref بتبقى فاضية والقياس بيتفوت.
+  }, [fullMode, data])
 
   const search = async (): Promise<void> => {
     try {
@@ -1175,6 +1221,11 @@ export default function Mushaf({
       .then((next) => setData(next as PageData))
       .catch((err) => setReciteNote(arabicError(String(err))))
   }
+
+  // صفحتين في ملء الشاشة بس، ولما العرض يسمح بيهم، وعندنا صفحة تانية فعلاً.
+  const leftPage = leftPageOf(page, meta.pageCount)
+  const spreadActive = fullMode && spread && leftPage !== null && shouldShowSpread(stageBox.w, stageBox.h)
+  const pageStep = spreadActive ? 2 : 1
 
   return (
     <section className="page mushaf">
@@ -2195,6 +2246,15 @@ export default function Mushaf({
                 </button>
                 <button
                   type="button"
+                  className={`mushaf-hud-btn${spreadActive ? ' active' : ''}`}
+                  onClick={toggleSpread}
+                  title={spread ? 'صفحتين في ملء الشاشة لما العرض يسمح' : 'صفحة واحدة'}
+                  aria-pressed={spread}
+                >
+                  {spread ? 'صفحتين' : 'صفحة'}
+                </button>
+                <button
+                  type="button"
                   className={`mushaf-hud-btn${isBookmarked ? ' active' : ''}`}
                   onClick={toggleBookmarkCurrent}
                   title={isBookmarked ? 'إزالة العلامة' : 'تعليم الصفحة'}
@@ -2263,6 +2323,7 @@ export default function Mushaf({
           )}
 
           <div
+            ref={stageRef}
             className={`mushaf-full-stage${hudOpen ? ' hud-open' : ''}`}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
@@ -2277,14 +2338,35 @@ export default function Mushaf({
                 <div className="qcf-turn-leaf" data-paper={paper} aria-hidden="true" />
               </div>
             ) : null}
-            <QcfPage
-              page={data.page}
-              paper={paper}
-              fontScale={fontScale}
-              selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
-              reflectionKeys={reflectionKeys}
-              onSelectAyah={selectVerseOnPage}
-            />
+            {spreadActive && leftPage !== null ? (
+              <div className="mushaf-spread" data-paper={paper}>
+                <QcfPage
+                  page={data.page}
+                  paper={paper}
+                  fontScale={fontScale}
+                  selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
+                  reflectionKeys={reflectionKeys}
+                  onSelectAyah={selectVerseOnPage}
+                />
+                <QcfPage
+                  page={leftPage}
+                  paper={paper}
+                  fontScale={fontScale}
+                  selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
+                  reflectionKeys={reflectionKeys}
+                  onSelectAyah={selectVerseOnPage}
+                />
+              </div>
+            ) : (
+              <QcfPage
+                page={data.page}
+                paper={paper}
+                fontScale={fontScale}
+                selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
+                reflectionKeys={reflectionKeys}
+                onSelectAyah={selectVerseOnPage}
+              />
+            )}
           </div>
 
           {selectedAyah ? (
@@ -2477,8 +2559,8 @@ export default function Mushaf({
                 <button
                   type="button"
                   className="mushaf-hud-btn"
-                  disabled={page <= 1}
-                  onClick={() => go(page - 1)}
+                  disabled={page - pageStep < 1}
+                  onClick={() => go(page - pageStep)}
                 >
                   السابقة
                 </button>
@@ -2513,8 +2595,8 @@ export default function Mushaf({
                 <button
                   type="button"
                   className="mushaf-hud-btn"
-                  disabled={page >= meta.pageCount}
-                  onClick={() => go(page + 1)}
+                  disabled={page + pageStep > meta.pageCount}
+                  onClick={() => go(page + pageStep)}
                 >
                   التالية
                 </button>
