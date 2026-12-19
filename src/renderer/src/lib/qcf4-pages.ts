@@ -1,5 +1,12 @@
-/// <reference types="vite/client" />
 import type { QcfPage } from '../../../shared/qcf4'
+
+/**
+ * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
+ * بيتّرجم كمان في مشروع أندرويد، اللي مش بيحمّل أنواع vite/client.
+ */
+type GlobImportMeta = {
+  glob: (pattern: string) => Record<string, () => Promise<{ default: QcfPage }>>
+}
 
 /**
  * تحميل صفحات QCF4 عند الطلب.
@@ -8,7 +15,9 @@ import type { QcfPage } from '../../../shared/qcf4'
  * منفصلة، فاللي بيتحمّل هو صفحة اللي بيقراها بس. الكاش بيمنع إعادة التحميل
  * لما المستخدم يتنقّل بين الصفحات.
  */
-const loaders = import.meta.glob('../../../shared/content/qcf4/pages/*.json')
+const loaders = (import.meta as unknown as GlobImportMeta).glob(
+  '../../../shared/content/qcf4/pages/*.json'
+)
 
 const cache = new Map<number, QcfPage>()
 
@@ -24,7 +33,7 @@ export async function loadQcfPage(page: number): Promise<QcfPage | null> {
   if (hit) return hit
   const load = loaders[keyFor(page)]
   if (!load) return null
-  const mod = (await load()) as { default: QcfPage }
+  const mod = await load()
   const data = mod.default
   cache.set(page, data)
   return data
