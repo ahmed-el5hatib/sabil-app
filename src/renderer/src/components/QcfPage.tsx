@@ -41,6 +41,10 @@ const PAGE_RATIO = 1080 / 2160
  */
 const SHORT_PAGE_PITCH = 0.0525
 const LINE_HEIGHT_RATIO = 1.41
+// السقف ٤٦px كان بيحدّ المقاس على كل صفحة كاملة (٩٩px شبكة ÷ ١٫٤١ = ٧٠)،
+// فالحرف كان واقف عند ٤٦px والطبعة عايزة ~٧٠. السقف بقى واسع، والحد
+// الحقيقي هو عرض السطر وارتفاع الإطار.
+const MAX_SIZE = 140
 const MARGIN_TOP = 0.131
 const MARGIN_BOTTOM = 0.133
 const MARGIN_SIDE = 0.045
@@ -127,7 +131,7 @@ export default function QcfPage({
     const slot = count > 0 && count < QCF_LINES_PER_PAGE
       ? SHORT_PAGE_PITCH * pageH
       : frameH / QCF_LINES_PER_PAGE
-    const target = Math.max(8, Math.min(46, slot / LINE_HEIGHT_RATIO))
+    const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
     setSize(target)
   }, [])
 
@@ -209,7 +213,7 @@ export default function QcfPage({
     corrections.current += 1
     // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
     const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
-    setSize((current) => Math.max(8, Math.min(46, Math.min(current * ratio * 0.999, ceiling))))
+    setSize((current) => Math.max(8, Math.min(MAX_SIZE, Math.min(current * ratio * 0.999, ceiling))))
   }, [])
 
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
