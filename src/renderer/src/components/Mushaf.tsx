@@ -380,7 +380,13 @@ export default function Mushaf({
     }
   })
   // Its own settings live behind one control, not spread across the page.
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('settings') === '1'
+    } catch {
+      return false
+    }
+  })
 
   const [fontInfo, setFontInfo] = useState<FontStats>({ count: 0, bytes: 0, total: 0 })
   const [fontBusy, setFontBusy] = useState(false)
