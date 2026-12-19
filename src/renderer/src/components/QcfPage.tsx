@@ -130,8 +130,9 @@ export default function QcfPage({
   useEffect(() => {
     const host = box.current?.parentElement
     if (!host) return
+    // من غير تصفير عدّاد التصحيحات: تصفيره هنا كان بيخلي كل تغيير في مقاس
+    // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
     const fit = (): void => {
-      corrections.current = 0
       layout()
     }
     fit()
