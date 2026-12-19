@@ -281,6 +281,24 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
 
     placed_ratio = placed / len(ob) if ob else 0.0
     mean_cor = float(np.mean(cors)) if cors else 0.0
+    # معيار بديل (مسجّل جانب القديم، مش بدله): عدد السطور مطابق + كل سطر في
+    # مكانه الرأسي + سطورنا كلها بنفس العرض (سطور الطبعة مكتملة العرض).
+    o_lines = [x for x in (line_info(ours_m, b) for b in ob) if x]
+    edge_spread = None
+    if len(o_lines) >= 3:
+        lefts = [x['left'] for x in o_lines]
+        rights = [x['right'] for x in o_lines]
+        edge_spread = max(max(lefts) - min(lefts), max(rights) - min(rights))
+    count_ok = (len(ob) == want) if want else True
+    y_ok = True
+    for x in o_lines:
+        dy = min((abs(x['center'] - r['center']) for r in ref_info if r), default=9)
+        if dy > LINE_Y_TOL:
+            y_ok = False
+            break
+    if not o_lines:
+        y_ok = False
+    status_strict = 'pass' if (count_ok and y_ok and edge_spread is not None and edge_spread <= 0.01) else 'fail'
     status = 'pass'
     if placed_ratio < 1.0 or not ob:
         status = 'fail'
@@ -290,6 +308,10 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         'lines_placed': round(placed_ratio, 4),
         'shape_corr': round(mean_cor, 4),
         'status': status,
+        'status_strict': status_strict,
+        'edge_spread': (round(edge_spread, 4) if edge_spread is not None else None),
+        'count_ok': bool(count_ok),
+        'y_ok': bool(y_ok),
         'problems': problems[:6],
     }
 
