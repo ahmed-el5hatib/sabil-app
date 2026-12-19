@@ -152,7 +152,12 @@ export default function QcfPage({
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
     if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
-    const inner = element.clientWidth - 20
+    // لازم نفس وحدة القياس: مستطيلات الكلمات بعد التحويل (transform)، و
+    // clientWidth قبل التحويل. قبل كده كان التبرير بيستهدف عرض أصغر من
+    // الحقيقي فالسطور بتطلع أضيق من الطبعة بحوالي ١٠٪.
+    const frameRect = element.getBoundingClientRect()
+    const unitScale = element.offsetWidth > 0 ? frameRect.width / element.offsetWidth : 1
+    const inner = (element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // التبرير: الطبعة سطورها مكتملة العرض، وعندنا بتختلف لحد ٢٫٥٪. بنوزّع
     // الفرق بين الكلمات كمسافة، وقبل قياس أوسع سطر عشان القياس يبقى بعد
