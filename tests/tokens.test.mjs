@@ -27,3 +27,12 @@ test('radii come from the shape scale, not loose pixels', () => {
   const raw = [...css.matchAll(/border-radius:\s*([0-9]+px)/g)].map((m) => m[0])
   assert.deepEqual(raw, [], `raw pixel radii left in the stylesheet: ${raw.join(', ')}`)
 })
+
+test('elevation comes from the three roles, not loose shadows', () => {
+  const loose = [...css.matchAll(/box-shadow:\s*([^;]+);/g)]
+    .map((m) => m[1].trim())
+    .filter((v) => !v.includes('var(--elev'))
+    // rings, glows and inset edges are states, not depth
+    .filter((v) => !/(^|,\s*)(inset\s+)?0 0 /.test(v))
+  assert.deepEqual(loose, [], `shadows that should use --elev-1/2/3: ${loose.join(' | ')}`)
+})
