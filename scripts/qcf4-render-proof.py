@@ -463,6 +463,19 @@ def one(page, www, out_dir, cache_dir):
         m = metrics(ours, ref, want, hdr)
     except Exception as exc:  # noqa: BLE001
         return {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
+    # صفحة فاضية (مفيش حبر) معناها إن الرندر مالحقش، مش إن الصفحة غلط. بنمسح
+    # الصورة ونعيد الرندر مرة واحدة قبل ما نسجّل فشل.
+    if m.get('error') == 'مفيش حبر':
+        try:
+            os.remove(ours)
+        except OSError:
+            pass
+        ours = render_ours(page, www, out_dir)
+        if ours:
+            try:
+                m = metrics(ours, ref, want, hdr)
+            except Exception:  # noqa: BLE001
+                pass
     return {'page': page, **m}
 
 
