@@ -444,7 +444,14 @@ export default function Mushaf({
       .then(setFontInfo)
       .finally(() => setFontBusy(false))
   }, [fontBusy])
-  const [hudOpen, setHudOpen] = useState(true)
+  const [hudOpen, setHudOpen] = useState<boolean>(() => {
+    try {
+      // للتحقق الآلي: ?hud=0 يخفي شريطي التحكم عشان الصفحة تتقاس لوحدها.
+      return new URLSearchParams(window.location.search).get('hud') !== '0'
+    } catch {
+      return true
+    }
+  })
   // قائمة العلامات جوه وضع القراءة الكامل: الشريط اللي فيه «العلامات» تحت الوضع ده،
   // فبدون اللوحة دي العلامات بتتحفظ ومش بتلاقي طريق ترجع لها وإنت بتقرأ.
   const [marksOpen, setMarksOpen] = useState<boolean>(() => {
