@@ -94,6 +94,8 @@ export default function QcfPage({
     const pageW = Math.min(hostW, hostH * PAGE_RATIO)
     const pageH = pageW / PAGE_RATIO
     boxEl.style.flex = '0 0 auto'
+    // لو العرض هو اللي حدّد المقاس، الإطار بيبقى أقصر من المساحة: نوسّطه
+    boxEl.style.margin = 'auto'
     boxEl.style.width = `${pageW.toFixed(1)}px`
     boxEl.style.height = `${pageH.toFixed(1)}px`
     boxEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
