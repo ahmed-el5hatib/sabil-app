@@ -130,17 +130,26 @@ export default function QcfPage({
     if (!frameEl || !pageEl) return
     const band = frameEl.querySelector<HTMLElement>('.qcf-band')
     const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
-    if (!band || !header) return
     const pageW = pageEl.clientWidth
-    const pageH = pageEl.clientHeight
-    if (pageW <= 0 || pageH <= 0) return
-    // أهداف المطبوعة (light/p1.png و p2.png من الطبعة المثبَّتة): الشريط
-    // ٨٣٫٧٪ من عرض الصفحة، ٤٫٠٣٪ من ارتفاعها، والاسم جواه حوالي ٦٢٪ من ارتفاعه.
-    const targetW = 0.837 * pageW
-    // ارتفاع الشريط نسبةً لكتلة النص: ٨٧px من ٨٨٢px في المطبوعة = ٩٫٩٪
-    const targetH = 0.099 * (frameEl.clientHeight || pageH)
-    band.style.width = `${targetW.toFixed(1)}px`
-    band.style.height = `${targetH.toFixed(1)}px`
+    const frameH = frameEl.clientHeight
+    if (!band || !header || pageW <= 0 || frameH <= 0) return
+    const lineSlot = frameH / QCF_LINES_PER_PAGE
+    const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
+    if (lines.length < QCF_LINES_PER_PAGE) {
+      frameEl.style.justifyContent = 'flex-start'
+      for (const line of lines) {
+        line.style.height = `${lineSlot.toFixed(1)}px`
+        line.style.alignItems = 'center'
+      }
+    } else {
+      frameEl.style.justifyContent = 'space-between'
+      for (const line of lines) {
+        line.style.height = ''
+        line.style.alignItems = ''
+      }
+    }
+    band.style.width = `${(0.837 * pageW).toFixed(1)}px`
+    band.style.height = `${lineSlot.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
@@ -154,30 +163,21 @@ export default function QcfPage({
     ctx.textBaseline = 'alphabetic'
     ctx.fillText(glyph, 120, 800)
     const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let minY = 1e9
-    let maxY = -1
     let minX = 1e9
     let maxX = -1
     for (let y = 0; y < canvas.height; y += 1) {
       for (let x = 0; x < canvas.width; x += 1) {
         if (px[(y * canvas.width + x) * 4 + 3] > 40) {
-          if (y < minY) minY = y
-          if (y > maxY) maxY = y
           if (x < minX) minX = x
           if (x > maxX) maxX = x
         }
       }
     }
-    if (maxY < 0 || maxX < 0) return
+    if (maxX < 0) return
     const inkW = maxX - minX + 1
-    const inkH = maxY - minY + 1
-    const font = (100 * targetW) / inkW
-    const naturalH = (inkH * font) / 100
-    header.style.display = 'block'
-    header.style.fontSize = `${font.toFixed(2)}px`
+    header.style.fontSize = `${((100 * (0.35 * pageW)) / inkW).toFixed(2)}px`
     header.style.lineHeight = '1'
-    header.style.transform = `scaleY(${(targetH / naturalH).toFixed(4)})`
-    header.style.transformOrigin = 'center center'
+    header.style.transform = ''
   }, [])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
@@ -241,15 +241,30 @@ export default function QcfPage({
                 style={{
                   width: '83.7%',
                   height: '4%',
+                  position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  overflow: 'visible'
+                  color: 'inherit'
                 }}
               >
+                <svg
+                  viewBox="0 0 1000 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                >
+                  <rect x="3" y="3" width="994" height="94" rx="12" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7" />
+                  <rect x="12" y="11" width="976" height="78" rx="8" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.45" />
+                  <path d="M30 50 l14 -14 l14 14 l-14 14 z" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+                  <path d="M970 50 l-14 -14 l-14 14 l14 14 z" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+                  <circle cx="30" cy="50" r="3" fill="currentColor" opacity="0.5" />
+                  <circle cx="970" cy="50" r="3" fill="currentColor" opacity="0.5" />
+                  <path d="M58 50 h60 M882 50 h60" stroke="currentColor" strokeWidth="0.9" opacity="0.35" />
+                </svg>
                 <span
                   className="qcf-w qcf-surah_header"
-                  style={{ fontFamily: `'${line.words[0].font ?? data.font}', 'Amiri Quran', serif` }}
+                  style={{ fontFamily: `'${line.words[0].font ?? data.font}', 'Amiri Quran', serif`, position: 'relative' }}
                 >
                   {line.words[0].char ?? ''}
                 </span>
