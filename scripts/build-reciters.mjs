@@ -57,6 +57,28 @@ for (const reciter of v3.reciters) {
   }
 }
 
+/**
+ * إضافات مش من mp3quran: تلاوات مستضافة في إصدارات المستودع نفسه.
+ * بتتضاف بعد السحب عشان إعادة بناء البيانات ما تشيلهاش.
+ */
+const HOSTED = [
+  {
+    id: 'ahmed-kaseb',
+    name: 'أحمد كاسب',
+    rewaya: 'حفص عن عاصم',
+    style: 'مرتل',
+    ayahBase: null,
+    surahBase: 'https://github.com/ahmed-el5hatib/sabil-app/releases/download/audio-kaseb/',
+    suras: 114,
+    surahPattern: 'padded',
+    source: 'مستضاف في إصدار audio-kaseb على مستودع المشروع، الصوت من way2quran.com'
+  }
+]
+
+for (const entry of HOSTED) {
+  if (!editions.some((existing) => existing.id === entry.id)) editions.push(entry)
+}
+
 editions.sort((a, b) => a.name.localeCompare(b.name, 'ar'))
 
 const file = {

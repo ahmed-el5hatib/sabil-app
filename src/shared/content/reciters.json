@@ -2825,6 +2825,17 @@
           "selection": true
         }
       ]
+    },
+    {
+      "id": "ahmed-kaseb",
+      "name": "أحمد كاسب",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": null,
+      "surahBase": "https://github.com/ahmed-el5hatib/sabil-app/releases/download/audio-kaseb/",
+      "suras": 114,
+      "surahPattern": "padded",
+      "source": "مستضاف في إصدار audio-kaseb على مستودع المشروع، الصوت من way2quran.com"
     }
   ]
 }
