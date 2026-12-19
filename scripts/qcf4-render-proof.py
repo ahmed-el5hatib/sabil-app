@@ -322,6 +322,15 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         lefts = [x['left'] for x in o_lines]
         rights = [x['right'] for x in o_lines]
         edge_spread = max(max(lefts) - min(lefts), max(rights) - min(rights))
+    # مقاس الحرف نفسه: وسيط ارتفاع شريط الحبر للسطر عندنا مقابل الطبعة.
+    # البوابة كانت بتقارن أطراف السطر وبس، فصفحة بخط ثلث مقاس الطبعة وممدودة
+    # بفراغات كانت بتعدّي. الرقم ده بيقيس الحرف مش عرض السطر.
+    def median_band_h(bs, mask):
+        hs = sorted((b[1] - b[0]) / mask.shape[0] for b in bs)
+        return hs[len(hs) // 2] if hs else None
+    ref_h = median_band_h(rb, ref_m)
+    our_h = median_band_h(ob, ours_m)
+    type_ratio = round(our_h / ref_h, 3) if (ref_h and our_h) else None
     count_ok = (len(ob) == want) if want else True
     y_ok = True
     for x in o_lines:
@@ -341,6 +350,9 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         'lines_placed': round(placed_ratio, 4),
         'shape_corr': round(mean_cor, 4),
         'status': status,
+        'type_ratio': type_ratio,
+        'line_h_ref': round(ref_h, 4) if ref_h else None,
+        'line_h_ours': round(our_h, 4) if our_h else None,
         'status_strict': status_strict,
         'edge_spread': (round(edge_spread, 4) if edge_spread is not None else None),
         'count_ok': bool(count_ok),
