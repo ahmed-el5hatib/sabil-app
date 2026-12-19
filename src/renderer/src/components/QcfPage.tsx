@@ -220,8 +220,11 @@ export default function QcfPage({
     // ارتفاع الشريط في الطبعة ٠٫٠٥٧ من الصفحة، لكن شبكة السطر عندنا ٠٫٠٤٩ —
     // شريط أطول من شبكته لازم يلمس السطر اللي بعده، فبنسيبه ٠٫٩٥ من الشبكة
     // ونسيب فراغ فوق وتحت.
-    band.style.width = `${(0.915 * pageW).toFixed(1)}px`
-    const bandBoxH = 0.95 * lineSlot
+    // شريط الطبعة مقاس بالبكسل على p2.png: عرضه الكلي ٨٩٫٦٪ من عرض الصفحة،
+    // وارتفاعه ٤٫٠٪ من ارتفاعها، وحده الوردي ٤px في صفحة ١٠٨٠.
+    band.style.width = `${(0.896 * pageW).toFixed(1)}px`
+    const pageHBox = box.current?.clientHeight ?? 0
+    const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
     band.style.height = `${bandBoxH.toFixed(1)}px`
     // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
     // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
@@ -260,11 +263,11 @@ export default function QcfPage({
     // الاسم جوه الشريط: بنظبط ارتفاع حبره على ٠٫٨ من ارتفاع الشريط، لأن
     // زخرفة QBSML نسبة عرضها لارتفاعها ٣٫٤٥:١ — لو ظبطنا العرض بتطلع أطول
     // من الشريط وتلمس السطر اللي بعده. العرض بيتبع الارتفاع.
-    const bandH = 0.95 * lineSlot
+    const bandH = bandBoxH
     const bandW = 0.915 * pageW
     // الاسم جوه الشريط: حبره ٠٫٦٢ من ارتفاع الشريط، فبيفضل بينه وبين الحد
     // فراغ زي الطبعة بدل ما يلمس الحد أو السطر اللي تحته.
-    const byHeight = (100 * 0.62 * bandH) / inkH
+    const byHeight = (100 * 0.52 * bandH) / inkH
     const byWidth = (100 * 0.86 * bandW) / inkW
     header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
     header.style.lineHeight = '1'
