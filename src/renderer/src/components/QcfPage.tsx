@@ -139,13 +139,22 @@ export default function QcfPage({
     const targetH = 0.099 * (frameEl.clientHeight || pageH)
     band.style.width = `${targetW.toFixed(1)}px`
     band.style.height = `${targetH.toFixed(1)}px`
-    // شبكة السطور: كل سطر بياخد نفس تباعد الطبعة (١٫٧٢ × حجم الخط) وبيبدأ من
-    // فوق، بدل ما السطور تتفرّد على طول الصفحة في الصفحات القصيرة.
-    const pageFont = parseFloat(getComputedStyle(pageEl).fontSize) || 26
-    const pitch = pageFont * 1.72
-    for (const line of frameEl.querySelectorAll<HTMLElement>('.qcf-line')) {
-      line.style.height = `${pitch.toFixed(1)}px`
-      line.style.alignItems = 'center'
+    // شبكة السطور: الصفحة القصيرة (أقل من ١٥ سطر) بتاخد مكانها الثابت من فوق
+    // زي الطبعة؛ الصفحة الكاملة بتفضل موزّعة لأن حبرها بيملا الخانات.
+    const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
+    const slot = frameEl.clientHeight / QCF_LINES_PER_PAGE
+    if (lines.length < QCF_LINES_PER_PAGE) {
+      frameEl.style.justifyContent = 'flex-start'
+      for (const line of lines) {
+        line.style.height = `${slot.toFixed(1)}px`
+        line.style.alignItems = 'center'
+      }
+    } else {
+      frameEl.style.justifyContent = 'space-between'
+      for (const line of lines) {
+        line.style.height = ''
+        line.style.alignItems = ''
+      }
     }
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
@@ -238,7 +247,7 @@ export default function QcfPage({
       style={{ fontSize: `${(size * fontScale).toFixed(2)}px` }}
       aria-label={`صفحة ${page}`}
     >
-      <div className="qcf-frame" ref={frame} style={{ justifyContent: 'flex-start' }}>
+      <div className="qcf-frame" ref={frame}>
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
             {line.words.length === 1 && line.words[0].type === 'surah_header' ? (
