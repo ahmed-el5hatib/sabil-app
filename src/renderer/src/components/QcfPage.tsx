@@ -90,9 +90,11 @@ export default function QcfPage({
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
   // الفايض في RTL بيتطلّع بره الصندوق من غير ما يتحسب) ونصغّر بنسبة الفرق.
+  // اختبار: مقاس واحد للصفحة من العرض، بدون أي تصحيح لكل سطر
+  const FIT_WIDTH = false
   const fitWidth = useCallback(() => {
     const element = frame.current
-    if (!element) return
+    if (!element || !FIT_WIDTH) return
     const inner = element.clientWidth - 20
     if (inner <= 0) return
     let widest = 0
