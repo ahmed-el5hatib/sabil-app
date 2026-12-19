@@ -123,28 +123,47 @@ export default function QcfPage({
   // الطبعة المثبَّتة). الرسمة نفسها نسبتها ٣٫٤٥:١ مش ١٠٫٤:١، فتكبير الخط
   // لوحده بيدي شريط طويل زيادة، وبنحل الفرق بتحجيم رأسي.
   const fitHeader = useCallback(() => {
-    const element = frame.current
-    if (!element) return
-    const header = element.querySelector<HTMLElement>('.qcf-surah_header')
+    const frameEl = frame.current
+    const pageEl = box.current
+    if (!frameEl || !pageEl) return
+    const header = frameEl.querySelector<HTMLElement>('.qcf-surah_header')
     if (!header) return
-    const frameW = element.clientWidth - 20
-    const frameH = element.clientHeight - 12
-    if (frameW <= 0 || frameH <= 0) return
-    const targetW = 0.837 * frameW
-    const targetH = (0.119 / 1.119) * frameH
-    // بنقيس حبر الرسمة نفسها (مش صندوق السطر) على canvas بحجم مرجعي ثابت،
-    // لأن صندوق السطر بيدّي ارتفاع مختلف تمامًا عن الحبر.
+    const pageW = pageEl.clientWidth
+    const frameH = frameEl.clientHeight - 12
+    if (pageW <= 0 || frameH <= 0) return
+    // أهداف المطبوعة: عرض الشريط ٠٫٨٣٧ من عرض الصفحة، وارتفاعه ٠٫١١٩٧ من
+    // ارتفاع كتلة النص (مقاسين على light/p1.png و p2.png من الطبعة).
+    const targetW = 0.837 * pageW
+    const targetH = 0.1197 * frameH
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
+    // بنرسم الرسمة على canvas ونقيس حبرها بالبكسل: حبر حقيقي بخط الصفحة،
+    // مش صندوق سطر ولا تقدير ascent/descent.
     const canvas = document.createElement('canvas')
-    const ctx = canvas.getContext('2d')
+    canvas.width = 900
+    canvas.height = 400
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
     ctx.font = `100px ${family}`
-    const m = ctx.measureText(glyph)
-    const inkW = (m.actualBoundingBoxLeft ?? 0) + (m.actualBoundingBoxRight ?? 0)
-    const inkH = (m.actualBoundingBoxAscent ?? 0) + (m.actualBoundingBoxDescent ?? 0)
-    if (!inkW || !inkH) return
+    ctx.fillStyle = '#000'
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillText(glyph, 60, 300)
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+    let minX = 1e9, maxX = -1, minY = 1e9, maxY = -1
+    for (let y = 0; y < canvas.height; y += 1) {
+      for (let x = 0; x < canvas.width; x += 1) {
+        if (data[(y * canvas.width + x) * 4 + 3] > 40) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX < 0 || maxY < 0) return
+    const inkW = maxX - minX + 1
+    const inkH = maxY - minY + 1
     const font = (100 * targetW) / inkW
     const inkAtFont = (inkH * font) / 100
     const stretch = targetH / inkAtFont
@@ -152,7 +171,8 @@ export default function QcfPage({
     header.style.fontSize = `${font.toFixed(2)}px`
     header.style.height = `${targetH.toFixed(1)}px`
     header.style.lineHeight = `${targetH.toFixed(1)}px`
-    if (Math.abs(stretch - 1) > 0.05) {
+    header.style.verticalAlign = 'middle'
+    if (Math.abs(stretch - 1) > 0.02) {
       header.style.transform = `scaleY(${stretch.toFixed(4)})`
       header.style.transformOrigin = 'center center'
     } else {
