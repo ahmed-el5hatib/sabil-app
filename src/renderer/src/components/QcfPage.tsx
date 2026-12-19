@@ -224,8 +224,10 @@ export default function QcfPage({
         if (rect.left < minLeft) minLeft = rect.left
         if (rect.right > maxRight) maxRight = rect.right
       }
+      // لازم نفس وحدة القياس: مستطيلات الكلمات بعد التحويل، فبنقيس عرض
+      // الكتلة بالـ rect كمان مش clientWidth.
       const inkW = maxRight - minLeft
-      const want = 0.55 * frameEl.clientWidth
+      const want = 0.55 * frameEl.getBoundingClientRect().width
       if (inkW > 0 && want > 0) {
         const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
         const next = Math.max(8, Math.min(64, (cur * want) / inkW))
