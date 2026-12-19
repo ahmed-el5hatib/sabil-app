@@ -15,8 +15,8 @@ export const WORSHIP_STORE_KEY = 'sabil.worship.v1'
 
 export type PrayerStatus = 'none' | 'jamaah' | 'ontime' | 'late' | 'missed'
 export type SunnahKey = 'rawatib' | 'duha' | 'witr' | 'qiyam'
-export type MuezzinId = 'basrawi' | 'khouj' | 'zaubaidi' | 'rais' | 'takbir'
-export type PrayerAlertMode = 'adhan' | 'takbir' | 'silent' | 'off'
+export type MuezzinId = 'basrawi' | 'khouj' | 'zaubaidi' | 'rais'
+export type PrayerAlertMode = 'adhan' | 'silent' | 'off'
 
 export interface FardMeta {
   key: FardKey
@@ -51,7 +51,6 @@ export const MUEZZIN_OPTIONS: Array<{ id: MuezzinId; label: string; file: string
   { id: 'khouj', label: 'توفيق عبد الحفيظ خوج', file: 'khouj.mp3', note: 'المسجد الحرام' },
   { id: 'zaubaidi', label: 'حسان رشاد زبيدي', file: 'zaubaidi.mp3', note: 'المسجد الحرام' },
   { id: 'rais', label: 'عبد العزيز أسعد ريس', file: 'rais.mp3', note: 'المسجد الحرام' },
-  { id: 'takbir', label: 'تكبيرة قصيرة (غير منسوبة)', file: 'takbir.mp3', note: 'ملف محلي قديم بلا مصدر' }
 ]
 
 export const POST_ADHAN_DUA = {
@@ -162,7 +161,7 @@ export function emptyWorshipStore(): WorshipStore {
 
 const VALID_STATUS = new Set<PrayerStatus>(['none', 'jamaah', 'ontime', 'late', 'missed'])
 const VALID_SUNNAH = new Set<SunnahKey>(['rawatib', 'duha', 'witr', 'qiyam'])
-const VALID_MUEZZIN = new Set<MuezzinId>(['basrawi', 'khouj', 'zaubaidi', 'rais', 'takbir'])
+const VALID_MUEZZIN = new Set<MuezzinId>(['basrawi', 'khouj', 'zaubaidi', 'rais'])
 
 /** الأصوات القديمة كانت بأسماء محطات مش أشخاص؛ بنحوّلها لأول صوت منسوب. */
 const LEGACY_MUEZZIN: Record<string, MuezzinId> = {
@@ -170,7 +169,7 @@ const LEGACY_MUEZZIN: Record<string, MuezzinId> = {
   madinah: 'khouj',
   calm: 'zaubaidi'
 }
-const VALID_ALERT = new Set<PrayerAlertMode>(['adhan', 'takbir', 'silent', 'off'])
+const VALID_ALERT = new Set<PrayerAlertMode>(['adhan', 'silent', 'off'])
 
 export function normalizeWorshipStore(raw: unknown): WorshipStore {
   const base = emptyWorshipStore()
@@ -777,7 +776,7 @@ export function buildUpcomingAlarms(
 
         // 2. Exact Adhan alarm
         if (prayerAtMs > nowMs + 5_000) {
-          const sound = mode === 'adhan' ? muezzinFile : mode === 'takbir' ? 'takbir.mp3' : 'silent'
+          const sound = mode === 'adhan' ? muezzinFile : 'silent'
           out.push({
             id: 1000 + dayOffset * 100 + idx * 10 + 2,
             kind: 'adhan',

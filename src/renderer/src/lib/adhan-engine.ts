@@ -9,7 +9,6 @@ import basrawiMp3 from '../assets/adhan/basrawi.mp3'
 import khoujMp3 from '../assets/adhan/khouj.mp3'
 import zaubaidiMp3 from '../assets/adhan/zaubaidi.mp3'
 import raisMp3 from '../assets/adhan/rais.mp3'
-import takbirMp3 from '../assets/adhan/takbir.mp3'
 import { toHijriDate } from '../../../shared/hijri'
 import { computePrayerScheduleForDate, formatPrayerClock } from '../../../shared/prayer'
 import type { Settings } from '../../../shared/types'
@@ -23,7 +22,6 @@ const ADHAN_URLS: Record<string, string> = {
   'khouj.mp3': khoujMp3,
   'zaubaidi.mp3': zaubaidiMp3,
   'rais.mp3': raisMp3,
-  'takbir.mp3': takbirMp3
 }
 
 let activeAudio: HTMLAudioElement | null = null

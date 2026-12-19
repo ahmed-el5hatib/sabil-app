@@ -79,7 +79,6 @@ const STATUS_OPTIONS: Array<{ id: PrayerStatus; label: string }> = [
 
 const ALERT_MODES: Array<{ id: PrayerAlertMode; label: string }> = [
   { id: 'adhan', label: 'أذان كامل' },
-  { id: 'takbir', label: 'تكبيرة' },
   { id: 'silent', label: 'صامت' },
   { id: 'off', label: 'إيقاف' }
 ]
@@ -632,9 +631,7 @@ export default function Salati({
                           ? 'التنبيه مقفول'
                           : alertMode === 'adhan'
                             ? '🔔 أذان كامل'
-                            : alertMode === 'takbir'
-                              ? '🔔 تكبيرة'
-                              : '🔕 صامت'}
+                            : '🔕 صامت'}
                       </span>
                     </div>
                     <div className="salati-status-pills" role="group" aria-label={`حالة صلاة ${p.name}`}>
