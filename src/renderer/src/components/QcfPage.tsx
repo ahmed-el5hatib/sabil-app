@@ -336,6 +336,9 @@ export default function QcfPage({
     let cancelled = false
     const run = (): void => {
       if (cancelled) return
+      // عدّاد تشخيصي بيقرأه سكربت الإثبات عشان نعرف إذا الضبط بيلف.
+      const w = window as unknown as { __qcfRuns?: number }
+      w.__qcfRuns = (w.__qcfRuns ?? 0) + 1
       layout()
       fitWidth()
       fitHeader()
