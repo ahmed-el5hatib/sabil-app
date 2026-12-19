@@ -135,8 +135,15 @@ export default function QcfPage({
     // زي المطبوعة: الشريط ٨٣٫٧٪ من عرض الصفحة، وارتفاعه مكان سطر واحد من
     // الخمسة عشر (٨٧px من ٨٨٢px في صفحة المرجع). الرسمة نفسها نسبتها ٣٫٤٥:١،
     // فالفرق بيتحل بتحجيم رأسي مش بحجم خط أكبر.
+    const lineSlot = frameH / QCF_LINES_PER_PAGE
+    // كل سطر بياخد مكانه الثابت في شبكة الـ١٥ سطر، والسطور بتبدأ من فوق —
+    // مش موزّعة على الصفحة زي ما كان بيحصل في الصفحات القصيرة.
+    for (const line of frameEl.querySelectorAll<HTMLElement>('.qcf-line')) {
+      line.style.height = `${lineSlot.toFixed(1)}px`
+      line.style.alignItems = 'center'
+    }
     const targetW = 0.837 * pageW
-    const targetH = (frameH / QCF_LINES_PER_PAGE) * 0.92
+    const targetH = lineSlot * 0.92
     band.style.width = `${targetW.toFixed(1)}px`
     band.style.height = `${targetH.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
