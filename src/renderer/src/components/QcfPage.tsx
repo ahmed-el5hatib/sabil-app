@@ -230,12 +230,17 @@ export default function QcfPage({
     // ونسيب فراغ فوق وتحت.
     // شريط الطبعة مقاس بالبكسل على p2.png: عرضه الكلي ٨٩٫٦٪ من عرض الصفحة،
     // وارتفاعه ٤٫٠٪ من ارتفاعها، وحده الوردي ٤px في صفحة ١٠٨٠.
-    band.style.width = `${(0.896 * pageW).toFixed(1)}px`
+    // العرض كنسبة من الإطار (٩١٫٣٪ من الصفحة): ٠٫٨٩٦ / ٠٫٩١٣ = ٩٨٫١٪
+    band.style.width = '98.1%'
     const pageHBox = box.current?.clientHeight ?? 0
     const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
     band.style.height = `${bandBoxH.toFixed(1)}px`
     // عرض الحد بالنسب مش مدعوم في CSS، فلازم يتحسب px من عرض الصفحة
     // (٤px في صفحة ١٠٨٠ = ٠٫٣٧٪).
+    // الـ shorthand بـ«0.37%» غير صالح، فالحافة مكانت بترسم خالص؛ بنحدد
+    // النوع واللون صريح.
+    band.style.borderStyle = 'solid'
+    band.style.borderColor = '#FF0080'
     band.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
     // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
     // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
