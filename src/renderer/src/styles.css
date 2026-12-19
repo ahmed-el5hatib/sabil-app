@@ -69,13 +69,14 @@
   /* Spacing & shape */
   --sp-1: 6px;
   --sp-2: 12px;
-  --sp-3: 18px;
+  --sp-3: 16px;
   --sp-4: 24px;
-  --sp-5: 34px;
+  --sp-5: 32px;
   --sp-6: 48px;
 
   --radius: 16px;
   --radius-sm: 11px;
+  --radius-xs: 8px;
   --radius-pill: 999px;
   --border: 1px solid var(--line);
   --measure: 62ch;
@@ -312,8 +313,8 @@ button {
   color: var(--on-navy);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px 14px;
-  gap: 14px;
+  padding: 16px 12px 12px;
+  gap: 12px;
 }
 
 .sidebar * {
@@ -332,7 +333,7 @@ button {
 .brand svg,
 .brand img {
   box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.35);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   flex: none;
 }
 
@@ -355,7 +356,7 @@ button {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: rgba(244, 237, 225, 0.08);
   border: 1px solid rgba(244, 237, 225, 0.16);
@@ -401,7 +402,23 @@ button {
   background: rgba(244, 237, 225, 0.14);
   color: #fdf8ee;
   font-weight: 600;
-  box-shadow: inset -4px 0 0 var(--gold-on-navy);
+}
+
+/* علامة الصفحة الحالية: شريط دهبي مستقيم جوه العنصر. الـinset shadow كان
+   بيتبع انحناء الحد فكان بيبان كقوس مش شريط. */
+.nav-item {
+  position: relative;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-on-navy);
 }
 
 .sidebar-foot {
@@ -421,9 +438,9 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   padding: 6px 8px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   border: 1px solid rgba(244, 237, 225, 0.22);
   background: rgba(244, 237, 225, 0.06);
   color: var(--on-navy);
@@ -464,7 +481,7 @@ button {
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
-  padding: 26px 32px 38px;
+  padding: 24px 32px 40px;
   scrollbar-gutter: stable;
 }
 
@@ -504,7 +521,7 @@ button {
 }
 
 .pad {
-  padding: 14px 4px;
+  padding: 12px 4px;
 }
 
 .clamp {
@@ -531,7 +548,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 20px 22px;
+  padding: 20px 24px;
 }
 
 .card-title {
@@ -605,7 +622,7 @@ button {
   color: var(--on-navy);
   border: 0;
   text-align: center;
-  padding: 44px 28px 30px;
+  padding: 44px 32px 32px;
 }
 
 .verse-text {
@@ -641,7 +658,7 @@ button {
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 16px;
 }
 
 .page.home .pair {
@@ -814,9 +831,9 @@ button {
 }
 
 .icon-button {
-  padding: 3px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font-size: var(--fs-small);
@@ -839,7 +856,7 @@ button {
   border: 0;
   font-size: 18px;
   color: var(--muted);
-  padding: 2px 5px;
+  padding: 2px 6px;
   line-height: 1;
 }
 
@@ -908,7 +925,7 @@ button {
   background: var(--gold-soft);
   border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 12px 12px;
   margin: 0;
   font-size: var(--fs-small);
   line-height: 1.85;
@@ -972,7 +989,7 @@ button {
   position: relative;
   flex: none;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--navy-fixed);
   border: 1px solid rgba(176, 141, 87, 0.34);
   display: inline-flex;
@@ -993,7 +1010,7 @@ button {
 .thumb-cover {
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .thumb img {
@@ -1026,7 +1043,7 @@ button {
   position: absolute;
   inset: 3px;
   border: 1px solid rgba(232, 199, 101, 0.24);
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   pointer-events: none;
 }
 
@@ -1056,7 +1073,7 @@ button {
 }
 
 .wird-card.compact {
-  padding: 14px 18px;
+  padding: 12px 16px;
 }
 
 .wird-line {
@@ -1147,7 +1164,7 @@ button {
 /* ---------------------------------------------------------------- landing */
 
 .fresh-card {
-  padding: 14px 18px;
+  padding: 12px 16px;
 }
 
 .fresh-head {
@@ -1202,14 +1219,14 @@ button {
 
 .landing-cats {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .landing-people {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .person-chip {
@@ -1328,7 +1345,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px 22px;
+  padding: 20px 24px;
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
@@ -1340,7 +1357,7 @@ button {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -1364,7 +1381,7 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 2px;
+  padding: 10px 2px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1392,7 +1409,7 @@ button {
 .lessons-body {
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -1469,7 +1486,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1651,7 +1668,7 @@ button {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 8px 18px;
+  padding: 8px 16px;
   background: #1a2849;
   border-bottom: 1px solid rgba(232, 199, 101, 0.28);
   font-size: var(--fs-small);
@@ -1671,7 +1688,7 @@ button {
 .player-remedy-btn {
   height: 30px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--gold-on-navy);
   background: var(--gold-on-navy);
   color: #10182b;
@@ -1696,7 +1713,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 18px 10px;
+  padding: 8px 16px 10px;
   background: var(--navy-fixed-deep);
   color: var(--on-navy);
 }
@@ -1754,7 +1771,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -1812,7 +1829,7 @@ button {
   background: transparent;
   border: 1px solid rgba(244, 237, 225, 0.24);
   color: var(--on-navy);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   height: 32px;
   min-width: 34px;
   padding: 0 8px;
@@ -1841,7 +1858,7 @@ button {
 .player-select {
   height: 32px;
   padding: 0 7px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   border: 1px solid rgba(244, 237, 225, 0.24);
   background: #14213d;
   color: #f4ede1;
@@ -1867,7 +1884,7 @@ button {
   background: var(--navy-fixed);
   color: var(--on-navy);
   border: 1px solid rgba(244, 237, 225, 0.2);
-  border-radius: 14px;
+  border-radius: var(--radius);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
   overflow: hidden;
   z-index: 35;
@@ -1877,7 +1894,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid rgba(244, 237, 225, 0.12);
 }
 
@@ -1906,7 +1923,7 @@ button {
   gap: 10px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--on-navy);
   text-align: right;
@@ -2294,7 +2311,7 @@ button {
   gap: 6px;
   background: none;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   padding: 6px 10px;
   font-size: var(--fs-small);
   color: var(--ink);
@@ -2368,8 +2385,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 18px;
-  border-radius: 18px;
+  padding: 16px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -2396,7 +2413,7 @@ button {
 .sheet-search {
   flex: 1;
   min-width: 180px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -2457,7 +2474,7 @@ button {
 .playlist-layout {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -2477,7 +2494,7 @@ button {
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
 }
@@ -2499,7 +2516,7 @@ button {
   gap: 8px;
   padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
   text-align: start;
@@ -2527,7 +2544,7 @@ button {
 
 .count-pill {
   min-width: 24px;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: var(--radius-pill);
   background: var(--pill-bg);
   font-size: 12px;
@@ -2537,7 +2554,7 @@ button {
 .playlist-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .playlist-head {
@@ -2592,7 +2609,7 @@ button {
 .row-remove {
   padding: 4px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   font-size: 12px;
@@ -2619,16 +2636,16 @@ button {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   resize: vertical;
 }
 
 .empty-card {
-  padding: 18px;
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--surface);
   display: flex;
   flex-direction: column;
@@ -2656,7 +2673,7 @@ button {
   flex-direction: column;
   gap: 10px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -2664,7 +2681,7 @@ button {
 }
 
 .search-input {
-  padding: 11px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -2703,7 +2720,7 @@ button {
   align-items: baseline;
   padding: 8px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
   text-align: start;
@@ -2743,7 +2760,7 @@ button {
 .khatma-new input {
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
 }
@@ -2867,7 +2884,7 @@ button {
   align-items: flex-start;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   text-align: right;
@@ -2894,7 +2911,7 @@ button {
 }
 
 .library-card {
-  padding: 14px 16px;
+  padding: 12px 16px;
 }
 
 .library-text {
@@ -2942,7 +2959,7 @@ button {
   gap: 12px;
   background: none;
   border: 0;
-  padding: 9px 22px;
+  padding: 10px 24px;
   font-size: var(--fs-small);
   color: var(--ink);
 }
@@ -3005,12 +3022,12 @@ button {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 22px 24px;
+  border-radius: var(--radius);
+  padding: 24px 24px;
   width: min(460px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
 }
 
@@ -3053,7 +3070,7 @@ button {
 .share-canvas {
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 /* -------------------------------------------------------------- settings */
@@ -3068,7 +3085,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
   flex-wrap: wrap;
@@ -3093,7 +3110,7 @@ button {
   align-items: baseline;
   justify-content: center;
   margin: 14px auto 0;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -3157,7 +3174,7 @@ button {
 }
 
 .person-sources-bar {
-  padding: 10px 14px 12px;
+  padding: 10px 12px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--hover-bg);
 }
@@ -3185,7 +3202,7 @@ button {
 .shelves-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .shelf-card {
@@ -3210,7 +3227,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink);
@@ -3291,7 +3308,7 @@ button {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 24px 18px;
+  padding: 24px 16px;
   gap: 12px;
 }
 
@@ -3533,7 +3550,7 @@ button {
 }
 
 .landing-continue {
-  padding: 14px 16px;
+  padding: 12px 16px;
 }
 
 /* ------------------------------------------- prayer times, adhkari, tafsir, volume */
@@ -3546,7 +3563,7 @@ button {
 }
 
 .prayer-card {
-  padding: 14px 16px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -3615,7 +3632,7 @@ button {
   align-items: center;
   gap: 2px;
   padding: 8px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: transparent;
 }
@@ -3647,7 +3664,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 12px 16px;
 }
 
 .adhkar-progress-head {
@@ -3678,7 +3695,7 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 14px 16px;
+  padding: 12px 16px;
 }
 
 .hadith-list {
@@ -3691,7 +3708,7 @@ button {
 }
 
 .hadith-card {
-  padding: 14px 16px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3787,7 +3804,7 @@ button {
 }
 
 .khatma-toast {
-  padding: 9px 14px;
+  padding: 10px 12px;
   margin-bottom: 10px;
   border-radius: var(--radius-sm);
   background: var(--navy-fixed);
@@ -3839,11 +3856,11 @@ button {
 .mybooks-reader {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .mybooks-page {
-  padding: 22px 24px;
+  padding: 24px 24px;
   min-height: 360px;
   display: flex;
   flex-direction: column;
@@ -3874,7 +3891,7 @@ button {
   width: 100%;
   height: min(72vh, 660px);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: #fff;
 }
 
@@ -3932,8 +3949,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 5px 10px;
-  border-radius: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
   font-size: 12.5px;
@@ -3957,7 +3974,7 @@ button {
 .ibadah-nudge-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -3977,7 +3994,7 @@ button {
 .insights-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .insights-head {
@@ -4005,7 +4022,7 @@ button {
   flex-direction: column;
   align-items: center;
   padding: 10px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
   text-align: center;
@@ -4030,7 +4047,7 @@ button {
 
 .heatmap-cell {
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4067,14 +4084,14 @@ button {
 .heatmap-legend {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .heatmap-dot {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--line);
   display: inline-block;
 }
@@ -4443,7 +4460,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px;
+  padding: 12px;
   text-align: center;
 }
 
@@ -4487,7 +4504,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 12px 16px;
 }
 
 .lesson-note-top {
@@ -4572,7 +4589,7 @@ button {
   justify-content: center;
   align-items: center;
   background: rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 8px;
 }
 
@@ -4602,7 +4619,7 @@ button {
   flex-wrap: wrap;
   padding: 12px 16px;
   margin-bottom: 14px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--navy-fixed);
   color: var(--on-navy);
   border: 1px solid var(--gold);
@@ -4615,7 +4632,7 @@ button {
 .adhan-live-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
@@ -4649,8 +4666,8 @@ button {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   background: var(--gold-soft);
   border: 1px solid var(--bronze);
 }
@@ -4659,8 +4676,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 14px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border-inline-start: 3px solid var(--bronze);
 }
@@ -4702,7 +4719,7 @@ button {
   flex-wrap: wrap;
   padding: 12px 8px;
   border-top: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .salati-prayer-row.is-next {
@@ -4783,9 +4800,9 @@ button {
 .salati-sunnah-btn {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
@@ -4825,7 +4842,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   text-align: center;
 }
 
@@ -4896,7 +4913,7 @@ button {
   width: 100%;
   max-width: 36px;
   height: 86px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
   display: flex;
@@ -4907,7 +4924,7 @@ button {
 .weekly-bar-fill {
   width: 100%;
   background: var(--bronze);
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--radius-xs) 6px 0 0;
   transition: height 250ms ease;
 }
 
@@ -4946,7 +4963,7 @@ button {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
 }
@@ -4964,7 +4981,7 @@ button {
   align-items: center;
   gap: 4px;
   padding: 10px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
 }
@@ -4995,7 +5012,7 @@ button {
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1.5px solid var(--line);
   background: var(--surface);
   color: var(--ink);
@@ -5017,7 +5034,7 @@ button {
 .theme-swatches {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .theme-dot {
@@ -5117,8 +5134,8 @@ button {
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   color: var(--muted, #6b6b6b);
 }
@@ -5175,7 +5192,7 @@ button {
 .history-chip {
   font-size: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--bronze) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--bronze) 28%, transparent);
   color: var(--ink, #14213d);
@@ -5223,7 +5240,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -5251,7 +5268,7 @@ button {
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--bronze) 9%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
 }
@@ -5305,7 +5322,7 @@ button {
   margin: 0;
   text-align: center;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
 }
@@ -5329,16 +5346,16 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .radio-live-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 11px;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: var(--radius);
   background: rgba(232, 199, 101, 0.16);
   border: 1px solid rgba(232, 199, 101, 0.45);
   color: var(--gold-on-navy);
@@ -5362,7 +5379,7 @@ button {
   border: 0;
   height: 40px;
   padding: 0 20px;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   font-size: 14.5px;
   cursor: pointer;
 }
@@ -5378,7 +5395,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 14px;
+  padding: 12px 12px;
 }
 
 .radio-card.active {
@@ -5418,9 +5435,9 @@ button {
 .ibtihalat-pure-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 11px;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: var(--radius);
   background: rgba(232, 199, 101, 0.16);
   border: 1px solid rgba(232, 199, 101, 0.45);
   color: var(--gold-on-navy);
@@ -5433,7 +5450,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -5450,7 +5467,7 @@ button {
   border: 1px solid rgba(244, 237, 225, 0.3);
   height: 40px;
   padding: 0 16px;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
@@ -5473,8 +5490,8 @@ button {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 9px 14px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
@@ -5514,8 +5531,8 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   background: var(--gold-soft);
   border: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
 }
@@ -5551,7 +5568,7 @@ button {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   border: 0;
   background: transparent;
   padding: 0;
