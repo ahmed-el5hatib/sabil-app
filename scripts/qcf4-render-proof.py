@@ -357,7 +357,7 @@ def cdp_session(www):
         # --single-process/--no-zygote/--disable-dev-shm-usage: البيئة ذاكرتها
         # ضيقة جدًا (٨٠-١٨٠ ميجا متاحة) وكروم العادي بيفشل يفتح خالص.
         [CHROME, '--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
-         '--disable-dev-shm-usage', '--single-process', '--no-zygote',
+         '--disable-dev-shm-usage',
          f'--remote-debugging-port={dbg}', f'--window-size={VIEW_W},{VIEW_H}',
          '--force-device-scale-factor=1', '--user-data-dir=/tmp/chrome-qcf-cdp', 'about:blank'],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
