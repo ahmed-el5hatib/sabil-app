@@ -135,7 +135,7 @@ export default function QcfPage({
     // أهداف المطبوعة (light/p1.png و p2.png من الطبعة المثبَّتة): الشريط
     // ٨٣٫٧٪ من عرض الصفحة، ٤٫٠٣٪ من ارتفاعها، والاسم جواه حوالي ٦٢٪ من ارتفاعه.
     const targetW = 0.837 * pageW
-    const targetH = 0.0403 * pageH
+    const targetH = 0.099 * (frameEl.clientHeight || pageH)
     band.style.width = `${targetW.toFixed(1)}px`
     band.style.height = `${targetH.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
@@ -229,7 +229,7 @@ export default function QcfPage({
                 style={{
                   width: '83.7%',
                   height: '4%',
-                  border: '1.5px solid rgba(214, 177, 74, 0.55)',
+                  border: '1.5px solid currentColor',
                   borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
