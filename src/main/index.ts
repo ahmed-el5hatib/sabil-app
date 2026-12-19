@@ -82,6 +82,8 @@ const thumbsDir = (): string => path.join(userData(), 'thumbs')
 const seriesCacheDir = (): string => path.join(userData(), 'series-cache')
 const listenCacheDir = (): string => path.join(userData(), 'listen')
 const settingsFile = (): string => path.join(userData(), 'settings.json')
+/** تكبير الواجهة بيتحفظ لوحده عشان ما نلمسش شكل الـSettings المشترك. */
+const zoomFile = (): string => path.join(userData(), 'zoom.json')
 const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
 const lessonsSeenFile = (): string => path.join(userData(), 'lessons-seen.json')
@@ -100,6 +102,30 @@ const libraryDir = (): string => {
   const fromApp = path.join(app.getAppPath(), 'build', 'library')
   if (fs.existsSync(fromApp)) return fromApp
   return path.resolve(__dirname, '../../build/library')
+}
+
+const ZOOM_MIN = 0.8
+const ZOOM_MAX = 2
+const ZOOM_STEP = 0.1
+
+function readZoom(): number {
+  try {
+    const raw = JSON.parse(fs.readFileSync(zoomFile(), 'utf8')) as { factor?: number }
+    const factor = Number(raw?.factor)
+    if (!Number.isFinite(factor)) return 1
+    return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, factor))
+  } catch {
+    return 1
+  }
+}
+
+function writeZoom(factor: number): void {
+  try {
+    fs.mkdirSync(path.dirname(zoomFile()), { recursive: true })
+    fs.writeFileSync(zoomFile(), JSON.stringify({ factor }), 'utf8')
+  } catch {
+    /* التخزين مش متاح: التكبير بيفضل للجلسة دي بس */
+  }
 }
 
 function defaultDownloadDir(): string {
@@ -1177,7 +1203,40 @@ function createWindow(): void {
   const backAfter = Number(process.env['SABIL_GOBACK_AFTER'] ?? 0)
   if (backAfter > 0) setTimeout(() => window?.webContents.send('sabil:go-back'), backAfter)
 
+  /**
+   * تكبير الواجهة: Ctrl + / - / 0.
+   *
+   * التطبيق كله px، وzoomFactor بيكبّر كل حاجة زي متصفح، فمفيش داعي نحوّل
+   * مقياس الخطوط. صفحة المصحف بتعيد حساب مقاسها بعد التكبير (ResizeObserver
+   * في QcfPage) فبتفضل جوّه الشاشة زي ما هي.
+   */
+  const applyZoom = (factor: number): void => {
+    const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(factor * 10) / 10))
+    window?.webContents.setZoomFactor(clamped)
+    writeZoom(clamped)
+  }
+  window.webContents.on('did-finish-load', () => window?.webContents.setZoomFactor(readZoom()))
+
   window.webContents.on('before-input-event', (event, input) => {
+    const zoomModifier = input.control || input.meta
+    if (input.type === 'keyDown' && zoomModifier) {
+      const key = input.key
+      if (key === '=' || key === '+' || key === 'Add') {
+        event.preventDefault()
+        applyZoom(window!.webContents.getZoomFactor() + ZOOM_STEP)
+        return
+      }
+      if (key === '-' || key === '_' || key === 'Subtract') {
+        event.preventDefault()
+        applyZoom(window!.webContents.getZoomFactor() - ZOOM_STEP)
+        return
+      }
+      if (key === '0') {
+        event.preventDefault()
+        applyZoom(1)
+        return
+      }
+    }
     const backKey = input.key === 'Left' || input.key === 'BrowserBack' || input.key === 'GoBack'
     if (input.type === 'keyDown' && (input.alt || input.meta) && backKey) {
       event.preventDefault()
