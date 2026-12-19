@@ -14,6 +14,8 @@ interface Reciter {
   ayahBase: string | null
   surahBase: string | null
   suras: number
+  /** نمط أسماء ملفات السور عند المصدر: plain معناها 1.mp3 مش 001.mp3. */
+  surahPattern?: string
   /** قارئ بمختارات: مش مصحف كامل، عنده tracks بس. */
   partial?: boolean
   tracks?: Array<{ sura: number; file: string }>

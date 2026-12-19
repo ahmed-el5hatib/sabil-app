@@ -24,6 +24,8 @@ import Logo from './components/Logo'
 import Mushaf from './components/Mushaf'
 import { Ltr } from './components/Num'
 import Player, { type Track } from './components/Player'
+import LiveRegion, { announce } from './components/LiveRegion'
+import { installDialogFocusTrap } from './lib/dialog-focus'
 import Playlists from './components/Playlists'
 import Radio from './components/Radio'
 import Salati from './components/Salati'
@@ -97,7 +99,11 @@ export default function App(): React.JSX.Element {
     if (next === tabRef.current) return
     trailRef.current = [...trailRef.current, tabRef.current].slice(-50)
     setTabState(next)
+    announce(TABS.find((entry) => entry.id === next)?.label ?? next)
   }, [])
+
+  // مصيدة التركيز للحوارات: مرة واحدة للتطبيق كله.
+  useEffect(() => installDialogFocusTrap(), [])
 
   const [queue, setQueue] = useState<Track[]>([])
   const [queueIndex, setQueueIndex] = useState(0)
@@ -382,6 +388,7 @@ export default function App(): React.JSX.Element {
         </div>
       </aside>
 
+      <LiveRegion />
       <main className="main">
         {activeAlarm ? (
           <div className="adhan-live-banner" role="alert">

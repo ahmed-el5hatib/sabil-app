@@ -5947,3 +5947,17 @@ button {
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) :where(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
   outline-color: var(--gold-on-navy);
 }
+
+/* منطقة حية لقارئ الشاشة: موجودة في الصفحة بس مش مرئية. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
