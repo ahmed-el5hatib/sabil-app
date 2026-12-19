@@ -204,8 +204,11 @@ export default function QcfPage({
     // (٩٨٨×١٢٣px في صفحة ١٠٨٠×٢١٦٠، مقاسين على p1 و p2 و p604). ارتفاعه
     // أكبر من شبكة السطر (٠٫٠٤٩)، وده اللي بيفصله عن السطر اللي بعده.
     const pageH = box.current?.clientHeight ?? 0
+    // ارتفاع الشريط في الطبعة ٠٫٠٥٧ من الصفحة، لكن شبكة السطر عندنا ٠٫٠٤٩ —
+    // شريط أطول من شبكته لازم يلمس السطر اللي بعده، فبنسيبه ٠٫٩٥ من الشبكة
+    // ونسيب فراغ فوق وتحت.
     band.style.width = `${(0.915 * pageW).toFixed(1)}px`
-    const bandBoxH = pageH > 0 ? 0.057 * pageH : lineSlot
+    const bandBoxH = 0.95 * lineSlot
     band.style.height = `${bandBoxH.toFixed(1)}px`
     // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
     // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
@@ -244,7 +247,7 @@ export default function QcfPage({
     // الاسم جوه الشريط: بنظبط ارتفاع حبره على ٠٫٨ من ارتفاع الشريط، لأن
     // زخرفة QBSML نسبة عرضها لارتفاعها ٣٫٤٥:١ — لو ظبطنا العرض بتطلع أطول
     // من الشريط وتلمس السطر اللي بعده. العرض بيتبع الارتفاع.
-    const bandH = pageH > 0 ? 0.057 * pageH : lineSlot
+    const bandH = 0.95 * lineSlot
     const bandW = 0.915 * pageW
     const byHeight = (100 * 0.8 * bandH) / inkH
     const byWidth = (100 * 0.86 * bandW) / inkW
