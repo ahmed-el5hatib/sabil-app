@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
+// صفحات رأس السورة كتلتها مختلفة عن الصفحة العادية: [أول حبر، آخر حبر، عدد
+// السطور] من صورة الطبعة. المقاس بيجي من تباعد سطور الطبعة نفسها.
 import pageFrames from '../../../shared/content/qcf4/frames.json'
-void pageFrames
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -105,13 +106,16 @@ export default function QcfPage({
     if (hostW < 40 || hostH < 80) return
     const pageW = Math.min(hostW, hostH * PAGE_RATIO)
     const pageH = pageW / PAGE_RATIO
+    const own = (pageFrames as Record<string, number[]>)[String(page)]
+    const top = own ? own[0] : MARGIN_TOP
+    const bottom = own ? 1 - own[1] : MARGIN_BOTTOM
     boxEl.style.flex = '0 0 auto'
     // لو العرض هو اللي حدّد المقاس، الإطار بيبقى أقصر من المساحة: نوسّطه
     boxEl.style.margin = 'auto'
     boxEl.style.width = `${pageW.toFixed(1)}px`
     boxEl.style.height = `${pageH.toFixed(1)}px`
-    boxEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
-    boxEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
+    boxEl.style.paddingTop = `${(top * pageH).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(bottom * pageH).toFixed(1)}px`
     boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     const frameEl = frame.current
