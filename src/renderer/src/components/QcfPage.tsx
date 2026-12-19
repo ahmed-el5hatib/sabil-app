@@ -195,7 +195,12 @@ export default function QcfPage({
     // أكبر من شبكة السطر (٠٫٠٤٩)، وده اللي بيفصله عن السطر اللي بعده.
     const pageH = box.current?.clientHeight ?? 0
     band.style.width = `${(0.915 * pageW).toFixed(1)}px`
-    band.style.height = `${(pageH > 0 ? 0.057 * pageH : lineSlot).toFixed(1)}px`
+    const bandBoxH = pageH > 0 ? 0.057 * pageH : lineSlot
+    band.style.height = `${bandBoxH.toFixed(1)}px`
+    // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
+    // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
+    const bandLine = band.parentElement
+    if (bandLine) bandLine.style.height = `${bandBoxH.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
@@ -304,6 +309,7 @@ export default function QcfPage({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  overflow: 'hidden',
                   color: 'inherit'
                 }}
               >
