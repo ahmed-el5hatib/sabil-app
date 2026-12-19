@@ -343,7 +343,7 @@ def cdp_session(www):
          '--force-device-scale-factor=1', '--user-data-dir=/tmp/chrome-qcf-cdp', 'about:blank'],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-    for _ in range(15):
+    for _ in range(8):
         try:
             with urllib.request.urlopen(f'http://127.0.0.1:{dbg}/json/version', timeout=1) as res:
                 jsonlib.load(res)
@@ -401,7 +401,7 @@ def cdp_session(www):
         })())"""
         last = None
         same = 0
-        for _ in range(15):
+        for _ in range(8):
             res = call('Runtime.evaluate', {'expression': sig_expr, 'returnByValue': True})
             sig = res.get('result', {}).get('value')
             if sig and sig == last:
@@ -411,7 +411,7 @@ def cdp_session(www):
             else:
                 same = 0
                 last = sig
-            time.sleep(0.1)
+            time.sleep(0.06)
         time.sleep(0.05)
         t_settle = time.time() - t_start
         data = call('Page.captureScreenshot', {'format': 'png'})
