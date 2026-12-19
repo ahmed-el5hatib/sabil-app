@@ -154,6 +154,24 @@ export default function QcfPage({
     if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
     const inner = element.clientWidth - 20
     if (inner <= 0) return
+    // التبرير: الطبعة سطورها مكتملة العرض، وعندنا بتختلف لحد ٢٫٥٪. بنوزّع
+    // الفرق بين الكلمات كمسافة، وقبل قياس أوسع سطر عشان القياس يبقى بعد
+    // التبرير (قبل كده كان القياس قبله فالتصحيح كان بيكرر ويطلع أسوأ).
+    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
+      const words = Array.from(line.children) as HTMLElement[]
+      if (words.length < 2) continue
+      let l0 = Infinity
+      let r0 = -Infinity
+      for (const word of words) {
+        const rect = word.getBoundingClientRect()
+        if (rect.left < l0) l0 = rect.left
+        if (rect.right > r0) r0 = rect.right
+      }
+      const natural = r0 - l0
+      if (natural <= 0) continue
+      const gap = Math.max(0, (inner - natural) / (words.length - 1))
+      line.style.columnGap = `${gap.toFixed(2)}px`
+    }
     let widest = 0
     for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
       if (!line.children.length) continue
@@ -170,24 +188,6 @@ export default function QcfPage({
     if (!widest) return
     // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
-    // التبرير: الطبعة سطورها كلها مكتملة العرض بالظبط، وعندنا بتختلف لحد
-    // ٢٫٥٪ لأن المسافات بين الكلمات مش مضبوطة. بنوزّع الفرق بين الكلمات كمسافة
-    // على السطر، من غير ما نصغّر الخط.
-    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
-      const words = Array.from(line.children) as HTMLElement[]
-      if (words.length < 2) continue
-      let minLeft = Infinity
-      let maxRight = -Infinity
-      for (const word of words) {
-        const rect = word.getBoundingClientRect()
-        if (rect.left < minLeft) minLeft = rect.left
-        if (rect.right > maxRight) maxRight = rect.right
-      }
-      const natural = maxRight - minLeft
-      if (natural <= 0) continue
-      const gap = Math.max(0, (inner - natural) / (words.length - 1))
-      line.style.columnGap = `${gap.toFixed(2)}px`
-    }
     const ratio = inner / widest
     if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
