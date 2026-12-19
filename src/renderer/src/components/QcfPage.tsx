@@ -59,7 +59,7 @@ export default function QcfPage({
     setData(null)
     setReady(false)
     void loadQcfPage(page).then(async (p) => {
-      if (!live) return
+      if (!live || !p) return
       setData(p)
       const families = new Set<string>([p.font])
       for (const line of p.lines) {
