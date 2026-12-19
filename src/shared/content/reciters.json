@@ -2728,6 +2728,103 @@
       "source": "Islamic Network CDN",
       "sourceUrl": "https://islamic.network/quran/audio",
       "suras": 114
+    },
+    {
+      "id": "muhammad-ahmed-hassan",
+      "name": "محمد أحمد حسن",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": null,
+      "surahBase": "https://media.way2quran.com/muhammad-ahmed-hassan/hafs-an-asim/",
+      "surahPattern": "padded",
+      "source": "way2quran",
+      "sourceUrl": "https://way2quran.com/ar/reciters/muhammad-ahmed-hassan/hafs-an-asim",
+      "suras": 19,
+      "partial": true,
+      "tracks": [
+        {
+          "sura": 1,
+          "file": "001"
+        },
+        {
+          "sura": 36,
+          "file": "036"
+        },
+        {
+          "sura": 47,
+          "file": "047"
+        },
+        {
+          "sura": 48,
+          "file": "048"
+        },
+        {
+          "sura": 49,
+          "file": "049"
+        },
+        {
+          "sura": 55,
+          "file": "055"
+        },
+        {
+          "sura": 56,
+          "file": "056"
+        },
+        {
+          "sura": 58,
+          "file": "058"
+        },
+        {
+          "sura": 67,
+          "file": "067"
+        },
+        {
+          "sura": 69,
+          "file": "069"
+        },
+        {
+          "sura": 87,
+          "file": "087"
+        },
+        {
+          "sura": 89,
+          "file": "089"
+        },
+        {
+          "sura": 92,
+          "file": "092"
+        },
+        {
+          "sura": 9,
+          "file": "009-001",
+          "selection": true
+        },
+        {
+          "sura": 17,
+          "file": "017-001",
+          "selection": true
+        },
+        {
+          "sura": 19,
+          "file": "019-001",
+          "selection": true
+        },
+        {
+          "sura": 20,
+          "file": "020-001",
+          "selection": true
+        },
+        {
+          "sura": 34,
+          "file": "034-001",
+          "selection": true
+        },
+        {
+          "sura": 35,
+          "file": "035-001",
+          "selection": true
+        }
+      ]
     }
   ]
 }

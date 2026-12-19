@@ -1456,7 +1456,11 @@ export default function Mushaf({
                           <span className="muted small">{[entry.rewaya, entry.style].filter(Boolean).join(' · ')}</span>
                         </button>
                         <span className={`badge ${entry.ayahBase ? 'ok' : 'soft'}`}>
-                          {entry.ayahBase ? 'آية آية' : 'سورة كاملة'}
+                          {entry.partial
+                            ? `مختارات · ${count(entry.suras, true)} سورة`
+                            : entry.ayahBase
+                              ? 'آية آية'
+                              : 'سورة كاملة'}
                         </span>
                       </li>
                     ))}

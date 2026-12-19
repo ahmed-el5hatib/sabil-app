@@ -137,6 +137,10 @@ export interface RecitationEdition {
   sourceUrl?: string
   /** أسماء الملفات: 001.mp3 (padded) أو 1.mp3 (plain) */
   surahPattern?: 'padded' | 'plain'
+  /** مجموعة مختارة مش مصحف كامل: القائمة بتحدد المتاح بالظبط */
+  partial?: boolean
+  /** السور المتاحة فعلاً واسم الملف لكل واحدة */
+  tracks?: Array<{ sura: number; file: string; selection?: boolean }>
   suras: number
 }
 
