@@ -4173,6 +4173,7 @@ button {
 .mushaf-full-stage {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -5699,6 +5700,7 @@ button {
    كل كلمة حرف في خط الصفحة، والسطر بيتوزّع على عرض الصفحة (زي ما بيتطبع).
    --------------------------------------------------------------------------- */
 .mushaf-stage {
+  min-width: 0;
   /* صفحة QCF بتاخد ارتفاعها من اللي حواليها (height: 100%)، والكارت في وضع
      الصفحة مش بيحدّد ارتفاع، فكانت بتتحسب على ارتفاع المحتوى وتطلع صغيرة.
      الارتفاع هنا هو اللي بيدّي للمقاس حاجة يحسب عليها. */
@@ -5709,6 +5711,7 @@ button {
 .qcf-page {
   position: relative;
   min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: stretch;
   justify-content: center;
