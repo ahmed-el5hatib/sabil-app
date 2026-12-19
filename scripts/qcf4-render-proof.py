@@ -109,6 +109,19 @@ def render_ours(page, www, out_dir):
     return path if os.path.exists(path) else None
 
 
+def page_meta(page, www):
+    import json
+    path = os.path.join(www, 'qcf4', 'pages', f'{page:03d}.json')
+    try:
+        with open(path, encoding='utf-8') as fh:
+            lines = json.load(fh)['lines']
+    except Exception:
+        return None, False
+    header = bool(lines) and len(lines[0]['words']) == 1 and lines[0]['words'][0].get('type') == 'surah_header'
+    text = [l for l in lines if not (len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')]
+    return len(text), header
+
+
 def data_lines(page, www):
     """عدد السطور المتوقَّع من بيانات الصفحة نفسها (المصدر اللي بنرسم منه)."""
     import json
@@ -122,7 +135,7 @@ def data_lines(page, www):
         return None
 
 
-def metrics(ours_path, ref_path, expect_lines=None):
+def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     """مقارنة صفحتنا بصور المرجع، سطر-بسطر.
 
     المقياس الأساسي (بيفصل pass/fail) هندسي: عدد السطور، مكان كل سطر رأسيًا،
@@ -196,6 +209,8 @@ def metrics(ours_path, ref_path, expect_lines=None):
     # وبيطلع أكتر من شريط حبر (خط فوق + الاسم + خط تحت).
     if want and len(ob) > want:
         ob = ob[-want:]
+    if has_header and len(rb) > 1:
+        rb = rb[1:]
     if len(ob) != want:
         problems.append(f'عدد السطور {len(ob)} بدل {want}')
 
@@ -355,7 +370,8 @@ def one(page, www, out_dir, cache_dir):
     if not ours:
         return {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
     try:
-        m = metrics(ours, ref, data_lines(page, www))
+        want, hdr = page_meta(page, www)
+        m = metrics(ours, ref, want, hdr)
     except Exception as exc:  # noqa: BLE001
         return {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
     return {'page': page, **m}
@@ -419,7 +435,8 @@ def main():
                         result = {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
                     else:
                         try:
-                            result = {'page': page, **metrics(ours, ref, data_lines(page, args.www))}
+                            _w, _h = page_meta(page, args.www)
+                            result = {'page': page, **metrics(ours, ref, _w, _h)}
                         except Exception as exc:  # noqa: BLE001
                             result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
                 out.write(json.dumps(result, ensure_ascii=False) + '\n')
