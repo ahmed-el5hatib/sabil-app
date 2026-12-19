@@ -352,6 +352,8 @@ export default function QcfPage({
                 style={{
                   width: '89.6%',
                   height: '4%',
+                  // flex بيفضل يقلّص العرض لسطر الشريط؛ لازم ياخد عرضه بالظبط
+                  flex: '0 0 auto',
                   position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
