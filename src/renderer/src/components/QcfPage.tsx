@@ -268,8 +268,15 @@ export default function QcfPage({
     band.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
     // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
     // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
+    // سطر الشريط ياخد ارتفاع الشبكة العادي (٦٫٧٪ من الصفحة) والشريط جواه
+    // ٤٪، عشان يفضل فراغ بين الشريط والسطر اللي تحته. قبل كده كان السطر
+    // بارتفاع الشريط بالظبط فالشريطين بيلزقوا في شريط واحد.
     const bandLine = band.parentElement
-    if (bandLine) bandLine.style.height = `${bandBoxH.toFixed(1)}px`
+    if (bandLine) {
+      const slotH = frameH / QCF_LINES_PER_PAGE
+      bandLine.style.height = `${Math.max(bandBoxH, slotH).toFixed(1)}px`
+      bandLine.style.alignItems = 'center'
+    }
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
