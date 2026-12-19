@@ -47,7 +47,7 @@ const PAGE_RATIO = 1400 / 2017
 const SHORT_PAGE_PITCH = 0.0525
 const MARGIN_TOP = 0.131
 const MARGIN_BOTTOM = 0.133
-const MARGIN_SIDE = 0.045
+const MARGIN_SIDE = 0.03
 
 export default function QcfPage({
   page,
@@ -211,10 +211,10 @@ export default function QcfPage({
         if (rect.right > maxRight) maxRight = rect.right
       }
       const width = maxRight - minLeft
-      // ٠٫٩٨: عرض حبر الطبعة مقاس على البكسلات، وعرض سطورنا بيتقاس على
-      // صناديق الكلمات اللي بتزيد عن الحبر بحواف الحروف. من غير التصحيح
-      // السطر بيطلع أوسع من الطبعة ٣٪ (على حدود السماحية بالظبط).
-      const target = (targets[i] ?? 0) * pageW * 0.98
+      // السطر ما يعديش عرض الإطار: لو عدّاه بيكبّر حدود الحبر كلها ويزحزح
+      // كل السطور في القياس.
+      const inner = frameEl.clientWidth - 4
+      const target = Math.min((targets[i] ?? 0) * pageW, inner)
       const extra = target - width
       // ما نمدّش سطر أوسع من المطبوع، وما نضغطش سطر أضيق منه
       if (extra <= 0.5) {
