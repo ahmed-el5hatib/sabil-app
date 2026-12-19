@@ -115,7 +115,9 @@ def data_lines(page, www):
     path = os.path.join(www, 'qcf4', 'pages', f'{page:03d}.json')
     try:
         with open(path, encoding='utf-8') as fh:
-            return len(json.load(fh)['lines'])
+            lines = json.load(fh)['lines']
+            text = [l for l in lines if not (len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')]
+            return len(text)
     except Exception:
         return None
 
@@ -190,10 +192,16 @@ def metrics(ours_path, ref_path, expect_lines=None):
     # العدّ من البيانات (المصدر اللي بنرسم منه)، مش من بكسلات المرجع:
     # عدّ البكسلات بيقسّم سطر الطبعة الواحد لشريطين لما الفراغ بينهم صغير.
     want = expect_lines if expect_lines else len(rb)
+    # بنقارن سطور النص بس، من تحت لفوق: شريط رأس السورة زخرفة مش سطر نص،
+    # وبيطلع أكتر من شريط حبر (خط فوق + الاسم + خط تحت).
+    if want and len(ob) > want:
+        ob = ob[-want:]
+    if want and len(rb) > want:
+        rb = rb[-want:]
     if len(ob) != want:
         problems.append(f'عدد السطور {len(ob)} بدل {want}')
-    if abs(len(rb) - want) > 2:
-        problems.append(f'عدّ المرجع {len(rb)} مش مطابق للبيانات {want}')
+    if len(rb) != want:
+        problems.append(f'عدّ المرجع {len(rb)} بدل {want}')
 
     def line_info(mask, band):
         seg = mask[band[0]:band[1]]
