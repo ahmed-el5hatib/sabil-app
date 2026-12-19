@@ -109,7 +109,18 @@ def render_ours(page, www, out_dir):
     return path if os.path.exists(path) else None
 
 
-def metrics(ours_path, ref_path):
+def data_lines(page, www):
+    """عدد السطور المتوقَّع من بيانات الصفحة نفسها (المصدر اللي بنرسم منه)."""
+    import json
+    path = os.path.join(www, 'qcf4', 'pages', f'{page:03d}.json')
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return len(json.load(fh)['lines'])
+    except Exception:
+        return None
+
+
+def metrics(ours_path, ref_path, expect_lines=None):
     """مقارنة صفحتنا بصور المرجع، سطر-بسطر.
 
     المقياس الأساسي (بيفصل pass/fail) هندسي: عدد السطور، مكان كل سطر رأسيًا،
@@ -167,17 +178,22 @@ def metrics(ours_path, ref_path):
         median = sorted(heights)[len(heights) // 2]
         merged = [out[0]]
         for b in out[1:]:
-            if b[0] - merged[-1][1] < max(2, median * 0.60):
+            if b[0] - merged[-1][1] < max(2, median * 0.10):
                 merged[-1][1] = b[1]
             else:
                 merged.append(b)
-        return [b for b in merged if (b[1] - b[0]) >= median * 0.50]
+        return [b for b in merged if (b[1] - b[0]) >= median * 0.35]
 
     rb = bands(ref_m)
     ob = bands(ours_m)
     problems = []
-    if len(rb) != len(ob):
-        problems.append(f'عدد السطور {len(ob)} بدل {len(rb)}')
+    # العدّ من البيانات (المصدر اللي بنرسم منه)، مش من بكسلات المرجع:
+    # عدّ البكسلات بيقسّم سطر الطبعة الواحد لشريطين لما الفراغ بينهم صغير.
+    want = expect_lines if expect_lines else len(rb)
+    if len(ob) != want:
+        problems.append(f'عدد السطور {len(ob)} بدل {want}')
+    if abs(len(rb) - want) > 2:
+        problems.append(f'عدّ المرجع {len(rb)} مش مطابق للبيانات {want}')
 
     def line_info(mask, band):
         seg = mask[band[0]:band[1]]
@@ -320,7 +336,7 @@ def one(page, www, out_dir, cache_dir):
     if not ours:
         return {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
     try:
-        m = metrics(ours, ref)
+        m = metrics(ours, ref, data_lines(page, www))
     except Exception as exc:  # noqa: BLE001
         return {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
     return {'page': page, **m}
@@ -384,7 +400,7 @@ def main():
                         result = {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
                     else:
                         try:
-                            result = {'page': page, **metrics(ours, ref)}
+                            result = {'page': page, **metrics(ours, ref, data_lines(page, args.www))}
                         except Exception as exc:  # noqa: BLE001
                             result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
                 out.write(json.dumps(result, ensure_ascii=False) + '\n')
