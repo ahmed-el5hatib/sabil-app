@@ -392,15 +392,21 @@ export default function Mushaf({
   const [fontBusy, setFontBusy] = useState(false)
   const [fontProgress, setFontProgress] = useState(0)
 
-  // حالة خطوط المصحف في الإعدادات: بنقراها كل ما الشيت يتفتح.
+  // حالة خطوط المصحف في الإعدادات: بتتقرا أول ما الشيت يتفتح وبتتحدّث كل
+  // ثانيتين وهو مفتوح، عشان الأرقام تلحق التنزيل اللي شغال في الخلفية.
   useEffect(() => {
     if (!settingsOpen) return
     let live = true
-    void fontStats().then((s) => {
-      if (live) setFontInfo(s)
-    })
+    const read = (): void => {
+      void fontStats().then((next) => {
+        if (live) setFontInfo(next)
+      })
+    }
+    read()
+    const timer = window.setInterval(read, 2000)
     return () => {
       live = false
+      window.clearInterval(timer)
     }
   }, [settingsOpen])
 
