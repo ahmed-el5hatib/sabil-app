@@ -342,13 +342,19 @@ export default function Search({
   return (
     <div className="search-backdrop" onClick={onClose}>
       <div className="search-panel" onClick={(event) => event.stopPropagation()}>
-        <input
-          ref={inputRef}
-          className="search-input"
-          value={query}
-          placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأدعية"
-          onChange={(event) => setQuery(event.target.value)}
-        />
+        <div className="search-field">
+          <svg className="search-field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <line x1="15.4" y1="15.4" x2="20.5" y2="20.5" />
+          </svg>
+          <input
+            ref={inputRef}
+            className="search-input"
+            value={query}
+            placeholder="دوّر في السلاسل والدروس والفوائد والسور والآيات وأسماء الله والأدعية"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
         {error ? <p className="notice error" style={{ margin: '8px 14px' }}>{error}</p> : null}
         <div className="search-results">
           {query.trim() === '' ? (
