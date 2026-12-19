@@ -212,6 +212,26 @@ export default function QcfPage({
         line.style.alignItems = ''
       }
     }
+    // البسملة في الطبعة بعرض ~٥٥٪ من عرض كتلة النص، أكبر من حجم السطور
+    // العادي؛ بنكبّرها لنسبة الطبعة.
+    const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-line .qcf-bismillah')?.closest('.qcf-line')
+    if (basmalaLine) {
+      const words = Array.from(basmalaLine.querySelectorAll<HTMLElement>('.qcf-w'))
+      let minLeft = Infinity
+      let maxRight = -Infinity
+      for (const word of words) {
+        const rect = word.getBoundingClientRect()
+        if (rect.left < minLeft) minLeft = rect.left
+        if (rect.right > maxRight) maxRight = rect.right
+      }
+      const inkW = maxRight - minLeft
+      const want = 0.55 * frameEl.clientWidth
+      if (inkW > 0 && want > 0) {
+        const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
+        const next = Math.max(8, Math.min(64, (cur * want) / inkW))
+        if (Math.abs(next - cur) > 0.4) basmalaLine.style.fontSize = `${next.toFixed(2)}px`
+      }
+    }
     if (!band || !header) return
     // شريط رأس السورة في الطبعة: ٠٫٩١٥ من عرض الصفحة و٠٫٠٥٧ من ارتفاعها
     // (٩٨٨×١٢٣px في صفحة ١٠٨٠×٢١٦٠، مقاسين على p1 و p2 و p604). ارتفاعه
@@ -226,6 +246,9 @@ export default function QcfPage({
     const pageHBox = box.current?.clientHeight ?? 0
     const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
     band.style.height = `${bandBoxH.toFixed(1)}px`
+    // عرض الحد بالنسب مش مدعوم في CSS، فلازم يتحسب px من عرض الصفحة
+    // (٤px في صفحة ١٠٨٠ = ٠٫٣٧٪).
+    band.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
     // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
     // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
     const bandLine = band.parentElement
