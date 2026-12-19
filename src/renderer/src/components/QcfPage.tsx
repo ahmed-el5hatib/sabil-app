@@ -24,6 +24,19 @@ function groupLine(words: QcfWord[]): QcfWord[] {
   return words.map((word) => ({ ...word }))
 }
 
+/**
+ * صفحة الطبعة ١٤٠٠×٢٠١٧. الصندوق لازم يبقى بنفس النسبة، والهوامش تتحسب منه
+ * هو مش من المساحة المتاحة (على الديسكتوب المساحة أطول وأعرض من الصفحة).
+ * الأرقام مقاسة على صفحات كاملة من الطبعة المثبَّتة (٣، ٤، ٥، ١٠٠، ٣٠٠):
+ * الحبر من ١٣٫١٪ لـ٨٦٫٧٪ رأسيًا ومن ٤٫٥٪ لـ٩٦٪ أفقيًا، وثابتة على الخمسة.
+ * صفحة ١ مش مرجع هامش: دي صفحة فاتحة مزخرفة ومحتواها قصير، فنسبة أول حبر
+ * فيها (٣٠٫٦٪) هي مكان محتواها في نص الصفحة مش هامش الطبعة.
+ */
+const PAGE_RATIO = 1400 / 2017
+const MARGIN_TOP = 0.131
+const MARGIN_BOTTOM = 0.133
+const MARGIN_SIDE = 0.045
+
 export default function QcfPage({
   page,
   paper,
@@ -67,25 +80,48 @@ export default function QcfPage({
     }
   }, [page])
 
-  // مقاس الصفحة: ١٥ سطر لازم يملاوا الارتفاع المتاح. الـ١٫٧٢ هو ارتفاع السطر
-  // في خطوط QCF4 نسبةً لحجم الخط (مقاس على رندر حقيقي).
+  // الصفحة بنسبة الطبعة جوه المساحة المتاحة، والهوامش من الصندوق ده، والمقاس
+  // من ارتفاع الإطار بعد الهوامش. الترتيب هو الإصلاح: قبل كده الهوامش كانت
+  // بتتحط على صندوق ارتفاعه = المساحة المتاحة كلها، والمقاس كان بيتحسب قبلها،
+  // فـ١٥ سطر كانوا بيطفحوا الإطار على الديسكتوب.
+  const layout = useCallback(() => {
+    const boxEl = box.current
+    const host = boxEl?.parentElement
+    if (!boxEl || !host) return
+    const hostW = host.clientWidth
+    const hostH = host.clientHeight
+    if (hostW < 40 || hostH < 80) return
+    const pageW = Math.min(hostW, hostH * PAGE_RATIO)
+    const pageH = pageW / PAGE_RATIO
+    boxEl.style.flex = '0 0 auto'
+    boxEl.style.width = `${pageW.toFixed(1)}px`
+    boxEl.style.height = `${pageH.toFixed(1)}px`
+    boxEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
+    boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
+    boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
+    const frameEl = frame.current
+    const frameH = frameEl?.clientHeight ?? 0
+    if (frameH < 60) return
+    // الـ١٫٧٢ ارتفاع السطر في خطوط QCF4 نسبةً لحجم الخط (مقاس على رندر حقيقي).
+    const target = Math.max(8, Math.min(46, frameH / QCF_LINES_PER_PAGE / 1.72))
+    setSize((current) => (Math.abs(current - target) < 0.15 ? current : target))
+  }, [])
+
   useEffect(() => {
-    const element = box.current
-    if (!element) return
+    const host = box.current?.parentElement
+    if (!host) return
     const fit = (): void => {
-      const available = element.clientHeight
-      if (!available || available < 80) return
       corrections.current = 0
-      const next = available / QCF_LINES_PER_PAGE / 1.72
-      setSize(Math.max(10, Math.min(46, next)))
+      layout()
     }
     fit()
     const ro = new ResizeObserver(fit)
-    ro.observe(element)
+    ro.observe(host)
     return () => ro.disconnect()
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
-  }, [data, ready])
+  }, [layout, data, ready])
 
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
@@ -115,7 +151,9 @@ export default function QcfPage({
     if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
     corrections.current += 1
-    setSize((current) => Math.max(8, Math.min(60, current * ratio * 0.999)))
+    // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
+    const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / 1.72
+    setSize((current) => Math.max(8, Math.min(46, Math.min(current * ratio * 0.999, ceiling))))
   }, [])
 
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
@@ -130,11 +168,14 @@ export default function QcfPage({
     const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
     const pageW = pageEl.clientWidth
     const frameH = frameEl.clientHeight
-    if (!band || !header || pageW <= 0 || frameH <= 0) return
+    if (pageW <= 0 || frameH <= 0) return
     const lineSlot = frameH / QCF_LINES_PER_PAGE
     const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
     if (lines.length < QCF_LINES_PER_PAGE) {
-      frameEl.style.justifyContent = 'flex-start'
+      // صفحة قصيرة زي المطبوعة بالظبط: نفس شبكة السطور (السطر ~٤٫٩٪ من
+      // ارتفاع الصفحة) والكتلة في نص الإطار. صفحة ٢ في الطبعة حبرها من
+      // ٢٩٫٦٪ لـ٧٢٫٥٪ = كتلة ٨ سطور متوسّطة، مش كتلة ملزوقة في الأول.
+      frameEl.style.justifyContent = 'center'
       for (const line of lines) {
         line.style.height = `${lineSlot.toFixed(1)}px`
         line.style.alignItems = 'center'
@@ -146,6 +187,7 @@ export default function QcfPage({
         line.style.alignItems = ''
       }
     }
+    if (!band || !header) return
     band.style.width = `${(0.837 * pageW).toFixed(1)}px`
     band.style.height = `${lineSlot.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
@@ -185,6 +227,7 @@ export default function QcfPage({
     let cancelled = false
     const run = (): void => {
       if (cancelled) return
+      layout()
       fitWidth()
       fitHeader()
     }
@@ -210,7 +253,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, fitWidth, fitHeader])
+  }, [ready, page, layout, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
