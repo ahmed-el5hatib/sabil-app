@@ -658,20 +658,32 @@ export default function Mushaf({
     (target: number) => {
       const clamped = Math.max(1, Math.min(meta?.pageCount ?? 604, target))
       // Record page read for daily Worship Insights + Auto-Khatma when turning forward after >= 4s.
-      if (clamped === page + 1 && pageEnteredAtRef.current.page === page && Date.now() - pageEnteredAtRef.current.at >= 4000) {
-        const nextAct = recordPageRead(page)
-        setTodayPages({ done: nextAct.days[dateKey()]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
-        if (settings?.autoKhatma !== false) {
-          const k = khatmas[0]
-          const part = k?.parts.find((p) => page >= p.fromPage && page <= p.toPage)
-          if (k && part && !part.read.includes(page)) {
-            void toggleKhatmaPage(page, true)
+      // في وضع الصفحتين بنقلب صفحتين مع بعض، فالصفحة الشمال اتقرت هي كمان.
+      const readPages =
+        clamped > page && clamped <= page + 2
+          ? spread && leftPageOf(page, meta?.pageCount ?? 604) !== null && clamped > page + 1
+            ? [page, page + 1]
+            : [page]
+          : []
+      if (readPages.length > 0 && pageEnteredAtRef.current.page === page && Date.now() - pageEnteredAtRef.current.at >= 4000) {
+        let nextAct: ReturnType<typeof recordPageRead> | null = null
+        for (const readPage of readPages) {
+          nextAct = recordPageRead(readPage)
+          if (settings?.autoKhatma !== false) {
+            const k = khatmas[0]
+            const part = k?.parts.find((p) => readPage >= p.fromPage && readPage <= p.toPage)
+            if (k && part && !part.read.includes(readPage)) {
+              void toggleKhatmaPage(readPage, true)
+            }
           }
+        }
+        if (nextAct) {
+          setTodayPages({ done: nextAct.days[dateKey()]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
         }
       }
       setPage(clamped)
     },
-    [meta, page, settings?.autoKhatma, khatmas, toggleKhatmaPage]
+    [meta, page, spread, settings?.autoKhatma, khatmas, toggleKhatmaPage]
   )
 
   const toggleSpread = useCallback(() => {
