@@ -130,11 +130,9 @@ export default function QcfPage({
     const frameEl = frame.current
     const pageEl = box.current
     if (!frameEl || !pageEl) return
-    const band = frameEl.querySelector<HTMLElement>('.qcf-band')
-    const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
     const pageW = pageEl.clientWidth
     const frameH = frameEl.clientHeight
-    if (!band || !header || pageW <= 0 || frameH <= 0) return
+    if (pageW <= 0 || frameH <= 0) return
     // الهوامش من ارتفاع الصفحة نفسه (مش من العرض زي النسبة القديمة)
     const pageH = pageEl.offsetHeight || pageEl.clientHeight
     if (pageH > 0) {
@@ -156,6 +154,9 @@ export default function QcfPage({
         line.style.alignItems = ''
       }
     }
+    const band = frameEl.querySelector<HTMLElement>('.qcf-band')
+    const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
+    if (!band || !header) return
     band.style.width = `${(0.837 * pageW).toFixed(1)}px`
     band.style.height = `${lineSlot.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
