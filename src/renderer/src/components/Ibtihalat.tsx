@@ -16,6 +16,7 @@ import type { PlaylistItem } from '../../../shared/playlists'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, count, humanDuration, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
+import EmptyState from './EmptyState'
 import type { Track } from './Player'
 
 interface Props {
@@ -482,11 +483,14 @@ export default function Ibtihalat({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="muted small">
-          {cat === 'fav'
-            ? 'لسه ما ضفتش ابتهالات في المفضلة. اضغط النجمة ★ جنب أي ابتهال عشان يرجعلك بسرعة.'
-            : 'مفيش ابتهال مطابق للبحث أو التصنيف ده.'}
-        </p>
+        <EmptyState
+          title={cat === 'fav' ? 'لسه ما اخترتش حاجة' : 'مفيش نتيجة'}
+          hint={
+            cat === 'fav'
+              ? 'اضغط النجمة ★ جنب أي ابتهال عشان يرجعلك بسرعة.'
+              : 'جرّب كلمة تانية أو اختار تصنيف مختلف.'
+          }
+        />
       ) : null}
     </section>
   )

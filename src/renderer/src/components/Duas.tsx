@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import EmptyState from './EmptyState'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
 import { recordTasbihTick } from '../../../shared/stats'
 import type { DuaCategory } from '../../../shared/types'
@@ -352,7 +353,11 @@ export default function Duas({
                 </li>
               )
             })}
-            {displayedItems.length === 0 ? <li className="muted small">مفيش دعاء مطابق للبحث ده.</li> : null}
+            {displayedItems.length === 0 ? (
+              <li>
+                <EmptyState title="مفيش دعاء بالكلمة دي" hint="جرّب كلمة أقصر أو امسح البحث." />
+              </li>
+            ) : null}
           </ul>
         </>
       )}

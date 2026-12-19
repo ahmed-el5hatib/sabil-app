@@ -5967,3 +5967,32 @@ button {
   white-space: nowrap;
   border: 0;
 }
+
+/* ------------------------------------------------------------ الحالة الفاضية
+   عنوان + تفسير + خطوة واحدة، بنفس الشكل في كل شاشة. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.empty-state-title {
+  margin: 0;
+  font-size: var(--fs-lead);
+  color: var(--text-primary);
+}
+
+.empty-state-hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  max-width: 44ch;
+  line-height: 1.7;
+}
+
+.empty-state-action {
+  margin-top: 6px;
+}

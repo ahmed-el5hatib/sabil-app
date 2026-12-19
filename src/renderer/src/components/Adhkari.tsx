@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import EmptyState from './EmptyState'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
 import names99Data from '../../../shared/content/names99.json'
 import { readAdhkarCount, writeAdhkarCount } from '../../../shared/adhkar-log'
@@ -371,7 +372,7 @@ export default function Adhkari({
               </article>
             ))}
           </div>
-          {filteredNames.length === 0 ? <p className="muted small">مفيش اسم مطابق للبحث ده.</p> : null}
+          {filteredNames.length === 0 ? <EmptyState title="مفيش اسم بالكلمة دي" hint="جرّب كلمة أقصر أو امسح البحث." /> : null}
         </div>
       ) : view === 'tasbih' ? (
         <div className="tasbih-wrap">
@@ -588,7 +589,11 @@ export default function Adhkari({
                 </li>
               )
             })}
-            {displayed.length === 0 ? <li className="muted small">مفيش ذكر مطابق للبحث ده.</li> : null}
+            {displayed.length === 0 ? (
+              <li>
+                <EmptyState title="مفيش ذكر بالكلمة دي" hint="جرّب كلمة أقصر أو امسح البحث." />
+              </li>
+            ) : null}
           </ul>
         </>
       )}
