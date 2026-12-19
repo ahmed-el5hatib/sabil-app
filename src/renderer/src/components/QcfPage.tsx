@@ -153,12 +153,13 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
-    // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
-    // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
-    // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
-    if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
-    const inner = element.clientWidth - 20
+    const inner = element.clientWidth - 4
     if (inner <= 0) return
+    // الهدف أوسع سطر في الطبعة على الصفحة دي، مش عرض الإطار: الإطار أوسع من
+    // كتلة الطبعة، وتمديد السطر عليه بيكبّر الخط عن خط المطبوعة.
+    const pageEl = box.current
+    const share = pageEl ? (pageWidths as Record<string, number>)[String(page)] : undefined
+    const target = share && pageEl ? Math.min(inner, share * pageEl.clientWidth) : inner
     let widest = 0
     for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
       if (!line.children.length) continue
@@ -175,7 +176,7 @@ export default function QcfPage({
     if (!widest) return
     // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
-    const ratio = inner / widest
+    const ratio = target / widest
     if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
     corrections.current += 1
@@ -223,7 +224,9 @@ export default function QcfPage({
       }
       const gap = extra / (words.length - 1)
       const size = parseFloat(getComputedStyle(line).fontSize) || 20
-      line.style.gap = `${Math.min(gap, size * 0.6).toFixed(2)}px`
+      // سقف واسع: لو السطر كلمتين بس محتاج فراغ كبير عشان يوصل لعرض الطبعة،
+      // الفراغ الكبير أهون من سطر أضيق ٣٪ من المطبوعة.
+      line.style.gap = `${Math.min(gap, size * 1.2).toFixed(2)}px`
     })
   }, [page])
 
