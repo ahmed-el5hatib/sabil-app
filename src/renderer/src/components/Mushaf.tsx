@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { copyTextUniversal, matchTafsirForSura } from '../../../shared/companion'
 import type { Khatma } from '../../../shared/khatma'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
-import { stripTashkeel } from '../../../shared/arabic'
+import { stripTashkeelKeepingWaqf } from '../../../shared/arabic'
 import { groupReciters, pageOfAyah, splitLeadingBasmala } from '../../../shared/mushaf'
 import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
@@ -11,6 +11,7 @@ import { arabicError, clockTime, count, countSentence, pageNumber, toArabicDigit
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
+import { withWaqfMarks } from '../lib/waqf'
 
 interface Sura {
   n: number
@@ -210,7 +211,7 @@ function PageView({
       })
     }
     for (const rawItem of data.ayahs) {
-      const item = tashkeel ? rawItem : { ...rawItem, text: stripTashkeel(rawItem.text) }
+      const item = tashkeel ? rawItem : { ...rawItem, text: stripTashkeelKeepingWaqf(rawItem.text) }
       const hdr = headerAt.get(item.number)
       if (hdr) out.push({ kind: 'sura', name: hdr.name, ayahs: hdr.ayahs, typeLabel: hdr.typeLabel })
       const split = splitLeadingBasmala(item.sura, item.aya, item.text)
@@ -308,8 +309,8 @@ function PageView({
                     </>
                   ) : (
                     <>
-                      {block.head}
-                      <span className="nowrap">{block.tail}</span>
+                      {withWaqfMarks(block.head)}
+                      <span className="nowrap">{withWaqfMarks(block.tail)}</span>
                     </>
                   )}
                 </span>
@@ -1816,7 +1817,7 @@ export default function Mushaf({
                       سورة {entry.suraName || meta.suras[entry.sura - 1]?.name} · آية <Num>{pageNumber(entry.aya)}</Num> · صفحة{' '}
                       <Num>{pageNumber(entry.page)}</Num>
                     </span>
-                    {entry.ayahText ? <span className="ayah-action-text">{entry.ayahText}</span> : null}
+                    {entry.ayahText ? <span className="ayah-action-text">{withWaqfMarks(entry.ayahText)}</span> : null}
                     <span className="muted small" style={{ whiteSpace: 'pre-wrap' }}>
                       {entry.note}
                     </span>
@@ -1856,7 +1857,7 @@ export default function Mushaf({
               <span className="ayah-action-ref">
                 سورة {meta.suras[selectedAyah.sura - 1]?.name} · آية <Num>{pageNumber(selectedAyah.aya)}</Num>
               </span>
-              <span className="ayah-action-text">{selectedAyah.text}</span>
+              <span className="ayah-action-text">{withWaqfMarks(selectedAyah.text)}</span>
             </div>
             <div className="row" style={{ flexWrap: 'wrap' }}>
               <button
@@ -2099,7 +2100,7 @@ export default function Mushaf({
                           {cueSplit.rest ? <span className="hifz-cue-blur">{cueSplit.rest}</span> : null}
                         </>
                       ) : (
-                        cleanItem.text
+                        withWaqfMarks(cleanItem.text)
                       )}
                     </span>
                     <span className="muted small ayah-ref">

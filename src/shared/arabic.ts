@@ -38,3 +38,15 @@ const TASHKEEL_ONLY = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06
 export function stripTashkeel(input: string): string {
   return String(input ?? '').replace(TASHKEEL_ONLY, '')
 }
+
+/**
+ * نفس الشيء لكن بيسيب علامات الوقف (U+06D6–U+06DC) مكانها.
+ *
+ * الوقف جزء من المصحف زي التشكيل، مش زينة: «لا» و«م» بيغيّروا المعنى لو
+ * اتشالوا. فمفتاح التشكيل بيشيل الحركات وبيسيب الوقف ظاهر.
+ */
+const TASHKEEL_WITHOUT_WAQF = /[\u0610-\u061A\u064B-\u065F\u0670\u06DF-\u06E8\u06EA-\u06ED]/g
+
+export function stripTashkeelKeepingWaqf(input: string): string {
+  return String(input ?? '').replace(TASHKEEL_WITHOUT_WAQF, '')
+}

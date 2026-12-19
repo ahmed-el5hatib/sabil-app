@@ -2252,6 +2252,20 @@ button {
   padding: 16px;
 }
 
+/* علامات الوقف بتترسم أكبر من النص شوية عشان تبان في صفحة ١٥ سطر.
+   ١٫٤× أكبر حجم بيسيب الصفحة نظيفة: ١٫٧× بتخلي العلامة تلمس الكلمة تحتها
+   والسطر اللي فوقه. العرض inline مش inline-block عشان الكلمة وعلامتها
+   ما ينفصلوش على سطرين. */
+.waqf-mark {
+  /* position: relative + top مش vertical-align: العلامة بتكبر من غير ما تلمس
+     ارتفاع السطر، فالصفحة تفضل ١٥ سطر زي ما هي. */
+  font-size: 1.4em;
+  line-height: 0;
+  position: relative;
+  top: 0.1em;
+  display: inline;
+}
+
 .ayah-text {
   font-family: var(--font-quran);
   font-size: 24px;

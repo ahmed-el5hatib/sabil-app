@@ -451,3 +451,27 @@ test('stripping tashkeel removes the marks and keeps every letter', async () => 
   assert.equal(stripTashkeel('سُورَةُ ٢'), 'سورة ٢')
   assert.equal(stripTashkeel(''), '')
 })
+
+test('waqf marks split without touching a single letter', async () => {
+  const { splitWaqfMarks, hasWaqfMark } = await import('../src/shared/waqf.ts')
+  const ayah = 'قَالُوا۟ سُبْحَٰنَكَ ۖ لَا عِلْمَ لَنَآ ۚ'
+  const parts = splitWaqfMarks(ayah)
+  // نفس النص بالظبط لما نلزق الأجزاء تاني
+  assert.equal(parts.map((p) => p.text).join(''), ayah)
+  assert.equal(parts.filter((p) => p.mark).length, 2)
+  assert.equal(hasWaqfMark(ayah), true)
+  assert.equal(hasWaqfMark('قَالُوا۟ سُبْحَٰنَكَ'), false)
+  assert.deepEqual(splitWaqfMarks(''), [])
+})
+
+test('tashkeel off still keeps the waqf marks', async () => {
+  const { stripTashkeel, stripTashkeelKeepingWaqf } = await import('../src/shared/arabic.ts')
+  const ayah = 'قَالُوا۟ سُبْحَٰنَكَ ۖ لَا عِلْمَ لَنَآ ۚ'
+  // القديم: بيشيل الوقف كمان
+  assert.equal(stripTashkeel(ayah).includes('\u06D6'), false)
+  // الجديد: حركات بتشيل، ووقف بيفضل
+  const kept = stripTashkeelKeepingWaqf(ayah)
+  assert.equal(kept.includes('\u06D6'), true)
+  assert.equal(kept.includes('\u06DA'), true)
+  assert.equal(kept, 'قالوا سبحنك ۖ لا علم لنآ ۚ')
+})
