@@ -196,12 +196,8 @@ def metrics(ours_path, ref_path, expect_lines=None):
     # وبيطلع أكتر من شريط حبر (خط فوق + الاسم + خط تحت).
     if want and len(ob) > want:
         ob = ob[-want:]
-    if want and len(rb) > want:
-        rb = rb[-want:]
     if len(ob) != want:
         problems.append(f'عدد السطور {len(ob)} بدل {want}')
-    if len(rb) != want:
-        problems.append(f'عدّ المرجع {len(rb)} بدل {want}')
 
     def line_info(mask, band):
         seg = mask[band[0]:band[1]]
@@ -218,13 +214,28 @@ def metrics(ours_path, ref_path, expect_lines=None):
             'center': (band[0] + band[1]) / 2 / mask.shape[0],
         }
 
-    n = min(len(rb), len(ob))
+    # المطابقة بمكان السطر مش بترتيبه: المرجع ساعات بيقسّم سطر واحد لشريطين،
+    # فالمطابقة بالترتيب بتزحلق كل السطور اللي بعده.
+    ours_info = [line_info(ours_m, b) for b in ob]
+    n = len(rb)
     placed = 0
     cors = []
     for i in range(n):
         r = line_info(ref_m, rb[i])
-        o = line_info(ours_m, ob[i])
-        if not r or not o:
+        if not r:
+            continue
+        best = None
+        best_dy = 1e9
+        for o in ours_info:
+            if not o:
+                continue
+            dy = abs(o['center'] - r['center'])
+            if dy < best_dy:
+                best_dy = dy
+                best = o
+        o = best
+        if not o or best_dy > 0.06:
+            problems.append(f'سطر {i + 1}: مفيش سطر مقابل (أقرب فرق {best_dy:.3f})')
             continue
         ok = (
             abs(r['left'] - o['left']) <= LINE_EDGE_TOL
