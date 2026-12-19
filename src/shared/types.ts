@@ -132,6 +132,11 @@ export interface RecitationEdition {
   ayahBase: string | null
   /** Whole-sura files. */
   surahBase: string | null
+  /** اسم المصدر اللي بيتحمّل منه الصوت (بيتعرض للمستخدم) */
+  source?: string
+  sourceUrl?: string
+  /** أسماء الملفات: 001.mp3 (padded) أو 1.mp3 (plain) */
+  surahPattern?: 'padded' | 'plain'
   suras: number
 }
 

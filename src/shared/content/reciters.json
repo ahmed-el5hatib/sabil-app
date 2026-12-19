@@ -2716,6 +2716,18 @@
       "ayahBase": null,
       "surahBase": "https://cdn.mp3quran.net/audio/younes-souilass/r1/",
       "suras": 65
+    },
+    {
+      "id": "eid-abu-aachra",
+      "name": "عيد أبو عشرة",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": null,
+      "surahBase": "https://cdn.islamic.network/quran/audio-surah/128/ar.eidhassanabuaachra/",
+      "surahPattern": "plain",
+      "source": "Islamic Network CDN",
+      "sourceUrl": "https://islamic.network/quran/audio",
+      "suras": 114
     }
   ]
 }
