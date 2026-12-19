@@ -130,13 +130,13 @@ export default function QcfPage({
     const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
     if (!band || !header) return
     const pageW = pageEl.clientWidth
-    const pageH = pageEl.clientHeight
-    if (pageW <= 0 || pageH <= 0) return
-    // أهداف المطبوعة (light/p1.png و p2.png من الطبعة المثبَّتة): الشريط
-    // ٨٣٫٧٪ من عرض الصفحة، ٤٫٠٣٪ من ارتفاعها، والاسم جواه حوالي ٦٢٪ من ارتفاعه.
+    const frameH = frameEl.clientHeight
+    if (pageW <= 0 || frameH <= 0) return
+    // زي المطبوعة: الشريط ٨٣٫٧٪ من عرض الصفحة، وارتفاعه مكان سطر واحد من
+    // الخمسة عشر (٨٧px من ٨٨٢px في صفحة المرجع). الرسمة نفسها نسبتها ٣٫٤٥:١،
+    // فالفرق بيتحل بتحجيم رأسي مش بحجم خط أكبر.
     const targetW = 0.837 * pageW
-    // ارتفاع الشريط نسبةً لكتلة النص: ٨٧px من ٨٨٢px في المطبوعة = ٩٫٩٪
-    const targetH = 0.099 * (frameEl.clientHeight || pageH)
+    const targetH = (frameH / QCF_LINES_PER_PAGE) * 0.92
     band.style.width = `${targetW.toFixed(1)}px`
     band.style.height = `${targetH.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
@@ -152,21 +152,28 @@ export default function QcfPage({
     ctx.textBaseline = 'alphabetic'
     ctx.fillText(glyph, 120, 800)
     const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let minY = 1e9
-    let maxY = -1
+    let minX = 1e9, maxX = -1, minY = 1e9, maxY = -1
     for (let y = 0; y < canvas.height; y += 1) {
       for (let x = 0; x < canvas.width; x += 1) {
         if (px[(y * canvas.width + x) * 4 + 3] > 40) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
           if (y < minY) minY = y
           if (y > maxY) maxY = y
         }
       }
     }
-    if (maxY < 0) return
+    if (maxX < 0 || maxY < 0) return
+    const inkW = maxX - minX + 1
     const inkH = maxY - minY + 1
-    const nameH = targetH * 0.62
-    header.style.fontSize = `${((100 * nameH) / inkH).toFixed(2)}px`
+    const font = (100 * targetW) / inkW
+    const naturalH = (inkH * font) / 100
+    const stretch = targetH / naturalH
+    header.style.display = 'block'
+    header.style.fontSize = `${font.toFixed(2)}px`
     header.style.lineHeight = '1'
+    header.style.transform = `scaleY(${stretch.toFixed(4)})`
+    header.style.transformOrigin = 'center center'
   }, [])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
@@ -221,7 +228,7 @@ export default function QcfPage({
       style={{ fontSize: `${(size * fontScale).toFixed(2)}px` }}
       aria-label={`صفحة ${page}`}
     >
-      <div className="qcf-frame" ref={frame}>
+      <div className="qcf-frame" ref={frame} style={{ justifyContent: 'flex-start' }}>
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
             {line.words.length === 1 && line.words[0].type === 'surah_header' ? (
@@ -230,12 +237,10 @@ export default function QcfPage({
                 style={{
                   width: '83.7%',
                   height: '4%',
-                  border: '1.5px solid currentColor',
-                  borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxSizing: 'border-box'
+                  overflow: 'visible'
                 }}
               >
                 <span
