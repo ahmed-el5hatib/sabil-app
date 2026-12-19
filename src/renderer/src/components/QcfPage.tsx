@@ -213,11 +213,11 @@ export default function QcfPage({
       }
     }
     // البسملة: مقاسة من الطبعة، عرضها ٠٫٤٤٢ من عرض الصفحة مقابل ٠٫٢٥٩ عندنا،
-    // يعني ١٫٧١ ضعف حجم السطر الحالي. بنكبر حجمها بالمعامل ده مباشرة.
+    // يعني ٢٫١ ضعف حجم السطر الحالي. بنكبر حجمها بالمعامل ده مباشرة.
     const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
     if (basmalaLine) {
       const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
-      const next = Math.min(64, cur * 1.71)
+      const next = Math.min(64, cur * 2.1)
       if (Number.isFinite(next) && next > 0) basmalaLine.style.fontSize = `${next.toFixed(2)}px`
     }
     if (!band || !header) return
