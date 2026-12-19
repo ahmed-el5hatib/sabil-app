@@ -12,7 +12,18 @@
  */
 import { QCF_FONT_FAMILIES, qcfFontFile } from '../../../shared/qcf4'
 
-const CDN = 'https://cdn.jsdelivr.net/gh/MohamadHajjRabee/quran-qcf4@main/fonts-woff2'
+/**
+ * المصدر مثبّت على كوميت بعينه، مش `@main`.
+ *
+ * jsDelivr بيرفض أي نسخة من المستودع أكبر من ٥٠ ميجا (كان بيرجّع 403 على
+ * QCF4_Hafs_45_W.woff2 لما كنا على `@main`)، لكن النسخة المثبّتة على كوميت
+ * بتتقدّم كل ملف لوحده فبتشتغل. وraw.githubusercontent كخطة بديلة بنفس التثبيت.
+ */
+const QCF4_PIN = '5130511027e769f0a8f4eeb7f00f46bde3788d60'
+const SOURCES = [
+  `https://cdn.jsdelivr.net/gh/MohamadHajjRabee/quran-qcf4@${QCF4_PIN}/fonts-woff2`,
+  `https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/${QCF4_PIN}/fonts-woff2`
+]
 const DB_NAME = 'sabil-qcf4-fonts'
 const STORE = 'fonts'
 
@@ -61,14 +72,18 @@ export async function ensureFont(family: string): Promise<boolean> {
   if (registered.has(family)) return true
   let buf = await dbGet(family)
   if (!buf) {
-    try {
-      const res = await fetch(`${CDN}/${qcfFontFile(family)}`, { cache: 'force-cache' })
-      if (!res.ok) return false
-      buf = await res.arrayBuffer()
-      await dbPut(family, buf)
-    } catch {
-      return false
+    for (const base of SOURCES) {
+      try {
+        const res = await fetch(`${base}/${qcfFontFile(family)}`, { cache: 'force-cache' })
+        if (!res.ok) continue
+        buf = await res.arrayBuffer()
+        if (buf.byteLength > 0) break
+      } catch {
+        // جرّب المصدر اللي بعده
+      }
     }
+    if (!buf) return false
+    await dbPut(family, buf)
   }
   try {
     const face = new FontFace(family, buf)

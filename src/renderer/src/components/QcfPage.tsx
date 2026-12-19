@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
@@ -48,6 +48,8 @@ export default function QcfPage({
   onSelectAyah: (sura: number, aya: number) => void
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
+  const frame = useRef<HTMLDivElement | null>(null)
+  const corrections = useRef(0)
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
@@ -81,6 +83,7 @@ export default function QcfPage({
     const fit = (): void => {
       const available = element.clientHeight
       if (!available || available < 80) return
+      corrections.current = 0
       const next = available / QCF_LINES_PER_PAGE / 1.72
       setSize(Math.max(10, Math.min(46, next)))
     }
@@ -91,6 +94,19 @@ export default function QcfPage({
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
   }, [data, ready])
+
+  // الارتفاع مش كفاية: على شاشة ضيقة (٣٦٠) السطر بيطلع أوسع من الإطار
+  // وأول وآخر كلمة بيتقصّوا. بنقيس العرض الفعلي بعد الرسم ونصغّر بنسبة الفرق،
+  // والعلاقة خطية فتصحيح واحد أو اتنين بيكفي.
+  useLayoutEffect(() => {
+    const element = frame.current
+    if (!element || !ready) return
+    if (element.scrollWidth - element.clientWidth <= 1) return
+    if (corrections.current >= 3) return
+    corrections.current += 1
+    const ratio = element.clientWidth / element.scrollWidth
+    setSize((current) => Math.max(8, current * ratio * 0.995))
+  }, [size, ready, data])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
@@ -110,7 +126,7 @@ export default function QcfPage({
       style={{ fontSize: `${(size * fontScale).toFixed(2)}px` }}
       aria-label={`صفحة ${page}`}
     >
-      <div className="qcf-frame">
+      <div className="qcf-frame" ref={frame}>
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
             {groupLine(line.words).map((word, i) => {
