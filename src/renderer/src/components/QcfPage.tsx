@@ -116,10 +116,14 @@ export default function QcfPage({
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
-    if (!widest || widest <= inner + 1) return
+    if (!widest) return
+    // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
+    // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
+    const ratio = inner / widest
+    if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
     corrections.current += 1
-    setSize((current) => Math.max(8, current * (inner / widest) * 0.99))
+    setSize((current) => Math.max(8, Math.min(60, current * ratio * 0.999)))
   }, [])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً

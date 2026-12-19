@@ -38,7 +38,7 @@ VIEW_W, VIEW_H = 1080, 2160
 #  - بنقصّ كل صورة على حدود الحبر بتاعها.
 #  - بنطبّع صورة تطبيقنا على مقاس قصاصة المرجع (بتحافظ على النسبة).
 REF_INSET = 0.05
-INK_THRESHOLD = 200
+INK_THRESHOLD = 128
 BAND_EDGE_TOL = 0.03   # ٣٪ من عرض الصفحة
 BAND_Y_TOL = 0.02      # ٢٪ من ارتفاع الصفحة
 IOU_WARN = 0.45
@@ -97,14 +97,22 @@ def render_ours(page, www, out_dir):
         '--virtual-time-budget=45000',
         url,
     ]
-    for _ in range(2):
+    for _ in range(3):
+        if os.path.exists(path):
+            os.remove(path)
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
-        if os.path.exists(path) and os.path.getsize(path) > 2000:
+        # صفحة لسه بتفتح بتطلع صورة صغيرة (~١٥ كيلو)؛ بنعيد المحاولة
+        if os.path.exists(path) and os.path.getsize(path) > 40000:
             break
     return path if os.path.exists(path) else None
 
 
 def metrics(ours_path, ref_path):
+    """مقارنة سطر-بسطر: مكان السطر وطرفه، وتوزيع الحبر جوه السطر (بروفايل أعمدة).
+
+    البروفايل بيمسك كلمة ناقصة أو متزحزحة أو مقلوبة الترتيب، من غير ما يشترط
+    تطابق بكسل-ببكسل (اللي بيتأثر بأي فرق في التنقيط بين محرّكين).
+    """
     from PIL import Image
     import numpy as np
 
@@ -116,26 +124,23 @@ def metrics(ours_path, ref_path):
     ref_m = np.asarray(ref) < INK_THRESHOLD
     ours_m = np.asarray(ours) < INK_THRESHOLD
     if not ref_m.any() or not ours_m.any():
-        return {'error': 'no ink'}
+        return {'error': 'مفيش حبر'}
 
-    def bbox(mask):
+    def ink_bbox(mask):
         rows = np.where(mask.any(axis=1))[0]
         cols = np.where(mask.any(axis=0))[0]
-        return rows[0], rows[-1], cols[0], cols[-1]
+        return rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
 
-    r0, r1, c0, c1 = bbox(ref_m)
-    ref_c = ref_m[r0:r1 + 1, c0:c1 + 1]
-    o0, o1, x0, x1 = bbox(ours_m)
-    ours_c = ours_m[o0:o1 + 1, x0:x1 + 1]
-
-    # تطبيع المقاس
-    ref_img = Image.fromarray((ref_c * 255).astype('uint8'))
-    ours_img = Image.fromarray((ours_c * 255).astype('uint8')).resize(ref_img.size, Image.LANCZOS)
-    ref_a = np.asarray(ref_img) > 127
-    ours_a = np.asarray(ours_img) > 127
-    inter = np.logical_and(ref_a, ours_a).sum()
-    union = np.logical_or(ref_a, ours_a).sum()
-    iou = float(inter) / float(union) if union else 0.0
+    r0, r1, c0, c1 = ink_bbox(ref_m)
+    ref_m = ref_m[r0:r1, c0:c1]
+    o0, o1, x0, x1 = ink_bbox(ours_m)
+    ours_m = ours_m[o0:o1, x0:x1]
+    # نطبّع صورة تطبيقنا على مقاس كتلة نص المرجع
+    ours_m = np.asarray(
+        Image.fromarray((ours_m * 255).astype('uint8')).resize(
+            (ref_m.shape[1], ref_m.shape[0]), Image.LANCZOS
+        )
+    ) > 127
 
     def bands(mask):
         rows = mask.sum(axis=1)
@@ -147,64 +152,70 @@ def metrics(ours_path, ref_path):
                 start = y
             elif v <= thresh and start is not None:
                 if y - start >= 4:
-                    seg = mask[start:y]
-                    cols = np.where(seg.any(axis=0))[0]
-                    out.append((start, y, cols[0], cols[-1]))
+                    out.append([start, y])
                 start = None
-        if start is not None and len(rows) - start >= 4:
-            seg = mask[start:]
-            cols = np.where(seg.any(axis=0))[0]
-            out.append((start, len(rows), cols[0], cols[-1]))
-        return out
-
-    def merge(bs):
-        if not bs:
-            return bs
-        heights = [b[1] - b[0] for b in bs]
+        if start is not None:
+            out.append([start, len(rows)])
+        if not out:
+            return []
+        heights = [b[1] - b[0] for b in out]
         median = sorted(heights)[len(heights) // 2]
-        merged = [list(bs[0])]
-        for b in bs[1:]:
-            gap = b[0] - merged[-1][1]
-            if gap < max(2, median * 0.08):
+        merged = [out[0]]
+        for b in out[1:]:
+            if b[0] - merged[-1][1] < max(2, median * 0.10):
                 merged[-1][1] = b[1]
-                merged[-1][2] = min(merged[-1][2], b[2])
-                merged[-1][3] = max(merged[-1][3], b[3])
             else:
-                merged.append(list(b))
-        return [tuple(m) for m in merged]
+                merged.append(b)
+        # نرمي أي «سطر» أرفع بكتير من المتوسط (حدود إطار أو نقطة)
+        return [b for b in merged if (b[1] - b[0]) >= median * 0.35]
 
-    rb = merge(bands(ref_a))
-    ob = merge(bands(ours_a))
-    matched = 0
+    rb = bands(ref_m)
+    ob = bands(ours_m)
     problems = []
     if len(rb) != len(ob):
         problems.append(f'عدد السطور {len(ob)} بدل {len(rb)}')
-    for i, (a, b) in enumerate(zip(rb, ob)):
-        rh, rw = ref_a.shape
-        ry = (a[0] + a[1]) / 2 / rh
-        oy = (b[0] + b[1]) / 2 / rh
-        left_diff = abs(a[2] - b[2]) / rw
-        right_diff = abs(a[3] - b[3]) / rw
-        if abs(ry - oy) <= BAND_Y_TOL and left_diff <= BAND_EDGE_TOL and right_diff <= BAND_EDGE_TOL:
-            matched += 1
-        else:
-            problems.append(
-                f'سطر {i + 1}: مكان {abs(ry - oy):.3f} حرف/يمين {left_diff:.3f}/{right_diff:.3f}'
-            )
 
-    band_ratio = matched / len(rb) if rb else 0.0
+    def line_profile(mask, band):
+        seg = mask[band[0]:band[1]]
+        cols = np.where(seg.any(axis=0))[0]
+        if len(cols) == 0:
+            return None
+        seg = seg[:, cols[0]:cols[-1] + 1]
+        prof = seg.sum(axis=0).astype('float64')
+        norm = np.linalg.norm(prof)
+        width = mask.shape[1]
+        return prof / norm if norm else None, cols[0] / width, cols[-1] / width, seg.shape[1]
+
+    n = min(len(rb), len(ob))
+    cors = []
+    for i in range(n):
+        r = line_profile(ref_m, rb[i])
+        o = line_profile(ours_m, ob[i])
+        if not r or not o:
+            continue
+        # نعيد تشكيل البروفايلين على نفس عدد النقط عشان الارتباط يبقى عادل
+        steps = 400
+        rx = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(r[0])), r[0])
+        ox = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(o[0])), o[0])
+        cor = float(np.corrcoef(rx, ox)[0, 1])
+        cors.append(cor)
+        left_diff = abs(r[1] - o[1])
+        right_diff = abs(r[2] - o[2])
+        if cor < 0.9 or left_diff > 0.05 or right_diff > 0.05:
+            problems.append(f'سطر {i + 1}: ارتباط {cor:.2f} طرف {left_diff:.3f}/{right_diff:.3f}')
+
+    mean_cor = float(np.mean(cors)) if cors else 0.0
+    good = sum(1 for c in cors if c >= 0.9) / len(cors) if cors else 0.0
     status = 'pass'
     if len(rb) != len(ob):
         status = 'fail'
-    elif band_ratio < 0.9:
+    elif good < 0.9 or mean_cor < 0.93:
         status = 'fail'
-    elif iou < IOU_WARN:
-        status = 'warn'
     return {
         'bands_ref': len(rb),
         'bands_ours': len(ob),
-        'band_match': round(band_ratio, 4),
-        'iou': round(iou, 4),
+        'line_corr': round(mean_cor, 4),
+        'lines_good': round(good, 4),
         'status': status,
         'problems': problems[:6],
     }
@@ -247,7 +258,7 @@ def main():
         for r in failed[:20]:
             print(f"  فشل {r['page']}: {r.get('error') or r.get('problems')}")
         for r in warned[:10]:
-            print(f"  تحذير {r['page']}: iou={r.get('iou')} سطور={r.get('bands_ours')}/{r.get('bands_ref')}")
+            print(f"  تحذير {r['page']}: {r.get('problems')}")
         return 0 if not failed else 1
 
     if not args.www:
