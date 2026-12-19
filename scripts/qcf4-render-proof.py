@@ -167,11 +167,11 @@ def metrics(ours_path, ref_path):
         median = sorted(heights)[len(heights) // 2]
         merged = [out[0]]
         for b in out[1:]:
-            if b[0] - merged[-1][1] < max(2, median * 0.10):
+            if b[0] - merged[-1][1] < max(2, median * 0.60):
                 merged[-1][1] = b[1]
             else:
                 merged.append(b)
-        return [b for b in merged if (b[1] - b[0]) >= median * 0.35]
+        return [b for b in merged if (b[1] - b[0]) >= median * 0.50]
 
     rb = bands(ref_m)
     ob = bands(ours_m)
