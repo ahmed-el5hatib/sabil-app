@@ -5793,3 +5793,8 @@ button {
   padding-top: 54px;
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
+
+/* لوحات الآية والعلامات في ملء الشاشة بتفتح فوق شريط التحكم مش فوقه. */
+.mushaf-full-overlay.hud-open .mushaf-full-ayah-sheet {
+  bottom: calc(env(safe-area-inset-bottom) + 118px);
+}

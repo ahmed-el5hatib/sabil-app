@@ -2167,7 +2167,7 @@ export default function Mushaf({
       </div>
 
       {fullMode ? (
-        <div className="mushaf-full-overlay" data-paper={paper} role="dialog" aria-label="وضع القراءة الكامل">
+        <div className={`mushaf-full-overlay${hudOpen ? ' hud-open' : ''}`} data-paper={paper} role="dialog" aria-label="وضع القراءة الكامل">
           {hudOpen ? (
             <div className="mushaf-full-hud top">
               <div className="row" style={{ gap: 6, minWidth: 0 }}>
