@@ -55,6 +55,9 @@ export default function QcfPage({
   const box = useRef<HTMLDivElement | null>(null)
   const frame = useRef<HTMLDivElement | null>(null)
   const corrections = useRef(0)
+  // آخر ارتفاع إطار اتظبط عليه المقاس. من غيره كل لفة كانت بترجّع المقاس
+  // للأساس وتمسح اللي fitWidth ظبطه، فالسطر ما كانش بيوصل لعرض الصفحة أبدًا.
+  const lastFrameH = useRef(0)
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
@@ -106,8 +109,11 @@ export default function QcfPage({
     const frameH = frameEl?.clientHeight ?? 0
     if (frameH < 60) return
     // الـ١٫٧٢ ارتفاع السطر في خطوط QCF4 نسبةً لحجم الخط (مقاس على رندر حقيقي).
+    if (Math.abs(frameH - lastFrameH.current) < 0.5) return
+    lastFrameH.current = frameH
+    corrections.current = 0
     const target = Math.max(8, Math.min(46, frameH / QCF_LINES_PER_PAGE / 1.72))
-    setSize((current) => (Math.abs(current - target) < 0.15 ? current : target))
+    setSize(target)
   }, [])
 
   useEffect(() => {
