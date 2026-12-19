@@ -35,7 +35,7 @@
   --navy-fixed-deep: #0e1830;
   --on-navy: #f4ede1;
   --on-navy-dim: rgba(244, 237, 225, 0.72);
-  --gold-on-navy: #e8c765;
+  --gold-on-navy: var(--gold-on-navy);
 
   --cream: #f4ede1;
   --bg: var(--cream);
@@ -50,6 +50,37 @@
   --hover-bg: rgba(22, 32, 58, 0.05);
   --pill-bg: rgba(22, 32, 58, 0.09);
   --danger: #a13b2a;
+
+
+  /* ---- أدوار التصميم: الكومبوننتس بتقرا دي مش hex ----
+     light هو الافتراضي، وكل ثيم بيبدّل القيم بس. */
+  --surface-raised: #fffdf8;
+  --surface-sunken: #ece2d1;
+  --border-subtle: var(--line);
+  --border-strong: rgba(22, 32, 58, 0.24);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: rgba(22, 32, 58, 0.48);
+  --brand: var(--navy);
+  /* نغمات النص: نفس العلامة بس أغمق عشان تعدي 4.5:1 على الكريمي */
+  --gold-text: #7d6412;
+  --bronze-text: #7a5a2e;
+  --brand-soft: rgba(20, 33, 61, 0.08);
+  --accent: var(--gold);
+  --accent-soft: var(--gold-soft);
+  --success: #1f7a4d;
+  --warning: #b07a1e;
+
+  /* ثلاث درجات ارتفاع بس */
+  --elev-1: 0 1px 2px rgba(22, 32, 58, 0.06);
+  --elev-2: 0 6px 18px rgba(22, 32, 58, 0.08);
+  --elev-3: 0 16px 40px rgba(22, 32, 58, 0.12);
+
+  /* حركة واحدة: ١٢٠ للحالة، ٢٠٠ للانتقال، ٣٢٠ للصفحة */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-page: 320ms;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
 
   /* Type scale */
   --fs-wordmark: 24px;
@@ -99,6 +130,8 @@
   --navy-soft: #d9c292;
   --gold-soft: rgba(201, 162, 39, 0.18);
   --danger: #eb9481;
+  --gold-text: #e8c765;
+  --bronze-text: #d9b98a;
 }
 
 /* الروضة الشريفة: serene light emerald & ivory */
@@ -124,6 +157,8 @@
   --hover-bg: rgba(16, 36, 29, 0.05);
   --pill-bg: rgba(16, 36, 29, 0.09);
   --danger: #a13b2a;
+  --gold-text: #3f6b45;
+  --bronze-text: #4a6b4f;
 }
 
 /* أندلسي ليلي: deep royal emerald night with antique gold */
@@ -149,24 +184,26 @@
   --hover-bg: rgba(236, 230, 217, 0.07);
   --pill-bg: rgba(236, 230, 217, 0.12);
   --danger: #eb9481;
+  --gold-text: #e8c765;
+  --bronze-text: #d9b98a;
 }
 
 /* أسود فاحم (OLED): true #000 black for AMOLED screens */
 :root[data-theme='oled'] {
   --navy: #14171f;
   --navy-deep: #000000;
-  --navy-soft: #e8c765;
+  --navy-soft: var(--gold-on-navy);
   --navy-fixed: #0b0d12;
   --navy-fixed-deep: #000000;
   --on-navy: #f3ede2;
   --on-navy-dim: rgba(243, 237, 226, 0.7);
-  --gold-on-navy: #e8c765;
+  --gold-on-navy: var(--gold-on-navy);
   --cream: #000000;
   --bg: #000000;
   --surface: #0e1015;
   --card: #0e1015;
   --bronze: #d9b458;
-  --gold: #e8c765;
+  --gold: var(--gold-on-navy);
   --gold-soft: rgba(232, 199, 101, 0.16);
   --ink: #f0e9dd;
   --muted: rgba(240, 233, 221, 0.66);
@@ -174,6 +211,8 @@
   --hover-bg: rgba(240, 233, 221, 0.08);
   --pill-bg: rgba(240, 233, 221, 0.13);
   --danger: #f09784;
+  --gold-text: #e8c765;
+  --bronze-text: #d9b98a;
 }
 
 /* رقّ المخطوطات: warm manuscript sepia for zero blue-light eye strain */
@@ -199,6 +238,8 @@
   --hover-bg: rgba(43, 30, 18, 0.06);
   --pill-bg: rgba(43, 30, 18, 0.1);
   --danger: #9e3525;
+  --gold-text: #6f5512;
+  --bronze-text: #6b4f2a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -450,21 +491,21 @@ button {
 }
 
 .sidebar-update:hover:not(:disabled) {
-  border-color: var(--gold);
+  border-color: var(--gold-text);
   background: rgba(196, 155, 86, 0.16);
 }
 
 .sidebar-update.ready {
   background: var(--gold);
-  border-color: var(--gold);
-  color: #14213d;
+  border-color: var(--gold-text);
+  color: var(--brand);
   font-weight: 700;
 }
 
 .sidebar-update.busy {
   cursor: default;
   border-color: rgba(196, 155, 86, 0.45);
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .sidebar-update:disabled {
@@ -605,7 +646,7 @@ button {
 }
 
 .badge.ok {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .badge.verified {
@@ -735,7 +776,7 @@ button {
 }
 
 .ghost-button:hover:not(:disabled) {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .ghost-button.small {
@@ -745,7 +786,7 @@ button {
 }
 
 .ghost-button.active {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   background: var(--gold-soft);
 }
 
@@ -773,7 +814,7 @@ button {
 
 .input:focus {
   outline: 2px solid var(--gold-soft);
-  border-color: var(--gold);
+  border-color: var(--gold-text);
 }
 
 .chips {
@@ -794,7 +835,7 @@ button {
 }
 
 .chip:hover:not(:disabled) {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .chip.active {
@@ -841,8 +882,8 @@ button {
 }
 
 .icon-button:hover:not(:disabled) {
-  border-color: var(--bronze);
-  color: var(--bronze);
+  border-color: var(--bronze-text);
+  color: var(--bronze-text);
 }
 
 .icon-button:disabled {
@@ -863,7 +904,7 @@ button {
 .star,
 .star-btn.active,
 .star-btn:hover {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .toggle {
@@ -1025,7 +1066,7 @@ button {
 /* Designed Islamic-navy/gold fallback tile: never a blank grey box */
 .thumb-fallback-navy {
   background: radial-gradient(circle at 30% 25%, rgba(201, 162, 39, 0.28), transparent 65%),
-    linear-gradient(135deg, #14213d 0%, #0e1830 100%);
+    linear-gradient(135deg, var(--brand) 0%, #0e1830 100%);
 }
 
 .thumb-fallback-bronze {
@@ -1102,14 +1143,14 @@ button {
 }
 
 .wird-tick:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   color: var(--ink);
 }
 
 .wird-tick.on {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   background: var(--gold-soft);
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-weight: 600;
 }
 
@@ -1214,7 +1255,7 @@ button {
 }
 
 .fresh-title:hover {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .landing-cats {
@@ -1239,12 +1280,12 @@ button {
 }
 
 .person-chip:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .person-chip.active {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   color: var(--ink);
   font-weight: 600;
 }
@@ -1314,7 +1355,7 @@ button {
 }
 
 .series-row-btn:hover .series-title {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .series-row-text {
@@ -1527,7 +1568,7 @@ button {
   padding: 10px 0 4px;
   font-family: var(--font-display);
   font-size: var(--fs-title);
-  color: var(--bronze);
+  color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1570,7 +1611,7 @@ button {
 }
 
 .lesson-title:hover {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .lesson-meta {
@@ -1587,7 +1628,7 @@ button {
 }
 
 .progress-label {
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-size: 12px;
 }
 
@@ -1723,7 +1764,7 @@ button {
   align-items: center;
   gap: 8px;
   padding: 6px 2px;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .player-live-dot {
@@ -1860,14 +1901,14 @@ button {
   padding: 0 7px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(244, 237, 225, 0.24);
-  background: #14213d;
+  background: var(--brand);
   color: #f4ede1;
   font-family: var(--font-body);
   font-size: 12.5px;
 }
 
 .player-select option {
-  background: #14213d;
+  background: var(--brand);
   color: #f4ede1;
   font-family: var(--font-body);
 }
@@ -1966,7 +2007,7 @@ button {
 .recite-label {
   font-family: var(--font-head);
   font-size: 18px;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .reciter-current {
@@ -1982,7 +2023,7 @@ button {
 }
 
 .reciter-current:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .recite-compare {
@@ -2007,12 +2048,12 @@ button {
 }
 
 .compare-chip:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .compare-chip.active {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .recite-transport {
@@ -2028,7 +2069,7 @@ button {
   flex: 1 1 auto;
   min-width: 120px;
   direction: rtl;
-  accent-color: var(--bronze);
+  accent-color: var(--bronze-text);
 }
 
 .recite-transport .muted,
@@ -2436,7 +2477,7 @@ button {
   padding: 6px 2px;
   background: var(--surface);
   font-size: 13px;
-  color: var(--bronze);
+  color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
 }
 
@@ -2455,7 +2496,7 @@ button {
 }
 
 .reciter-list li.active .reciter-name {
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .reciter-pick {
@@ -2702,7 +2743,7 @@ button {
   padding: 6px 2px;
   background: var(--surface);
   font-size: 13px;
-  color: var(--bronze);
+  color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
 }
 
@@ -2823,7 +2864,7 @@ button {
 }
 
 .part-name {
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-weight: 600;
 }
 
@@ -2891,7 +2932,7 @@ button {
 }
 
 .library-book:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .library-bar {
@@ -3114,11 +3155,11 @@ button {
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .update-line:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 /* ------------------------------------------------------------ scrollbars */
@@ -3164,7 +3205,7 @@ button {
   padding: 10px 8px 4px;
   font-size: var(--fs-micro);
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
   margin-top: 6px;
 }
@@ -3241,7 +3282,7 @@ button {
 
 .shelf-item-btn.active {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .shelf-item-text {
@@ -3587,7 +3628,7 @@ button {
 .prayer-kicker {
   font-size: var(--fs-micro);
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .prayer-main-line {
@@ -3605,7 +3646,7 @@ button {
 .prayer-clock {
   font-weight: 700;
   font-size: 16px;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .prayer-city-select {
@@ -3639,7 +3680,7 @@ button {
 
 .prayer-cell.next {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .prayer-cell-name {
@@ -3648,7 +3689,7 @@ button {
 }
 
 .prayer-cell.next .prayer-cell-name {
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-weight: 700;
 }
 
@@ -3725,7 +3766,7 @@ button {
 .hadith-num {
   font-size: var(--fs-small);
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .hadith-body {
@@ -3870,7 +3911,7 @@ button {
 .mybooks-chapter {
   font-size: var(--fs-small);
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
@@ -3900,7 +3941,7 @@ button {
 .hijri-kicker {
   font-size: 12px;
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
   margin-bottom: 2px;
 }
 
@@ -3981,7 +4022,7 @@ button {
 .ibadah-badge {
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .ibadah-title {
@@ -4030,7 +4071,7 @@ button {
 
 .insights-kpi-val {
   font-size: 20px;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .heatmap-wrap {
@@ -4076,7 +4117,7 @@ button {
 
 .heatmap-cell.lv-4 {
   background: var(--navy-fixed);
-  border-color: var(--gold);
+  border-color: var(--gold-text);
   color: var(--gold-on-navy);
   font-weight: 700;
 }
@@ -4100,7 +4141,7 @@ button {
 .heatmap-dot.lv-1 { background: rgba(176, 141, 87, 0.22); }
 .heatmap-dot.lv-2 { background: rgba(176, 141, 87, 0.45); }
 .heatmap-dot.lv-3 { background: rgba(176, 141, 87, 0.72); }
-.heatmap-dot.lv-4 { background: var(--navy-fixed); border-color: var(--gold); }
+.heatmap-dot.lv-4 { background: var(--navy-fixed); border-color: var(--gold-text); }
 
 /* Mushaf Paper Modes & Smart Hifz Cue Blur & Sunnah Surahs Strip */
 
@@ -4474,14 +4515,14 @@ button {
 .name-num {
   font-size: 12px;
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .name-calligraphy {
   font-family: var(--font-display);
   font-size: 32px;
   line-height: 1.5;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .name-meaning {
@@ -4740,7 +4781,7 @@ button {
 
 .salati-prayer-clock {
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-size: 15px;
 }
 
@@ -4778,7 +4819,7 @@ button {
 
 .salati-pill.active.st-late {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   color: var(--ink);
   font-weight: 600;
 }
@@ -4812,7 +4853,7 @@ button {
 
 .salati-sunnah-btn.done {
   background: var(--gold-soft);
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .salati-sunnah-title {
@@ -5022,11 +5063,11 @@ button {
 }
 
 .theme-card:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .theme-card.active {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   background: var(--gold-soft);
   box-shadow: 0 0 0 1px var(--bronze);
 }
@@ -5075,7 +5116,7 @@ button {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: var(--ink, #14213d);
+  color: var(--ink, var(--brand));
 }
 
 .history-summary {
@@ -5158,7 +5199,7 @@ button {
 
 .history-prayer.is-ontime {
   border-color: color-mix(in srgb, var(--bronze) 45%, var(--line));
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .history-prayer.is-ontime i {
@@ -5175,12 +5216,12 @@ button {
 }
 
 .history-prayer.is-missed {
-  border-color: color-mix(in srgb, #b03a2e 45%, var(--line));
-  color: #b03a2e;
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  color: var(--danger);
 }
 
 .history-prayer.is-missed i {
-  background: #b03a2e;
+  background: var(--danger);
 }
 
 .history-chips {
@@ -5195,13 +5236,13 @@ button {
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--bronze) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--bronze) 28%, transparent);
-  color: var(--ink, #14213d);
+  color: var(--ink, var(--brand));
 }
 
 .danger-button {
-  border: 1px solid color-mix(in srgb, #b03a2e 55%, transparent);
-  background: color-mix(in srgb, #b03a2e 12%, var(--surface));
-  color: #b03a2e;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
   border-radius: var(--radius-sm, 10px);
   padding: 6px 12px;
   font: inherit;
@@ -5209,7 +5250,7 @@ button {
 }
 
 .danger-button:hover {
-  background: color-mix(in srgb, #b03a2e 20%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 20%, var(--surface));
 }
 
 .danger-button:disabled {
@@ -5218,7 +5259,7 @@ button {
 }
 
 .reset-card {
-  border-color: color-mix(in srgb, #b03a2e 26%, var(--line));
+  border-color: color-mix(in srgb, var(--danger) 26%, var(--line));
 }
 
 .reset-sheet {
@@ -5301,7 +5342,7 @@ button {
 
 .post-prayer-btn {
   border-color: color-mix(in srgb, var(--bronze) 55%, transparent);
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .fasting-card {
@@ -5399,7 +5440,7 @@ button {
 }
 
 .radio-card.active {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   background: var(--gold-soft);
 }
 
@@ -5501,7 +5542,7 @@ button {
 }
 
 .ibtihalat-sheikh-card:hover {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .ibtihalat-sheikh-card.active {
@@ -5559,7 +5600,7 @@ button {
 }
 
 .ibtihal-row.active {
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
   background: var(--gold-soft);
 }
 
@@ -5587,7 +5628,7 @@ button {
   justify-content: center;
   background: var(--gold-soft);
   border: 1px solid color-mix(in srgb, var(--bronze) 35%, transparent);
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-size: 13px;
 }
 
@@ -5846,4 +5887,63 @@ button {
   flex: 1 1 0;
   width: auto;
   min-width: 0;
+}
+
+/* ------------------------------------------------------------ design roles per theme
+   نفس الأدوار في كل ثيم؛ اللي بيتغير القيمة بس. */
+:root[data-theme='dark'] {
+  --surface-raised: #1d2b4d;
+  --surface-sunken: #0b1220;
+  --border-strong: rgba(236, 227, 212, 0.3);
+  --text-muted: rgba(236, 227, 212, 0.48);
+  --brand-soft: rgba(236, 227, 212, 0.1);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-2: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --elev-3: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='emerald'] {
+  --surface-raised: #ffffff;
+  --surface-sunken: #e4efe8;
+  --border-strong: rgba(15, 61, 46, 0.24);
+}
+
+:root[data-theme='andalus'] {
+  --surface-raised: #18332b;
+  --surface-sunken: #071310;
+  --border-strong: rgba(236, 227, 212, 0.3);
+  --text-muted: rgba(236, 227, 212, 0.48);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-2: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --elev-3: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='oled'] {
+  --surface-raised: #16181f;
+  --surface-sunken: #000000;
+  --border-strong: rgba(236, 227, 212, 0.3);
+  --text-muted: rgba(236, 227, 212, 0.48);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --elev-2: 0 6px 18px rgba(0, 0, 0, 0.6);
+  --elev-3: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme='sepia'] {
+  --surface-raised: #fdf7ec;
+  --surface-sunken: #e6d8bf;
+  --border-strong: rgba(80, 58, 30, 0.24);
+}
+
+/* ------------------------------------------------------------ focus
+   التطبيق بيتحرك بالكيبورد (Ctrl+K وCtrl+1..9)، فالعنصر اللي عليه التركيز
+   لازم يبان. الإطار ده بيشتغل على كل عنصر تفاعلي وبيستخدم لون العلامة. */
+:where(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* على الخلفيات الغامقة (القائمة الجانبية والثيمات الليلية) الإطار دهبي */
+.sidebar :where(button, [href], input, [tabindex]):focus-visible,
+:root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) :where(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--gold-on-navy);
 }
