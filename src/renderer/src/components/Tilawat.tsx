@@ -112,34 +112,35 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
       ) : (
         <div className="tilawat-reciters">
           {filtered.map((entry) => (
-            <button key={entry.id} type="button" className="library-book" onClick={() => setReciterId(entry.id)}>
+            <div key={entry.id} className="tilawat-reciter-row">
+            <button type="button" className="library-book" onClick={() => setReciterId(entry.id)}>
               <span>{entry.name}</span>
               <span className="muted small">
                 {entry.partial
                   ? `مختارات · ${toArabicDigits(entry.suras)} سورة`
                   : `${[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · ${toArabicDigits(entry.suras)} سورة`}
               </span>
-              {entry.credit ? (
-                <a
-                  className="muted small reciter-credit"
-                  href={entry.creditUrl}
-                  rel="noreferrer noopener"
-                  title="مصدر البث — شروطه بتطلب ذكر المصدر"
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    void window.sabil.openExternal?.(entry.creditUrl ?? '')
-                  }}
-                >
-                  {entry.credit}
-                </a>
-              ) : null}
-              {entry.downloadAllowed === false ? (
-                <span className="muted small" title="شروط المصدر ما بتسمحش بحفظ الملفات">
-                  بث فقط
-                </span>
-              ) : null}
             </button>
+            {entry.credit ? (
+              <a
+                className="muted small reciter-credit"
+                href={entry.creditUrl}
+                rel="noreferrer noopener"
+                title="مصدر البث — شروطه بتطلب ذكر المصدر"
+                onClick={(event) => {
+                  event.preventDefault()
+                  void window.sabil.openExternal?.(entry.creditUrl ?? '')
+                }}
+              >
+                {entry.credit}
+              </a>
+            ) : null}
+            {entry.downloadAllowed === false ? (
+              <span className="muted small" title="شروط المصدر ما بتسمحش بحفظ الملفات">
+                بث فقط
+              </span>
+            ) : null}
+            </div>
           ))}
         </div>
       )}

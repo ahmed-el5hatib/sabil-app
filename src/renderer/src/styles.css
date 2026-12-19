@@ -6082,3 +6082,16 @@ button {
     animation: none;
   }
 }
+
+/* صف القارئ: الزرار + الإسناد كعناصر شقيقة، مش <a> جوه <button>. */
+.tilawat-reciter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tilawat-reciter-row > .library-book {
+  flex: 1 1 100%;
+}
