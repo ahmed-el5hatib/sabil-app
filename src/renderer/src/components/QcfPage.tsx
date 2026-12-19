@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
+import pageFrames from '../../../shared/content/qcf4/frames.json'
+void pageFrames
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
