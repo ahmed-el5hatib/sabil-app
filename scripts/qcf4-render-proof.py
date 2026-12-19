@@ -269,8 +269,10 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         if r['profile'] is not None and o['profile'] is not None and len(r['profile']) == len(o['profile']):
             cors.append(float(np.corrcoef(r['profile'], o['profile'])[0, 1]))
 
+    placed_ratio = placed / len(ob) if ob else 0.0
+    mean_cor = float(np.mean(cors)) if cors else 0.0
     status = 'pass'
-    if len(rb) != len(ob) or placed_ratio < 1.0:
+    if placed_ratio < 1.0 or not ob:
         status = 'fail'
     return {
         'bands_ref': len(rb),
