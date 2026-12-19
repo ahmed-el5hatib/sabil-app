@@ -95,6 +95,9 @@ function splitCue(text: string): { cue: string; rest: string } {
 
 function loadPaperTheme(): PaperTheme {
   try {
+    // للتحقق الآلي: ?paper=warm|white|night|oled
+    const q = new URLSearchParams(window.location.search).get('paper')
+    if (q === 'white' || q === 'night' || q === 'warm' || q === 'oled') return q
     const v = window.localStorage.getItem(PAPER_KEY)
     if (v === 'white' || v === 'night' || v === 'warm' || v === 'oled') return v
   } catch {
