@@ -53,7 +53,6 @@ export default function QcfPage({
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
-  const [dbg, setDbg] = useState('')
 
   // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
   // قبل الرسم. لو ناقص بيتحمّل من الشبكة مرة واحدة وبيتخزن على الجهاز.
@@ -117,10 +116,6 @@ export default function QcfPage({
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
-    const pageEl = element.parentElement
-    setDbg(
-      `vw=${window.innerWidth} box=${pageEl ? Math.round(pageEl.getBoundingClientRect().width) : 0} inner=${Math.round(inner)} widest=${Math.round(widest)} s=${Math.round(size)} c=${corrections.current}`
-    )
     if (!widest || widest <= inner + 1) return
     if (corrections.current >= 4) return
     corrections.current += 1
@@ -178,11 +173,6 @@ export default function QcfPage({
       aria-label={`صفحة ${page}`}
     >
       <div className="qcf-frame" ref={frame}>
-        {dbg ? (
-          <div style={{ position: 'absolute', top: 2, right: 4, zIndex: 9999, background: '#000', color: '#0f0', font: '11px monospace', padding: '1px 3px' }}>
-            {dbg}
-          </div>
-        ) : null}
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
             {groupLine(line.words).map((word, i) => {
