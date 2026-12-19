@@ -2368,7 +2368,7 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
+  padding: 6px 0;
   font-size: var(--fs-small);
   color: var(--ink);
   text-align: right;
@@ -4005,7 +4005,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 10px;
+  padding: 6px 0;
   border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
@@ -4595,7 +4595,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -5798,7 +5798,7 @@ button {
   height: 100%;
   /* هوامش الصفحة زي المطبوع: كتلة النص ٨٩٫٦٪ من العرض و٧٣٫٥٪ من الارتفاع
      (مقاسة على صور المرجع نفسها)، عشان السطور تطلع بنفس تباعد الطبعة. */
-  padding: 13.2% 4.2%;
+  padding: 13.2% 3.3%;
   box-sizing: border-box;
   direction: rtl;
   background: #f4ede1;
@@ -5818,7 +5818,7 @@ button {
   height: 100%;
   border: 1.5px solid rgba(214, 177, 74, 0.55);
   border-radius: 10px;
-  padding: 6px 10px;
+  padding: 6px 0;
   box-sizing: border-box;
 }
 
