@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
+// عرض كل سطر في الطبعة كنسبة من عرض الصفحة، مقاس من صورة المرجع لكل صفحة.
+// الطبعة بتبرّر السطور بالتمديد: السطر القصير بتتوزع مسافته الزيادة على
+// فراغاته لحد ما يوصل عرض السطر المطبوع. من غير الرقم ده بنرسم السطور
+// بعرضها الطبيعي فتبقى أضيق من الطبعة (١٢٪ في صفحة الفاتحة).
+import lineWidths from '../../../shared/content/qcf4/lines.json'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -179,6 +184,46 @@ export default function QcfPage({
     setSize((current) => Math.max(8, Math.min(46, Math.min(current * ratio * 0.999, ceiling))))
   }, [])
 
+  // تبرير السطور: مقاس الخط بيفضل مربوط بشبكة السطور، والعرض الزيادة بيتوزع
+  // على فراغات السطر (gap) لحد ما السطر يوصل عرضه في الطبعة. مبنغيرش تقسيم
+  // السطور ولا بنكبّر الخط عشان نوصل للعرض.
+  const fitLines = useCallback(() => {
+    const frameEl = frame.current
+    const pageEl = box.current
+    if (!frameEl || !pageEl) return
+    const targets = (lineWidths as Record<string, number[]>)[String(page)]
+    const lines = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-line'))
+    // القياس المطبوع لازم يطابق عدد سطورنا بالظبط، وإلا منعرفش سطر بسطر
+    if (!targets || targets.length !== lines.length) return
+    const pageW = pageEl.clientWidth
+    if (pageW <= 0) return
+    lines.forEach((line, i) => {
+      const words = Array.from(line.querySelectorAll<HTMLElement>('.qcf-w'))
+      if (words.length < 2) {
+        line.style.gap = ''
+        return
+      }
+      let minLeft = Infinity
+      let maxRight = -Infinity
+      for (const word of words) {
+        const rect = word.getBoundingClientRect()
+        if (rect.left < minLeft) minLeft = rect.left
+        if (rect.right > maxRight) maxRight = rect.right
+      }
+      const width = maxRight - minLeft
+      const target = (targets[i] ?? 0) * pageW
+      const extra = target - width
+      // ما نمدّش سطر أوسع من المطبوع، وما نضغطش سطر أضيق منه
+      if (extra <= 0.5) {
+        line.style.gap = ''
+        return
+      }
+      const gap = extra / (words.length - 1)
+      const size = parseFloat(getComputedStyle(line).fontSize) || 20
+      line.style.gap = `${Math.min(gap, size * 0.6).toFixed(2)}px`
+    })
+  }, [page])
+
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
   // وارتفاعه ٠٫١١٩ من كتلة النص (مقاسين على light/p1.png و p2.png من
   // الطبعة المثبَّتة). الرسمة نفسها نسبتها ٣٫٤٥:١ مش ١٠٫٤:١، فتكبير الخط
@@ -279,6 +324,7 @@ export default function QcfPage({
       layout()
       fitWidth()
       fitHeader()
+      fitLines()
     }
     const frameEl = frame.current
     run()
@@ -302,7 +348,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, layout, fitWidth, fitHeader])
+  }, [ready, page, layout, fitWidth, fitHeader, fitLines])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
