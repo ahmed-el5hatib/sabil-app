@@ -381,40 +381,30 @@ def cdp_session(www):
             if res.get('result', {}).get('value'):
                 break
             time.sleep(0.2)
-        # التصوير بعد ما الرسم يستقر فعلاً: التطبيق بيظبط المقاس والتبرير على
-        # كذا دورة (rAF + مؤقت + fonts.ready)، فالتصوير بعد ٣٥٠ms كان بيلقط
-        # حالة في النص — وده سبب إن صفحة تنجح مرة وتفشل مرة.
-        call('Runtime.evaluate', {'expression': """new Promise((resolve) => {
-          const sig = () => {
-            const frame = document.querySelector('.qcf-frame')
-            if (!frame) return null
-            const r = frame.getBoundingClientRect()
-            const lines = Array.from(frame.querySelectorAll('.qcf-line'))
-            const band = frame.querySelector('.qcf-band')
-            const name = frame.querySelector('.qcf-surah_header')
-            // بصمة الاستقرار: هندسة الصفحة والسطور بس. عرض الاسم والشريط
-            // بيتحرك ±١px مع كل دورة ضبط فمش داخلين في البصمة.
-            return JSON.stringify([
-              Math.round(r.width), Math.round(r.height), lines.length,
-              lines.map((l) => Math.round(l.getBoundingClientRect().top)).join(',')
-            ])
-          }
-          let last = null
-          let same = 0
-          let tries = 0
-          const tick = () => {
-            tries += 1
-            const s = sig()
-            if (s && s === last) same += 1
-            else { same = 0; last = s }
-            // الاستقرار نفسه كافٍ: لو الهندسة ما اتغيرتش ٥ قياسات متتالية
-            // (٥٠٠ms) والخطوط خلصت أو عدّينا ٨ محاولات، يبقى الرسم ثبت.
-            const fontsDone = document.fonts.status === 'loaded'
-            if ((same >= 3 && (fontsDone || tries >= 6)) || tries > 25) resolve(true)
-            else setTimeout(tick, 100)
-          }
-          tick()
-        })""", 'awaitPromise': True})
+        # التصوير بعد ما الرسم يستقر فعلاً. القياس من بره الصفحة (بايثون) مش
+        # بـ setTimeout جوه الصفحة: كروم بيبطّئ مؤقتات التاب المخفي لثانية،
+        # فالحلقة الداخلية كانت بتاخد ٢٥ ثانية للصفحة.
+        sig_expr = """JSON.stringify((() => {
+          const frame = document.querySelector('.qcf-frame')
+          if (!frame) return null
+          const r = frame.getBoundingClientRect()
+          const lines = Array.from(frame.querySelectorAll('.qcf-line'))
+          return [Math.round(r.width), Math.round(r.height),
+                  lines.map((l) => Math.round(l.getBoundingClientRect().top)).join(',')]
+        })())"""
+        last = None
+        same = 0
+        for _ in range(40):
+            res = call('Runtime.evaluate', {'expression': sig_expr, 'returnByValue': True})
+            sig = res.get('result', {}).get('value')
+            if sig and sig == last:
+                same += 1
+                if same >= 3:
+                    break
+            else:
+                same = 0
+                last = sig
+            time.sleep(0.1)
         time.sleep(0.05)
         data = call('Page.captureScreenshot', {'format': 'png'})
         if 'data' not in data:
