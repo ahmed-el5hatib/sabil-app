@@ -117,7 +117,10 @@ export default function QcfPage({
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
-    setDbg(`${Math.round(size)}|${Math.round(inner)}|${Math.round(widest)}|${corrections.current}`)
+    const pageEl = element.parentElement
+    setDbg(
+      `vw=${window.innerWidth} box=${pageEl ? Math.round(pageEl.getBoundingClientRect().width) : 0} inner=${Math.round(inner)} widest=${Math.round(widest)} s=${Math.round(size)} c=${corrections.current}`
+    )
     if (!widest || widest <= inner + 1) return
     if (corrections.current >= 4) return
     corrections.current += 1
