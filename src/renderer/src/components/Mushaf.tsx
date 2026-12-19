@@ -431,7 +431,13 @@ export default function Mushaf({
   const [hudOpen, setHudOpen] = useState(true)
   // قائمة العلامات جوه وضع القراءة الكامل: الشريط اللي فيه «العلامات» تحت الوضع ده،
   // فبدون اللوحة دي العلامات بتتحفظ ومش بتلاقي طريق ترجع لها وإنت بتقرأ.
-  const [marksOpen, setMarksOpen] = useState(false)
+  const [marksOpen, setMarksOpen] = useState<boolean>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('marks') === '1'
+    } catch {
+      return false
+    }
+  })
   const [scrubPage, setScrubPage] = useState<number | null>(null)
   const [reciteExpanded, setReciteExpanded] = useState(false)
   const [hifzLevel, setHifzLevel] = useState<HifzLevel>('off')
