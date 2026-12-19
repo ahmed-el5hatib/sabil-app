@@ -413,15 +413,18 @@ def cdp_session(www):
         font_expr = """(async () => {
           if (!document.fonts) return 'nofonts';
           await document.fonts.ready;
-          let pending = 0, faces = 0;
-          document.fonts.forEach((f) => { faces += 1; if (f.status !== 'loaded') pending += 1; });
-          return document.fonts.status + ':' + faces + ':' + pending;
+          let loading = 0, loaded = 0;
+          document.fonts.forEach((f) => {
+            if (f.status === 'loading') loading += 1;
+            else if (f.status === 'loaded') loaded += 1;
+          });
+          return document.fonts.status + ':' + loading + ':' + loaded;
         })()"""
         for _ in range(20):
             res = call('Runtime.evaluate', {'expression': font_expr,
                                             'awaitPromise': True, 'returnByValue': True})
             state = res.get('result', {}).get('value') or ''
-            if state == 'nofonts' or (state.startswith('loaded:') and state.endswith(':0')):
+            if state == 'nofonts' or state.startswith('loaded:0:'):
                 break
             time.sleep(0.1)
         # التصوير بعد ما الرسم يستقر فعلاً. القياس من بره الصفحة (بايثون) مش
