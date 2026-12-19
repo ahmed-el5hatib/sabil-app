@@ -1462,6 +1462,22 @@ export default function Mushaf({
                               ? 'آية آية'
                               : 'سورة كاملة'}
                         </span>
+                        {entry.credit ? (
+                          <a
+                            className="muted small reciter-credit"
+                            href={entry.creditUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            title="مصدر البث — شروطه بتطلب ذكر المصدر"
+                          >
+                            {entry.credit}
+                          </a>
+                        ) : null}
+                        {entry.downloadAllowed === false ? (
+                          <span className="muted small" title="شروط المصدر ما بتسمحش بحفظ الملفات">
+                            بث فقط
+                          </span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
