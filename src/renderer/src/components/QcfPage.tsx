@@ -126,9 +126,13 @@ export default function QcfPage({
     lastFrameH.current = frameH
     corrections.current = 0
     const count = frameEl?.querySelectorAll('.qcf-line').length ?? 0
-    const slot = count > 0 && count < QCF_LINES_PER_PAGE
-      ? SHORT_PAGE_PITCH * pageH
-      : frameH / QCF_LINES_PER_PAGE
+    // المقاس من تباعد سطور الطبعة، مش من ارتفاع الإطار: كتلة أطول ما لازمش
+    // تكبّر الخط. تباعد الطبعة = (آخر حبر − أول حبر) ÷ عدد السطور.
+    const slot = own && own[2] > 0
+      ? ((own[1] - own[0]) * pageH) / own[2]
+      : count > 0 && count < QCF_LINES_PER_PAGE
+        ? SHORT_PAGE_PITCH * pageH
+        : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(46, slot / 1.72))
     setSize(target)
   }, [])
@@ -154,6 +158,9 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
+    // صفحات رأس السورة: المقاس متحدد من تباعد الطبعة، فالعرض فحص مش مصدر
+    // مقاس. ما بنصغّرش الخط عشان يدخل العرض.
+    if ((pageFrames as Record<string, number[]>)[String(page)]) return
     // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
