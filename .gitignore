@@ -6,3 +6,4 @@ release/
 build/library/
 build/library-cache/
 *.tsbuildinfo
+__pycache__/

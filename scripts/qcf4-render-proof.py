@@ -407,6 +407,23 @@ def cdp_session(www):
             if res.get('result', {}).get('value'):
                 break
             time.sleep(0.2)
+        # استقرار الخطوط قبل أي قياس: البوابة كانت بتقيس صفحة والخط لسه
+        # بيتبدّل، فتطلع نتيجة مختلفة في كل تشغيل. بنستنى document.fonts.ready
+        # وبعدها نتأكد إن كل وجه مستخدم على الصفحة حالته loaded.
+        font_expr = """(async () => {
+          if (!document.fonts) return 'nofonts';
+          await document.fonts.ready;
+          let pending = 0, faces = 0;
+          document.fonts.forEach((f) => { faces += 1; if (f.status !== 'loaded') pending += 1; });
+          return document.fonts.status + ':' + faces + ':' + pending;
+        })()"""
+        for _ in range(20):
+            res = call('Runtime.evaluate', {'expression': font_expr,
+                                            'awaitPromise': True, 'returnByValue': True})
+            state = res.get('result', {}).get('value') or ''
+            if state == 'nofonts' or (state.startswith('loaded:') and state.endswith(':0')):
+                break
+            time.sleep(0.1)
         # التصوير بعد ما الرسم يستقر فعلاً. القياس من بره الصفحة (بايثون) مش
         # بـ setTimeout جوه الصفحة: كروم بيبطّئ مؤقتات التاب المخفي لثانية،
         # فالحلقة الداخلية كانت بتاخد ٢٥ ثانية للصفحة.
@@ -433,11 +450,28 @@ def cdp_session(www):
             time.sleep(0.06)
         time.sleep(0.05)
         t_settle = time.time() - t_start
+        # البكسلات نفسها هي اللي بنقيسها، فبنقبل صورة بس لما صورتين ورا
+        # بعض يطلعوا متطابقين بالبايت. لو لسه في حاجة بترسم (حبر بيتكوّن،
+        # خط بيتبدّل) بنستنى ونصوّر تاني بدل ما نسجّل صدفة.
+        # صورة صغيرة (٢٥٪) للمقارنة بس: كفاية نعرف إن البكسلات ثبتت، وأرخص
+        # بكتير من تصوير كامل كل مرة.
+        small_clip = {'x': 0, 'y': 0, 'width': VIEW_W, 'height': VIEW_H, 'scale': 0.25}
+        prev = None
+        stable = False
+        for _ in range(6):
+            cur = call('Page.captureScreenshot', {'format': 'png', 'clip': small_clip}).get('data')
+            if cur and cur == prev:
+                stable = True
+                break
+            prev = cur
+            time.sleep(0.08)
         data = call('Page.captureScreenshot', {'format': 'png'})
-        if 'data' not in data:
+        if not data.get('data'):
             return None
         with open(path, 'wb') as fh:
             fh.write(base64.b64decode(data['data']))
+        if not stable:
+            print(f'  page {page}: ⚠ الصورة مش مستقرة', flush=True)
         print(f'  page {page}: settle {t_settle:.2f}s total {time.time()-t_start:.2f}s', flush=True)
         return path if os.path.getsize(path) > 40000 else None
 
@@ -489,6 +523,7 @@ def main():
     ap.add_argument('--cache', default='/tmp/qcf4-ref')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report')
+    ap.add_argument('--pages')
     args = ap.parse_args()
 
     if args.report:
@@ -514,7 +549,8 @@ def main():
         return 2
     os.makedirs(args.work, exist_ok=True)
     os.makedirs(args.cache, exist_ok=True)
-    pages = list(range(args.start, args.end + 1))
+    pages = ([int(x) for x in args.pages.split(',') if x.strip()]
+             if args.pages else list(range(args.start, args.end + 1)))
     done = set()
     if os.path.exists(args.out):
         for line in open(args.out, encoding='utf-8'):
@@ -539,6 +575,16 @@ def main():
                         try:
                             _w, _h = page_meta(page, args.www)
                             result = {'page': page, **metrics(ours, ref, _w, _h)}
+                            # صفحة فاضية معناها إن الرندر مالحقش، مش إن الصفحة
+                            # غلط: بنمسح الصورة ونعيد الرندر مرة واحدة.
+                            if result.get('error') == 'مفيش حبر':
+                                try:
+                                    os.remove(ours)
+                                except OSError:
+                                    pass
+                                ours = shot(page, args.work)
+                                if ours:
+                                    result = {'page': page, **metrics(ours, ref, _w, _h)}
                         except Exception as exc:  # noqa: BLE001
                             result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
                 out.write(json.dumps(result, ensure_ascii=False) + '\n')
