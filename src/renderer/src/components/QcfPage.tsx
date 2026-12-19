@@ -165,6 +165,11 @@ export default function QcfPage({
     for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
       const words = Array.from(line.children) as HTMLElement[]
       if (words.length < 2) continue
+      // القياس على العرض الطبيعي: بنصفّر المسافة الأول. من غير كده القياس
+      // بيلاقي السطر ممدود من الدورة اللي فاتت فيحسب مسافة صفر فيرجّعه،
+      // وبعدين يمدّه تاني — تذبذب لا ينتهي، وده اللي كان بيخلي الصفحة ما
+      // تستقرش وتخلي البوابة تطلع نتايج مختلفة كل تشغيل.
+      line.style.columnGap = '0px'
       let l0 = Infinity
       let r0 = -Infinity
       for (const word of words) {
