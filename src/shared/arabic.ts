@@ -25,3 +25,16 @@ export function normaliseArabic(input: string): string {
 export function foldForSearch(input: string): string {
   return normaliseArabic(input).replace(/[^\u0621-\u064A0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
 }
+
+/**
+ * النص من غير تشكيل — للقراءة السريعة أو لمن يفضّل المصحف بلا حركات.
+ *
+ * بيشيل الحركات والتنوين والشدة والسكون والمدّة والألف الخنجرية ورموز الوقف
+ * وعلامات التحزيب، وبيسيب الحروف والأرقام ورموز الآيات (۝) زي ما هي.
+ * مابيغيّرش أي حرف — بس بيشيل العلامات اللي فوقه.
+ */
+const TASHKEEL_ONLY = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g
+
+export function stripTashkeel(input: string): string {
+  return String(input ?? '').replace(TASHKEEL_ONLY, '')
+}

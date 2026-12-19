@@ -5666,6 +5666,25 @@ button {
 .radio-dot.off { background: #c92a2a; }
 .radio-resume { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
+.mushaf-size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mushaf-size-value {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* لو المستخدم كبّر الخط أكتر من اللي بيسع، الصفحة بتتسحب بدل ما الحجم يرجع */
+.mushaf-page {
+  overflow-y: auto;
+}
+
 .mushaf-full-marks-list {
   display: flex;
   flex-direction: column;

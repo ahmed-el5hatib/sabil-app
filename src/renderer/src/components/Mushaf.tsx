@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { copyTextUniversal, matchTafsirForSura } from '../../../shared/companion'
 import type { Khatma } from '../../../shared/khatma'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
+import { stripTashkeel } from '../../../shared/arabic'
 import { groupReciters, pageOfAyah, splitLeadingBasmala } from '../../../shared/mushaf'
 import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
@@ -54,6 +55,8 @@ interface Match {
 
 const PAGE_LINES = 15
 const PAPER_KEY = 'sabil.mushaf.paper.v1'
+const FONT_SCALE_KEY = 'sabil.mushaf.font-scale.v1'
+const TASHKEEL_KEY = 'sabil.mushaf.tashkeel.v1'
 const FULL_MODE_KEY = 'sabil.mushaf.full.v1'
 
 type PaperTheme = 'warm' | 'white' | 'night' | 'oled'
@@ -96,6 +99,29 @@ function loadPaperTheme(): PaperTheme {
   return 'warm'
 }
 
+/** معامل حجم الخط فوق الحساب التلقائي: ١ = زي ما هو، ١٫٦ = أكبر ٦٠٪. */
+export const FONT_SCALE_MIN = 0.8
+export const FONT_SCALE_MAX = 1.6
+export const FONT_SCALE_STEP = 0.1
+
+function loadFontScale(): number {
+  try {
+    const raw = Number(window.localStorage.getItem(FONT_SCALE_KEY))
+    if (Number.isFinite(raw) && raw >= FONT_SCALE_MIN && raw <= FONT_SCALE_MAX) return Math.round(raw * 10) / 10
+  } catch {
+    // ignore
+  }
+  return 1
+}
+
+function loadTashkeel(): boolean {
+  try {
+    return window.localStorage.getItem(TASHKEEL_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
 function marker(n: number): string {
   return `\u06DD${toArabicDigits(n)}`
 }
@@ -105,6 +131,8 @@ function PageView({
   metaSuras,
   paper,
   fullMode,
+  fontScale,
+  tashkeel,
   hifzLevel,
   revealed,
   selectedAyah,
@@ -118,6 +146,8 @@ function PageView({
   metaSuras: Sura[]
   paper: PaperTheme
   fullMode: boolean
+  fontScale: number
+  tashkeel: boolean
   hifzLevel: HifzLevel
   revealed: Set<number>
   selectedAyah: number | null
@@ -143,7 +173,11 @@ function PageView({
         candidate -= 0.5
         element.style.fontSize = `${candidate}px`
       }
-      setSize(candidate)
+      // الحساب التلقائي بيملّي الصفحة؛ معامل المستخدم بييجي فوقه، ولو كبّر
+      // أكتر من اللي بيسع، الصفحة بتتسحب بدل ما الحجم يرجع زي ما كان.
+      const scaled = Math.max(12.5, Math.round(candidate * fontScale * 10) / 10)
+      element.style.fontSize = `${scaled}px`
+      setSize(scaled)
     }
     fit()
     const raf = window.requestAnimationFrame(fit)
@@ -158,7 +192,7 @@ function PageView({
       ro?.disconnect()
       window.removeEventListener('resize', fit)
     }
-  }, [data.page, fullMode])
+  }, [data.page, fullMode, fontScale])
 
   const blocks = useMemo(() => {
     const out: Array<
@@ -175,7 +209,8 @@ function PageView({
         typeLabel: header.typeLabel ?? (metaSura?.type === 'Medinan' ? 'مدنية' : 'مكية')
       })
     }
-    for (const item of data.ayahs) {
+    for (const rawItem of data.ayahs) {
+      const item = tashkeel ? rawItem : { ...rawItem, text: stripTashkeel(rawItem.text) }
       const hdr = headerAt.get(item.number)
       if (hdr) out.push({ kind: 'sura', name: hdr.name, ayahs: hdr.ayahs, typeLabel: hdr.typeLabel })
       const split = splitLeadingBasmala(item.sura, item.aya, item.text)
@@ -189,7 +224,7 @@ function PageView({
       out.push({ kind: 'ayah', item: cleanItem, head, tail })
     }
     return out
-  }, [data, metaSuras])
+  }, [data, metaSuras, tashkeel])
 
   const runningSuraId = data.headers[0]?.sura ?? data.ayahs[0]?.sura ?? 1
   const runningSuraName =
@@ -325,6 +360,8 @@ export default function Mushaf({
   const lastPageDataRef = useRef<PageData | null>(null)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
+  const [fontScale, setFontScale] = useState<number>(() => loadFontScale())
+  const [tashkeel, setTashkeel] = useState<boolean>(() => loadTashkeel())
   // The mushaf opens full screen: that is how a mushaf is read. The stored
   // choice only overrides it once he has turned it off himself.
   const [fullMode, setFullMode] = useState<boolean>(() => {
@@ -1309,6 +1346,97 @@ export default function Mushaf({
           >
             ⛶ ملء الشاشة
           </button>
+          <div className="mushaf-size-row">
+            <span className="muted small">حجم الخط</span>
+            <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+              <button
+                type="button"
+                className="ghost-button small"
+                aria-label="تصغير الخط"
+                disabled={fontScale <= FONT_SCALE_MIN + 0.001}
+                onClick={() => {
+                  const next = Math.max(FONT_SCALE_MIN, Math.round((fontScale - FONT_SCALE_STEP) * 10) / 10)
+                  setFontScale(next)
+                  try {
+                    window.localStorage.setItem(FONT_SCALE_KEY, String(next))
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                أ‎−
+              </button>
+              <span className="mushaf-size-value">
+                <Num>{toArabicDigits(Math.round(fontScale * 100))}</Num>٪
+              </span>
+              <button
+                type="button"
+                className="ghost-button small"
+                aria-label="تكبير الخط"
+                disabled={fontScale >= FONT_SCALE_MAX - 0.001}
+                onClick={() => {
+                  const next = Math.min(FONT_SCALE_MAX, Math.round((fontScale + FONT_SCALE_STEP) * 10) / 10)
+                  setFontScale(next)
+                  try {
+                    window.localStorage.setItem(FONT_SCALE_KEY, String(next))
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                أ+
+              </button>
+              <button
+                type="button"
+                className="ghost-button small"
+                onClick={() => {
+                  setFontScale(1)
+                  try {
+                    window.localStorage.setItem(FONT_SCALE_KEY, '1')
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                تلقائي
+              </button>
+            </div>
+          </div>
+
+          <div className="mushaf-size-row">
+            <span className="muted small">التشكيل</span>
+            <div className="chips">
+              <button
+                type="button"
+                className={`chip${tashkeel ? ' active' : ''}`}
+                onClick={() => {
+                  setTashkeel(true)
+                  try {
+                    window.localStorage.setItem(TASHKEEL_KEY, '1')
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                بالحركات
+              </button>
+              <button
+                type="button"
+                className={`chip${!tashkeel ? ' active' : ''}`}
+                onClick={() => {
+                  setTashkeel(false)
+                  try {
+                    window.localStorage.setItem(TASHKEEL_KEY, '0')
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                من غير حركات
+              </button>
+            </div>
+          </div>
+
           <div className="chips">
             <button type="button" className={`chip${mode === 'page' ? ' active' : ''}`} onClick={() => setMode('page')}>
               صفحة
@@ -1926,6 +2054,8 @@ export default function Mushaf({
             metaSuras={meta.suras}
             paper={paper}
             fullMode={false}
+            fontScale={fontScale}
+            tashkeel={tashkeel}
             hifzLevel={hifzLevel}
             revealed={revealed}
             selectedAyah={selectedAyah?.number ?? null}
@@ -2091,6 +2221,8 @@ export default function Mushaf({
                   metaSuras={meta.suras}
                   paper={paper}
                   fullMode={true}
+                  fontScale={fontScale}
+                  tashkeel={tashkeel}
                   hifzLevel={hifzLevel}
                   revealed={revealed}
                   selectedAyah={null}
@@ -2104,6 +2236,8 @@ export default function Mushaf({
               metaSuras={meta.suras}
               paper={paper}
               fullMode={true}
+              fontScale={fontScale}
+              tashkeel={tashkeel}
               hifzLevel={hifzLevel}
               revealed={revealed}
               selectedAyah={selectedAyah?.number ?? null}

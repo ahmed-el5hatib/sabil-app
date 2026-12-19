@@ -441,3 +441,13 @@ test('the adhkar counter is per section, so morning progress does not mark the e
   assert.equal(readAdhkarCount({ '1-5': 3 }, 'morning', '1-5'), 3)
   assert.equal(readAdhkarCount({ '1-5': 3 }, 'evening', '1-5'), 0)
 })
+
+test('stripping tashkeel removes the marks and keeps every letter', async () => {
+  const { stripTashkeel } = await import('../src/shared/arabic.ts')
+  const withMarks = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
+  const bare = stripTashkeel(withMarks)
+  assert.equal(bare, 'بسم ٱلله ٱلرحمن ٱلرحيم')
+  // مابيغيّرش حرف ولا بيلمس الأرقام
+  assert.equal(stripTashkeel('سُورَةُ ٢'), 'سورة ٢')
+  assert.equal(stripTashkeel(''), '')
+})
