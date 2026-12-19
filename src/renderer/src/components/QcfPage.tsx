@@ -88,7 +88,9 @@ export default function QcfPage({
     const ro = new ResizeObserver(fit)
     ro.observe(element)
     return () => ro.disconnect()
-  }, [data])
+    // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
+    // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
+  }, [data, ready])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
