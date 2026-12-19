@@ -240,3 +240,19 @@ export function groupReciters(
   }
   return out
 }
+
+/**
+ * اسم ملف السورة عند المصدر: المختارات لها اسم من `tracks`، وبعض المصادر
+ * بتسمّي سور معينة بدون تصفير (way2quran: 99.mp3 مش 099.mp3).
+ */
+export function surahFileName(reciter: RecitationEdition, sura: number): string {
+  const track = reciter.tracks?.find((entry) => entry.sura === sura)
+  if (track) return track.file
+  const override = reciter.fileOverrides?.[String(sura)]
+  if (override) return override
+  return reciter.surahPattern === 'plain' ? String(sura) : String(sura).padStart(3, '0')
+}
+
+export function surahAudioUrl(reciter: RecitationEdition, sura: number): string {
+  return `${reciter.surahBase ?? ''}${surahFileName(reciter, sura)}.mp3`
+}

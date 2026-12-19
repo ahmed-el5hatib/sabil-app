@@ -2824,7 +2824,10 @@
           "file": "035-001",
           "selection": true
         }
-      ]
+      ],
+      "credit": "way2quran",
+      "creditUrl": "https://way2quran.com/ar/reciters/muhammad-ahmed-hassan/hafs-an-asim",
+      "downloadAllowed": false
     },
     {
       "id": "ahmed-kaseb",
@@ -2832,11 +2835,17 @@
       "rewaya": "حفص عن عاصم",
       "style": "مرتل",
       "ayahBase": null,
-      "surahBase": "https://github.com/ahmed-el5hatib/sabil-app/releases/download/audio-kaseb/",
+      "surahBase": "https://media.way2quran.com/ahmed-kaseb/hafs-an-asim/",
       "suras": 114,
       "surahPattern": "padded",
-      "source": "مستضاف في إصدار audio-kaseb على مستودع المشروع، الصوت من way2quran.com · ~119 kbps · 32 kHz",
-      "sourceUrl": "https://github.com/ahmed-el5hatib/sabil-app/releases/tag/audio-kaseb"
+      "source": "way2quran (بث من عندهم) — شروطهم: بث مع ذكر المصدر ورابط، ممنوع الحفظ وإعادة النشر",
+      "sourceUrl": "https://way2quran.com/en/reciters/ahmed-kaseb?recitationSlug=hafs-an-asim",
+      "fileOverrides": {
+        "99": "99"
+      },
+      "credit": "way2quran",
+      "creditUrl": "https://way2quran.com/en/reciters/ahmed-kaseb?recitationSlug=hafs-an-asim",
+      "downloadAllowed": false
     }
   ]
 }

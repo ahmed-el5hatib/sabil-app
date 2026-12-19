@@ -141,6 +141,13 @@ export interface RecitationEdition {
   partial?: boolean
   /** السور المتاحة فعلاً واسم الملف لكل واحدة */
   tracks?: Array<{ sura: number; file: string; selection?: boolean }>
+  /** الجهة اللي لازم تظهر منسوبة (شروط استخدام المصدر) */
+  credit?: string
+  creditUrl?: string
+  /** التحميل للأوفلاين مسموح؟ بعض المصادر بتمنع حفظ الملفات */
+  downloadAllowed?: boolean
+  /** استثناءات أسماء ملفات لسور معينة (99.mp3 بدل 099.mp3) */
+  fileOverrides?: Record<string, string>
   suras: number
 }
 
