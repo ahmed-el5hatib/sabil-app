@@ -407,7 +407,10 @@ def cdp_session(www):
             const s = sig()
             if (s && s === last) same += 1
             else { same = 0; last = s }
-            if ((same >= 4 && document.fonts.status === 'loaded') || tries > 400) resolve(true)
+            // الاستقرار نفسه كافٍ: لو الهندسة ما اتغيرتش ٥ قياسات متتالية
+            // (٥٠٠ms) والخطوط خلصت أو عدّينا ٨ محاولات، يبقى الرسم ثبت.
+            const fontsDone = document.fonts.status === 'loaded'
+            if ((same >= 5 && (fontsDone || tries >= 8)) || tries > 80) resolve(true)
             else setTimeout(tick, 100)
           }
           tick()
