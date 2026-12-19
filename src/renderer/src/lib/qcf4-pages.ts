@@ -1,4 +1,5 @@
 import type { QcfPage } from '../../../shared/qcf4'
+import framesData from '../../../shared/content/qcf4/frames.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -37,4 +38,17 @@ export async function loadQcfPage(page: number): Promise<QcfPage | null> {
   const data = mod.default
   cache.set(page, data)
   return data
+}
+
+/**
+ * حدود كتلة النص في الطبعة لصفحة فيها رأس سورة: [أول حبر، آخر حبر، عدد
+ * السطور] كنسبة من ارتفاع الصفحة، مقاسة من صورة المرجع. null للصفحات
+ * العادية.
+ *
+ * الرقم لازم يتاح من نفس مسار تحميل الصفحات في كل بناء: الديسكتوب بيضمّه،
+ * وأندرويد بيجيبه من qcf4/frames.json.
+ */
+export function qcfFrame(page: number): number[] | null {
+  const map = framesData as Record<string, number[]>
+  return map[String(page)] ?? null
 }
