@@ -9,6 +9,13 @@ export async function resolve(specifier, context, nextResolve) {
   if (specifier === 'electron-updater') {
     return { url: new URL('./stubs/electron-updater.mjs', import.meta.url).href, shortCircuit: true }
   }
+  // استيراد من غير امتداد (زي ما بيكتبه الـrenderer) بيتحول لـ.ts لو الملف موجود.
+  if (specifier.startsWith('.') && !/\.[a-z]+$/i.test(specifier) && context.parentURL) {
+    const candidate = new URL(`${specifier}.ts`, context.parentURL)
+    if (existsSync(fileURLToPath(candidate))) {
+      return nextResolve(`${specifier}.ts`, context)
+    }
+  }
   if (specifier.startsWith('.') && specifier.endsWith('.js') && context.parentURL) {
     const candidate = new URL(specifier.replace(/\.js$/, '.ts'), context.parentURL)
     if (existsSync(fileURLToPath(candidate))) {

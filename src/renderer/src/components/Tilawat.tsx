@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import recitersData from '../../../shared/content/reciters.json'
 import suraNames from '../../../shared/content/sura-names.json'
-import { normaliseArabic } from '../lib/arabic'
+import { searchReciters } from '../lib/reciter-search'
 import { toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -32,16 +32,7 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
 
   const reciter = RECITERS.find((entry) => entry.id === reciterId) ?? null
 
-  const filtered = useMemo(() => {
-    const needle = normaliseArabic(query.trim())
-    if (!needle) return RECITERS.slice(0, 60)
-    return RECITERS.filter(
-      (entry) =>
-        normaliseArabic(entry.name).includes(needle) ||
-        normaliseArabic(entry.rewaya).includes(needle) ||
-        normaliseArabic(entry.style).includes(needle)
-    ).slice(0, 60)
-  }, [query])
+  const filtered = useMemo(() => searchReciters(RECITERS, query), [query])
 
   const playSura = (sura: number): void => {
     if (!reciter?.surahBase) return
