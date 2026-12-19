@@ -141,14 +141,14 @@ export default function QcfPage({
     // بنرسم الرسمة على canvas ونقيس حبرها بالبكسل: حبر حقيقي بخط الصفحة،
     // مش صندوق سطر ولا تقدير ascent/descent.
     const canvas = document.createElement('canvas')
-    canvas.width = 900
-    canvas.height = 400
+    canvas.width = 1800
+    canvas.height = 1000
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
     ctx.font = `100px ${family}`
     ctx.fillStyle = '#000'
     ctx.textBaseline = 'alphabetic'
-    ctx.fillText(glyph, 60, 300)
+    ctx.fillText(glyph, 120, 800)
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
     let minX = 1e9, maxX = -1, minY = 1e9, maxY = -1
     for (let y = 0; y < canvas.height; y += 1) {
