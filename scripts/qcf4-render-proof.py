@@ -372,6 +372,7 @@ def cdp_session(www):
     call('Runtime.enable')
 
     def shot(page, out_dir):
+        t_start = time.time()
         path = os.path.join(out_dir, f'ours-{page}.png')
         if os.path.exists(path) and os.path.getsize(path) > 40000:
             return path
@@ -406,11 +407,13 @@ def cdp_session(www):
                 last = sig
             time.sleep(0.1)
         time.sleep(0.05)
+        t_settle = time.time() - t_start
         data = call('Page.captureScreenshot', {'format': 'png'})
         if 'data' not in data:
             return None
         with open(path, 'wb') as fh:
             fh.write(base64.b64decode(data['data']))
+        print(f'  page {page}: settle {t_settle:.2f}s total {time.time()-t_start:.2f}s', flush=True)
         return path if os.path.getsize(path) > 40000 else None
 
     def close():
