@@ -314,8 +314,10 @@ export default function QcfPage({
     const bandW = 0.915 * pageW
     // الاسم جوه الشريط: حبره ٠٫٦٢ من ارتفاع الشريط، فبيفضل بينه وبين الحد
     // فراغ زي الطبعة بدل ما يلمس الحد أو السطر اللي تحته.
-    const byHeight = (100 * 0.52 * bandH) / inkH
-    const byWidth = (100 * 0.86 * bandW) / inkW
+    // مقاس اسم السورة من الطبعة: ارتفاع حبره ٢٫٧٨٪ من الصفحة والشريط ٣٫٧٢٪
+    // (٠٫٧٥ من الشريط)، وعرضه ١٩٫٨٪ من الصفحة والشريط ٨٩٫٨٪ (٠٫٢٢ من الشريط).
+    const byHeight = (100 * 0.75 * bandH) / inkH
+    const byWidth = (100 * 0.22 * bandW) / inkW
     header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
     header.style.lineHeight = '1'
     header.style.transform = ''
