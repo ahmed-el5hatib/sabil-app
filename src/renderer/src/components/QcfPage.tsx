@@ -352,7 +352,16 @@ export default function QcfPage({
       corrections.current = 0
       run()
     }, 350)
-    void document.fonts.ready.then(() => {
+    // تحميل خط الصفحة نفسه قبل آخر ضبط: fonts.ready بترجع لما أي خط يخلص،
+    // وخط الصفحة بيتحمّل متأخر، فالضبط كان بيحصل على خط بديل وبعدين يتغيّر
+    // تاني بعد ~٢ ثانية. الطلب الصريح للخط بيخلي الضبط الأخير على الخط الصح.
+    const firstLine = frameEl?.querySelector<HTMLElement>('.qcf-line')
+    const fam = firstLine ? getComputedStyle(firstLine).fontFamily : ''
+    const loadFont = fam
+      ? document.fonts.load(`20px ${fam}`).catch(() => undefined)
+      : Promise.resolve(undefined)
+    void loadFont.then(() => {
+      if (cancelled) return
       corrections.current = 0
       run()
     })
