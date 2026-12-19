@@ -122,6 +122,10 @@ export default function QcfPage({
   // وارتفاعه ٠٫١١٩ من كتلة النص (مقاسين على light/p1.png و p2.png من
   // الطبعة المثبَّتة). الرسمة نفسها نسبتها ٣٫٤٥:١ مش ١٠٫٤:١، فتكبير الخط
   // لوحده بيدي شريط طويل زيادة، وبنحل الفرق بتحجيم رأسي.
+  // هوامش الصفحة زي المطبوعة: أول حبر عند ٣٠٫٦٪ من ارتفاع الصفحة وآخر حبر
+  // عند ٧١٫٥٪ (مقاسين على light/p1.png). قبل كده كان ١٣٫٢٪ من العرض = ~٧٪.
+  const MARGIN_TOP = 0.306
+  const MARGIN_BOTTOM = 0.285
   const fitHeader = useCallback(() => {
     const frameEl = frame.current
     const pageEl = box.current
@@ -131,6 +135,12 @@ export default function QcfPage({
     const pageW = pageEl.clientWidth
     const frameH = frameEl.clientHeight
     if (!band || !header || pageW <= 0 || frameH <= 0) return
+    // الهوامش من ارتفاع الصفحة نفسه (مش من العرض زي النسبة القديمة)
+    const pageH = pageEl.offsetHeight || pageEl.clientHeight
+    if (pageH > 0) {
+      pageEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
+      pageEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
+    }
     const lineSlot = frameH / QCF_LINES_PER_PAGE
     const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
     if (lines.length < QCF_LINES_PER_PAGE) {
