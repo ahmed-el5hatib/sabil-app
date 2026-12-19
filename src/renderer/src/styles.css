@@ -35,7 +35,11 @@
   --navy-fixed-deep: #0e1830;
   --on-navy: #f4ede1;
   --on-navy-dim: rgba(244, 237, 225, 0.72);
-  --gold-on-navy: var(--gold-on-navy);
+  /* الدهبي اللي على الكحلي، والحبر اللي بيتكتب فوقه. الاتنين كانوا
+     hex متفرق في الكومبوننتس، و--gold-on-navy نفسه كان بيرجع لنفسه
+     فكل زرار دهبي في الثيم الافتراضي والليلي طلع شفاف. */
+  --gold-on-navy: #e8c765;
+  --ink-on-gold: #10182b;
 
   --cream: #f4ede1;
   --bg: var(--cream);
@@ -140,6 +144,8 @@
   --danger: #eb9481;
   --gold-text: #e8c765;
   --bronze-text: #d9b98a;
+  --gold-on-navy: #e8c765;
+  --ink-on-gold: #10182b;
 }
 
 /* الروضة الشريفة: serene light emerald & ivory */
@@ -205,7 +211,8 @@
   --navy-fixed-deep: #000000;
   --on-navy: #f3ede2;
   --on-navy-dim: rgba(243, 237, 226, 0.7);
-  --gold-on-navy: var(--gold-on-navy);
+  --gold-on-navy: #e8c765;
+  --ink-on-gold: #10182b;
   --cream: #000000;
   --bg: #000000;
   --surface: #0e1015;
@@ -754,14 +761,14 @@ button {
 
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .primary {
   background: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-weight: 600;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .primary {
     background: var(--gold-on-navy);
-    color: #10182b;
+    color: var(--ink-on-gold);
     font-weight: 600;
   }
 }
@@ -855,7 +862,7 @@ button {
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .chip.active {
   background: var(--gold-on-navy);
   border-color: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-weight: 600;
 }
 
@@ -863,7 +870,7 @@ button {
   :root:not([data-theme]) .chip.active {
     background: var(--gold-on-navy);
     border-color: var(--gold-on-navy);
-    color: #10182b;
+    color: var(--ink-on-gold);
     font-weight: 600;
   }
 }
@@ -1747,7 +1754,7 @@ button {
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-on-navy);
   background: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-size: 0.7812rem;
   font-weight: 600;
   white-space: nowrap;
@@ -1906,7 +1913,7 @@ button {
 .player-bar-global .play-button {
   background: var(--gold-on-navy);
   border-color: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
   min-width: 40px;
   font-weight: 700;
 }
@@ -3346,7 +3353,7 @@ button {
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .dua-counter.done {
   background: var(--gold-on-navy);
   border-color: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
 }
 
 .dua-done {
@@ -3889,7 +3896,7 @@ button {
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .khatma-page-pill.done {
   background: var(--gold-on-navy);
   border-color: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
 }
 
 /* Desktop Player volume slider */
@@ -4126,7 +4133,7 @@ button {
 
 .heatmap-cell.lv-3 {
   background: rgba(176, 141, 87, 0.72);
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-weight: 700;
 }
 
@@ -4402,7 +4409,7 @@ button {
 .mushaf-hud-btn.active {
   background: #e8c765;
   border-color: #e8c765;
-  color: #10182b;
+  color: var(--ink-on-gold);
 }
 
 .mushaf-hud-btn:disabled {
@@ -4431,7 +4438,7 @@ button {
   padding: 4px 14px;
   border-radius: 999px;
   background: #e8c765;
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-size: 0.7812rem;
   font-weight: 700;
 }
@@ -4829,7 +4836,7 @@ button {
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .salati-pill.active.st-ontime {
   background: var(--gold-on-navy);
   border-color: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
 }
 
 .salati-pill.active.st-late {
@@ -5430,7 +5437,7 @@ button {
 
 .radio-hero-btn {
   background: var(--gold-on-navy);
-  color: #10182b;
+  color: var(--ink-on-gold);
   font-weight: 700;
   border: 0;
   height: 40px;
