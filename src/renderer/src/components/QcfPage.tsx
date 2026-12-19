@@ -128,7 +128,11 @@ export default function QcfPage({
     if (!headerDone.current) {
       const header = element.querySelector<HTMLElement>('.qcf-surah_header')
       if (header) {
-        const width = header.getBoundingClientRect().width
+        // العنصر نفسه بيمتد بعرض السطر، فبنقيس عرض الرسمة (نص العنصر) مش الصندوق
+        const range = document.createRange()
+        range.selectNodeContents(header)
+        const rect = range.getBoundingClientRect()
+        const width = rect.width
         if (width > 4) {
           headerDone.current = true
           const factor = inner / width
