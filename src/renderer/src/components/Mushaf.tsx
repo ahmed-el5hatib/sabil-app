@@ -341,6 +341,9 @@ export default function Mushaf({
   // Its own settings live behind one control, not spread across the page.
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [hudOpen, setHudOpen] = useState(true)
+  // قائمة العلامات جوه وضع القراءة الكامل: الشريط اللي فيه «العلامات» تحت الوضع ده،
+  // فبدون اللوحة دي العلامات بتتحفظ ومش بتلاقي طريق ترجع لها وإنت بتقرأ.
+  const [marksOpen, setMarksOpen] = useState(false)
   const [scrubPage, setScrubPage] = useState<number | null>(null)
   const [reciteExpanded, setReciteExpanded] = useState(false)
   const [hifzLevel, setHifzLevel] = useState<HifzLevel>('off')
@@ -1998,6 +2001,25 @@ export default function Mushaf({
                 >
                   {isBookmarked ? '★' : '☆'}
                 </button>
+                <button
+                  type="button"
+                  className={`mushaf-hud-btn${marksOpen ? ' active' : ''}`}
+                  onClick={() => {
+                    setMarksOpen((open) => !open)
+                    setSettingsOpen(false)
+                    setSelectedAyah(null)
+                  }}
+                  aria-expanded={marksOpen}
+                  title="العلامات"
+                >
+                  العلامات
+                  {verseMarks.length + data.bookmarks.length > 0 ? (
+                    <>
+                      {' '}
+                      (<Num>{count(verseMarks.length + data.bookmarks.length, true)}</Num>)
+                    </>
+                  ) : null}
+                </button>
                 {activeKhatma && activePart ? (
                   <button
                     type="button"
@@ -2196,6 +2218,63 @@ export default function Mushaf({
                       إلغاء
                     </button>
                   </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {marksOpen ? (
+            <div className="mushaf-full-ayah-sheet mushaf-full-marks" role="region" aria-label="العلامات">
+              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong>العلامات</strong>
+                <button type="button" className="ghost-button small" onClick={() => setMarksOpen(false)}>
+                  إغلاق
+                </button>
+              </div>
+              {verseMarks.length === 0 && data.bookmarks.length === 0 ? (
+                <p className="muted small" style={{ margin: 0 }}>
+                  لسه ما علّمتش آية ولا صفحة. المس آية واختار «علامة»، أو دوس ☆ فوق لتعليم الصفحة.
+                </p>
+              ) : null}
+              {verseMarks.length > 0 ? (
+                <div className="mushaf-full-marks-list">
+                  <span className="muted small">علامات على آيات</span>
+                  {verseMarks.map((mark) => (
+                    <button
+                      key={`full-mark-${mark.sura}-${mark.aya}`}
+                      type="button"
+                      className="index-item"
+                      onClick={() => {
+                        setMarksOpen(false)
+                        go(mark.page)
+                      }}
+                    >
+                      <span>
+                        سورة {meta.suras[mark.sura - 1]?.name ?? mark.sura} · آية{' '}
+                        <Num>{pageNumber(mark.aya)}</Num>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {data.bookmarks.length > 0 ? (
+                <div className="mushaf-full-marks-list">
+                  <span className="muted small">صفحات معلّمة</span>
+                  {data.bookmarks.map((bm) => (
+                    <button
+                      key={`full-page-${bm}`}
+                      type="button"
+                      className={`index-item${bm === page ? ' active' : ''}`}
+                      onClick={() => {
+                        setMarksOpen(false)
+                        go(bm)
+                      }}
+                    >
+                      <span>
+                        صفحة <Num>{pageNumber(bm)}</Num>
+                      </span>
+                    </button>
+                  ))}
                 </div>
               ) : null}
             </div>

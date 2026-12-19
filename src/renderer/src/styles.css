@@ -5662,3 +5662,11 @@ button {
 .radio-dot.on { background: #2f9e44; }
 .radio-dot.off { background: #c92a2a; }
 .radio-resume { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.mushaf-full-marks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 30vh;
+  overflow-y: auto;
+}

@@ -28,9 +28,14 @@ interface SuraMeta {
  * المكتبة الشاملة أوفلاين (ديسك توب + أندرويد):
  * - صحيح البخاري وصحيح مسلم كاملين بنصهم الأصلي وترقيمهم.
  * - كتب التفسير (التفسير الميسّر، تفسير السعدي، تفسير ابن كثير) سورة بسورة وبالبحث الكامل.
+ *
+ * `initialBook` تخلّي رابطًا خارجيًا يفتح كتابًا بعينه مباشرة (زي قصص الأنبياء من
+ * الرئيسية على الموبايل)، وإلا بتبدأ المكتبة بالبخاري زي ما كانت.
  */
-export default function Library(): React.JSX.Element {
-  const [selectedBook, setSelectedBook] = useState<LibraryBookId | 'my-books'>('bukhari')
+export default function Library({ initialBook }: { initialBook?: LibraryBookId } = {}): React.JSX.Element {
+  const [selectedBook, setSelectedBook] = useState<LibraryBookId | 'my-books'>(() =>
+    initialBook && LIBRARY_CATALOG.some((entry) => entry.id === initialBook) ? initialBook : 'bukhari'
+  )
   const [info, setInfo] = useState<LibraryInfo | null>(null)
   const [books, setBooks] = useState<LibraryBook[]>([])
   const [suras, setSuras] = useState<SuraMeta[]>([])
