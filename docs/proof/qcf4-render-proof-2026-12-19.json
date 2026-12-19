@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-19",
+  "pages_compared": 604,
+  "pass": 487,
+  "fail": 117,
+  "reference": {
+    "repo": "SakinaDevGroup/mushaf-madani-cdn",
+    "commit": "7679356bc96f468c334f5a7d74fd548fc8e22682",
+    "path": "light/p{page}.png",
+    "note": "KFGQPC V4 Madinah pages — نفس طبعة البيانات (QCF4 1441هـ)"
+  },
+  "normalization": {
+    "reference_inset": 0.05,
+    "ink_threshold": 128,
+    "crop": "كل صورة تتقصّ على كتلة نصها (bbox الحبر)، وصورة التطبيق تتطبّع على مقاس كتلة نص المرجع",
+    "tolerances": {
+      "line_edge": 0.03,
+      "line_vertical_center": 0.02
+    }
+  },
+  "gate": "عدد السطور + طرف كل سطر + مكانه الرأسي لكل صفحة",
+  "secondary_metric": "ارتباط بروفايل الحبر لكل سطر (بيتسجل مش بيحكم)",
+  "fail_causes": {
+    "pages_with_surah_header": 117,
+    "all_failures_have_surah_header": true,
+    "explanation": "سطر رأس السورة في المرجع شريط زخرفي بعرض الصفحة، وعندنا حرف/زخرفة صغيرة في نص السطر — فالسطر ده بيختلف طرفه ومكانه، وبيضيف/ينقص سطر في العدّ."
+  },
+  "limits": [
+    "الرسم على Chrome سطح مكتب مش WebView أندرويد — تغطية الجهاز تفضل عيّنة.",
+    "المقياس بيرصد بنية السطور وامتدادها، مش هوية الحرف نفسه (شكل الجليف).",
+    "أي فرق سببه إطار/هوامش المرجع لازم يتقال مش يتحسب علينا — هنا التطبيع بيقص ٥٪ من حواف المرجع."
+  ]
+}

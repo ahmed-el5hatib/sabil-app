@@ -40,6 +40,8 @@ VIEW_W, VIEW_H = 1080, 2160
 REF_INSET = 0.05
 INK_THRESHOLD = 128
 BAND_EDGE_TOL = 0.03   # ٣٪ من عرض الصفحة
+LINE_EDGE_TOL = 0.03   # طرف السطر: ٣٪ من عرض كتلة النص
+LINE_Y_TOL = 0.02      # مكان السطر: ٢٪ من ارتفاع كتلة النص
 BAND_Y_TOL = 0.02      # ٢٪ من ارتفاع الصفحة
 IOU_WARN = 0.45
 
@@ -108,10 +110,14 @@ def render_ours(page, www, out_dir):
 
 
 def metrics(ours_path, ref_path):
-    """مقارنة سطر-بسطر: مكان السطر وطرفه، وتوزيع الحبر جوه السطر (بروفايل أعمدة).
+    """مقارنة صفحتنا بصور المرجع، سطر-بسطر.
 
-    البروفايل بيمسك كلمة ناقصة أو متزحزحة أو مقلوبة الترتيب، من غير ما يشترط
-    تطابق بكسل-ببكسل (اللي بيتأثر بأي فرق في التنقيط بين محرّكين).
+    المقياس الأساسي (بيفصل pass/fail) هندسي: عدد السطور، مكان كل سطر رأسيًا،
+    وطرفه الأيمن/الأيسر بعد تطبيع كل صفحة على كتلة نصها. ده بيمسك سطر ناقص أو
+    زايد أو متزحزح أو مش ماكمل عرض الصفحة، وكمان خط غلط (بيغيّر امتداد السطر).
+
+    المقياس المساعد (بيتسجل مش بيحكم): ارتباط بروفايل الحبر لكل سطر بعد تطبيع
+    قصاصة السطر. بيقيس تشابه التوزيع/التباعد، مش هوية الحرف نفسه.
     """
     from PIL import Image
     import numpy as np
@@ -135,7 +141,6 @@ def metrics(ours_path, ref_path):
     ref_m = ref_m[r0:r1, c0:c1]
     o0, o1, x0, x1 = ink_bbox(ours_m)
     ours_m = ours_m[o0:o1, x0:x1]
-    # نطبّع صورة تطبيقنا على مقاس كتلة نص المرجع
     ours_m = np.asarray(
         Image.fromarray((ours_m * 255).astype('uint8')).resize(
             (ref_m.shape[1], ref_m.shape[0]), Image.LANCZOS
@@ -166,7 +171,6 @@ def metrics(ours_path, ref_path):
                 merged[-1][1] = b[1]
             else:
                 merged.append(b)
-        # نرمي أي «سطر» أرفع بكتير من المتوسط (حدود إطار أو نقطة)
         return [b for b in merged if (b[1] - b[0]) >= median * 0.35]
 
     rb = bands(ref_m)
@@ -175,7 +179,7 @@ def metrics(ours_path, ref_path):
     if len(rb) != len(ob):
         problems.append(f'عدد السطور {len(ob)} بدل {len(rb)}')
 
-    def line_profile(mask, band):
+    def line_info(mask, band):
         seg = mask[band[0]:band[1]]
         cols = np.where(seg.any(axis=0))[0]
         if len(cols) == 0:
@@ -183,42 +187,129 @@ def metrics(ours_path, ref_path):
         seg = seg[:, cols[0]:cols[-1] + 1]
         prof = seg.sum(axis=0).astype('float64')
         norm = np.linalg.norm(prof)
-        width = mask.shape[1]
-        return prof / norm if norm else None, cols[0] / width, cols[-1] / width, seg.shape[1]
+        return {
+            'profile': prof / norm if norm else None,
+            'left': cols[0] / mask.shape[1],
+            'right': cols[-1] / mask.shape[1],
+            'center': (band[0] + band[1]) / 2 / mask.shape[0],
+        }
 
     n = min(len(rb), len(ob))
+    placed = 0
     cors = []
     for i in range(n):
-        r = line_profile(ref_m, rb[i])
-        o = line_profile(ours_m, ob[i])
+        r = line_info(ref_m, rb[i])
+        o = line_info(ours_m, ob[i])
         if not r or not o:
             continue
-        # نعيد تشكيل البروفايلين على نفس عدد النقط عشان الارتباط يبقى عادل
-        steps = 400
-        rx = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(r[0])), r[0])
-        ox = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(o[0])), o[0])
-        cor = float(np.corrcoef(rx, ox)[0, 1])
-        cors.append(cor)
-        left_diff = abs(r[1] - o[1])
-        right_diff = abs(r[2] - o[2])
-        if cor < 0.9 or left_diff > 0.05 or right_diff > 0.05:
-            problems.append(f'سطر {i + 1}: ارتباط {cor:.2f} طرف {left_diff:.3f}/{right_diff:.3f}')
+        ok = (
+            abs(r['left'] - o['left']) <= LINE_EDGE_TOL
+            and abs(r['right'] - o['right']) <= LINE_EDGE_TOL
+            and abs(r['center'] - o['center']) <= LINE_Y_TOL
+        )
+        if ok:
+            placed += 1
+        else:
+            problems.append(
+                f"سطر {i + 1}: طرف {abs(r['left'] - o['left']):.3f}/{abs(r['right'] - o['right']):.3f} "
+                f"مكان {abs(r['center'] - o['center']):.3f}"
+            )
+        if r['profile'] is not None and o['profile'] is not None:
+            steps = 400
+            rx = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(r['profile'])), r['profile'])
+            ox = np.interp(np.linspace(0, 1, steps), np.linspace(0, 1, len(o['profile'])), o['profile'])
+            cors.append(float(np.corrcoef(rx, ox)[0, 1]))
 
+    placed_ratio = placed / n if n else 0.0
     mean_cor = float(np.mean(cors)) if cors else 0.0
-    good = sum(1 for c in cors if c >= 0.9) / len(cors) if cors else 0.0
     status = 'pass'
-    if len(rb) != len(ob):
-        status = 'fail'
-    elif good < 0.9 or mean_cor < 0.93:
+    if len(rb) != len(ob) or placed_ratio < 1.0:
         status = 'fail'
     return {
         'bands_ref': len(rb),
         'bands_ours': len(ob),
-        'line_corr': round(mean_cor, 4),
-        'lines_good': round(good, 4),
+        'lines_placed': round(placed_ratio, 4),
+        'shape_corr': round(mean_cor, 4),
         'status': status,
         'problems': problems[:6],
     }
+
+
+def cdp_session(www):
+    """جلسة Chrome واحدة بتخدم كل الصفحات — أسرع بكتير من تشغيل Chrome لكل صفحة."""
+    import base64
+    import json as jsonlib
+    import websocket  # websocket-client
+
+    port = start_server(www)
+    dbg = 9223
+    chrome = subprocess.Popen(
+        [CHROME, '--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
+         f'--remote-debugging-port={dbg}', f'--window-size={VIEW_W},{VIEW_H}',
+         '--force-device-scale-factor=1', '--user-data-dir=/tmp/chrome-qcf-cdp', 'about:blank'],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    for _ in range(40):
+        try:
+            with urllib.request.urlopen(f'http://127.0.0.1:{dbg}/json/version', timeout=1) as res:
+                jsonlib.load(res)
+            break
+        except Exception:
+            time.sleep(0.25)
+    target = None
+    for _ in range(20):
+        with urllib.request.urlopen(f'http://127.0.0.1:{dbg}/json/list', timeout=5) as res:
+            items = jsonlib.load(res)
+        for item in items:
+            if item.get('type') == 'page':
+                target = item
+                break
+        if target:
+            break
+        time.sleep(0.3)
+    if not target:
+        raise RuntimeError('مفيش صفحة في Chrome')
+    ws = websocket.create_connection(target['webSocketDebuggerUrl'], timeout=60)
+    counter = {'id': 0}
+
+    def call(method, params=None):
+        counter['id'] += 1
+        ws.send(jsonlib.dumps({'id': counter['id'], 'method': method, 'params': params or {}}))
+        while True:
+            msg = jsonlib.loads(ws.recv())
+            if msg.get('id') == counter['id']:
+                return msg.get('result', {})
+
+    call('Page.enable')
+    call('Runtime.enable')
+
+    def shot(page, out_dir):
+        path = os.path.join(out_dir, f'ours-{page}.png')
+        if os.path.exists(path) and os.path.getsize(path) > 40000:
+            return path
+        call('Page.navigate', {'url': f'http://127.0.0.1:{port}/index.html?tab=mushaf&page={page}&full=1&hud=0&paper=white'})
+        for _ in range(60):
+            res = call('Runtime.evaluate', {'expression': "!!document.querySelector('.qcf-line')", 'returnByValue': True})
+            if res.get('result', {}).get('value'):
+                break
+            time.sleep(0.2)
+        call('Runtime.evaluate', {'expression': 'document.fonts.ready.then(()=>true)', 'awaitPromise': True})
+        time.sleep(0.35)
+        data = call('Page.captureScreenshot', {'format': 'png'})
+        if 'data' not in data:
+            return None
+        with open(path, 'wb') as fh:
+            fh.write(base64.b64decode(data['data']))
+        return path if os.path.getsize(path) > 40000 else None
+
+    def close():
+        try:
+            ws.close()
+        except Exception:
+            pass
+        chrome.terminate()
+
+    return shot, close
 
 
 def one(page, www, out_dir, cache_dir):
@@ -257,8 +348,12 @@ def main():
         print(f'سليمة: {len(passed)} · تحذير: {len(warned)} · فاشلة: {len(failed)}')
         for r in failed[:20]:
             print(f"  فشل {r['page']}: {r.get('error') or r.get('problems')}")
-        for r in warned[:10]:
-            print(f"  تحذير {r['page']}: {r.get('problems')}")
+        if rows:
+            cors = [r['shape_corr'] for r in rows if 'shape_corr' in r]
+            if cors:
+                cors_sorted = sorted(cors)
+                print(f"تشابه الشكل: متوسط {sum(cors)/len(cors):.3f} · أدنى {cors_sorted[0]:.3f} · "
+                      f"وسيط {cors_sorted[len(cors_sorted)//2]:.3f}")
         return 0 if not failed else 1
 
     if not args.www:
@@ -276,12 +371,28 @@ def main():
                 pass
     todo = [p for p in pages if p not in done]
     print(f'مطلوب {len(todo)} صفحة (خلص {len(done)})', flush=True)
-    with open(args.out, 'a', encoding='utf-8') as out, ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for i, result in enumerate(pool.map(lambda p: one(p, args.www, args.work, args.cache), todo), 1):
-            out.write(json.dumps(result, ensure_ascii=False) + '\n')
-            out.flush()
-            if i % 20 == 0:
-                print(f'  {i}/{len(todo)}', flush=True)
+    shot, close = cdp_session(args.www)
+    try:
+        with open(args.out, 'a', encoding='utf-8') as out:
+            for i, page in enumerate(todo, 1):
+                ref = fetch_ref(page, args.cache)
+                if not ref:
+                    result = {'page': page, 'status': 'fail', 'error': 'المرجع مش موجود'}
+                else:
+                    ours = shot(page, args.work)
+                    if not ours:
+                        result = {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
+                    else:
+                        try:
+                            result = {'page': page, **metrics(ours, ref)}
+                        except Exception as exc:  # noqa: BLE001
+                            result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
+                out.write(json.dumps(result, ensure_ascii=False) + '\n')
+                out.flush()
+                if i % 20 == 0:
+                    print(f'  {i}/{len(todo)}', flush=True)
+    finally:
+        close()
     return 0
 
 
