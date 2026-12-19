@@ -116,6 +116,8 @@ export default function QcfPage({
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
+    const dbg = document.getElementById('fitdbg') ?? (() => { const d = document.createElement('div'); d.id = 'fitdbg'; d.style.cssText = 'position:fixed;top:60px;right:4px;z-index:99999;background:#000;color:#0f0;font:12px monospace;padding:2px 4px'; document.body.appendChild(d); return d })()
+    dbg.textContent = `s=${Math.round(size)} inner=${Math.round(inner)} widest=${Math.round(widest)} c=${corrections.current}`
     if (!widest || widest <= inner + 1) return
     if (corrections.current >= 4) return
     corrections.current += 1
