@@ -212,27 +212,13 @@ export default function QcfPage({
         line.style.alignItems = ''
       }
     }
-    // البسملة في الطبعة بعرض ~٥٥٪ من عرض كتلة النص، أكبر من حجم السطور
-    // العادي؛ بنكبّرها لنسبة الطبعة.
-    const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-line .qcf-bismillah')?.closest('.qcf-line')
+    // البسملة: مقاسة من الطبعة، عرضها ٠٫٤٤٢ من عرض الصفحة مقابل ٠٫٢٥٩ عندنا،
+    // يعني ١٫٧١ ضعف حجم السطر الحالي. بنكبر حجمها بالمعامل ده مباشرة.
+    const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
     if (basmalaLine) {
-      const words = Array.from(basmalaLine.querySelectorAll<HTMLElement>('.qcf-w'))
-      let minLeft = Infinity
-      let maxRight = -Infinity
-      for (const word of words) {
-        const rect = word.getBoundingClientRect()
-        if (rect.left < minLeft) minLeft = rect.left
-        if (rect.right > maxRight) maxRight = rect.right
-      }
-      // لازم نفس وحدة القياس: مستطيلات الكلمات بعد التحويل، فبنقيس عرض
-      // الكتلة بالـ rect كمان مش clientWidth.
-      const inkW = maxRight - minLeft
-      const want = 0.55 * frameEl.getBoundingClientRect().width
-      if (inkW > 0 && want > 0) {
-        const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
-        const next = Math.max(8, Math.min(64, (cur * want) / inkW))
-        if (Math.abs(next - cur) > 0.4) basmalaLine.style.fontSize = `${next.toFixed(2)}px`
-      }
+      const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
+      const next = Math.min(64, cur * 1.71)
+      if (Number.isFinite(next) && next > 0) basmalaLine.style.fontSize = `${next.toFixed(2)}px`
     }
     if (!band || !header) return
     // شريط رأس السورة في الطبعة: ٠٫٩١٥ من عرض الصفحة و٠٫٠٥٧ من ارتفاعها
