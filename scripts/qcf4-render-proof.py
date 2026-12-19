@@ -201,13 +201,20 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
             return []
         heights = [b[1] - b[0] for b in out]
         median = sorted(heights)[len(heights) // 2]
-        merged = [out[0]]
-        for b in out[1:]:
-            if b[0] - merged[-1][1] < max(2, median * 0.10):
+        # الشظايا الصغيرة (نقط التشكيل) كانت بتتلزق بالسطر اللي جنبها وتوصل
+        # سطرين في شريط واحد. بنشيلها الأول، وبعدها بندمج بمسافة أصغر.
+        solid = [b for b in out if (b[1] - b[0]) >= median * 0.35]
+        if not solid:
+            return []
+        heights = [b[1] - b[0] for b in solid]
+        median = sorted(heights)[len(heights) // 2]
+        merged = [solid[0]]
+        for b in solid[1:]:
+            if b[0] - merged[-1][1] < max(1, median * 0.05):
                 merged[-1][1] = b[1]
             else:
                 merged.append(b)
-        return [b for b in merged if (b[1] - b[0]) >= median * 0.35]
+        return merged
 
     rb = bands(ref_m)
     ob = bands(ours_m)
