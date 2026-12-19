@@ -366,6 +366,9 @@ export default function Mushaf({
     void window.sabil.mushafVerseMark(sura, aya, atPage).then((payload) => setVerseMarks(payload?.marks ?? []))
   }
   const [selectedAyah, setSelectedAyah] = useState<PageAyah | null>(null)
+  // علامة آية بتروح لصفحتها؛ بنختار الآية نفسها لما الصفحة توصل عشان تبان
+  // معلّمة بدل ما المستخدم يدوّر عليها في الصفحة.
+  const pendingMarkRef = useRef<{ sura: number; aya: number; page: number } | null>(null)
   const [ayahCopied, setAyahCopied] = useState(false)
   const [ayahFontSize, setAyahFontSize] = useState(26)
   const [index, setIndex] = useState<'sura' | 'juz' | 'page' | 'bookmarks' | 'tafsir' | 'reflections' | null>(null)
@@ -530,6 +533,15 @@ export default function Mushaf({
     setTurn({ data: prev, dir: data.page > prev.page ? 1 : -1, key: Date.now() })
     const timer = window.setTimeout(() => setTurn(null), 440)
     return () => window.clearTimeout(timer)
+  }, [data])
+
+  // علامة آية بتروح لصفحتها وبتختار الآية نفسها لما الصفحة توصل
+  useEffect(() => {
+    const pending = pendingMarkRef.current
+    if (!pending || !data || data.page !== pending.page) return
+    const target = data.ayahs.find((ayah) => ayah.sura === pending.sura && ayah.aya === pending.aya)
+    pendingMarkRef.current = null
+    if (target) setSelectedAyah(target)
   }, [data])
 
   const go = useCallback(
@@ -2246,6 +2258,7 @@ export default function Mushaf({
                       className="index-item"
                       onClick={() => {
                         setMarksOpen(false)
+                        pendingMarkRef.current = mark
                         go(mark.page)
                       }}
                     >
