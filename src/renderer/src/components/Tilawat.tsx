@@ -40,7 +40,9 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
   const playSura = (sura: number): void => {
     if (!reciter?.surahBase) return
     const track = reciter.tracks?.find((entry) => entry.sura === sura)
-    const file = `${reciter.surahBase}${track?.file ?? String(sura).padStart(3, '0')}.mp3`
+    // بعض المصادر بتسمّي الملفات بدون تصفير (1.mp3) — البيانات بتقول النمط
+    const fallback = reciter.surahPattern === 'plain' ? String(sura) : String(sura).padStart(3, '0')
+    const file = `${reciter.surahBase}${track?.file ?? fallback}.mp3`
     const name = SURAS.find((entry) => entry.n === sura)?.name ?? String(sura)
     onPlay({
       videoId: `recite:${reciter.id}:${sura}`,
