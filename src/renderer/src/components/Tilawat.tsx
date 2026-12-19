@@ -14,6 +14,9 @@ interface Reciter {
   ayahBase: string | null
   surahBase: string | null
   suras: number
+  /** قارئ بمختارات: مش مصحف كامل، عنده tracks بس. */
+  partial?: boolean
+  tracks?: Array<{ sura: number; file: string }>
 }
 
 const RECITERS = (recitersData as unknown as { reciters: Reciter[] }).reciters
@@ -36,7 +39,8 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
 
   const playSura = (sura: number): void => {
     if (!reciter?.surahBase) return
-    const file = `${reciter.surahBase}${String(sura).padStart(3, '0')}.mp3`
+    const track = reciter.tracks?.find((entry) => entry.sura === sura)
+    const file = `${reciter.surahBase}${track?.file ?? String(sura).padStart(3, '0')}.mp3`
     const name = SURAS.find((entry) => entry.n === sura)?.name ?? String(sura)
     onPlay({
       videoId: `recite:${reciter.id}:${sura}`,
@@ -81,7 +85,13 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
             </span>
           </div>
           <div className="tilawat-suras">
-            {SURAS.map((entry) => (
+            {(reciter.tracks?.length
+              ? reciter.tracks.map((track) => ({
+                  n: track.sura,
+                  name: SURAS.find((sura) => sura.n === track.sura)?.name ?? String(track.sura)
+                }))
+              : SURAS
+            ).map((entry) => (
               <button key={entry.n} type="button" className="library-book" onClick={() => playSura(entry.n)}>
                 <span>{entry.name}</span>
                 <span className="muted small">سورة {toArabicDigits(entry.n)}</span>
@@ -95,7 +105,9 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
             <button key={entry.id} type="button" className="library-book" onClick={() => setReciterId(entry.id)}>
               <span>{entry.name}</span>
               <span className="muted small">
-                {[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · {toArabicDigits(entry.suras)} سورة
+                {entry.partial
+                  ? `مختارات · ${toArabicDigits(entry.suras)} سورة`
+                  : `${[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · ${toArabicDigits(entry.suras)} سورة`}
               </span>
             </button>
           ))}
