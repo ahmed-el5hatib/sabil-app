@@ -151,7 +151,14 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     ref = Image.open(ref_path).convert('L')
     w, h = ref.size
     ref = ref.crop((int(w * REF_INSET), int(h * REF_INSET), int(w * (1 - REF_INSET)), int(h * (1 - REF_INSET))))
-    ours = Image.open(ours_path).convert('L')
+    ours_rgb = Image.open(ours_path).convert('RGB')
+    # الإطار الدهبي حوالين كتلة النص عنصر واجهة مش محتوى: بنشيله قبل قياس
+    # حدود الحبر، وإلا بيبقى هو الحد ويضغط كل السطور في القياس.
+    arr = np.asarray(ours_rgb).astype('int16')
+    gold = (arr[:, :, 0] > 140) & (arr[:, :, 1] > 110) & (arr[:, :, 2] < 170) & ((arr[:, :, 0] - arr[:, :, 2]) > 40)
+    grey = np.asarray(ours_rgb.convert('L')).copy()
+    grey[gold] = 255
+    ours = Image.fromarray(grey)
 
     ref_m = np.asarray(ref) < INK_THRESHOLD
     ours_m = np.asarray(ours) < INK_THRESHOLD
