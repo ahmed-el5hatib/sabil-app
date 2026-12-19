@@ -2,10 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
-// صفحات رأس السورة كتلتها مختلفة: مش صفحة عادية وفوقها شريط، لكن كتلة نص
-// أطول وأول حبر مكان تاني. الأرقام دي [أول حبر، آخر حبر، عدد السطور] مقاسة
-// من صورة الطبعة لكل صفحة فيها رأس سورة.
-import pageFrames from '../../../shared/content/qcf4/frames.json'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -107,16 +103,13 @@ export default function QcfPage({
     if (hostW < 40 || hostH < 80) return
     const pageW = Math.min(hostW, hostH * PAGE_RATIO)
     const pageH = pageW / PAGE_RATIO
-    const own = (pageFrames as Record<string, number[]>)[String(page)]
-    const top = own ? own[0] : MARGIN_TOP
-    const bottom = own ? 1 - own[1] : MARGIN_BOTTOM
     boxEl.style.flex = '0 0 auto'
     // لو العرض هو اللي حدّد المقاس، الإطار بيبقى أقصر من المساحة: نوسّطه
     boxEl.style.margin = 'auto'
     boxEl.style.width = `${pageW.toFixed(1)}px`
     boxEl.style.height = `${pageH.toFixed(1)}px`
-    boxEl.style.paddingTop = `${(top * pageH).toFixed(1)}px`
-    boxEl.style.paddingBottom = `${(bottom * pageH).toFixed(1)}px`
+    boxEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
     boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     const frameEl = frame.current
@@ -127,14 +120,9 @@ export default function QcfPage({
     lastFrameH.current = frameH
     corrections.current = 0
     const count = frameEl?.querySelectorAll('.qcf-line').length ?? 0
-    // المقاس من تباعد سطور الطبعة نفسه، مش من ارتفاع الإطار: لو اشتققناه من
-    // ارتفاع الإطار، أي كتلة أطول بتكبّر الخط، وده اللي كسر العرض على صفحات
-    // رأس السورة. تباعد الطبعة = (آخر حبر − أول حبر) ÷ عدد السطور.
-    const slot = own && own[2] > 0
-      ? ((own[1] - own[0]) * pageH) / own[2]
-      : count > 0 && count < QCF_LINES_PER_PAGE
-        ? SHORT_PAGE_PITCH * pageH
-        : frameH / QCF_LINES_PER_PAGE
+    const slot = count > 0 && count < QCF_LINES_PER_PAGE
+      ? SHORT_PAGE_PITCH * pageH
+      : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(46, slot / 1.72))
     setSize(target)
   }, [])
@@ -160,9 +148,6 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
-    // صفحات رأس السورة: المقاس متحدد من تباعد الطبعة، فالعرض فحص مش مصدر
-    // مقاس. ما بنصغّرش الخط عشان يدخل العرض.
-    if ((pageFrames as Record<string, number[]>)[String(page)]) return
     // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
