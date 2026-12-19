@@ -388,7 +388,7 @@ button {
 .brand .logo,
 .brand svg,
 .brand img {
-  box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--on-navy) 35%, transparent);
   border-radius: var(--radius-sm);
   flex: none;
 }
@@ -1793,8 +1793,8 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #c0392b;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #c0392b 22%, transparent);
+  background: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
   animation: live-pulse 1.8s ease-in-out infinite;
 }
 
@@ -4942,7 +4942,7 @@ button {
 
 .qibla-dial-wrap.aligned {
   border-color: #2e9e66;
-  box-shadow: 0 0 28px rgba(46, 158, 102, 0.28);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--success) 28%, transparent);
 }
 
 .qibla-big-svg {
@@ -4955,7 +4955,7 @@ button {
 .qibla-aligned-badge {
   padding: 6px 16px;
   border-radius: var(--radius-pill);
-  background: rgba(46, 158, 102, 0.16);
+  background: color-mix(in srgb, var(--success) 16%, transparent);
   border: 1px solid #2e9e66;
   color: #1f7a4c;
   font-weight: 700;
@@ -5455,8 +5455,8 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e5534b;
-  box-shadow: 0 0 0 3px rgba(229, 83, 75, 0.28);
+  background: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent);
 }
 
 .radio-hero-btn {
@@ -5767,9 +5767,9 @@ button {
 .radio-live-card { display: flex; align-items: center; gap: 12px; }
 
 /* نقطة حالة البث قبل ما يفتح: أخضر شغّال، رمادي لسه بنفحص، أحمر مش شغّال. */
-.radio-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; background: #b9b2a6; }
-.radio-dot.on { background: #2f9e44; }
-.radio-dot.off { background: #c92a2a; }
+.radio-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; background: var(--muted); }
+.radio-dot.on { background: var(--success); }
+.radio-dot.off { background: var(--danger); }
 .radio-resume { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
 .mushaf-size-row {
