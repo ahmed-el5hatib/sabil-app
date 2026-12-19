@@ -128,11 +128,9 @@ export default function QcfPage({
     const count = frameEl?.querySelectorAll('.qcf-line').length ?? 0
     // المقاس من تباعد سطور الطبعة، مش من ارتفاع الإطار: كتلة أطول ما لازمش
     // تكبّر الخط. تباعد الطبعة = (آخر حبر − أول حبر) ÷ عدد السطور.
-    const slot = own && own[2] > 0
-      ? ((own[1] - own[0]) * pageH) / own[2]
-      : count > 0 && count < QCF_LINES_PER_PAGE
-        ? SHORT_PAGE_PITCH * pageH
-        : frameH / QCF_LINES_PER_PAGE
+    const slot = count > 0 && count < QCF_LINES_PER_PAGE
+      ? SHORT_PAGE_PITCH * pageH
+      : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(46, slot / 1.72))
     setSize(target)
   }, [])
