@@ -53,6 +53,7 @@ export default function QcfPage({
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
+  const [dbg, setDbg] = useState('')
 
   // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
   // قبل الرسم. لو ناقص بيتحمّل من الشبكة مرة واحدة وبيتخزن على الجهاز.
@@ -116,22 +117,7 @@ export default function QcfPage({
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
-    const dbg = document.getElementById('fitdbg') ?? (() => {
-      const d = document.createElement('div')
-      d.id = 'fitdbg'
-      d.style.cssText = 'position:fixed;top:60px;right:4px;z-index:99999;background:#000;color:#0f0;font:12px monospace;padding:2px 4px'
-      document.body.appendChild(d)
-      let n = 0
-      const t = window.setInterval(() => {
-        n += 1
-        const pageEl = document.querySelector<HTMLElement>('.qcf-page')
-        const fs = pageEl ? getComputedStyle(pageEl).fontSize : '?'
-        d.textContent = `${d.dataset.log ?? ''} | fs=${fs}`
-        if (n > 8) window.clearInterval(t)
-      }, 700)
-      return d
-    })()
-    dbg.dataset.log = `s=${Math.round(size)} inner=${Math.round(inner)} widest=${Math.round(widest)} c=${corrections.current}`
+    setDbg(`${Math.round(size)}|${Math.round(inner)}|${Math.round(widest)}|${corrections.current}`)
     if (!widest || widest <= inner + 1) return
     if (corrections.current >= 4) return
     corrections.current += 1
@@ -189,6 +175,11 @@ export default function QcfPage({
       aria-label={`صفحة ${page}`}
     >
       <div className="qcf-frame" ref={frame}>
+        {dbg ? (
+          <div style={{ position: 'absolute', top: 2, right: 4, zIndex: 9999, background: '#000', color: '#0f0', font: '11px monospace', padding: '1px 3px' }}>
+            {dbg}
+          </div>
+        ) : null}
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
             {groupLine(line.words).map((word, i) => {
