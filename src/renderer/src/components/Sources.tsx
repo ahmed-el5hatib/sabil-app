@@ -1,11 +1,12 @@
-import { SOURCES, UNDOCUMENTED } from '../../../shared/sources'
+import { SOURCES } from '../../../shared/sources'
 import { Ltr } from './Num'
 
 /**
  * المصادر والتراخيص — صفحة مستقلة، مش فقرة جوه «عن التطبيق».
  *
- * كل سطر: المصدر، اللي بنستخدمه منه، رابطه، ترخيصه، واللي اتغيّر فيه. واللي
- * لسه من غير ترخيص موثَّق بيتقال صريح في آخر الصفحة بدل ما نخترع له ترخيص.
+ * كل سطر: المصدر، اللي بنستخدمه منه، رابطه، ترخيصه، واللي اتغيّر فيه.
+ * قائمة اللي لسه من غير ترخيص موثَّق مكانها docs/licensing-gaps.md في الريبو،
+ * مش في واجهة التطبيق.
  */
 export default function Sources(): React.JSX.Element {
   return (
@@ -46,21 +47,6 @@ export default function Sources(): React.JSX.Element {
         ))}
       </div>
 
-      <article className="card sources-gap">
-        <h2 className="card-title">لسه محتاج توثيق</h2>
-        <p className="muted small">
-          الحاجات دي موجودة في التطبيق بس مصدرها وترخيصها مش مكتوبين في <Ltr>NOTICE.md</Ltr> لسه. مكتوبين هنا
-          بالأمانة بدل ما نخترع لهم ترخيص، ولازم يتوثّقوا قبل أي نشر واسع.
-        </p>
-        <ul className="sources-gap-list">
-          {UNDOCUMENTED.map((entry) => (
-            <li key={entry.id}>
-              <strong>{entry.title}</strong>
-              <span className="muted small"> — {entry.note}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
     </section>
   )
 }
