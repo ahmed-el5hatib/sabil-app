@@ -5714,3 +5714,74 @@ button {
   max-height: 30vh;
   overflow-y: auto;
 }
+
+
+/* ---------------------------------------------------------------------------
+   صفحة مصحف المدينة بخطوط QCF4: الرسمة هي رسمة الطبعة نفسها.
+   كل كلمة حرف في خط الصفحة، والسطر بيتوزّع على عرض الصفحة (زي ما بيتطبع).
+   --------------------------------------------------------------------------- */
+.qcf-page {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  direction: rtl;
+  background: #f4ede1;
+  overflow: hidden;
+}
+
+.qcf-page[data-paper='white'] { background: #ffffff; }
+.qcf-page[data-paper='night'] { background: #0d1424; }
+.qcf-page[data-paper='oled'] { background: #000000; }
+
+.qcf-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid rgba(214, 177, 74, 0.55);
+  border-radius: 10px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+
+.qcf-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.qcf-w {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.qcf-surah_header,
+.qcf-bismillah {
+  flex: 1 1 auto;
+  text-align: center;
+  cursor: default;
+}
+
+.qcf-end { cursor: default; }
+
+.qcf-w.sel { background: rgba(214, 177, 74, 0.28); border-radius: 6px; }
+
+.qcf-page[data-paper='night'] .qcf-frame,
+.qcf-page[data-paper='oled'] .qcf-frame { border-color: rgba(214, 177, 74, 0.35); }
+
+.qcf-turn-leaf { width: 100%; height: 100%; background: #f4ede1; }
+
+.qcf-loading {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted, #6b7280);
+}

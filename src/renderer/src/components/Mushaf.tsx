@@ -12,6 +12,7 @@ import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
 import { withWaqfMarks } from '../lib/waqf'
+import QcfPage from './QcfPage'
 
 interface Sura {
   n: number
@@ -362,7 +363,9 @@ export default function Mushaf({
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
   const [fontScale, setFontScale] = useState<number>(() => loadFontScale())
-  const [tashkeel, setTashkeel] = useState<boolean>(() => loadTashkeel())
+  // التشكيل جزء من رسمة QCF4، فمفيش مفتاح لتشغيله/إطفائه؛ بنحتفظ بالإعداد
+  // القديم عشان لو المستخدم قافله قبل كده يفضل مقفول في وضع «آية آية».
+  const [tashkeel] = useState<boolean>(() => loadTashkeel())
   // The mushaf opens full screen: that is how a mushaf is read. The stored
   // choice only overrides it once he has turned it off himself.
   const [fullMode, setFullMode] = useState<boolean>(() => {
@@ -844,6 +847,13 @@ export default function Mushaf({
     () => (suraInfo ? matchTafsirForSura(allSeries, suraInfo.name, suraInfo.n) : []),
     [allSeries, suraInfo]
   )
+
+  // صفحة QCF بترجّع رقم الآية من verse_key؛ هنا بنحوّله لكائن الآية اللي
+  // لوحة الآية والعلامات شغالة عليه.
+  const selectVerseOnPage = (sura: number, aya: number): void => {
+    const item = data?.ayahs.find((a) => a.sura === sura && a.aya === aya)
+    if (item) handleAyahTap(item)
+  }
 
   const handleAyahTap = (item: PageAyah): void => {
     if (hifzLevel !== 'off') {
@@ -1400,40 +1410,6 @@ export default function Mushaf({
                 }}
               >
                 تلقائي
-              </button>
-            </div>
-          </div>
-
-          <div className="mushaf-size-row">
-            <span className="muted small">التشكيل</span>
-            <div className="chips">
-              <button
-                type="button"
-                className={`chip${tashkeel ? ' active' : ''}`}
-                onClick={() => {
-                  setTashkeel(true)
-                  try {
-                    window.localStorage.setItem(TASHKEEL_KEY, '1')
-                  } catch {
-                    // ignore
-                  }
-                }}
-              >
-                بالحركات
-              </button>
-              <button
-                type="button"
-                className={`chip${!tashkeel ? ' active' : ''}`}
-                onClick={() => {
-                  setTashkeel(false)
-                  try {
-                    window.localStorage.setItem(TASHKEEL_KEY, '0')
-                  } catch {
-                    // ignore
-                  }
-                }}
-              >
-                من غير حركات
               </button>
             </div>
           </div>
@@ -2050,18 +2026,13 @@ export default function Mushaf({
 
       <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {mode === 'page' ? (
-          <PageView
-            data={data}
-            metaSuras={meta.suras}
+          <QcfPage
+            page={data.page}
             paper={paper}
-            fullMode={false}
             fontScale={fontScale}
-            tashkeel={tashkeel}
-            hifzLevel={hifzLevel}
-            revealed={revealed}
-            selectedAyah={selectedAyah?.number ?? null}
+            selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
             reflectionKeys={reflectionKeys}
-            onSelectAyah={handleAyahTap}
+            onSelectAyah={selectVerseOnPage}
           />
         ) : (
           <div className="mushaf-ayat" data-paper={paper}>
@@ -2217,36 +2188,16 @@ export default function Mushaf({
                 className={`mushaf-turn-leaf ${turn.dir > 0 ? 'is-next' : 'is-prev'}`}
                 aria-hidden="true"
               >
-                <PageView
-                  data={turn.data}
-                  metaSuras={meta.suras}
-                  paper={paper}
-                  fullMode={true}
-                  fontScale={fontScale}
-                  tashkeel={tashkeel}
-                  hifzLevel={hifzLevel}
-                  revealed={revealed}
-                  selectedAyah={null}
-                  reflectionKeys={reflectionKeys}
-                  onSelectAyah={() => undefined}
-                />
+                <div className="qcf-turn-leaf" data-paper={paper} aria-hidden="true" />
               </div>
             ) : null}
-            <PageView
-              data={data}
-              metaSuras={meta.suras}
+            <QcfPage
+              page={data.page}
               paper={paper}
-              fullMode={true}
               fontScale={fontScale}
-              tashkeel={tashkeel}
-              hifzLevel={hifzLevel}
-              revealed={revealed}
-              selectedAyah={selectedAyah?.number ?? null}
+              selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
               reflectionKeys={reflectionKeys}
-              onSelectAyah={handleAyahTap}
-              onToggleHud={() => setHudOpen((v) => !v)}
-              onEdgePrev={() => go(page - 1)}
-              onEdgeNext={() => go(page + 1)}
+              onSelectAyah={selectVerseOnPage}
             />
           </div>
 
