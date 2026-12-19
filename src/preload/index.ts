@@ -33,6 +33,8 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
 
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
+  /** Opens an allow-listed source page in the user's browser. */
+  openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke('sabil:open-external', url),
   /** Back from the mouse side button or Alt+Left: the app steps back, never closes. */
   onGoBack: (callback: () => void): (() => void) => {
     const handler = (): void => callback()

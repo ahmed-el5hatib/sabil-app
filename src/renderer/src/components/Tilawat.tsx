@@ -16,6 +16,12 @@ interface Reciter {
   suras: number
   /** نمط أسماء ملفات السور عند المصدر: plain معناها 1.mp3 مش 001.mp3. */
   surahPattern?: string
+  /** إسناد المصدر اللي شروطه بتطلب ذكره، ورابطه. */
+  credit?: string
+  creditUrl?: string
+  /** false معناها شروط المصدر ما بتسمحش بحفظ الملفات. */
+  downloadAllowed?: boolean
+  fileOverrides?: Record<string, string>
   /** قارئ بمختارات: مش مصحف كامل، عنده tracks بس. */
   partial?: boolean
   tracks?: Array<{ sura: number; file: string }>
@@ -44,7 +50,7 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
     const track = reciter.tracks?.find((entry) => entry.sura === sura)
     // بعض المصادر بتسمّي الملفات بدون تصفير (1.mp3) — البيانات بتقول النمط
     const fallback = reciter.surahPattern === 'plain' ? String(sura) : String(sura).padStart(3, '0')
-    const file = `${reciter.surahBase}${track?.file ?? fallback}.mp3`
+    const file = `${reciter.surahBase}${track?.file ?? reciter.fileOverrides?.[String(sura)] ?? fallback}.mp3`
     const name = SURAS.find((entry) => entry.n === sura)?.name ?? String(sura)
     onPlay({
       videoId: `recite:${reciter.id}:${sura}`,
@@ -113,6 +119,26 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
                   ? `مختارات · ${toArabicDigits(entry.suras)} سورة`
                   : `${[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · ${toArabicDigits(entry.suras)} سورة`}
               </span>
+              {entry.credit ? (
+                <a
+                  className="muted small reciter-credit"
+                  href={entry.creditUrl}
+                  rel="noreferrer noopener"
+                  title="مصدر البث — شروطه بتطلب ذكر المصدر"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    void window.sabil.openExternal?.(entry.creditUrl ?? '')
+                  }}
+                >
+                  {entry.credit}
+                </a>
+              ) : null}
+              {entry.downloadAllowed === false ? (
+                <span className="muted small" title="شروط المصدر ما بتسمحش بحفظ الملفات">
+                  بث فقط
+                </span>
+              ) : null}
             </button>
           ))}
         </div>

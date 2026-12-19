@@ -1466,9 +1466,14 @@ export default function Mushaf({
                           <a
                             className="muted small reciter-credit"
                             href={entry.creditUrl}
-                            target="_blank"
                             rel="noreferrer noopener"
                             title="مصدر البث — شروطه بتطلب ذكر المصدر"
+                            onClick={(event) => {
+                              // التطبيق بيمنع أي نافذة أو تنقل خارجي جوه النافذة،
+                              // فالرابط بيتفتح في المتصفح من خلال المين.
+                              event.preventDefault()
+                              void window.sabil.openExternal?.(entry.creditUrl ?? '')
+                            }}
                           >
                             {entry.credit}
                           </a>

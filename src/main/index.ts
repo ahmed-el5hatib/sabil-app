@@ -459,6 +459,22 @@ function registerIpc(): void {
     emit: (jobs: DownloadJob[]) => window?.webContents.send('sabil:jobs', jobs)
   })
 
+  /**
+   * فتح رابط مصدر في المتصفح، للمصادر المسموح بها بس.
+   * التطبيق بيمنع التنقل الخارجي جوه النافذة، فالروابط دي بتفتح بره.
+   */
+  ipcMain.handle('sabil:open-external', async (_event, url: string) => {
+    try {
+      const parsed = new URL(String(url))
+      const allowed = ['way2quran.com', 'www.way2quran.com']
+      if (parsed.protocol !== 'https:' || !allowed.includes(parsed.hostname)) return false
+      await shell.openExternal(parsed.toString())
+      return true
+    } catch {
+      return false
+    }
+  })
+
   ipcMain.handle('sabil:state', () => appState())
   ipcMain.handle('sabil:wird', () => wirdToday())
   ipcMain.handle('sabil:duas', () => duaCategories)
