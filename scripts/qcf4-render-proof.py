@@ -87,7 +87,13 @@ def start_server(www):
         [sys.executable, '-c', serve, str(port), os.path.abspath(www)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-    time.sleep(1.2)
+    # نستنى لحد ما السيرفر يرد فعلاً بدل تأخير ثابت.
+    for _ in range(50):
+        try:
+            with socket.create_connection(('127.0.0.1', port), timeout=0.2):
+                break
+        except OSError:
+            time.sleep(0.1)
     _SERVER['proc'] = proc
     _SERVER['port'] = port
     return port
