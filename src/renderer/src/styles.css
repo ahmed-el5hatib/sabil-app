@@ -4174,6 +4174,7 @@ button {
   flex: 1;
   min-height: 0;
   min-width: 0;
+  transition: padding 0.18s ease;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -5786,4 +5787,9 @@ button {
   border: 1px solid rgba(214, 177, 74, 0.35);
   border-radius: 10px;
   background: rgba(214, 177, 74, 0.06);
+}
+
+.mushaf-full-stage.hud-open {
+  padding-top: 54px;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }

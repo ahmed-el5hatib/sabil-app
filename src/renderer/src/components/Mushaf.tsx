@@ -2251,7 +2251,7 @@ export default function Mushaf({
           )}
 
           <div
-            className="mushaf-full-stage"
+            className={`mushaf-full-stage${hudOpen ? ' hud-open' : ''}`}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
             onDoubleClick={() => setHudOpen((v) => !v)}
