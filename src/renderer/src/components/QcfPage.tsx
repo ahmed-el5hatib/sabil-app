@@ -154,15 +154,19 @@ export default function QcfPage({
     const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
     let minY = 1e9
     let maxY = -1
+    let minX = 1e9
+    let maxX = -1
     for (let y = 0; y < canvas.height; y += 1) {
       for (let x = 0; x < canvas.width; x += 1) {
         if (px[(y * canvas.width + x) * 4 + 3] > 40) {
           if (y < minY) minY = y
           if (y > maxY) maxY = y
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
         }
       }
     }
-    if (maxY < 0) return
+    if (maxY < 0 || maxX < 0) return
     const inkW = maxX - minX + 1
     const inkH = maxY - minY + 1
     const font = (100 * targetW) / inkW
