@@ -72,7 +72,11 @@ export async function ensureFont(family: string): Promise<boolean> {
   if (registered.has(family)) return true
   let buf = await dbGet(family)
   if (!buf) {
-    for (const base of SOURCES) {
+    // سكربت إثبات الرسم بيقدم الخطوط من مجلد محلي عشان النتيجة تبقى ثابتة
+    // ومش معتمدة على الشبكة؛ نفس الملفات ونفس البايتات من نفس المصدر.
+    const local = (window as { __QCF_FONT_BASE?: string }).__QCF_FONT_BASE
+    const bases = local ? [local] : SOURCES
+    for (const base of bases) {
       try {
         const res = await fetch(`${base}/${qcfFontFile(family)}`, { cache: 'force-cache' })
         if (!res.ok) continue
