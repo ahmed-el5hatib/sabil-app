@@ -133,9 +133,12 @@ def page_meta(page, www):
             lines = json.load(fh)['lines']
     except Exception:
         return None, False
-    header = bool(lines) and len(lines[0]['words']) == 1 and lines[0]['words'][0].get('type') == 'surah_header'
+    # عدد رؤوس السور في الصفحة، مش True/False: في صفحات فيها سورتين أو تلاتة
+    # (٥٨٧، ٥٩٥–٦٠٤) الطبعة بترسم شريط لكل سورة، والبوابة كانت بتشيل شريط واحد
+    # بس فكانت بتقارن سطر نص بشريط.
+    headers = sum(1 for l in lines if len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')
     text = [l for l in lines if not (len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')]
-    return len(text), header
+    return len(text), headers
 
 
 def data_lines(page, www):
@@ -248,8 +251,9 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     # وبيطلع أكتر من شريط حبر (خط فوق + الاسم + خط تحت).
     if want and len(ob) > want:
         ob = ob[-want:]
-    if has_header and len(rb) > 1:
-        rb = rb[1:]
+    n_hdr = int(has_header or 0)
+    if n_hdr and len(rb) > n_hdr:
+        rb = rb[n_hdr:]
     if len(ob) != want:
         problems.append(f'عدد السطور {len(ob)} بدل {want}')
 
