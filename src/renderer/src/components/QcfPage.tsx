@@ -16,20 +16,12 @@ import { ensureFont } from '../lib/qcf4-fonts'
  */
 
 /**
- * رقم الآية (نوع end) بيتلزق بآخر كلمة في آيتها بدل ما يبقى عنصر لوحده،
- * وإلا التوزيع بيفصله عن كلمته ويحطه في نص السطر.
+ * رقم الآية (نوع end) بيفضل عنصر لوحده بعد آخر كلمة، زي المطبوعة: مدالية
+ * مستقلة بفراغ واضح حواليها. قبل كده كان بيتلزق بكلمة آخر آية فكان بيقع
+ * جوه حروفها بدل ما يبقى في آخر السطر.
  */
 function groupLine(words: QcfWord[]): QcfWord[] {
-  const out: QcfWord[] = []
-  for (const word of words) {
-    if (word.type === 'end' && out.length > 0) {
-      const last = out[out.length - 1]
-      out[out.length - 1] = { ...last, char: `${last.char ?? ''}${word.char ?? ''}` }
-      continue
-    }
-    out.push({ ...word })
-  }
-  return out
+  return words.map((word) => ({ ...word }))
 }
 
 export default function QcfPage({
@@ -126,13 +118,53 @@ export default function QcfPage({
     setSize((current) => Math.max(8, Math.min(60, current * ratio * 0.999)))
   }, [])
 
+  // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
+  // وارتفاعه ٠٫١١٩ من كتلة النص (مقاسين على light/p1.png و p2.png من
+  // الطبعة المثبَّتة). الرسمة نفسها نسبتها ٣٫٤٥:١ مش ١٠٫٤:١، فتكبير الخط
+  // لوحده بيدي شريط طويل زيادة، وبنحل الفرق بتحجيم رأسي.
+  const fitHeader = useCallback(() => {
+    const element = frame.current
+    if (!element) return
+    const header = element.querySelector<HTMLElement>('.qcf-surah_header')
+    if (!header) return
+    const frameW = element.clientWidth - 20
+    const frameH = element.clientHeight - 12
+    if (frameW <= 0 || frameH <= 0) return
+    const targetW = 0.837 * frameW
+    const targetH = (0.119 / 1.119) * frameH
+    header.style.transform = ''
+    header.style.height = ''
+    header.style.lineHeight = ''
+    header.style.display = 'inline-block'
+    header.style.fontSize = '100px'
+    const range = document.createRange()
+    range.selectNodeContents(header)
+    const rect = range.getBoundingClientRect()
+    if (!rect.width || !rect.height) {
+      header.style.fontSize = ''
+      return
+    }
+    const scaleX = targetW / rect.width
+    const scaleY = targetH / rect.height
+    header.style.fontSize = `${(100 * scaleX).toFixed(2)}px`
+    const stretch = scaleY / scaleX
+    if (Math.abs(stretch - 1) > 0.1) {
+      header.style.transform = `scaleY(${stretch.toFixed(4)})`
+      header.style.transformOrigin = 'center center'
+      header.style.height = `${targetH.toFixed(1)}px`
+      header.style.lineHeight = `${targetH.toFixed(1)}px`
+    }
+  }, [])
+
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
   // (قبل كده السطور بتتقاس بخط بديل فبتطلع من غير فايض)، وكل مرة الإطار يتغيّر.
   useEffect(() => {
     if (!ready) return
     let cancelled = false
     const run = (): void => {
-      if (!cancelled) fitWidth()
+      if (cancelled) return
+      fitWidth()
+      fitHeader()
     }
     const frameEl = frame.current
     run()
@@ -156,7 +188,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, fitWidth])
+  }, [ready, page, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
@@ -190,7 +222,10 @@ export default function QcfPage({
                 <span
                   key={`${line.line}-${i}`}
                   className={`qcf-w qcf-${word.type}${isSelected ? ' sel' : ''}${hasNote ? ' note' : ''}`}
-                  style={{ fontFamily: `'${word.font ?? data.font}', 'Amiri Quran', serif` }}
+                  style={{
+                    fontFamily: `'${word.font ?? data.font}', 'Amiri Quran', serif`,
+                    marginInlineStart: word.type === 'end' ? '0.2em' : undefined
+                  }}
                   data-verse={key ?? undefined}
                   onClick={() => {
                     if (parsed) onSelectAyah(parsed.sura, parsed.aya)
