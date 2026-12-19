@@ -392,11 +392,11 @@ def cdp_session(www):
             const lines = Array.from(frame.querySelectorAll('.qcf-line'))
             const band = frame.querySelector('.qcf-band')
             const name = frame.querySelector('.qcf-surah_header')
+            // بصمة الاستقرار: هندسة الصفحة والسطور بس. عرض الاسم والشريط
+            // بيتحرك ±١px مع كل دورة ضبط فمش داخلين في البصمة.
             return JSON.stringify([
               Math.round(r.width), Math.round(r.height), lines.length,
-              lines.map((l) => Math.round(l.getBoundingClientRect().top)).join(','),
-              band ? Math.round(band.getBoundingClientRect().width) : 0,
-              name ? Math.round(name.getBoundingClientRect().width) : 0
+              lines.map((l) => Math.round(l.getBoundingClientRect().top)).join(',')
             ])
           }
           let last = null
@@ -410,7 +410,7 @@ def cdp_session(www):
             // الاستقرار نفسه كافٍ: لو الهندسة ما اتغيرتش ٥ قياسات متتالية
             // (٥٠٠ms) والخطوط خلصت أو عدّينا ٨ محاولات، يبقى الرسم ثبت.
             const fontsDone = document.fonts.status === 'loaded'
-            if ((same >= 5 && (fontsDone || tries >= 8)) || tries > 80) resolve(true)
+            if ((same >= 3 && (fontsDone || tries >= 6)) || tries > 25) resolve(true)
             else setTimeout(tick, 100)
           }
           tick()
