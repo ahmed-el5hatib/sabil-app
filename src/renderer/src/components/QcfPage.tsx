@@ -131,6 +131,10 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
+    // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
+    // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
+    // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
+    if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
     const inner = element.clientWidth - 20
     if (inner <= 0) return
     let widest = 0
