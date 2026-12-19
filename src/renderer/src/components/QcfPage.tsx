@@ -33,6 +33,13 @@ function groupLine(words: QcfWord[]): QcfWord[] {
  * فيها (٣٠٫٦٪) هي مكان محتواها في نص الصفحة مش هامش الطبعة.
  */
 const PAGE_RATIO = 1400 / 2017
+/**
+ * تباعد السطور في الطبعة مش واحد على كل الصفحات: الصفحة الكاملة بتضغط ١٥
+ * سطر في ٧٣٫٦٪ من ارتفاع الصفحة (٠٫٠٤٩١ للسطر)، لكن الصفحة القصيرة زي ١ و٢
+ * بتسيب تباعدها الطبيعي ٠٫٠٥٢٥ — مقاس على p1 و p2. لو استخدمنا تباعد
+ * الصفحة الكاملة على صفحة قصيرة الخط بيطلع أصغر من الطبعة بـ٧٪.
+ */
+const SHORT_PAGE_PITCH = 0.0525
 const MARGIN_TOP = 0.131
 const MARGIN_BOTTOM = 0.133
 const MARGIN_SIDE = 0.045
@@ -112,7 +119,11 @@ export default function QcfPage({
     if (Math.abs(frameH - lastFrameH.current) < 0.5) return
     lastFrameH.current = frameH
     corrections.current = 0
-    const target = Math.max(8, Math.min(46, frameH / QCF_LINES_PER_PAGE / 1.72))
+    const count = frameEl?.querySelectorAll('.qcf-line').length ?? 0
+    const slot = count > 0 && count < QCF_LINES_PER_PAGE
+      ? SHORT_PAGE_PITCH * pageH
+      : frameH / QCF_LINES_PER_PAGE
+    const target = Math.max(8, Math.min(46, slot / 1.72))
     setSize(target)
   }, [])
 
@@ -181,8 +192,10 @@ export default function QcfPage({
     const pageW = pageEl.clientWidth
     const frameH = frameEl.clientHeight
     if (pageW <= 0 || frameH <= 0) return
-    const lineSlot = frameH / QCF_LINES_PER_PAGE
     const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
+    const lineSlot = lines.length > 0 && lines.length < QCF_LINES_PER_PAGE
+      ? SHORT_PAGE_PITCH * pageEl.clientHeight
+      : frameH / QCF_LINES_PER_PAGE
     if (lines.length < QCF_LINES_PER_PAGE) {
       // صفحة قصيرة زي المطبوعة بالظبط: نفس شبكة السطور (السطر ~٤٫٩٪ من
       // ارتفاع الصفحة) والكتلة في نص الإطار. صفحة ٢ في الطبعة حبرها من
