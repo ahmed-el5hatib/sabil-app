@@ -211,7 +211,10 @@ export default function QcfPage({
         if (rect.right > maxRight) maxRight = rect.right
       }
       const width = maxRight - minLeft
-      const target = (targets[i] ?? 0) * pageW
+      // ٠٫٩٨: عرض حبر الطبعة مقاس على البكسلات، وعرض سطورنا بيتقاس على
+      // صناديق الكلمات اللي بتزيد عن الحبر بحواف الحروف. من غير التصحيح
+      // السطر بيطلع أوسع من الطبعة ٣٪ (على حدود السماحية بالظبط).
+      const target = (targets[i] ?? 0) * pageW * 0.98
       const extra = target - width
       // ما نمدّش سطر أوسع من المطبوع، وما نضغطش سطر أضيق منه
       if (extra <= 0.5) {
