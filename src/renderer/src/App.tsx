@@ -483,7 +483,10 @@ export default function App(): React.JSX.Element {
                 onToggleFavorite={(item) => void toggleFavorite(item)}
                 onSettings={(patch) => void patchSettings(patch)}
                 onOpenWird={() => navigate('wird')}
-                onOpenAdhkari={() => navigate('adhkar')}
+                onOpenAdhkari={(category) => {
+                  setAdhkarCategory(category ?? null)
+                  navigate('adhkar')
+                }}
                 onOpenSalati={(sub) => {
                   setSalatiSubTab(sub)
                   navigate('salati')

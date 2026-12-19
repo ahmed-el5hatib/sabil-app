@@ -24,7 +24,7 @@ interface Props {
   onToggleFavorite?: (item: PlaylistItem) => void
   onSettings?: (patch: Partial<Settings>) => void
   onOpenWird: () => void
-  onOpenAdhkari?: () => void
+  onOpenAdhkari?: (category?: string) => void
   onOpenSalati?: (subTab?: 'tracker' | 'qibla' | 'report' | 'adhan') => void
   onOpenMushafPage?: (page: number) => void
   onOpenDuas?: () => void
@@ -316,7 +316,7 @@ export default function Landing({
               </div>
               <div className="row">
                 {onOpenAdhkari ? (
-                  <button type="button" className="ghost-button small" onClick={onOpenAdhkari}>
+                  <button type="button" className="ghost-button small" onClick={() => onOpenAdhkari?.()}>
                     أذكاري
                   </button>
                 ) : null}
@@ -447,7 +447,7 @@ export default function Landing({
                   onClick={() => {
                     const a = nudge.action!
                     if (a.kind === 'mushaf') onOpenMushafPage?.(a.page)
-                    else if (a.kind === 'adhkar') onOpenAdhkari?.()
+                    else if (a.kind === 'adhkar') onOpenAdhkari?.(a.categoryId)
                     else if (a.kind === 'duas') onOpenDuas?.()
                   }}
                 >

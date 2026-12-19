@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { copyTextUniversal, TASBIH_PRESETS } from '../../../shared/companion'
 import names99Data from '../../../shared/content/names99.json'
+import { readAdhkarCount, writeAdhkarCount } from '../../../shared/adhkar-log'
 import { recordAdhkarCompleted, recordTasbihTick } from '../../../shared/stats'
 import type { AdhkarCategory } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
@@ -172,28 +173,37 @@ export default function Adhkari({
   const displayed = useMemo(() => {
     const needle = normaliseArabic(query.trim())
     if (!needle) {
-      return (current?.items ?? []).map((item) => ({ item, catTitle: current?.title ?? '' }))
+      return (current?.items ?? []).map((item) => ({ item, catId: current?.id ?? '', catTitle: current?.title ?? '' }))
     }
-    const hits: Array<{ item: AdhkarCategory['items'][number]; catTitle: string }> = []
+    const hits: Array<{ item: AdhkarCategory['items'][number]; catId: string; catTitle: string }> = []
     for (const cat of categories) {
       for (const item of cat.items) {
         if (normaliseArabic(item.text).includes(needle) || normaliseArabic(cat.title).includes(needle)) {
-          hits.push({ item, catTitle: cat.title })
+          hits.push({ item, catId: cat.id, catTitle: cat.title })
         }
       }
     }
     return hits
   }, [categories, current, query])
 
-  const tapDhikr = (id: string, target: number): void => {
+  /**
+   * عدّاد كل ذكر مربوط بقسمه.
+   *
+   * أذكار الصباح والمساء فيهم نفس نصوص الأذكار بنفس المعرّفات، فلو العدّاد
+   * بالمعرّف لوحده، اللي يخلص الصباح يلاقي المساء «خلص» من غير ما قاله.
+   * السجلّات القديمة اتكتبت بالمعرّف لوحده، فبنتعامل معاها كأنها من الصباح.
+   */
+  const countOf = useCallback((catId: string, itemId: string): number => readAdhkarCount(log.counts, catId, itemId), [log])
+
+  const tapDhikr = (catId: string, id: string, target: number): void => {
     pulse()
     setLog((prev) => {
       const today = dateKey()
       const base = prev.day === today ? prev : { day: today, counts: {} }
-      const cur = base.counts[id] ?? 0
+      const cur = countOf(catId, id)
       const nextVal = cur + 1 > target ? 0 : cur + 1
       if (nextVal === target) recordAdhkarCompleted()
-      const updated = { day: today, counts: { ...base.counts, [id]: nextVal } }
+      const updated = { day: today, counts: writeAdhkarCount(base.counts, catId, id, nextVal) }
       saveAdhkarLog(updated)
       return updated
     })
@@ -221,7 +231,7 @@ export default function Adhkari({
   // Category completion progress
   const catTotal = current?.items.length ?? 0
   const catDone = current
-    ? current.items.filter((item) => (log.counts[item.id] ?? 0) >= Math.max(1, item.repeat)).length
+    ? current.items.filter((item) => countOf(current.id, item.id) >= Math.max(1, item.repeat)).length
     : 0
   const catPct = catTotal > 0 ? Math.round((catDone / catTotal) * 100) : 0
   const [doneLabel, totalLabel] = countSentence([{ value: catDone }, { value: catTotal }])
@@ -475,7 +485,7 @@ export default function Adhkari({
           {!query.trim() ? (
             <div className="chips">
               {categories.map((cat) => {
-                const doneInCat = cat.items.filter((i) => (log.counts[i.id] ?? 0) >= Math.max(1, i.repeat)).length
+                const doneInCat = cat.items.filter((i) => countOf(cat.id, i.id) >= Math.max(1, i.repeat)).length
                 const allDone = cat.items.length > 0 && doneInCat >= cat.items.length
                 return (
                   <button
@@ -522,9 +532,9 @@ export default function Adhkari({
           ) : null}
 
           <ul className="dua-list">
-            {displayed.map(({ item, catTitle }) => {
+            {displayed.map(({ item, catId, catTitle }) => {
               const target = Math.max(1, item.repeat)
-              const cur = log.counts[item.id] ?? 0
+              const cur = countOf(catId, item.id)
               const finished = cur >= target
               return (
                 <li key={item.id} className={`card${finished ? ' dua-done' : ''}`}>
@@ -536,7 +546,7 @@ export default function Adhkari({
                       <button
                         type="button"
                         className={`dua-counter${finished ? ' done' : ''}`}
-                        onClick={() => tapDhikr(item.id, target)}
+                        onClick={() => tapDhikr(catId, item.id, target)}
                         title="اضغط للعدّ"
                       >
                         {finished ? (

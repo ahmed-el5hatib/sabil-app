@@ -429,3 +429,15 @@ test('a backup carries the stores kept in the window, so a reset can be undone',
   assert.ok('sabil.worship.v1' in local)
   assert.equal(JSON.parse(local['sabil.worship.v1']).days['2026-12-18'].fard.fajr, 'jamaah')
 })
+
+test('the adhkar counter is per section, so morning progress does not mark the evening', async () => {
+  const { readAdhkarCount, writeAdhkarCount } = await import('../src/shared/adhkar-log.ts')
+  let counts = {}
+  counts = writeAdhkarCount(counts, 'morning', '1-1', 1)
+  assert.equal(readAdhkarCount(counts, 'morning', '1-1'), 1)
+  // نفس الذكر في المساء لسه ما اتقالش
+  assert.equal(readAdhkarCount(counts, 'evening', '1-1'), 0)
+  // سجل قديم بالمعرّف لوحده بيتقرا كأنه صباح
+  assert.equal(readAdhkarCount({ '1-5': 3 }, 'morning', '1-5'), 3)
+  assert.equal(readAdhkarCount({ '1-5': 3 }, 'evening', '1-5'), 0)
+})
