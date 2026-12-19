@@ -95,17 +95,31 @@ export default function QcfPage({
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
   }, [data, ready])
 
-  // الارتفاع مش كفاية: على شاشة ضيقة (٣٦٠) السطر بيطلع أوسع من الإطار
-  // وأول وآخر كلمة بيتقصّوا. بنقيس العرض الفعلي بعد الرسم ونصغّر بنسبة الفرق،
-  // والعلاقة خطية فتصحيح واحد أو اتنين بيكفي.
+  // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
+  // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
+  // الفايض في RTL بيتطلّع بره الصندوق من غير ما يتحسب)، ونصغّر بنسبة الفرق.
   useLayoutEffect(() => {
     const element = frame.current
     if (!element || !ready) return
-    if (element.scrollWidth - element.clientWidth <= 1) return
     if (corrections.current >= 3) return
+    const inner = element.clientWidth - 20
+    if (inner <= 0) return
+    let widest = 0
+    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
+      if (!line.children.length) continue
+      let minLeft = Infinity
+      let maxRight = -Infinity
+      for (const word of line.children) {
+        const box = word.getBoundingClientRect()
+        if (box.left < minLeft) minLeft = box.left
+        if (box.right > maxRight) maxRight = box.right
+      }
+      const width = maxRight - minLeft
+      if (width > widest) widest = width
+    }
+    if (!widest || widest <= inner + 1) return
     corrections.current += 1
-    const ratio = element.clientWidth / element.scrollWidth
-    setSize((current) => Math.max(8, current * ratio * 0.995))
+    setSize((current) => Math.max(8, current * (inner / widest) * 0.99))
   }, [size, ready, data])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
