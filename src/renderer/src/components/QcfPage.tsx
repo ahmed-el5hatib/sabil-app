@@ -132,27 +132,31 @@ export default function QcfPage({
     if (frameW <= 0 || frameH <= 0) return
     const targetW = 0.837 * frameW
     const targetH = (0.119 / 1.119) * frameH
-    header.style.transform = ''
-    header.style.height = ''
-    header.style.lineHeight = ''
+    // بنقيس حبر الرسمة نفسها (مش صندوق السطر) على canvas بحجم مرجعي ثابت،
+    // لأن صندوق السطر بيدّي ارتفاع مختلف تمامًا عن الحبر.
+    const glyph = (header.textContent ?? '').trim()
+    if (!glyph) return
+    const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.font = `100px ${family}`
+    const m = ctx.measureText(glyph)
+    const inkW = (m.actualBoundingBoxLeft ?? 0) + (m.actualBoundingBoxRight ?? 0)
+    const inkH = (m.actualBoundingBoxAscent ?? 0) + (m.actualBoundingBoxDescent ?? 0)
+    if (!inkW || !inkH) return
+    const font = (100 * targetW) / inkW
+    const inkAtFont = (inkH * font) / 100
+    const stretch = targetH / inkAtFont
     header.style.display = 'inline-block'
-    header.style.fontSize = '100px'
-    const range = document.createRange()
-    range.selectNodeContents(header)
-    const rect = range.getBoundingClientRect()
-    if (!rect.width || !rect.height) {
-      header.style.fontSize = ''
-      return
-    }
-    const scaleX = targetW / rect.width
-    const scaleY = targetH / rect.height
-    header.style.fontSize = `${(100 * scaleX).toFixed(2)}px`
-    const stretch = scaleY / scaleX
-    if (Math.abs(stretch - 1) > 0.1) {
+    header.style.fontSize = `${font.toFixed(2)}px`
+    header.style.height = `${targetH.toFixed(1)}px`
+    header.style.lineHeight = `${targetH.toFixed(1)}px`
+    if (Math.abs(stretch - 1) > 0.05) {
       header.style.transform = `scaleY(${stretch.toFixed(4)})`
       header.style.transformOrigin = 'center center'
-      header.style.height = `${targetH.toFixed(1)}px`
-      header.style.lineHeight = `${targetH.toFixed(1)}px`
+    } else {
+      header.style.transform = ''
     }
   }, [])
 
