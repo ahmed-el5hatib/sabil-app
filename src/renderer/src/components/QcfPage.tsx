@@ -287,14 +287,17 @@ export default function QcfPage({
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
     const canvas = document.createElement('canvas')
-    canvas.width = 1800
-    canvas.height = 1000
+    // كان ١٨٠٠×١٠٠٠ = ١٫٨ مليون بكسل بمسح JS لكل بكسل، وبيتنفّذ مع كل دورة
+    // ضبط (١٠ مرات) — ده اللي كان بيخلي الـmain thread مشغول ١٠+ ثواني على
+    // بعض الصفحات. ٦٠٠×٣٤٠ كفاية لقياس صندوق حبر الاسم.
+    canvas.width = 600
+    canvas.height = 340
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
     ctx.font = `100px ${family}`
     ctx.fillStyle = '#000'
     ctx.textBaseline = 'alphabetic'
-    ctx.fillText(glyph, 120, 800)
+    ctx.fillText(glyph, 40, 260)
     const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
     let minX = 1e9
     let maxX = -1
