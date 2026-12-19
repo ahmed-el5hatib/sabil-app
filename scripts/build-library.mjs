@@ -23,12 +23,10 @@ function parseArgs() {
   let outDir = 'build/library'
   let gzip = false
   let cacheDir = 'build/library-cache'
-  // كتب الحديث الأربعة (رياض الصالحين، بلوغ المرام، الأدب المفرد، الأربعون النووية)
-  // من AhmedBaset/hadith-json اللي مفيهاش ملف ترخيص خالص — موقوفة لحد ما أحمد
-  // يقرر، ومابتتبنيش ولا بتتشحن إلا بعلامة صريحة.
-  let withUnlicensedHadith = false
+  // كتب الحديث الأربعة من AhmedBaset/hadith-json (مفيهاش ملف ترخيص) — أحمد
+  // قرر إنها تفضل في البناء، واللي بيتغيّر هو أمانة السجل: NOTICE وقائمة
+  // المصادر بتقول إن المصدر مفيهوش ترخيص، مش إنه مفتوح.
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--with-unlicensed-hadith') withUnlicensedHadith = true
     if (args[i] === '--out' && args[i + 1]) outDir = args[++i]
     else if (args[i] === '--cache' && args[i + 1]) cacheDir = args[++i]
     else if (args[i] === '--gzip') gzip = true
@@ -255,7 +253,7 @@ const HADITH_BOOKS = [
     edition: 'riyad_assalihin',
     format: 'ahmedbaset',
     source: 'AhmedBaset/hadith-json',
-    unlicensed: true,
+    licence: 'UNVERIFIED — المستودع مفيهوش ملف ترخيص',
     licence: 'MIT / Public Domain Hadith Text',
     urls: [
       'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/riyad_assalihin.json',
@@ -269,7 +267,7 @@ const HADITH_BOOKS = [
     edition: 'bulugh_almaram',
     format: 'ahmedbaset',
     source: 'AhmedBaset/hadith-json',
-    unlicensed: true,
+    licence: 'UNVERIFIED — المستودع مفيهوش ملف ترخيص',
     licence: 'MIT / Public Domain Hadith Text',
     urls: [
       'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/bulugh_almaram.json',
@@ -283,7 +281,7 @@ const HADITH_BOOKS = [
     edition: 'aladab_almufrad',
     format: 'ahmedbaset',
     source: 'AhmedBaset/hadith-json',
-    unlicensed: true,
+    licence: 'UNVERIFIED — المستودع مفيهوش ملف ترخيص',
     licence: 'MIT / Public Domain Hadith Text',
     urls: [
       'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/aladab_almufrad.json',
@@ -297,7 +295,7 @@ const HADITH_BOOKS = [
     edition: 'nawawi40',
     format: 'ahmedbaset',
     source: 'AhmedBaset/hadith-json',
-    unlicensed: true,
+    licence: 'UNVERIFIED — المستودع مفيهوش ملف ترخيص',
     licence: 'MIT / Public Domain Hadith Text',
     urls: [
       'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/forties/nawawi40.json',
@@ -329,10 +327,6 @@ const TAFSIR_BOOKS = [
 
 const { outDir, gzip, cacheDir } = parseArgs()
 for (const book of HADITH_BOOKS) {
-  if (book.unlicensed && !withUnlicensedHadith) {
-    console.log(`[library] ${book.id}: متخطّى — مفيش ترخيص للمصدر (شوف NOTICE)`)
-    continue
-  }
   await buildHadithBook(book, outDir, cacheDir, gzip)
 }
 for (const book of TAFSIR_BOOKS) {
