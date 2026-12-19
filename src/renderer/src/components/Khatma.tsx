@@ -226,17 +226,18 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
 
       <div className="khatma-presets" aria-label="خطط ختمة جاهزة">
         <span className="muted small">خطط جاهزة:</span>
+        {/* الترتيب من الأقصر للأطول، والوحدة واحدة: أجزاء — زي اللي الختمة بتقسمه فعلًا. */}
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوع', 7)}>
+          أسبوع (<Num>٧</Num> أجزاء)
+        </button>
+        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوعين', 14)}>
+          أسبوعين (<Num>١٤</Num> جزء)
+        </button>
         <button type="button" className="chip" onClick={() => void createPreset('ختمة شهر', 30)}>
           شهر (<Num>٣٠</Num> جزء)
         </button>
-        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوعين', 14)}>
-          أسبوعين (<Num>١٤</Num> يوم)
-        </button>
         <button type="button" className="chip" onClick={() => void createPreset('ختمة شهرين', 60)}>
-          شهرين (<Num>٦٠</Num> حزب)
-        </button>
-        <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوع', 7)}>
-          أسبوع (<Num>٧</Num> أجزاء)
+          شهرين (<Num>٦٠</Num> جزء)
         </button>
       </div>
 
@@ -247,7 +248,7 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
           <input
             className="parts-input"
             value={parts}
-            placeholder="مثلاً خمسة"
+            placeholder="٥"
             onChange={(event) => setParts(event.target.value)}
           />
         </label>
