@@ -213,12 +213,12 @@ export default function QcfPage({
       }
     }
     // البسملة: الطبعة عرضها ٠٫٤٤٢ من عرض الصفحة. من قياس الرندر: ٧٨٫٣px على
-    // صفحة ١٠٨٠ بتطلع ٠٫٤٤٢ → البسملة = ٧٫٢٥٪ من عرض الصفحة (نسبة مش رقم
+    // صفحة ١٠٨٠ بتطلع ٠٫٤٤٢ → البسملة = ٧٫٧٦٪ من عرض الصفحة (نسبة مش رقم
     // مطلق، عشان تفضل صح على أي مقاس شاشة).
     const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
     const pageWLayout = box.current?.clientWidth ?? 0
     if (basmalaLine && pageWLayout > 0) {
-      const next = Math.max(8, Math.min(300, 0.0725 * pageWLayout))
+      const next = Math.max(8, Math.min(300, 0.0776 * pageWLayout))
       basmalaLine.style.fontSize = `${next.toFixed(2)}px`
     }
     if (!band || !header) return
