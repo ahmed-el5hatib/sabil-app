@@ -2180,7 +2180,7 @@ button {
   margin-bottom: 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
   font-size: 12px;
-  color: var(--bronze);
+  color: var(--bronze-text);
   font-weight: 700;
 }
 
@@ -2226,7 +2226,7 @@ button {
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
-  color: var(--bronze);
+  color: var(--bronze-text);
   white-space: nowrap;
 }
 
@@ -2260,7 +2260,7 @@ button {
   background: color-mix(in srgb, var(--bronze) 12%, transparent);
   font-size: 12px;
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .ayah-block {
@@ -2289,7 +2289,7 @@ button {
   font-family: var(--font-quran);
   font-size: 0.62em;
   line-height: 1;
-  color: var(--bronze);
+  color: var(--bronze-text);
   padding: 0 0.06em;
   vertical-align: middle;
   white-space: nowrap;
@@ -3528,7 +3528,7 @@ button {
 .ayah-action-ref {
   font-size: var(--fs-micro);
   font-weight: 700;
-  color: var(--bronze);
+  color: var(--bronze-text);
 }
 
 .ayah-action-text {
@@ -3841,7 +3841,7 @@ button {
 
 .ayah-note-input:focus {
   outline: none;
-  border-color: var(--bronze);
+  border-color: var(--bronze-text);
 }
 
 .khatma-toast {

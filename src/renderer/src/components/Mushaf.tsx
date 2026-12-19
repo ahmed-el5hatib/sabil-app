@@ -337,6 +337,29 @@ function PageView({
   )
 }
 
+
+// منطقة إعلان واحدة لقرّاء الشاشة (aria-live polite): تقليب الصفحة كان صامت.
+function announce(message: string): void {
+  if (typeof document === 'undefined') return
+  let el = document.getElementById('sabil-live')
+  if (!el) {
+    el = document.createElement('div')
+    el.id = 'sabil-live'
+    el.setAttribute('aria-live', 'polite')
+    el.setAttribute('role', 'status')
+    el.style.position = 'absolute'
+    el.style.width = '1px'
+    el.style.height = '1px'
+    el.style.margin = '-1px'
+    el.style.padding = '0'
+    el.style.overflow = 'hidden'
+    el.style.clip = 'rect(0 0 0 0)'
+    el.style.whiteSpace = 'nowrap'
+    document.body.appendChild(el)
+  }
+  el.textContent = message
+}
+
 export default function Mushaf({
   settings,
   onSettings,
@@ -359,6 +382,10 @@ export default function Mushaf({
   const [data, setData] = useState<PageData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+  // إعلان الصفحة الحالية لقارئ الشاشة بعد كل تقليب
+  useEffect(() => {
+    announce(`صفحة ${page}`)
+  }, [page])
 
   // تقليب الورق: الصفحة اللي بتسيب، بتفضل معروضة فوق الجديدة وهي بتتقفل — زي
   // المصحف الورقي، الصفحتين باينين في نفس لحظة التقليب. مش بنعمل أي جلب تاني،
