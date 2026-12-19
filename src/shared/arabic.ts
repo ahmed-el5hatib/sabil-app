@@ -50,3 +50,46 @@ const TASHKEEL_WITHOUT_WAQF = /[\u0610-\u061A\u064B-\u065F\u0670\u06DF-\u06E8\u0
 export function stripTashkeelKeepingWaqf(input: string): string {
   return String(input ?? '').replace(TASHKEEL_WITHOUT_WAQF, '')
 }
+
+/**
+ * مطابقة أسماء عربية متسامحة: بتقبل اختلاف الهمزات (احمد/أحمد)، والمسافات
+ * (عبدالله/عبد الله)، وحرف واحد مقلوب أو ناقص (كاسب/كساب).
+ */
+export function matchArabicName(haystack: string, needle: string): boolean {
+  const h = normaliseArabic(haystack).replace(/\s+/g, '')
+  const n = normaliseArabic(needle).replace(/\s+/g, '')
+  if (!n) return true
+  if (h.includes(n)) return true
+  if (Math.abs(h.length - n.length) > 1) {
+    if (n.length !== h.length) return false
+  }
+  let i = 0
+  let j = 0
+  let diff = 0
+  while (i < h.length && j < n.length) {
+    if (h[i] === n[j]) {
+      i++
+      j++
+      continue
+    }
+    diff++
+    if (diff > 1) break
+    if (h.length > n.length) i++
+    else if (h.length < n.length) j++
+    else {
+      i++
+      j++
+    }
+  }
+  if (diff <= 1) return true
+  if (n.length === h.length) {
+    const a = h.split('')
+    for (let k = 0; k < a.length - 1; k++) {
+      if (a[k] === n[k]) continue
+      ;[a[k], a[k + 1]] = [a[k + 1], a[k]]
+      if (a.join('') === n) return true
+      ;[a[k], a[k + 1]] = [a[k + 1], a[k]]
+    }
+  }
+  return false
+}

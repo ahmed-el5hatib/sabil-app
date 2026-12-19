@@ -1,7 +1,7 @@
 /**
  * Pure Mushaf queries and reciter ordering, shared between Desktop and Android.
  */
-import { normaliseArabic } from './arabic.js'
+import { matchArabicName, normaliseArabic } from './arabic.js'
 import { toArabicDigits } from './numerals.js'
 import type { RecitationEdition } from './types.js'
 
@@ -213,10 +213,11 @@ export function groupReciters(
   favourites: string[],
   query = ''
 ): Array<{ title: string; items: RecitationEdition[] }> {
-  const needle = normaliseArabic(query)
   const ordered = sortReciters(reciters, favourites)
-  const visible = needle
-    ? ordered.filter((entry) => normaliseArabic(entry.name).includes(needle) || normaliseArabic(entry.rewaya).includes(needle))
+  const visible = query.trim()
+    ? ordered.filter(
+        (entry) => matchArabicName(entry.name, query) || matchArabicName(entry.rewaya, query)
+      )
     : ordered
 
   const favouritesGroup: RecitationEdition[] = []
