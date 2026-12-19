@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { QcfPage as QcfPageData } from '../../../shared/qcf4'
+import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
+import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
  * صفحة مصحف المدينة بخطوط QCF4.
@@ -13,6 +14,24 @@ import { loadQcfPage } from '../lib/qcf4-pages'
  * اللي بنعمله: بنكبّر الصفحة كلها (fontScale)، وبنعرف كل كلمة لآيتها من
  * verse_key عشان الضغط عليها يفتح لوحة الآية زي ما هي.
  */
+
+/**
+ * رقم الآية (نوع end) بيتلزق بآخر كلمة في آيتها بدل ما يبقى عنصر لوحده،
+ * وإلا التوزيع بيفصله عن كلمته ويحطه في نص السطر.
+ */
+function groupLine(words: QcfWord[]): QcfWord[] {
+  const out: QcfWord[] = []
+  for (const word of words) {
+    if (word.type === 'end' && out.length > 0) {
+      const last = out[out.length - 1]
+      out[out.length - 1] = { ...last, char: `${last.char ?? ''}${word.char ?? ''}` }
+      continue
+    }
+    out.push({ ...word })
+  }
+  return out
+}
+
 export default function QcfPage({
   page,
   paper,
@@ -30,13 +49,24 @@ export default function QcfPage({
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
   const [data, setData] = useState<QcfPageData | null>(null)
+  const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
 
+  // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
+  // قبل الرسم. لو ناقص بيتحمّل من الشبكة مرة واحدة وبيتخزن على الجهاز.
   useEffect(() => {
     let live = true
     setData(null)
-    void loadQcfPage(page).then((p) => {
-      if (live) setData(p)
+    setReady(false)
+    void loadQcfPage(page).then(async (p) => {
+      if (!live) return
+      setData(p)
+      const families = new Set<string>([p.font])
+      for (const line of p.lines) {
+        for (const word of line.words) if (word.font) families.add(word.font)
+      }
+      const results = await Promise.all([...families].map((f) => ensureFont(f)))
+      if (live) setReady(results.every(Boolean))
     })
     return () => {
       live = false
@@ -62,7 +92,7 @@ export default function QcfPage({
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
-  if (!data) {
+  if (!data || !ready) {
     return (
       <div className="qcf-page qcf-loading" ref={box} data-paper={paper}>
         <span className="muted small">بيتفتح…</span>
@@ -81,7 +111,7 @@ export default function QcfPage({
       <div className="qcf-frame">
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
-            {line.words.map((word, i) => {
+            {groupLine(line.words).map((word, i) => {
               const key = word.verse_key ?? null
               const parsed = parseQcfVerseKey(word.verse_key)
               const isSelected = Boolean(key && selectedKey && key === selectedKey)

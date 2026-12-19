@@ -13,6 +13,7 @@ import type { Track } from './Player'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
 import { withWaqfMarks } from '../lib/waqf'
 import QcfPage from './QcfPage'
+import { clearFonts, fontStats, prefetchAll, type FontStats } from '../lib/qcf4-fonts'
 
 interface Sura {
   n: number
@@ -381,6 +382,41 @@ export default function Mushaf({
   })
   // Its own settings live behind one control, not spread across the page.
   const [settingsOpen, setSettingsOpen] = useState(false)
+
+  const [fontInfo, setFontInfo] = useState<FontStats>({ count: 0, bytes: 0, total: 0 })
+  const [fontBusy, setFontBusy] = useState(false)
+  const [fontProgress, setFontProgress] = useState(0)
+
+  // حالة خطوط المصحف في الإعدادات: بنقراها كل ما الشيت يتفتح.
+  useEffect(() => {
+    if (!settingsOpen) return
+    let live = true
+    void fontStats().then((s) => {
+      if (live) setFontInfo(s)
+    })
+    return () => {
+      live = false
+    }
+  }, [settingsOpen])
+
+  const downloadFonts = useCallback(() => {
+    if (fontBusy) return
+    setFontBusy(true)
+    setFontProgress(0)
+    void prefetchAll((done, total) => setFontProgress(Math.round((done / total) * 100)))
+      .then(() => fontStats())
+      .then(setFontInfo)
+      .finally(() => setFontBusy(false))
+  }, [fontBusy])
+
+  const wipeFonts = useCallback(() => {
+    if (fontBusy) return
+    setFontBusy(true)
+    void clearFonts()
+      .then(() => fontStats())
+      .then(setFontInfo)
+      .finally(() => setFontBusy(false))
+  }, [fontBusy])
   const [hudOpen, setHudOpen] = useState(true)
   // قائمة العلامات جوه وضع القراءة الكامل: الشريط اللي فيه «العلامات» تحت الوضع ده،
   // فبدون اللوحة دي العلامات بتتحفظ ومش بتلاقي طريق ترجع لها وإنت بتقرأ.
@@ -1412,6 +1448,39 @@ export default function Mushaf({
                 تلقائي
               </button>
             </div>
+          </div>
+
+          <div className="mushaf-fonts-card">
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+              <span className="muted small">خطوط المصحف</span>
+              <span className="small">
+                <Num>{toArabicDigits(fontInfo.count)}</Num> من <Num>{toArabicDigits(fontInfo.total)}</Num>
+                {' · '}
+                <Num>{toArabicDigits(Math.round(fontInfo.bytes / 1048576))}</Num> ميجا
+              </span>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className="ghost-button small"
+                disabled={fontBusy || fontInfo.count >= fontInfo.total}
+                onClick={downloadFonts}
+              >
+                {fontBusy ? (
+                  <>
+                    بينزّل <Num>{toArabicDigits(fontProgress)}</Num>٪
+                  </>
+                ) : (
+                  'نزّل الباقي'
+                )}
+              </button>
+              <button type="button" className="ghost-button small" disabled={fontBusy} onClick={wipeFonts}>
+                امسح الخطوط
+              </button>
+            </div>
+            <p className="muted small" style={{ margin: 0 }}>
+              الخطوط بتتحمّل مرة واحدة وبتفضل على الجهاز — والصفحة اللي خطها مش موجود بيتحمّل خطها وقت فتحها.
+            </p>
           </div>
 
           <div className="chips">

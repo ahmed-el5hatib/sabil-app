@@ -5753,7 +5753,7 @@ button {
 .qcf-line {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
   width: 100%;
   white-space: nowrap;
   line-height: 1;
@@ -5784,4 +5784,14 @@ button {
   align-items: center;
   justify-content: center;
   color: var(--muted, #6b7280);
+}
+
+.mushaf-fonts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(214, 177, 74, 0.35);
+  border-radius: 10px;
+  background: rgba(214, 177, 74, 0.06);
 }
