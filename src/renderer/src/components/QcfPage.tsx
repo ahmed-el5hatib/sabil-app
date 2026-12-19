@@ -231,7 +231,7 @@ export default function QcfPage({
     // شريط الطبعة مقاس بالبكسل على p2.png: عرضه الكلي ٨٩٫٦٪ من عرض الصفحة،
     // وارتفاعه ٤٫٠٪ من ارتفاعها، وحده الوردي ٤px في صفحة ١٠٨٠.
     // العرض كنسبة من الإطار (٩١٫٣٪ من الصفحة): ٠٫٨٩٦ / ٠٫٩١٣ = ٩٨٫١٪
-    band.style.width = '98.1%'
+    band.style.width = '108%'
     const pageHBox = box.current?.clientHeight ?? 0
     const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
     band.style.height = `${bandBoxH.toFixed(1)}px`
