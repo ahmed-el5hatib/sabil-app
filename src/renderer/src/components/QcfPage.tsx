@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
@@ -97,11 +97,10 @@ export default function QcfPage({
 
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
-  // الفايض في RTL بيتطلّع بره الصندوق من غير ما يتحسب)، ونصغّر بنسبة الفرق.
-  useLayoutEffect(() => {
+  // الفايض في RTL بيتطلّع بره الصندوق من غير ما يتحسب) ونصغّر بنسبة الفرق.
+  const fitWidth = useCallback(() => {
     const element = frame.current
-    if (!element || !ready) return
-    if (corrections.current >= 3) return
+    if (!element) return
     const inner = element.clientWidth - 20
     if (inner <= 0) return
     let widest = 0
@@ -110,17 +109,50 @@ export default function QcfPage({
       let minLeft = Infinity
       let maxRight = -Infinity
       for (const word of line.children) {
-        const box = word.getBoundingClientRect()
-        if (box.left < minLeft) minLeft = box.left
-        if (box.right > maxRight) maxRight = box.right
+        const rect = word.getBoundingClientRect()
+        if (rect.left < minLeft) minLeft = rect.left
+        if (rect.right > maxRight) maxRight = rect.right
       }
       const width = maxRight - minLeft
       if (width > widest) widest = width
     }
     if (!widest || widest <= inner + 1) return
+    if (corrections.current >= 4) return
     corrections.current += 1
     setSize((current) => Math.max(8, current * (inner / widest) * 0.99))
-  }, [size, ready, data])
+  }, [])
+
+  // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
+  // (قبل كده السطور بتتقاس بخط بديل فبتطلع من غير فايض)، وكل مرة الإطار يتغيّر.
+  useEffect(() => {
+    if (!ready) return
+    let cancelled = false
+    const run = (): void => {
+      if (!cancelled) fitWidth()
+    }
+    const frameEl = frame.current
+    run()
+    const raf = requestAnimationFrame(() => requestAnimationFrame(run))
+    let observer: ResizeObserver | null = null
+    if (frameEl) {
+      observer = new ResizeObserver(run)
+      observer.observe(frameEl)
+    }
+    const timer = window.setTimeout(() => {
+      corrections.current = 0
+      run()
+    }, 350)
+    void document.fonts.ready.then(() => {
+      corrections.current = 0
+      run()
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+      window.clearTimeout(timer)
+      observer?.disconnect()
+    }
+  }, [ready, page, fitWidth])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
