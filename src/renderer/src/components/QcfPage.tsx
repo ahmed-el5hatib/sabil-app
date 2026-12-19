@@ -212,13 +212,16 @@ export default function QcfPage({
         line.style.alignItems = ''
       }
     }
-    // البسملة: مقاسة من الطبعة، عرضها ٠٫٤٤٢ من عرض الصفحة مقابل ٠٫٢٥٩ عندنا،
-    // يعني ٢٫٦ ضعف حجم السطر الحالي. بنكبر حجمها بالمعامل ده مباشرة.
+    // البسملة: الطبعة عرضها ٠٫٤٤٢ من عرض الصفحة. مقاس الرندر: ٦٤px على صفحة
+    // ١٠٨٠ بيطلع ٠٫٣٦١، يعني المطلوب ٧٨٫٣px = ٧٫٢٥٪ من عرض الصفحة، وحجم خط
+    // الصفحة الأساسي ٢٫١٥٪ منها → البسملة = ٣٫٣٧ × حجم خط الصفحة.
     const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
-    if (basmalaLine) {
-      const cur = parseFloat(getComputedStyle(basmalaLine).fontSize) || 20
-      const next = Math.min(64, cur * 2.6)
-      if (Number.isFinite(next) && next > 0) basmalaLine.style.fontSize = `${next.toFixed(2)}px`
+    if (basmalaLine && box.current) {
+      const pageFs = parseFloat(getComputedStyle(box.current).fontSize) || 0
+      if (pageFs > 0) {
+        const next = Math.max(8, Math.min(200, pageFs * 3.37))
+        basmalaLine.style.fontSize = `${next.toFixed(2)}px`
+      }
     }
     if (!band || !header) return
     // شريط رأس السورة في الطبعة: ٠٫٩١٥ من عرض الصفحة و٠٫٠٥٧ من ارتفاعها
