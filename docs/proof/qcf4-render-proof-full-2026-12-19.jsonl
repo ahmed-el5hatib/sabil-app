@@ -1,0 +1,604 @@
+{"page": 1, "bands_ref": 8, "bands_ours": 7, "lines_placed": 0.2857, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.043/0.050 مكان 0.025", "سطر 2: طرف 0.046/0.054 مكان 0.015", "سطر 3: طرف 0.043/0.052 مكان 0.015", "سطر 4: طرف 0.177/0.075 مكان 0.015", "سطر 5: طرف 0.046/0.044 مكان 0.009"]}
+{"page": 2, "bands_ref": 8, "bands_ours": 7, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.107/0.116 مكان 0.063", "سطر 2: طرف 0.004/0.001 مكان 0.058", "سطر 3: طرف 0.100/0.109 مكان 0.044", "سطر 4: طرف 0.105/0.114 مكان 0.031", "سطر 5: طرف 0.105/0.115 مكان 0.022", "سطر 6: طرف 0.081/0.089 مكان 0.002"]}
+{"page": 3, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4635, "status": "pass", "problems": []}
+{"page": 4, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 5, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 6, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 7, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2603, "status": "pass", "problems": []}
+{"page": 8, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 9, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4805, "status": "pass", "problems": []}
+{"page": 10, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3726, "status": "pass", "problems": []}
+{"page": 11, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1501, "status": "pass", "problems": []}
+{"page": 12, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2464, "status": "pass", "problems": []}
+{"page": 13, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2927, "status": "pass", "problems": []}
+{"page": 14, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3283, "status": "pass", "problems": []}
+{"page": 15, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2705, "status": "pass", "problems": []}
+{"page": 16, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3359, "status": "pass", "problems": []}
+{"page": 17, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.09, "status": "pass", "problems": []}
+{"page": 18, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3733, "status": "pass", "problems": []}
+{"page": 19, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 20, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.495, "status": "pass", "problems": []}
+{"page": 21, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4511, "status": "pass", "problems": []}
+{"page": 22, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3971, "status": "pass", "problems": []}
+{"page": 23, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1443, "status": "pass", "problems": []}
+{"page": 24, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.336, "status": "pass", "problems": []}
+{"page": 25, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3434, "status": "pass", "problems": []}
+{"page": 26, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1775, "status": "pass", "problems": []}
+{"page": 27, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 28, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2052, "status": "pass", "problems": []}
+{"page": 29, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1264, "status": "pass", "problems": []}
+{"page": 30, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.536, "status": "pass", "problems": []}
+{"page": 31, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2077, "status": "pass", "problems": []}
+{"page": 32, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.31, "status": "pass", "problems": []}
+{"page": 33, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 34, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 35, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3392, "status": "pass", "problems": []}
+{"page": 36, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.2565, "status": "fail", "problems": ["سطر 9: طرف 0.017/0.013 مكان 0.029", "سطر 10: طرف 0.019/0.014 مكان 0.034"]}
+{"page": 37, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2446, "status": "pass", "problems": []}
+{"page": 38, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2972, "status": "pass", "problems": []}
+{"page": 39, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3764, "status": "pass", "problems": []}
+{"page": 40, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 2: طرف 0.007/0.005 مكان 0.035", "سطر 3: طرف 0.007/0.004 مكان 0.032"]}
+{"page": 41, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3675, "status": "pass", "problems": []}
+{"page": 42, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2667, "status": "pass", "problems": []}
+{"page": 43, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3019, "status": "pass", "problems": []}
+{"page": 44, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 45, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3327, "status": "pass", "problems": []}
+{"page": 46, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 47, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.326, "status": "pass", "problems": []}
+{"page": 48, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.36, "status": "pass", "problems": []}
+{"page": 49, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3762, "status": "pass", "problems": []}
+{"page": 50, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.077/0.067 مكان 0.021", "سطر 3: طرف 0.086/0.079 مكان 0.017", "سطر 4: طرف 0.094/0.084 مكان 0.015", "سطر 5: طرف 0.086/0.079 مكان 0.013", "سطر 6: طرف 0.090/0.080 مكان 0.011"]}
+{"page": 51, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 52, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3489, "status": "pass", "problems": []}
+{"page": 53, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3674, "status": "pass", "problems": []}
+{"page": 54, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.307, "status": "pass", "problems": []}
+{"page": 55, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4141, "status": "pass", "problems": []}
+{"page": 56, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3352, "status": "pass", "problems": []}
+{"page": 57, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1971, "status": "pass", "problems": []}
+{"page": 58, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2375, "status": "pass", "problems": []}
+{"page": 59, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 60, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 61, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 62, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4174, "status": "pass", "problems": []}
+{"page": 63, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2372, "status": "pass", "problems": []}
+{"page": 64, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1788, "status": "pass", "problems": []}
+{"page": 65, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 66, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2944, "status": "pass", "problems": []}
+{"page": 67, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.207, "status": "pass", "problems": []}
+{"page": 68, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.429, "status": "pass", "problems": []}
+{"page": 69, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.268, "status": "pass", "problems": []}
+{"page": 70, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3724, "status": "pass", "problems": []}
+{"page": 71, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 72, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3823, "status": "pass", "problems": []}
+{"page": 73, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3008, "status": "pass", "problems": []}
+{"page": 74, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3168, "status": "pass", "problems": []}
+{"page": 75, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3004, "status": "pass", "problems": []}
+{"page": 76, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2018, "status": "pass", "problems": []}
+{"page": 77, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.094/0.085 مكان 0.022", "سطر 3: طرف 0.093/0.084 مكان 0.020", "سطر 4: طرف 0.084/0.078 مكان 0.017", "سطر 5: طرف 0.079/0.072 مكان 0.016", "سطر 6: طرف 0.094/0.084 مكان 0.012"]}
+{"page": 78, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2307, "status": "pass", "problems": []}
+{"page": 79, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3004, "status": "pass", "problems": []}
+{"page": 80, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4448, "status": "pass", "problems": []}
+{"page": 81, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2056, "status": "pass", "problems": []}
+{"page": 82, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3361, "status": "pass", "problems": []}
+{"page": 83, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3497, "status": "pass", "problems": []}
+{"page": 84, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4737, "status": "pass", "problems": []}
+{"page": 85, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3022, "status": "pass", "problems": []}
+{"page": 86, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3004, "status": "pass", "problems": []}
+{"page": 87, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2995, "status": "pass", "problems": []}
+{"page": 88, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1309, "status": "pass", "problems": []}
+{"page": 89, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3433, "status": "pass", "problems": []}
+{"page": 90, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 91, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2996, "status": "pass", "problems": []}
+{"page": 92, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3292, "status": "pass", "problems": []}
+{"page": 93, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3159, "status": "pass", "problems": []}
+{"page": 94, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.289, "status": "pass", "problems": []}
+{"page": 95, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 96, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2944, "status": "pass", "problems": []}
+{"page": 97, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.405, "status": "pass", "problems": []}
+{"page": 98, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3699, "status": "pass", "problems": []}
+{"page": 99, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3418, "status": "pass", "problems": []}
+{"page": 100, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2847, "status": "pass", "problems": []}
+{"page": 101, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1501, "status": "pass", "problems": []}
+{"page": 102, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5576, "status": "pass", "problems": []}
+{"page": 103, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1992, "status": "pass", "problems": []}
+{"page": 104, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1779, "status": "pass", "problems": []}
+{"page": 105, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3482, "status": "pass", "problems": []}
+{"page": 106, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.097/0.090 مكان 0.001", "سطر 2: طرف 0.099/0.090 مكان 0.002", "سطر 3: طرف 0.098/0.090 مكان 0.008", "سطر 4: طرف 0.086/0.080 مكان 0.011", "سطر 5: طرف 0.032/0.038 مكان 0.008", "سطر 6: طرف 0.185/0.181 مكان 0.007"]}
+{"page": 107, "bands_ref": 13, "bands_ours": 15, "lines_placed": 0.7333, "shape_corr": 0.534, "status": "fail", "problems": ["سطر 3: طرف 0.011/0.012 مكان 0.036", "سطر 4: طرف 0.012/0.011 مكان 0.028", "سطر 10: طرف 0.004/0.005 مكان 0.028", "سطر 11: طرف 0.014/0.012 مكان 0.034"]}
+{"page": 108, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4689, "status": "pass", "problems": []}
+{"page": 109, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3506, "status": "pass", "problems": []}
+{"page": 110, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3631, "status": "pass", "problems": []}
+{"page": 111, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 112, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3187, "status": "pass", "problems": []}
+{"page": 113, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3216, "status": "pass", "problems": []}
+{"page": 114, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 115, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 116, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 117, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.334, "status": "pass", "problems": []}
+{"page": 118, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2037, "status": "pass", "problems": []}
+{"page": 119, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4617, "status": "pass", "problems": []}
+{"page": 120, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2734, "status": "pass", "problems": []}
+{"page": 121, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2948, "status": "pass", "problems": []}
+{"page": 122, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3878, "status": "pass", "problems": []}
+{"page": 123, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3332, "status": "pass", "problems": []}
+{"page": 124, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2406, "status": "pass", "problems": []}
+{"page": 125, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1934, "status": "pass", "problems": []}
+{"page": 126, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 127, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2127, "status": "pass", "problems": []}
+{"page": 128, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.095/0.086 مكان 0.017", "سطر 3: طرف 0.090/0.086 مكان 0.015", "سطر 4: طرف 0.097/0.088 مكان 0.015", "سطر 5: طرف 0.093/0.083 مكان 0.010", "سطر 6: طرف 0.091/0.083 مكان 0.010"]}
+{"page": 129, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 130, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4506, "status": "pass", "problems": []}
+{"page": 131, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 132, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 133, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2919, "status": "pass", "problems": []}
+{"page": 134, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3009, "status": "pass", "problems": []}
+{"page": 135, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2435, "status": "pass", "problems": []}
+{"page": 136, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3633, "status": "pass", "problems": []}
+{"page": 137, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 138, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3222, "status": "pass", "problems": []}
+{"page": 139, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4999, "status": "pass", "problems": []}
+{"page": 140, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3965, "status": "pass", "problems": []}
+{"page": 141, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4676, "status": "pass", "problems": []}
+{"page": 142, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2888, "status": "pass", "problems": []}
+{"page": 143, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2632, "status": "pass", "problems": []}
+{"page": 144, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5011, "status": "pass", "problems": []}
+{"page": 145, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4993, "status": "pass", "problems": []}
+{"page": 146, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3201, "status": "pass", "problems": []}
+{"page": 147, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4586, "status": "pass", "problems": []}
+{"page": 148, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 149, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2549, "status": "pass", "problems": []}
+{"page": 150, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2204, "status": "pass", "problems": []}
+{"page": 151, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.092/0.080 مكان 0.020", "سطر 3: طرف 0.090/0.079 مكان 0.019", "سطر 4: طرف 0.088/0.082 مكان 0.017", "سطر 5: طرف 0.096/0.087 مكان 0.013", "سطر 6: طرف 0.095/0.082 مكان 0.010"]}
+{"page": 152, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2911, "status": "pass", "problems": []}
+{"page": 153, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 154, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1436, "status": "pass", "problems": []}
+{"page": 155, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2797, "status": "pass", "problems": []}
+{"page": 156, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4005, "status": "pass", "problems": []}
+{"page": 157, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5315, "status": "pass", "problems": []}
+{"page": 158, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3753, "status": "pass", "problems": []}
+{"page": 159, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4022, "status": "pass", "problems": []}
+{"page": 160, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2131, "status": "pass", "problems": []}
+{"page": 161, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.269, "status": "pass", "problems": []}
+{"page": 162, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 5: طرف 0.008/0.013 مكان 0.030", "سطر 6: طرف 0.000/0.006 مكان 0.030"]}
+{"page": 163, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3087, "status": "pass", "problems": []}
+{"page": 164, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.242, "status": "pass", "problems": []}
+{"page": 165, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1992, "status": "pass", "problems": []}
+{"page": 166, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 167, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.353, "status": "pass", "problems": []}
+{"page": 168, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.2984, "status": "fail", "problems": ["سطر 3: طرف 0.006/0.007 مكان 0.036", "سطر 4: طرف 0.006/0.006 مكان 0.030"]}
+{"page": 169, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2714, "status": "pass", "problems": []}
+{"page": 170, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3471, "status": "pass", "problems": []}
+{"page": 171, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.293, "status": "pass", "problems": []}
+{"page": 172, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3137, "status": "pass", "problems": []}
+{"page": 173, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4436, "status": "pass", "problems": []}
+{"page": 174, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5072, "status": "pass", "problems": []}
+{"page": 175, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2739, "status": "pass", "problems": []}
+{"page": 176, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4753, "status": "pass", "problems": []}
+{"page": 177, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.096/0.087 مكان 0.021", "سطر 3: طرف 0.096/0.087 مكان 0.017", "سطر 4: طرف 0.096/0.086 مكان 0.015", "سطر 5: طرف 0.096/0.087 مكان 0.015", "سطر 6: طرف 0.094/0.084 مكان 0.013"]}
+{"page": 178, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4505, "status": "pass", "problems": []}
+{"page": 179, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3811, "status": "pass", "problems": []}
+{"page": 180, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3447, "status": "pass", "problems": []}
+{"page": 181, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5386, "status": "pass", "problems": []}
+{"page": 182, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4402, "status": "pass", "problems": []}
+{"page": 183, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5529, "status": "pass", "problems": []}
+{"page": 184, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2837, "status": "pass", "problems": []}
+{"page": 185, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4696, "status": "pass", "problems": []}
+{"page": 186, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4644, "status": "pass", "problems": []}
+{"page": 187, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.048/0.041 مكان 0.005", "سطر 2: طرف 0.055/0.048 مكان 0.006", "سطر 3: طرف 0.049/0.043 مكان 0.005", "سطر 4: طرف 0.061/0.052 مكان 0.004", "سطر 5: طرف 0.058/0.047 مكان 0.002", "سطر 6: طرف 0.046/0.039 مكان 0.001"]}
+{"page": 188, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2248, "status": "pass", "problems": []}
+{"page": 189, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 190, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3328, "status": "pass", "problems": []}
+{"page": 191, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4581, "status": "pass", "problems": []}
+{"page": 192, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5277, "status": "pass", "problems": []}
+{"page": 193, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3794, "status": "pass", "problems": []}
+{"page": 194, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4224, "status": "pass", "problems": []}
+{"page": 195, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.344, "status": "pass", "problems": []}
+{"page": 196, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2629, "status": "pass", "problems": []}
+{"page": 197, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3133, "status": "pass", "problems": []}
+{"page": 198, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2142, "status": "pass", "problems": []}
+{"page": 199, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3533, "status": "pass", "problems": []}
+{"page": 200, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4906, "status": "pass", "problems": []}
+{"page": 201, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2981, "status": "pass", "problems": []}
+{"page": 202, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2259, "status": "pass", "problems": []}
+{"page": 203, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 204, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3198, "status": "pass", "problems": []}
+{"page": 205, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3515, "status": "pass", "problems": []}
+{"page": 206, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2275, "status": "pass", "problems": []}
+{"page": 207, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3528, "status": "pass", "problems": []}
+{"page": 208, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.093/0.080 مكان 0.022", "سطر 3: طرف 0.095/0.086 مكان 0.021", "سطر 4: طرف 0.095/0.086 مكان 0.016", "سطر 5: طرف 0.088/0.081 مكان 0.015", "سطر 6: طرف 0.094/0.085 مكان 0.012"]}
+{"page": 209, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3115, "status": "pass", "problems": []}
+{"page": 210, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3999, "status": "pass", "problems": []}
+{"page": 211, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2181, "status": "pass", "problems": []}
+{"page": 212, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4053, "status": "pass", "problems": []}
+{"page": 213, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4544, "status": "pass", "problems": []}
+{"page": 214, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2287, "status": "pass", "problems": []}
+{"page": 215, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2483, "status": "pass", "problems": []}
+{"page": 216, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5327, "status": "pass", "problems": []}
+{"page": 217, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1931, "status": "pass", "problems": []}
+{"page": 218, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2747, "status": "pass", "problems": []}
+{"page": 219, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2629, "status": "pass", "problems": []}
+{"page": 220, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2701, "status": "pass", "problems": []}
+{"page": 221, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.087/0.080 مكان 0.002", "سطر 2: طرف 0.094/0.084 مكان 0.008", "سطر 3: طرف 0.087/0.079 مكان 0.011", "سطر 4: طرف 0.087/0.083 مكان 0.017", "سطر 5: طرف 0.032/0.038 مكان 0.026", "سطر 6: طرف 0.032/0.038 مكان 0.021"]}
+{"page": 222, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1656, "status": "pass", "problems": []}
+{"page": 223, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2024, "status": "pass", "problems": []}
+{"page": 224, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 225, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.4381, "status": "fail", "problems": ["سطر 10: طرف 0.008/0.008 مكان 0.029", "سطر 11: طرف 0.004/0.003 مكان 0.033"]}
+{"page": 226, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1493, "status": "pass", "problems": []}
+{"page": 227, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4227, "status": "pass", "problems": []}
+{"page": 228, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.382, "status": "pass", "problems": []}
+{"page": 229, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4088, "status": "pass", "problems": []}
+{"page": 230, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.5008, "status": "fail", "problems": ["سطر 13: طرف 0.006/0.007 مكان 0.024", "سطر 14: مفيش سطر مقابل (أقرب فرق 0.036)"]}
+{"page": 231, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2602, "status": "pass", "problems": []}
+{"page": 232, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1331, "status": "pass", "problems": []}
+{"page": 233, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1524, "status": "pass", "problems": []}
+{"page": 234, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2138, "status": "pass", "problems": []}
+{"page": 235, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.094/0.085 مكان 0.001", "سطر 2: طرف 0.096/0.087 مكان 0.006", "سطر 3: طرف 0.093/0.083 مكان 0.010", "سطر 4: طرف 0.083/0.076 مكان 0.014", "سطر 5: طرف 0.098/0.087 مكان 0.022", "سطر 6: طرف 0.091/0.083 مكان 0.023"]}
+{"page": 236, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 237, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3717, "status": "pass", "problems": []}
+{"page": 238, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4868, "status": "pass", "problems": []}
+{"page": 239, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.206, "status": "pass", "problems": []}
+{"page": 240, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.234, "status": "pass", "problems": []}
+{"page": 241, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 242, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.4941, "status": "fail", "problems": ["سطر 9: طرف 0.010/0.010 مكان 0.031", "سطر 10: طرف 0.008/0.008 مكان 0.034"]}
+{"page": 243, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2462, "status": "pass", "problems": []}
+{"page": 244, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5289, "status": "pass", "problems": []}
+{"page": 245, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2501, "status": "pass", "problems": []}
+{"page": 246, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2145, "status": "pass", "problems": []}
+{"page": 247, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2682, "status": "pass", "problems": []}
+{"page": 248, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 249, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.096/0.084 مكان 0.020", "سطر 3: طرف 0.088/0.081 مكان 0.020", "سطر 4: طرف 0.096/0.086 مكان 0.016", "سطر 5: طرف 0.096/0.086 مكان 0.014", "سطر 6: طرف 0.088/0.080 مكان 0.010"]}
+{"page": 250, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 251, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 252, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4402, "status": "pass", "problems": []}
+{"page": 253, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 254, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.255, "status": "pass", "problems": []}
+{"page": 255, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.071/0.073 مكان 0.004", "سطر 2: طرف 0.032/0.038 مكان 0.007", "سطر 3: طرف 0.186/0.181 مكان 0.020", "سطر 4: طرف 0.103/0.096 مكان 0.032", "سطر 5: طرف 0.096/0.090 مكان 0.032", "سطر 6: طرف 0.103/0.095 مكان 0.023"]}
+{"page": 256, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 257, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 258, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3938, "status": "pass", "problems": []}
+{"page": 259, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4027, "status": "pass", "problems": []}
+{"page": 260, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 261, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.311, "status": "fail", "problems": ["سطر 14: طرف 0.000/0.000 مكان 0.027", "سطر 15: مفيش سطر مقابل (أقرب فرق 0.034)"]}
+{"page": 262, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.095/0.083 مكان 0.021", "سطر 3: طرف 0.094/0.085 مكان 0.017", "سطر 4: طرف 0.092/0.082 مكان 0.017", "سطر 5: طرف 0.093/0.083 مكان 0.016", "سطر 6: طرف 0.095/0.085 مكان 0.010"]}
+{"page": 263, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.243, "status": "pass", "problems": []}
+{"page": 264, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2765, "status": "pass", "problems": []}
+{"page": 265, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 11: طرف 0.022/0.021 مكان 0.027", "سطر 12: مفيش سطر مقابل (أقرب فرق 0.036)"]}
+{"page": 266, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2792, "status": "pass", "problems": []}
+{"page": 267, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.085/0.078 مكان 0.004", "سطر 2: طرف 0.092/0.083 مكان 0.003", "سطر 3: طرف 0.093/0.082 مكان 0.008", "سطر 4: طرف 0.096/0.087 مكان 0.010", "سطر 5: طرف 0.087/0.080 مكان 0.014", "سطر 6: طرف 0.032/0.038 مكان 0.002"]}
+{"page": 268, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3768, "status": "pass", "problems": []}
+{"page": 269, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.264, "status": "pass", "problems": []}
+{"page": 270, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4261, "status": "pass", "problems": []}
+{"page": 271, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 272, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 273, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.183, "status": "pass", "problems": []}
+{"page": 274, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2241, "status": "pass", "problems": []}
+{"page": 275, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5194, "status": "pass", "problems": []}
+{"page": 276, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 277, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.466, "status": "pass", "problems": []}
+{"page": 278, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3368, "status": "pass", "problems": []}
+{"page": 279, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 280, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1525, "status": "pass", "problems": []}
+{"page": 281, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3567, "status": "pass", "problems": []}
+{"page": 282, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.103/0.095 مكان 0.019", "سطر 3: طرف 0.107/0.095 مكان 0.020", "سطر 4: طرف 0.097/0.087 مكان 0.018", "سطر 5: طرف 0.098/0.091 مكان 0.015", "سطر 6: طرف 0.096/0.088 مكان 0.013"]}
+{"page": 283, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2711, "status": "pass", "problems": []}
+{"page": 284, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 285, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2435, "status": "pass", "problems": []}
+{"page": 286, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2822, "status": "pass", "problems": []}
+{"page": 287, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.182, "status": "pass", "problems": []}
+{"page": 288, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2073, "status": "pass", "problems": []}
+{"page": 289, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3787, "status": "pass", "problems": []}
+{"page": 290, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 291, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4779, "status": "pass", "problems": []}
+{"page": 292, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1456, "status": "pass", "problems": []}
+{"page": 293, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.091/0.082 مكان 0.003", "سطر 2: طرف 0.099/0.090 مكان 0.001", "سطر 3: طرف 0.090/0.082 مكان 0.004", "سطر 4: طرف 0.103/0.093 مكان 0.011", "سطر 5: طرف 0.088/0.079 مكان 0.014", "سطر 6: طرف 0.100/0.093 مكان 0.022"]}
+{"page": 294, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 295, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4389, "status": "pass", "problems": []}
+{"page": 296, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4887, "status": "pass", "problems": []}
+{"page": 297, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 298, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4579, "status": "pass", "problems": []}
+{"page": 299, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 300, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1978, "status": "pass", "problems": []}
+{"page": 301, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.388, "status": "pass", "problems": []}
+{"page": 302, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2906, "status": "pass", "problems": []}
+{"page": 303, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.134, "status": "pass", "problems": []}
+{"page": 304, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3058, "status": "pass", "problems": []}
+{"page": 305, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.087/0.080 مكان 0.025", "سطر 3: طرف 0.098/0.088 مكان 0.023", "سطر 4: طرف 0.095/0.086 مكان 0.018", "سطر 5: طرف 0.107/0.097 مكان 0.016", "سطر 6: طرف 0.094/0.085 مكان 0.013"]}
+{"page": 306, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4684, "status": "pass", "problems": []}
+{"page": 307, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4062, "status": "pass", "problems": []}
+{"page": 308, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1653, "status": "pass", "problems": []}
+{"page": 309, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2022, "status": "pass", "problems": []}
+{"page": 310, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2924, "status": "pass", "problems": []}
+{"page": 311, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3188, "status": "pass", "problems": []}
+{"page": 312, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.095/0.085 مكان 0.002", "سطر 2: طرف 0.087/0.082 مكان 0.007", "سطر 3: مفيش سطر مقابل (أقرب فرق 0.036)", "سطر 4: طرف 0.033/0.038 مكان 0.007", "سطر 5: طرف 0.185/0.181 مكان 0.010", "سطر 6: طرف 0.079/0.079 مكان 0.027"]}
+{"page": 313, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1253, "status": "pass", "problems": []}
+{"page": 314, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 3: مفيش سطر مقابل (أقرب فرق 0.037)", "سطر 4: طرف 0.021/0.020 مكان 0.026"]}
+{"page": 315, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1418, "status": "pass", "problems": []}
+{"page": 316, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2167, "status": "pass", "problems": []}
+{"page": 317, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.4919, "status": "fail", "problems": ["سطر 11: طرف 0.010/0.010 مكان 0.028", "سطر 12: طرف 0.015/0.015 مكان 0.032"]}
+{"page": 318, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1587, "status": "pass", "problems": []}
+{"page": 319, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2215, "status": "pass", "problems": []}
+{"page": 320, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3008, "status": "pass", "problems": []}
+{"page": 321, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1757, "status": "pass", "problems": []}
+{"page": 322, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.000", "سطر 2: طرف 0.094/0.087 مكان 0.020", "سطر 3: طرف 0.101/0.093 مكان 0.017", "سطر 4: طرف 0.096/0.086 مكان 0.013", "سطر 5: طرف 0.101/0.093 مكان 0.008", "سطر 6: طرف 0.096/0.086 مكان 0.008"]}
+{"page": 323, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3712, "status": "pass", "problems": []}
+{"page": 324, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 325, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4579, "status": "pass", "problems": []}
+{"page": 326, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3614, "status": "pass", "problems": []}
+{"page": 327, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3044, "status": "pass", "problems": []}
+{"page": 328, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.1995, "status": "fail", "problems": ["سطر 14: طرف 0.006/0.003 مكان 0.026", "سطر 15: مفيش سطر مقابل (أقرب فرق 0.035)"]}
+{"page": 329, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 330, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2743, "status": "pass", "problems": []}
+{"page": 331, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.365, "status": "pass", "problems": []}
+{"page": 332, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.086/0.079 مكان 0.016", "سطر 3: طرف 0.099/0.090 مكان 0.014", "سطر 4: طرف 0.098/0.090 مكان 0.012", "سطر 5: طرف 0.096/0.087 مكان 0.010", "سطر 6: طرف 0.086/0.078 مكان 0.007"]}
+{"page": 333, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2411, "status": "pass", "problems": []}
+{"page": 334, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4793, "status": "pass", "problems": []}
+{"page": 335, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.335, "status": "pass", "problems": []}
+{"page": 336, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5822, "status": "pass", "problems": []}
+{"page": 337, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5331, "status": "pass", "problems": []}
+{"page": 338, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2751, "status": "pass", "problems": []}
+{"page": 339, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3825, "status": "pass", "problems": []}
+{"page": 340, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2765, "status": "pass", "problems": []}
+{"page": 341, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3058, "status": "pass", "problems": []}
+{"page": 342, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.083/0.076 مكان 0.023", "سطر 3: طرف 0.095/0.085 مكان 0.021", "سطر 4: طرف 0.090/0.082 مكان 0.018", "سطر 5: طرف 0.091/0.082 مكان 0.016", "سطر 6: طرف 0.094/0.084 مكان 0.012"]}
+{"page": 343, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.2081, "status": "fail", "problems": ["سطر 4: طرف 0.009/0.009 مكان 0.034", "سطر 5: طرف 0.019/0.014 مكان 0.029"]}
+{"page": 344, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.222, "status": "pass", "problems": []}
+{"page": 345, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.298, "status": "pass", "problems": []}
+{"page": 346, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3509, "status": "pass", "problems": []}
+{"page": 347, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3595, "status": "pass", "problems": []}
+{"page": 348, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3667, "status": "pass", "problems": []}
+{"page": 349, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1434, "status": "pass", "problems": []}
+{"page": 350, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.088/0.081 مكان 0.022", "سطر 3: طرف 0.096/0.087 مكان 0.019", "سطر 4: طرف 0.096/0.086 مكان 0.017", "سطر 5: طرف 0.093/0.083 مكان 0.016", "سطر 6: طرف 0.093/0.087 مكان 0.012"]}
+{"page": 351, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2453, "status": "pass", "problems": []}
+{"page": 352, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.367, "status": "pass", "problems": []}
+{"page": 353, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.332, "status": "pass", "problems": []}
+{"page": 354, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3348, "status": "pass", "problems": []}
+{"page": 355, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2659, "status": "pass", "problems": []}
+{"page": 356, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1644, "status": "pass", "problems": []}
+{"page": 357, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 358, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.381, "status": "pass", "problems": []}
+{"page": 359, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.095/0.086 مكان 0.003", "سطر 2: طرف 0.095/0.086 مكان 0.001", "سطر 3: طرف 0.096/0.087 مكان 0.005", "سطر 4: طرف 0.090/0.081 مكان 0.010", "سطر 5: طرف 0.096/0.086 مكان 0.017", "سطر 6: طرف 0.096/0.087 مكان 0.019"]}
+{"page": 360, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 361, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 362, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3551, "status": "pass", "problems": []}
+{"page": 363, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3645, "status": "pass", "problems": []}
+{"page": 364, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4685, "status": "pass", "problems": []}
+{"page": 365, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3052, "status": "pass", "problems": []}
+{"page": 366, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 367, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.085/0.076 مكان 0.024", "سطر 3: طرف 0.096/0.087 مكان 0.022", "سطر 4: طرف 0.097/0.090 مكان 0.019", "سطر 5: طرف 0.090/0.083 مكان 0.017", "سطر 6: طرف 0.080/0.073 مكان 0.015"]}
+{"page": 368, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4129, "status": "pass", "problems": []}
+{"page": 369, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3711, "status": "pass", "problems": []}
+{"page": 370, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3944, "status": "pass", "problems": []}
+{"page": 371, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.391, "status": "pass", "problems": []}
+{"page": 372, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2757, "status": "pass", "problems": []}
+{"page": 373, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3459, "status": "pass", "problems": []}
+{"page": 374, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2748, "status": "pass", "problems": []}
+{"page": 375, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2759, "status": "pass", "problems": []}
+{"page": 376, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.44, "status": "pass", "problems": []}
+{"page": 377, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.088/0.081 مكان 0.025", "سطر 3: طرف 0.086/0.079 مكان 0.021", "سطر 4: طرف 0.091/0.082 مكان 0.018", "سطر 5: طرف 0.088/0.080 مكان 0.017", "سطر 6: طرف 0.075/0.068 مكان 0.013"]}
+{"page": 378, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3308, "status": "pass", "problems": []}
+{"page": 379, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4778, "status": "pass", "problems": []}
+{"page": 380, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5129, "status": "pass", "problems": []}
+{"page": 381, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5159, "status": "pass", "problems": []}
+{"page": 382, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5371, "status": "pass", "problems": []}
+{"page": 383, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3003, "status": "pass", "problems": []}
+{"page": 384, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.2364, "status": "fail", "problems": ["سطر 12: طرف 0.005/0.005 مكان 0.027", "سطر 13: طرف 0.013/0.011 مكان 0.033"]}
+{"page": 385, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.098/0.090 مكان 0.000", "سطر 2: طرف 0.092/0.083 مكان 0.003", "سطر 3: طرف 0.092/0.084 مكان 0.008", "سطر 4: طرف 0.098/0.090 مكان 0.012", "سطر 5: طرف 0.093/0.084 مكان 0.016", "سطر 6: طرف 0.090/0.082 مكان 0.019"]}
+{"page": 386, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3058, "status": "pass", "problems": []}
+{"page": 387, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1891, "status": "pass", "problems": []}
+{"page": 388, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 389, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2155, "status": "pass", "problems": []}
+{"page": 390, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.313, "status": "pass", "problems": []}
+{"page": 391, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3656, "status": "pass", "problems": []}
+{"page": 392, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3134, "status": "pass", "problems": []}
+{"page": 393, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 394, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2211, "status": "pass", "problems": []}
+{"page": 395, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5189, "status": "pass", "problems": []}
+{"page": 396, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.088/0.081 مكان 0.001", "سطر 2: طرف 0.095/0.086 مكان 0.003", "سطر 3: طرف 0.090/0.082 مكان 0.009", "سطر 4: طرف 0.095/0.086 مكان 0.010", "سطر 5: طرف 0.090/0.081 مكان 0.012", "سطر 6: طرف 0.087/0.080 مكان 0.022"]}
+{"page": 397, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3749, "status": "pass", "problems": []}
+{"page": 398, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3777, "status": "pass", "problems": []}
+{"page": 399, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2273, "status": "pass", "problems": []}
+{"page": 400, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1844, "status": "pass", "problems": []}
+{"page": 401, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 402, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 403, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3773, "status": "pass", "problems": []}
+{"page": 404, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.091/0.084 مكان 0.002", "سطر 2: طرف 0.092/0.084 مكان 0.002", "سطر 3: طرف 0.093/0.085 مكان 0.005", "سطر 4: طرف 0.098/0.090 مكان 0.011", "سطر 5: طرف 0.092/0.084 مكان 0.016", "سطر 6: طرف 0.099/0.088 مكان 0.018"]}
+{"page": 405, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1095, "status": "pass", "problems": []}
+{"page": 406, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4343, "status": "pass", "problems": []}
+{"page": 407, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3789, "status": "pass", "problems": []}
+{"page": 408, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 409, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3164, "status": "pass", "problems": []}
+{"page": 410, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2727, "status": "pass", "problems": []}
+{"page": 411, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.002", "سطر 2: طرف 0.091/0.080 مكان 0.015", "سطر 3: طرف 0.094/0.084 مكان 0.014", "سطر 4: طرف 0.092/0.083 مكان 0.010", "سطر 5: طرف 0.096/0.086 مكان 0.009", "سطر 6: طرف 0.099/0.091 مكان 0.006"]}
+{"page": 412, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2572, "status": "pass", "problems": []}
+{"page": 413, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4832, "status": "pass", "problems": []}
+{"page": 414, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2451, "status": "pass", "problems": []}
+{"page": 415, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.081/0.074 مكان 0.024", "سطر 3: طرف 0.097/0.087 مكان 0.021", "سطر 4: طرف 0.094/0.085 مكان 0.015", "سطر 5: طرف 0.097/0.091 مكان 0.014", "سطر 6: طرف 0.090/0.084 مكان 0.010"]}
+{"page": 416, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5584, "status": "pass", "problems": []}
+{"page": 417, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1898, "status": "pass", "problems": []}
+{"page": 418, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.096/0.091 مكان 0.021", "سطر 3: طرف 0.090/0.082 مكان 0.021", "سطر 4: طرف 0.092/0.084 مكان 0.017", "سطر 5: طرف 0.087/0.080 مكان 0.015", "سطر 6: طرف 0.097/0.088 مكان 0.012"]}
+{"page": 419, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2489, "status": "pass", "problems": []}
+{"page": 420, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3564, "status": "pass", "problems": []}
+{"page": 421, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3535, "status": "pass", "problems": []}
+{"page": 422, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2515, "status": "pass", "problems": []}
+{"page": 423, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 424, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 425, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5338, "status": "pass", "problems": []}
+{"page": 426, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3389, "status": "pass", "problems": []}
+{"page": 427, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 428, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.001", "سطر 2: طرف 0.099/0.091 مكان 0.020", "سطر 3: طرف 0.087/0.080 مكان 0.015", "سطر 4: طرف 0.101/0.093 مكان 0.015", "سطر 5: طرف 0.093/0.083 مكان 0.012", "سطر 6: طرف 0.099/0.091 مكان 0.010"]}
+{"page": 429, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3339, "status": "pass", "problems": []}
+{"page": 430, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3538, "status": "pass", "problems": []}
+{"page": 431, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.1708, "status": "fail", "problems": ["سطر 6: طرف 0.000/0.000 مكان 0.030", "سطر 7: طرف 0.015/0.012 مكان 0.031"]}
+{"page": 432, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2841, "status": "pass", "problems": []}
+{"page": 433, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3407, "status": "pass", "problems": []}
+{"page": 434, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.099/0.090 مكان 0.001", "سطر 2: طرف 0.093/0.084 مكان 0.003", "سطر 3: طرف 0.093/0.084 مكان 0.006", "سطر 4: طرف 0.095/0.085 مكان 0.011", "سطر 5: طرف 0.092/0.083 مكان 0.014", "سطر 6: طرف 0.093/0.095 مكان 0.019"]}
+{"page": 435, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4042, "status": "pass", "problems": []}
+{"page": 436, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 437, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3956, "status": "pass", "problems": []}
+{"page": 438, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3377, "status": "pass", "problems": []}
+{"page": 439, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2343, "status": "pass", "problems": []}
+{"page": 440, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.095/0.087 مكان 0.004", "سطر 2: مفيش سطر مقابل (أقرب فرق 0.043)", "سطر 3: طرف 0.034/0.040 مكان 0.003", "سطر 4: طرف 0.186/0.181 مكان 0.015", "سطر 5: طرف 0.082/0.074 مكان 0.027", "سطر 6: طرف 0.079/0.071 مكان 0.027"]}
+{"page": 441, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3196, "status": "pass", "problems": []}
+{"page": 442, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3146, "status": "pass", "problems": []}
+{"page": 443, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3695, "status": "pass", "problems": []}
+{"page": 444, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.439, "status": "pass", "problems": []}
+{"page": 445, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3529, "status": "pass", "problems": []}
+{"page": 446, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.066/0.052 مكان 0.025", "سطر 3: طرف 0.075/0.068 مكان 0.020", "سطر 4: طرف 0.072/0.066 مكان 0.020", "سطر 5: طرف 0.083/0.076 مكان 0.016", "سطر 6: طرف 0.076/0.070 مكان 0.015"]}
+{"page": 447, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2796, "status": "pass", "problems": []}
+{"page": 448, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2496, "status": "pass", "problems": []}
+{"page": 449, "bands_ref": 15, "bands_ours": 15, "lines_placed": 0.9333, "shape_corr": 0.2136, "status": "fail", "problems": ["سطر 14: طرف 0.033/0.032 مكان 0.006"]}
+{"page": 450, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4328, "status": "pass", "problems": []}
+{"page": 451, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 452, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4571, "status": "pass", "problems": []}
+{"page": 453, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.075/0.069 مكان 0.019", "سطر 3: طرف 0.086/0.088 مكان 0.021", "سطر 4: طرف 0.087/0.079 مكان 0.017", "سطر 5: طرف 0.085/0.079 مكان 0.014", "سطر 6: طرف 0.085/0.076 مكان 0.010"]}
+{"page": 454, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2098, "status": "pass", "problems": []}
+{"page": 455, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2671, "status": "pass", "problems": []}
+{"page": 456, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2723, "status": "pass", "problems": []}
+{"page": 457, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.104, "status": "pass", "problems": []}
+{"page": 458, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.077/0.071 مكان 0.002", "سطر 2: طرف 0.083/0.079 مكان 0.001", "سطر 3: طرف 0.033/0.038 مكان 0.008", "سطر 4: طرف 0.186/0.181 مكان 0.015", "سطر 5: طرف 0.087/0.079 مكان 0.032", "سطر 6: طرف 0.092/0.085 مكان 0.025"]}
+{"page": 459, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2982, "status": "pass", "problems": []}
+{"page": 460, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.0815, "status": "fail", "problems": ["سطر 14: طرف 0.024/0.023 مكان 0.023", "سطر 15: مفيش سطر مقابل (أقرب فرق 0.039)"]}
+{"page": 461, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2979, "status": "pass", "problems": []}
+{"page": 462, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 463, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2867, "status": "pass", "problems": []}
+{"page": 464, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1036, "status": "pass", "problems": []}
+{"page": 465, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2943, "status": "pass", "problems": []}
+{"page": 466, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2895, "status": "pass", "problems": []}
+{"page": 467, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: مفيش سطر مقابل (أقرب فرق 0.043)", "سطر 2: طرف 0.032/0.038 مكان 0.003", "سطر 3: طرف 0.186/0.181 مكان 0.019", "سطر 4: مفيش سطر مقابل (أقرب فرق 0.038)", "سطر 5: طرف 0.096/0.087 مكان 0.028", "سطر 6: طرف 0.084/0.077 مكان 0.027"]}
+{"page": 468, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3466, "status": "pass", "problems": []}
+{"page": 469, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0849, "status": "pass", "problems": []}
+{"page": 470, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4022, "status": "pass", "problems": []}
+{"page": 471, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4989, "status": "pass", "problems": []}
+{"page": 472, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2893, "status": "pass", "problems": []}
+{"page": 473, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1745, "status": "pass", "problems": []}
+{"page": 474, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 475, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3455, "status": "pass", "problems": []}
+{"page": 476, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2652, "status": "pass", "problems": []}
+{"page": 477, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.081/0.072 مكان 0.024", "سطر 3: طرف 0.094/0.083 مكان 0.023", "سطر 4: طرف 0.090/0.082 مكان 0.019", "سطر 5: طرف 0.092/0.084 مكان 0.017", "سطر 6: طرف 0.100/0.092 مكان 0.013"]}
+{"page": 478, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1719, "status": "pass", "problems": []}
+{"page": 479, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3064, "status": "pass", "problems": []}
+{"page": 480, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3212, "status": "pass", "problems": []}
+{"page": 481, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 482, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2661, "status": "pass", "problems": []}
+{"page": 483, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.084/0.076 مكان 0.023", "سطر 3: طرف 0.090/0.082 مكان 0.022", "سطر 4: طرف 0.094/0.084 مكان 0.018", "سطر 5: طرف 0.100/0.093 مكان 0.014", "سطر 6: طرف 0.093/0.083 مكان 0.013"]}
+{"page": 484, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.2902, "status": "fail", "problems": ["سطر 12: طرف 0.011/0.009 مكان 0.024", "سطر 13: مفيش سطر مقابل (أقرب فرق 0.037)"]}
+{"page": 485, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2774, "status": "pass", "problems": []}
+{"page": 486, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4153, "status": "pass", "problems": []}
+{"page": 487, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5288, "status": "pass", "problems": []}
+{"page": 488, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4164, "status": "pass", "problems": []}
+{"page": 489, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.092/0.082 مكان 0.002", "سطر 2: طرف 0.090/0.083 مكان 0.005", "سطر 3: طرف 0.032/0.038 مكان 0.015", "سطر 4: طرف 0.032/0.038 مكان 0.019", "سطر 5: طرف 0.185/0.181 مكان 0.011", "سطر 6: طرف 0.094/0.085 مكان 0.028"]}
+{"page": 490, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 491, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3573, "status": "pass", "problems": []}
+{"page": 492, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1894, "status": "pass", "problems": []}
+{"page": 493, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 494, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2102, "status": "pass", "problems": []}
+{"page": 495, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3122, "status": "pass", "problems": []}
+{"page": 496, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.087/0.080 مكان 0.022", "سطر 3: طرف 0.072/0.067 مكان 0.023", "سطر 4: طرف 0.092/0.083 مكان 0.019", "سطر 5: طرف 0.094/0.084 مكان 0.013", "سطر 6: طرف 0.095/0.087 مكان 0.012"]}
+{"page": 497, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5438, "status": "pass", "problems": []}
+{"page": 498, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3004, "status": "pass", "problems": []}
+{"page": 499, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.078/0.070 مكان 0.024", "سطر 3: طرف 0.084/0.076 مكان 0.021", "سطر 4: طرف 0.086/0.079 مكان 0.020", "سطر 5: طرف 0.086/0.080 مكان 0.014", "سطر 6: طرف 0.093/0.083 مكان 0.014"]}
+{"page": 500, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2642, "status": "pass", "problems": []}
+{"page": 501, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3376, "status": "pass", "problems": []}
+{"page": 502, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.097/0.088 مكان 0.001", "سطر 2: طرف 0.095/0.085 مكان 0.002", "سطر 3: طرف 0.087/0.081 مكان 0.007", "سطر 4: طرف 0.088/0.082 مكان 0.012", "سطر 5: طرف 0.086/0.081 مكان 0.016", "سطر 6: طرف 0.032/0.038 مكان 0.009"]}
+{"page": 503, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 504, "bands_ref": 14, "bands_ours": 15, "lines_placed": 0.8667, "shape_corr": 0.1463, "status": "fail", "problems": ["سطر 2: طرف 0.010/0.010 مكان 0.034", "سطر 3: طرف 0.011/0.010 مكان 0.027"]}
+{"page": 505, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.484, "status": "pass", "problems": []}
+{"page": 506, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.489, "status": "pass", "problems": []}
+{"page": 507, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.087/0.079 مكان 0.024", "سطر 3: طرف 0.094/0.085 مكان 0.021", "سطر 4: طرف 0.082/0.078 مكان 0.019", "سطر 5: طرف 0.083/0.077 مكان 0.017", "سطر 6: طرف 0.094/0.084 مكان 0.014"]}
+{"page": 508, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.5273, "status": "pass", "problems": []}
+{"page": 509, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 510, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2609, "status": "pass", "problems": []}
+{"page": 511, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.005", "سطر 2: طرف 0.092/0.084 مكان 0.023", "سطر 3: طرف 0.090/0.083 مكان 0.021", "سطر 4: طرف 0.091/0.083 مكان 0.017", "سطر 5: طرف 0.100/0.090 مكان 0.015", "سطر 6: طرف 0.093/0.084 مكان 0.012"]}
+{"page": 512, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1449, "status": "pass", "problems": []}
+{"page": 513, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2302, "status": "pass", "problems": []}
+{"page": 514, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4352, "status": "pass", "problems": []}
+{"page": 515, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.102/0.093 مكان 0.002", "سطر 2: طرف 0.099/0.092 مكان 0.000", "سطر 3: طرف 0.100/0.093 مكان 0.007", "سطر 4: طرف 0.100/0.093 مكان 0.009", "سطر 5: طرف 0.091/0.084 مكان 0.015", "سطر 6: طرف 0.032/0.038 مكان 0.012"]}
+{"page": 516, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4281, "status": "pass", "problems": []}
+{"page": 517, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3836, "status": "pass", "problems": []}
+{"page": 518, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.001", "سطر 2: طرف 0.094/0.084 مكان 0.019", "سطر 3: طرف 0.088/0.081 مكان 0.017", "سطر 4: طرف 0.087/0.081 مكان 0.015", "سطر 5: طرف 0.083/0.077 مكان 0.011", "سطر 6: طرف 0.096/0.087 مكان 0.010"]}
+{"page": 519, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4208, "status": "pass", "problems": []}
+{"page": 520, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.094/0.085 مكان 0.001", "سطر 2: طرف 0.092/0.083 مكان 0.003", "سطر 3: طرف 0.098/0.087 مكان 0.007", "سطر 4: طرف 0.095/0.086 مكان 0.010", "سطر 5: طرف 0.093/0.084 مكان 0.015", "سطر 6: طرف 0.083/0.076 مكان 0.018"]}
+{"page": 521, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2374, "status": "pass", "problems": []}
+{"page": 522, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2554, "status": "pass", "problems": []}
+{"page": 523, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.084/0.076 مكان 0.001", "سطر 2: طرف 0.087/0.080 مكان 0.001", "سطر 3: طرف 0.091/0.083 مكان 0.005", "سطر 4: طرف 0.080/0.072 مكان 0.010", "سطر 5: طرف 0.099/0.090 مكان 0.015", "سطر 6: طرف 0.082/0.075 مكان 0.020"]}
+{"page": 524, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2771, "status": "pass", "problems": []}
+{"page": 525, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3701, "status": "pass", "problems": []}
+{"page": 526, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.080/0.072 مكان 0.026", "سطر 3: طرف 0.062/0.062 مكان 0.022", "سطر 4: طرف 0.071/0.063 مكان 0.020", "سطر 5: طرف 0.081/0.071 مكان 0.015", "سطر 6: طرف 0.073/0.067 مكان 0.015"]}
+{"page": 527, "bands_ref": 15, "bands_ours": 15, "lines_placed": 0.7333, "shape_corr": 0.4009, "status": "fail", "problems": ["سطر 2: طرف 0.033/0.032 مكان 0.003", "سطر 6: طرف 0.033/0.032 مكان 0.001", "سطر 8: طرف 0.033/0.032 مكان 0.001", "سطر 9: طرف 0.034/0.032 مكان 0.002"]}
+{"page": 528, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.084/0.076 مكان 0.000", "سطر 2: طرف 0.086/0.079 مكان 0.002", "سطر 3: طرف 0.084/0.077 مكان 0.005", "سطر 4: طرف 0.084/0.076 مكان 0.010", "سطر 5: طرف 0.075/0.069 مكان 0.014", "سطر 6: طرف 0.092/0.084 مكان 0.020"]}
+{"page": 529, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3866, "status": "pass", "problems": []}
+{"page": 530, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4401, "status": "pass", "problems": []}
+{"page": 531, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.076/0.071 مكان 0.001", "سطر 2: طرف 0.092/0.083 مكان 0.000", "سطر 3: طرف 0.084/0.078 مكان 0.004", "سطر 4: طرف 0.032/0.038 مكان 0.003", "سطر 5: طرف 0.185/0.181 مكان 0.011", "سطر 6: طرف 0.069/0.063 مكان 0.024"]}
+{"page": 532, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4841, "status": "pass", "problems": []}
+{"page": 533, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3664, "status": "pass", "problems": []}
+{"page": 534, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.090/0.083 مكان 0.001", "سطر 2: طرف 0.082/0.074 مكان 0.001", "سطر 3: طرف 0.092/0.083 مكان 0.006", "سطر 4: طرف 0.086/0.080 مكان 0.011", "سطر 5: طرف 0.070/0.072 مكان 0.013", "سطر 6: طرف 0.032/0.038 مكان 0.009"]}
+{"page": 535, "bands_ref": 15, "bands_ours": 15, "lines_placed": 0.9333, "shape_corr": 0.4042, "status": "fail", "problems": ["سطر 1: طرف 0.031/0.032 مكان 0.005"]}
+{"page": 536, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4184, "status": "pass", "problems": []}
+{"page": 537, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.087/0.081 مكان 0.000", "سطر 2: طرف 0.087/0.080 مكان 0.002", "سطر 3: طرف 0.084/0.076 مكان 0.006", "سطر 4: طرف 0.085/0.078 مكان 0.009", "سطر 5: طرف 0.087/0.081 مكان 0.014", "سطر 6: طرف 0.088/0.080 مكان 0.017"]}
+{"page": 538, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1822, "status": "pass", "problems": []}
+{"page": 539, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2447, "status": "pass", "problems": []}
+{"page": 540, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.318, "status": "pass", "problems": []}
+{"page": 541, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4061, "status": "pass", "problems": []}
+{"page": 542, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.097/0.088 مكان 0.024", "سطر 3: طرف 0.084/0.078 مكان 0.023", "سطر 4: طرف 0.095/0.086 مكان 0.020", "سطر 5: طرف 0.097/0.087 مكان 0.014", "سطر 6: طرف 0.090/0.082 مكان 0.013"]}
+{"page": 543, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1853, "status": "pass", "problems": []}
+{"page": 544, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1973, "status": "pass", "problems": []}
+{"page": 545, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.099/0.091 مكان 0.000", "سطر 2: طرف 0.100/0.091 مكان 0.005", "سطر 3: طرف 0.099/0.095 مكان 0.012", "سطر 4: طرف 0.099/0.092 مكان 0.016", "سطر 5: طرف 0.071/0.072 مكان 0.020", "سطر 6: طرف 0.032/0.038 مكان 0.006"]}
+{"page": 546, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 547, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3303, "status": "pass", "problems": []}
+{"page": 548, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.38, "status": "pass", "problems": []}
+{"page": 549, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.096/0.085 مكان 0.024", "سطر 3: طرف 0.095/0.087 مكان 0.021", "سطر 4: طرف 0.095/0.085 مكان 0.020", "سطر 5: طرف 0.095/0.086 مكان 0.016", "سطر 6: طرف 0.081/0.079 مكان 0.013"]}
+{"page": 550, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2655, "status": "pass", "problems": []}
+{"page": 551, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.095/0.085 مكان 0.001", "سطر 2: طرف 0.095/0.091 مكان 0.003", "سطر 3: طرف 0.085/0.079 مكان 0.007", "سطر 4: طرف 0.094/0.086 مكان 0.011", "سطر 5: طرف 0.084/0.078 مكان 0.015", "سطر 6: طرف 0.032/0.038 مكان 0.013"]}
+{"page": 552, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4809, "status": "pass", "problems": []}
+{"page": 553, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.096/0.086 مكان 0.021", "سطر 3: طرف 0.092/0.083 مكان 0.023", "سطر 4: طرف 0.096/0.087 مكان 0.019", "سطر 5: طرف 0.088/0.081 مكان 0.015", "سطر 6: طرف 0.093/0.085 مكان 0.013"]}
+{"page": 554, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.090/0.083 مكان 0.001", "سطر 2: طرف 0.098/0.088 مكان 0.003", "سطر 3: طرف 0.091/0.083 مكان 0.007", "سطر 4: طرف 0.097/0.088 مكان 0.011", "سطر 5: طرف 0.090/0.083 مكان 0.017", "سطر 6: طرف 0.032/0.038 مكان 0.014"]}
+{"page": 555, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1725, "status": "pass", "problems": []}
+{"page": 556, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.006", "سطر 2: طرف 0.096/0.086 مكان 0.024", "سطر 3: طرف 0.084/0.079 مكان 0.022", "سطر 4: طرف 0.083/0.074 مكان 0.017", "سطر 5: طرف 0.087/0.080 مكان 0.014", "سطر 6: طرف 0.087/0.081 مكان 0.013"]}
+{"page": 557, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3249, "status": "pass", "problems": []}
+{"page": 558, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.096/0.090 مكان 0.020", "سطر 3: طرف 0.097/0.088 مكان 0.019", "سطر 4: طرف 0.097/0.088 مكان 0.015", "سطر 5: طرف 0.085/0.079 مكان 0.015", "سطر 6: طرف 0.096/0.087 مكان 0.011"]}
+{"page": 559, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2573, "status": "pass", "problems": []}
+{"page": 560, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.007", "سطر 2: طرف 0.094/0.086 مكان 0.024", "سطر 3: طرف 0.086/0.079 مكان 0.022", "سطر 4: طرف 0.088/0.082 مكان 0.019", "سطر 5: طرف 0.095/0.086 مكان 0.015", "سطر 6: طرف 0.087/0.080 مكان 0.012"]}
+{"page": 561, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.414, "status": "pass", "problems": []}
+{"page": 562, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.003", "سطر 2: طرف 0.086/0.079 مكان 0.015", "سطر 3: طرف 0.086/0.080 مكان 0.012", "سطر 4: طرف 0.097/0.088 مكان 0.012", "سطر 5: طرف 0.085/0.078 مكان 0.010", "سطر 6: طرف 0.084/0.082 مكان 0.006"]}
+{"page": 563, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.0, "status": "pass", "problems": []}
+{"page": 564, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.091/0.084 مكان 0.002", "سطر 2: طرف 0.095/0.085 مكان 0.002", "سطر 3: طرف 0.088/0.082 مكان 0.007", "سطر 4: طرف 0.090/0.083 مكان 0.011", "سطر 5: طرف 0.032/0.038 مكان 0.009", "سطر 6: طرف 0.185/0.181 مكان 0.007"]}
+{"page": 565, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1529, "status": "pass", "problems": []}
+{"page": 566, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.086/0.078 مكان 0.004", "سطر 2: طرف 0.077/0.068 مكان 0.001", "سطر 3: طرف 0.074/0.069 مكان 0.006", "سطر 4: طرف 0.094/0.085 مكان 0.011", "سطر 5: طرف 0.086/0.078 مكان 0.015", "سطر 6: طرف 0.081/0.074 مكان 0.016"]}
+{"page": 567, "bands_ref": 15, "bands_ours": 15, "lines_placed": 0.9333, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 8: طرف 0.031/0.032 مكان 0.000"]}
+{"page": 568, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.061/0.052 مكان 0.005", "سطر 2: طرف 0.076/0.070 مكان 0.000", "سطر 3: طرف 0.078/0.071 مكان 0.005", "سطر 4: طرف 0.084/0.072 مكان 0.009", "سطر 5: طرف 0.079/0.070 مكان 0.013", "سطر 6: طرف 0.079/0.072 مكان 0.017"]}
+{"page": 569, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1877, "status": "pass", "problems": []}
+{"page": 570, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.094/0.084 مكان 0.001", "سطر 2: طرف 0.093/0.085 مكان 0.003", "سطر 3: طرف 0.090/0.084 مكان 0.005", "سطر 4: طرف 0.032/0.038 مكان 0.003", "سطر 5: طرف 0.185/0.181 مكان 0.012", "سطر 6: طرف 0.101/0.091 مكان 0.026"]}
+{"page": 571, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.1647, "status": "pass", "problems": []}
+{"page": 572, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.000", "سطر 2: طرف 0.100/0.091 مكان 0.016", "سطر 3: طرف 0.083/0.077 مكان 0.017", "سطر 4: طرف 0.090/0.081 مكان 0.014", "سطر 5: طرف 0.092/0.083 مكان 0.011", "سطر 6: طرف 0.090/0.082 مكان 0.010"]}
+{"page": 573, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.3607, "status": "pass", "problems": []}
+{"page": 574, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.002", "سطر 2: طرف 0.061/0.055 مكان 0.022", "سطر 3: طرف 0.092/0.083 مكان 0.018", "سطر 4: طرف 0.080/0.072 مكان 0.017", "سطر 5: طرف 0.080/0.073 مكان 0.015", "سطر 6: طرف 0.095/0.084 مكان 0.012"]}
+{"page": 575, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.098/0.090 مكان 0.001", "سطر 2: طرف 0.099/0.091 مكان 0.003", "سطر 3: طرف 0.098/0.090 مكان 0.006", "سطر 4: طرف 0.098/0.090 مكان 0.010", "سطر 5: طرف 0.099/0.090 مكان 0.016", "سطر 6: طرف 0.084/0.077 مكان 0.020"]}
+{"page": 576, "bands_ref": 15, "bands_ours": 15, "lines_placed": 0.6667, "shape_corr": 0.263, "status": "fail", "problems": ["سطر 5: طرف 0.046/0.046 مكان 0.002", "سطر 6: طرف 0.046/0.046 مكان 0.001", "سطر 7: طرف 0.046/0.045 مكان 0.001", "سطر 8: طرف 0.048/0.046 مكان 0.000", "سطر 9: طرف 0.046/0.045 مكان 0.000"]}
+{"page": 577, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.071/0.066 مكان 0.003", "سطر 2: طرف 0.093/0.084 مكان 0.004", "سطر 3: طرف 0.074/0.070 مكان 0.007", "سطر 4: طرف 0.085/0.079 مكان 0.013", "سطر 5: طرف 0.032/0.038 مكان 0.009", "سطر 6: طرف 0.185/0.181 مكان 0.007"]}
+{"page": 578, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.059/0.051 مكان 0.002", "سطر 2: طرف 0.071/0.062 مكان 0.002", "سطر 3: طرف 0.067/0.060 مكان 0.006", "سطر 4: طرف 0.078/0.070 مكان 0.010", "سطر 5: طرف 0.073/0.065 مكان 0.015", "سطر 6: طرف 0.081/0.075 مكان 0.019"]}
+{"page": 579, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2779, "status": "pass", "problems": []}
+{"page": 580, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.090/0.079 مكان 0.003", "سطر 2: طرف 0.093/0.084 مكان 0.002", "سطر 3: طرف 0.092/0.083 مكان 0.005", "سطر 4: طرف 0.092/0.085 مكان 0.009", "سطر 5: طرف 0.091/0.084 مكان 0.015", "سطر 6: طرف 0.032/0.038 مكان 0.011"]}
+{"page": 581, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4589, "status": "pass", "problems": []}
+{"page": 582, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.002", "سطر 2: طرف 0.070/0.065 مكان 0.022", "سطر 3: طرف 0.070/0.062 مكان 0.017", "سطر 4: طرف 0.074/0.068 مكان 0.016", "سطر 5: طرف 0.085/0.079 مكان 0.015", "سطر 6: طرف 0.083/0.075 مكان 0.012"]}
+{"page": 583, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.078/0.069 مكان 0.002", "سطر 2: طرف 0.087/0.080 مكان 0.003", "سطر 3: طرف 0.086/0.079 مكان 0.005", "سطر 4: طرف 0.085/0.078 مكان 0.010", "سطر 5: طرف 0.088/0.081 مكان 0.013", "سطر 6: طرف 0.086/0.080 مكان 0.019"]}
+{"page": 584, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.2401, "status": "pass", "problems": []}
+{"page": 585, "bands_ref": 14, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.004", "سطر 2: طرف 0.062/0.053 مكان 0.023", "سطر 3: طرف 0.060/0.052 مكان 0.021", "سطر 4: طرف 0.052/0.045 مكان 0.017", "سطر 5: طرف 0.071/0.061 مكان 0.015", "سطر 6: طرف 0.053/0.045 مكان 0.010"]}
+{"page": 586, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.032/0.038 مكان 0.011", "سطر 2: طرف 0.186/0.181 مكان 0.024", "سطر 3: مفيش سطر مقابل (أقرب فرق 0.040)", "سطر 4: طرف 0.075/0.069 مكان 0.027", "سطر 5: طرف 0.078/0.070 مكان 0.029", "سطر 6: طرف 0.078/0.071 مكان 0.028"]}
+{"page": 587, "bands_ref": 14, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.002", "سطر 2: طرف 0.086/0.078 مكان 0.008", "سطر 3: طرف 0.088/0.081 مكان 0.001", "سطر 4: طرف 0.086/0.079 مكان 0.007", "سطر 5: طرف 0.086/0.079 مكان 0.015", "سطر 6: طرف 0.084/0.078 مكان 0.025"]}
+{"page": 588, "bands_ref": 15, "bands_ours": 15, "lines_placed": 1.0, "shape_corr": 0.4228, "status": "pass", "problems": []}
+{"page": 589, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.082/0.074 مكان 0.003", "سطر 2: طرف 0.032/0.038 مكان 0.009", "سطر 3: طرف 0.186/0.181 مكان 0.019", "سطر 4: مفيش سطر مقابل (أقرب فرق 0.034)", "سطر 5: طرف 0.081/0.074 مكان 0.029", "سطر 6: طرف 0.091/0.083 مكان 0.027"]}
+{"page": 590, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.032/0.038 مكان 0.007", "سطر 2: طرف 0.186/0.181 مكان 0.024", "سطر 3: مفيش سطر مقابل (أقرب فرق 0.038)", "سطر 4: طرف 0.074/0.066 مكان 0.026", "سطر 5: طرف 0.079/0.071 مكان 0.029", "سطر 6: طرف 0.086/0.079 مكان 0.025"]}
+{"page": 591, "bands_ref": 14, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.186/0.181 مكان 0.002", "سطر 2: طرف 0.070/0.063 مكان 0.009", "سطر 3: طرف 0.079/0.072 مكان 0.001", "سطر 4: طرف 0.081/0.071 مكان 0.009", "سطر 5: طرف 0.077/0.070 مكان 0.017", "سطر 6: طرف 0.072/0.066 مكان 0.024"]}
+{"page": 592, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.071/0.064 مكان 0.001", "سطر 2: طرف 0.085/0.077 مكان 0.005", "سطر 3: طرف 0.084/0.077 مكان 0.005", "سطر 4: طرف 0.032/0.038 مكان 0.005", "سطر 5: طرف 0.185/0.181 مكان 0.009", "سطر 6: طرف 0.078/0.069 مكان 0.025"]}
+{"page": 593, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: مفيش سطر مقابل (أقرب فرق 0.040)", "سطر 2: طرف 0.032/0.038 مكان 0.002", "سطر 3: طرف 0.186/0.181 مكان 0.021", "سطر 4: مفيش سطر مقابل (أقرب فرق 0.038)", "سطر 5: طرف 0.075/0.069 مكان 0.026", "سطر 6: طرف 0.075/0.069 مكان 0.028"]}
+{"page": 594, "bands_ref": 15, "bands_ours": 14, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.086/0.081 مكان 0.000", "سطر 2: طرف 0.086/0.080 مكان 0.005", "سطر 3: طرف 0.061/0.062 مكان 0.009", "سطر 4: طرف 0.032/0.038 مكان 0.021", "سطر 5: طرف 0.032/0.038 مكان 0.014", "سطر 6: طرف 0.185/0.181 مكان 0.007"]}
+{"page": 595, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.033/0.038 مكان 0.002", "سطر 2: طرف 0.186/0.181 مكان 0.007", "سطر 3: طرف 0.075/0.069 مكان 0.015", "سطر 4: طرف 0.090/0.081 مكان 0.008", "سطر 5: طرف 0.091/0.082 مكان 0.001", "سطر 6: طرف 0.079/0.071 مكان 0.010"]}
+{"page": 596, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.070/0.064 مكان 0.005", "سطر 2: طرف 0.083/0.076 مكان 0.014", "سطر 3: طرف 0.083/0.074 مكان 0.025", "سطر 4: مفيش سطر مقابل (أقرب فرق 0.036)", "سطر 5: مفيش سطر مقابل (أقرب فرق 0.036)", "سطر 6: طرف 0.186/0.181 مكان 0.031"]}
+{"page": 597, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.032/0.038 مكان 0.030", "سطر 2: طرف 0.032/0.038 مكان 0.010", "سطر 3: طرف 0.185/0.181 مكان 0.001", "سطر 4: طرف 0.077/0.070 مكان 0.007", "سطر 5: طرف 0.079/0.072 مكان 0.002", "سطر 6: طرف 0.087/0.081 مكان 0.012"]}
+{"page": 598, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.085/0.079 مكان 0.014", "سطر 2: طرف 0.032/0.038 مكان 0.007", "سطر 3: طرف 0.032/0.038 مكان 0.024", "سطر 4: طرف 0.186/0.181 مكان 0.011", "سطر 5: طرف 0.091/0.086 مكان 0.001", "سطر 6: طرف 0.087/0.080 مكان 0.009"]}
+{"page": 599, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.092/0.083 مكان 0.013", "سطر 2: طرف 0.097/0.088 مكان 0.021", "سطر 3: طرف 0.088/0.082 مكان 0.033", "سطر 4: طرف 0.033/0.038 مكان 0.033", "سطر 5: طرف 0.186/0.181 مكان 0.030", "سطر 6: طرف 0.081/0.073 مكان 0.020"]}
+{"page": 600, "bands_ref": 15, "bands_ours": 13, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.086/0.080 مكان 0.006", "سطر 2: طرف 0.084/0.077 مكان 0.013", "سطر 3: طرف 0.032/0.038 مكان 0.019", "سطر 4: طرف 0.186/0.181 مكان 0.012", "سطر 5: طرف 0.078/0.071 مكان 0.005", "سطر 6: طرف 0.091/0.083 مكان 0.011"]}
+{"page": 601, "bands_ref": 15, "bands_ours": 12, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.091/0.083 مكان 0.014", "سطر 2: طرف 0.384/0.373 مكان 0.014", "سطر 3: طرف 0.185/0.181 مكان 0.024", "سطر 4: طرف 0.087/0.081 مكان 0.030", "سطر 5: طرف 0.086/0.080 مكان 0.021", "سطر 6: طرف 0.087/0.079 مكان 0.011"]}
+{"page": 602, "bands_ref": 14, "bands_ours": 12, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.101/0.090 مكان 0.017", "سطر 2: طرف 0.055/0.056 مكان 0.032", "سطر 3: طرف 0.366/0.360 مكان 0.006", "سطر 4: طرف 0.185/0.181 مكان 0.009", "سطر 5: طرف 0.100/0.091 مكان 0.017", "سطر 6: طرف 0.099/0.094 مكان 0.005"]}
+{"page": 603, "bands_ref": 16, "bands_ours": 12, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.088/0.082 مكان 0.022", "سطر 2: طرف 0.383/0.376 مكان 0.007", "سطر 3: طرف 0.185/0.181 مكان 0.015", "سطر 4: طرف 0.097/0.091 مكان 0.021", "سطر 5: طرف 0.095/0.085 مكان 0.011", "سطر 6: طرف 0.059/0.058 مكان 0.009"]}
+{"page": 604, "bands_ref": 16, "bands_ours": 12, "lines_placed": 0.0, "shape_corr": 0.0, "status": "fail", "problems": ["سطر 1: طرف 0.099/0.091 مكان 0.028", "سطر 2: طرف 0.097/0.090 مكان 0.018", "سطر 3: طرف 0.050/0.050 مكان 0.005", "سطر 4: طرف 0.056/0.055 مكان 0.004", "سطر 5: طرف 0.366/0.359 مكان 0.022", "سطر 6: طرف 0.366/0.365 مكان 0.015"]}
