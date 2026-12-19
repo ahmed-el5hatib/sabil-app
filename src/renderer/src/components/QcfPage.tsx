@@ -2,11 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
 import { loadQcfPage } from '../lib/qcf4-pages'
-// عرض كتلة النص في كل صفحة من الطبعة نفسها: أوسع سطر في صورة المرجع كنسبة من
-// عرض الصفحة. ٦٠١ صفحة بين ٠٫٩١٣ و٠٫٩٣٢، وصفحة ١ عند ٠٫٧٤٣ وصفحة ٢ عند
-// ٠٫٨٣٦ — الفاتحة وبداية البقرة سطورهم أقصر بطبيعتهم، وتمديهم على الإطار
-// بيكبّر خطهم عن الطبعة. الرقم ده هو اللي بيحدد مقاس الخط على كل صفحة.
-import pageWidths from '../../../shared/content/qcf4/widths.json'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -47,7 +42,7 @@ const PAGE_RATIO = 1400 / 2017
 const SHORT_PAGE_PITCH = 0.0525
 const MARGIN_TOP = 0.131
 const MARGIN_BOTTOM = 0.133
-const MARGIN_SIDE = 0.03
+const MARGIN_SIDE = 0.045
 
 export default function QcfPage({
   page,
@@ -153,12 +148,12 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
+    // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
+    // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
+    // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
+    if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
     const inner = element.clientWidth - 20
     if (inner <= 0) return
-    // الهدف عرض كتلة الطبعة على الصفحة دي، مش عرض الإطار.
-    const pageEl = box.current
-    const share = pageEl ? (pageWidths as Record<string, number>)[String(page)] : undefined
-    const target = share && pageEl ? Math.min(inner, share * pageEl.clientWidth) : inner
     let widest = 0
     for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
       if (!line.children.length) continue
@@ -175,7 +170,7 @@ export default function QcfPage({
     if (!widest) return
     // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
-    const ratio = target / widest
+    const ratio = inner / widest
     if (ratio > 0.995 && ratio < 1.005) return
     if (corrections.current >= 4) return
     corrections.current += 1
