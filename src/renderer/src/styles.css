@@ -83,14 +83,14 @@
   --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
 
   /* Type scale */
-  --fs-wordmark: 24px;
-  --fs-display: 30px;
-  --fs-title: 20px;
-  --fs-lead: 18px;
-  --fs-body: 16px;
-  --fs-ui: 14.5px;
-  --fs-small: 13px;
-  --fs-micro: 12px;
+  --fs-wordmark: 1.5rem;
+  --fs-display: 1.875rem;
+  --fs-title: 1.25rem;
+  --fs-lead: 1.125rem;
+  --fs-body: 1rem;
+  --fs-ui: 0.9062rem;
+  --fs-small: 0.8125rem;
+  --fs-micro: 0.75rem;
 
   --lh-body: 2;
   --lh-lead: 1.9;
@@ -486,7 +486,7 @@ button {
   background: rgba(244, 237, 225, 0.06);
   color: var(--on-navy);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -668,7 +668,7 @@ button {
 
 .verse-text {
   font-family: var(--font-quran);
-  font-size: 25px;
+  font-size: 1.5625rem;
   font-weight: 400;
   line-height: 2.15;
   margin: 0 auto 14px;
@@ -867,7 +867,7 @@ button {
 
 .chip-count {
   margin-inline-start: 6px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   opacity: 0.78;
 }
 
@@ -895,7 +895,7 @@ button {
 .star-btn {
   background: none;
   border: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--muted);
   padding: 2px 6px;
   line-height: 1;
@@ -1095,7 +1095,7 @@ button {
   width: 100%;
   height: 100%;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1;
   color: var(--gold-on-navy);
   user-select: none;
@@ -1247,7 +1247,7 @@ button {
   text-align: start;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1276,7 +1276,7 @@ button {
   color: var(--ink);
   border-radius: var(--radius-pill);
   padding: 4px 12px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
 }
 
 .person-chip:hover {
@@ -1309,13 +1309,13 @@ button {
   gap: 10px;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--ink);
 }
 
 .series-author-count {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1366,7 +1366,7 @@ button {
 }
 
 .series-title {
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   color: var(--ink);
   line-height: 1.5;
   overflow: hidden;
@@ -1375,7 +1375,7 @@ button {
 }
 
 .series-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1405,7 +1405,7 @@ button {
 .series-sheet-title {
   margin: 0 0 2px;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 1.3125rem;
   color: var(--ink);
 }
 
@@ -1514,7 +1514,7 @@ button {
   background: none;
   border: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
   padding: 0 4px;
   opacity: 0;
 }
@@ -1601,7 +1601,7 @@ button {
   border: 0;
   padding: 0;
   text-align: right;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   line-height: 1.5;
   color: var(--ink);
   overflow: hidden;
@@ -1622,14 +1622,14 @@ button {
 }
 
 .lesson-range {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .progress-label {
   color: var(--bronze-text);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .add-to-list {
@@ -1638,7 +1638,7 @@ button {
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.75rem;
   max-width: 118px;
 }
 
@@ -1733,7 +1733,7 @@ button {
   border: 1px solid var(--gold-on-navy);
   background: var(--gold-on-navy);
   color: #10182b;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1797,7 +1797,7 @@ button {
 }
 
 .player-time {
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: var(--on-navy-dim);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -1830,7 +1830,7 @@ button {
 }
 
 .player-title {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--on-navy);
   white-space: nowrap;
@@ -1842,7 +1842,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--on-navy-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -1854,7 +1854,7 @@ button {
   border-radius: var(--radius-pill);
   background: rgba(232, 199, 101, 0.2);
   color: var(--gold-on-navy);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .player-controls {
@@ -1874,7 +1874,7 @@ button {
   height: 32px;
   min-width: 34px;
   padding: 0 8px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
 }
 
 .player-bar-global .icon-button:hover:not(:disabled) {
@@ -1904,7 +1904,7 @@ button {
   background: var(--brand);
   color: #f4ede1;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
 }
 
 .player-select option {
@@ -1981,7 +1981,7 @@ button {
 }
 
 .player-queue-title {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2006,7 +2006,7 @@ button {
 
 .recite-label {
   font-family: var(--font-head);
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--bronze-text);
 }
 
@@ -2044,7 +2044,7 @@ button {
   color: var(--ink);
   border-radius: var(--radius-pill);
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .compare-chip:hover {
@@ -2179,7 +2179,7 @@ button {
   padding: 0 4px 6px;
   margin-bottom: 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--bronze) 30%, transparent);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--bronze-text);
   font-weight: 700;
 }
@@ -2224,7 +2224,7 @@ button {
 
 .mushaf-sura-side {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--bronze-text);
   white-space: nowrap;
@@ -2258,7 +2258,7 @@ button {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--bronze) 55%, transparent);
   background: color-mix(in srgb, var(--bronze) 12%, transparent);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--bronze-text);
 }
@@ -2312,7 +2312,7 @@ button {
 
 .ayah-text {
   font-family: var(--font-quran);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 2.1;
 }
 
@@ -2396,7 +2396,7 @@ button {
   padding: 10px 0;
   text-align: right;
   font-family: var(--font-quran);
-  font-size: 19px;
+  font-size: 1.1875rem;
   color: var(--ink);
 }
 
@@ -2476,7 +2476,7 @@ button {
   margin: 6px 0 2px;
   padding: 6px 2px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
 }
@@ -2588,7 +2588,7 @@ button {
   padding: 1px 8px;
   border-radius: var(--radius-pill);
   background: var(--pill-bg);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 
@@ -2653,7 +2653,7 @@ button {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .row-remove:hover,
@@ -2727,7 +2727,7 @@ button {
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .search-results {
@@ -2742,7 +2742,7 @@ button {
   margin: 8px 0 2px;
   padding: 6px 2px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--bronze-text);
   border-bottom: 1px solid var(--line);
 }
@@ -2780,7 +2780,7 @@ button {
 /* Quranic verse previews in global Search MUST use Amiri Quran */
 .search-ayah {
   font-family: var(--font-quran);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.9;
 }
 
@@ -2956,7 +2956,7 @@ button {
 }
 
 .library-text {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 2;
   margin: 0 0 8px;
   display: -webkit-box;
@@ -2975,7 +2975,7 @@ button {
 }
 
 .library-detail-text {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 2.1;
   margin: 8px 0 12px;
   overflow-y: auto;
@@ -3032,7 +3032,7 @@ button {
 }
 
 .job-title {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3074,7 +3074,7 @@ button {
 
 .modal-title {
   margin: 0;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .modal-actions {
@@ -3094,14 +3094,14 @@ button {
 }
 
 .field legend {
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: var(--muted);
   padding: 0;
 }
 
 .value {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
 }
 
 .share {
@@ -3138,7 +3138,7 @@ button {
 }
 
 .about-note {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   line-height: 1.9;
   color: var(--ink);
   opacity: 0.88;
@@ -3355,7 +3355,7 @@ button {
 
 .tasbih-phrase {
   font-family: var(--font-quran);
-  font-size: 26px;
+  font-size: 1.625rem;
   line-height: 2;
   margin: 0;
   color: var(--ink);
@@ -3420,7 +3420,7 @@ button {
 .tasbih-count {
   position: relative;
   z-index: 1;
-  font-size: 44px;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--gold-on-navy);
@@ -3429,7 +3429,7 @@ button {
 .tasbih-target {
   position: relative;
   z-index: 1;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--on-navy-dim);
 }
 
@@ -3533,7 +3533,7 @@ button {
 
 .ayah-action-text {
   font-family: var(--font-quran);
-  font-size: 19px;
+  font-size: 1.1875rem;
   line-height: 1.9;
   color: var(--ink);
   display: -webkit-box;
@@ -3639,13 +3639,13 @@ button {
 }
 
 .prayer-name {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--ink);
 }
 
 .prayer-clock {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--bronze-text);
 }
 
@@ -3724,7 +3724,7 @@ button {
 
 .adhkar-body {
   font-family: var(--font-quran);
-  font-size: 21px;
+  font-size: 1.3125rem;
   line-height: 2.05;
 }
 
@@ -3771,7 +3771,7 @@ button {
 
 .hadith-body {
   margin: 0;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 2;
   color: var(--ink);
   white-space: pre-wrap;
@@ -3779,7 +3779,7 @@ button {
 
 .hadith-full {
   margin: 8px 0 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 2.1;
   color: var(--ink);
   overflow-y: auto;
@@ -3817,7 +3817,7 @@ button {
 
 .ayah-tafsir-body {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 0.9688rem;
   line-height: 2;
   color: var(--ink);
   max-height: 240px;
@@ -3834,7 +3834,7 @@ button {
   background: transparent;
   color: var(--ink);
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   line-height: 1.8;
   resize: vertical;
 }
@@ -3939,7 +3939,7 @@ button {
 /* ------------------------------------------- v0.21.0: Hijri, Qibla, Nudges, Insights, Hifz, 99 Names, Notes, Card Studio */
 
 .hijri-kicker {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--bronze-text);
   margin-bottom: 2px;
@@ -3976,7 +3976,7 @@ button {
 }
 
 .qibla-title {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -3994,7 +3994,7 @@ button {
   border-radius: var(--radius-sm);
   background: var(--hover-bg);
   border: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
 }
 
 .ibadah-nudges {
@@ -4020,13 +4020,13 @@ button {
 }
 
 .ibadah-badge {
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   font-weight: 700;
   color: var(--bronze-text);
 }
 
 .ibadah-title {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
@@ -4070,7 +4070,7 @@ button {
 }
 
 .insights-kpi-val {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--bronze-text);
 }
 
@@ -4092,7 +4092,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   border: 1px solid var(--line);
   color: var(--muted);
   background: var(--hover-bg);
@@ -4363,7 +4363,7 @@ button {
 }
 
 .mushaf-hud-title {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 700;
   color: #e8c765;
   white-space: nowrap;
@@ -4378,7 +4378,7 @@ button {
   border: 1px solid rgba(244, 237, 225, 0.26);
   background: rgba(244, 237, 225, 0.08);
   color: #f4ede1;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -4405,7 +4405,7 @@ button {
   border: 1px solid color-mix(in srgb, var(--bronze) 45%, transparent);
   background: rgba(20, 33, 61, 0.55);
   color: #f4ede1;
-  font-size: 14px;
+  font-size: 0.875rem;
   backdrop-filter: blur(6px);
   cursor: pointer;
   opacity: 0.65;
@@ -4417,7 +4417,7 @@ button {
   border-radius: 999px;
   background: #e8c765;
   color: #10182b;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
 }
 
@@ -4438,7 +4438,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   color: rgba(244, 237, 225, 0.72);
 }
 
@@ -4513,14 +4513,14 @@ button {
 }
 
 .name-num {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--bronze-text);
 }
 
 .name-calligraphy {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 2rem;
   line-height: 1.5;
   color: var(--bronze-text);
 }
@@ -4557,13 +4557,13 @@ button {
 }
 
 .lesson-note-title {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
 .lesson-note-body {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   line-height: 1.85;
   color: var(--ink);
   white-space: pre-wrap;
@@ -4601,7 +4601,7 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
 }
 
 /* Universal Calligraphy Card Studio */
@@ -4782,7 +4782,7 @@ button {
 .salati-prayer-clock {
   font-weight: 700;
   color: var(--bronze-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .salati-status-pills {
@@ -4798,7 +4798,7 @@ button {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   cursor: pointer;
 }
 
@@ -4857,7 +4857,7 @@ button {
 }
 
 .salati-sunnah-title {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -4913,7 +4913,7 @@ button {
   border: 1px solid #2e9e66;
   color: #1f7a4c;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 :root:is([data-theme='dark'], [data-theme='andalus'], [data-theme='oled']) .qibla-aligned-badge {
@@ -4932,7 +4932,7 @@ button {
   background: var(--navy-fixed);
   color: var(--gold-on-navy);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .weekly-bars {
@@ -5030,7 +5030,7 @@ button {
 .offset-val {
   min-width: 38px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -5087,13 +5087,13 @@ button {
 }
 
 .theme-name {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--ink);
 }
 
 .theme-note {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   line-height: 1.45;
 }
@@ -5114,7 +5114,7 @@ button {
 
 .adhkar-section-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ink, var(--brand));
 }
@@ -5157,7 +5157,7 @@ button {
 }
 
 .history-date {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .history-hijri {
@@ -5174,7 +5174,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   padding: 4px 10px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -5231,7 +5231,7 @@ button {
 }
 
 .history-chip {
-  font-size: 12px;
+  font-size: 0.75rem;
   padding: 2px 8px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--bronze) 10%, var(--surface));
@@ -5290,7 +5290,7 @@ button {
 
 .reset-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .reset-list {
@@ -5299,7 +5299,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   line-height: 1.7;
 }
 
@@ -5400,7 +5400,7 @@ button {
   background: rgba(232, 199, 101, 0.16);
   border: 1px solid rgba(232, 199, 101, 0.45);
   color: var(--gold-on-navy);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   width: fit-content;
 }
@@ -5421,7 +5421,7 @@ button {
   height: 40px;
   padding: 0 20px;
   border-radius: var(--radius-sm);
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   cursor: pointer;
 }
 
@@ -5453,7 +5453,7 @@ button {
 }
 
 .radio-card-title {
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -5482,7 +5482,7 @@ button {
   background: rgba(232, 199, 101, 0.16);
   border: 1px solid rgba(232, 199, 101, 0.45);
   color: var(--gold-on-navy);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   width: fit-content;
 }
@@ -5497,7 +5497,7 @@ button {
 
 .ibtihalat-hero-kicker {
   display: block;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: var(--gold-on-navy);
   font-weight: 600;
 }
@@ -5509,7 +5509,7 @@ button {
   height: 40px;
   padding: 0 16px;
   border-radius: var(--radius-sm);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -5552,13 +5552,13 @@ button {
 }
 
 .ibtihalat-sheikh-name {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .ibtihalat-sheikh-meta {
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   color: var(--muted);
 }
 
@@ -5629,7 +5629,7 @@ button {
   background: var(--gold-soft);
   border: 1px solid color-mix(in srgb, var(--bronze) 35%, transparent);
   color: var(--bronze-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .ibtihal-row.active .ibtihal-play-icon {
@@ -5646,7 +5646,7 @@ button {
 }
 
 .ibtihal-title {
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.45;
@@ -5657,7 +5657,7 @@ button {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -5671,10 +5671,10 @@ button {
 /* Reading a prose book: long paragraphs, generous line height, no clamp. */
 .library-credit { margin: 6px 0 14px; line-height: 1.9; }
 .prose-reader { max-width: 74ch; margin: 10px 0 28px; }
-.prose-reader p { font-size: 16.5px; line-height: 2.05; margin: 0 0 14px; text-align: justify; }
+.prose-reader p { font-size: 1.0313rem; line-height: 2.05; margin: 0 0 14px; text-align: justify; }
 
 /* One control opens the mushaf's own settings; the page itself stays a page. */
-.mushaf-gear { min-width: 38px; font-size: 18px; line-height: 1; padding: 6px 10px; }
+.mushaf-gear { min-width: 38px; font-size: 1.125rem; line-height: 1; padding: 6px 10px; }
 
 /* Mushaf settings: one sheet, over the page, closed by its own button. */
 .mushaf-settings-sheet {
