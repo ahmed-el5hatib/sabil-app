@@ -124,12 +124,8 @@ export default function QcfPage({
   // لوحده بيدي شريط طويل زيادة، وبنحل الفرق بتحجيم رأسي.
   // هوامش الصفحة زي المطبوعة: أول حبر عند ٣٠٫٦٪ من ارتفاع الصفحة وآخر حبر
   // عند ٧١٫٥٪ (مقاسين على light/p1.png). قبل كده كان ١٣٫٢٪ من العرض = ~٧٪.
-  // هوامش الطبعة مقاسة على صفحات كاملة (٣، ٤، ٥، ١٠٠، ٣٠٠): الحبر من
-  // ١٣٫١٪ لـ٨٦٫٧٪ رأسيًا ومن ٤٫٥٪ لـ٩٦٪ أفقيًا. صفحة ١ مش مرجع هامش:
-  // دي صفحة فاتحة مزخرفة ومحتواها قصير، فنسبة أول حبر فيها مكان محتواها.
-  const MARGIN_TOP = 0.131
-  const MARGIN_BOTTOM = 0.133
-  const MARGIN_SIDE = 0.045
+  const MARGIN_TOP = 0.306
+  const MARGIN_BOTTOM = 0.285
   const fitHeader = useCallback(() => {
     const frameEl = frame.current
     const pageEl = box.current
@@ -142,8 +138,6 @@ export default function QcfPage({
     if (pageH > 0) {
       pageEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
       pageEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
-      pageEl.style.paddingLeft = `${(MARGIN_SIDE * pageEl.clientWidth).toFixed(1)}px`
-      pageEl.style.paddingRight = `${(MARGIN_SIDE * pageEl.clientWidth).toFixed(1)}px`
     }
     const lineSlot = frameH / QCF_LINES_PER_PAGE
     const lines = frameEl.querySelectorAll<HTMLElement>('.qcf-line')
