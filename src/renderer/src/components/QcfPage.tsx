@@ -262,7 +262,9 @@ export default function QcfPage({
     // من الشريط وتلمس السطر اللي بعده. العرض بيتبع الارتفاع.
     const bandH = 0.95 * lineSlot
     const bandW = 0.915 * pageW
-    const byHeight = (100 * 0.8 * bandH) / inkH
+    // الاسم جوه الشريط: حبره ٠٫٦٢ من ارتفاع الشريط، فبيفضل بينه وبين الحد
+    // فراغ زي الطبعة بدل ما يلمس الحد أو السطر اللي تحته.
+    const byHeight = (100 * 0.62 * bandH) / inkH
     const byWidth = (100 * 0.86 * bandW) / inkW
     header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
     header.style.lineHeight = '1'
@@ -345,14 +347,41 @@ export default function QcfPage({
                   aria-hidden="true"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
                 >
-                  <rect x="3" y="3" width="994" height="94" rx="12" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7" />
-                  <rect x="12" y="11" width="976" height="78" rx="8" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.45" />
-                  <path d="M30 50 l14 -14 l14 14 l-14 14 z" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
-                  <path d="M970 50 l-14 -14 l-14 14 l14 14 z" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
-                  <circle cx="30" cy="50" r="3" fill="currentColor" opacity="0.5" />
-                  <circle cx="970" cy="50" r="3" fill="currentColor" opacity="0.5" />
-                  <path d="M58 50 h60 M882 50 h60" stroke="currentColor" strokeWidth="0.9" opacity="0.35" />
+                  <rect x="1.5" y="2" width="997" height="96" rx="9" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.75" />
+                  <rect x="9" y="9" width="982" height="82" rx="5" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.45" />
+                  <path d="M120 50 h760" stroke="currentColor" strokeWidth="0.7" opacity="0.18" />
                 </svg>
+                {['left', 'right'].map((side) => (
+                  <svg
+                    key={side}
+                    viewBox="0 0 100 100"
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      [side]: '1.6%',
+                      transform: 'translateY(-50%)',
+                      height: '74%',
+                      width: 'auto',
+                      aspectRatio: '1'
+                    }}
+                  >
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="4" opacity="0.55" />
+                    <circle cx="50" cy="50" r="12" fill="none" stroke="currentColor" strokeWidth="3.5" opacity="0.55" />
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                      <circle
+                        key={deg}
+                        cx={50 + 20 * Math.cos((deg * Math.PI) / 180)}
+                        cy={50 + 20 * Math.sin((deg * Math.PI) / 180)}
+                        r="6.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        opacity="0.5"
+                      />
+                    ))}
+                  </svg>
+                ))}
                 <span
                   className="qcf-w qcf-surah_header"
                   style={{ fontFamily: `'${line.words[0].font ?? data.font}', 'Amiri Quran', serif`, position: 'relative' }}
