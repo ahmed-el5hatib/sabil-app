@@ -188,8 +188,11 @@ export default function QcfPage({
       }
     }
     if (!band || !header) return
+    // شريط الطبعة ٠٫٨٣٧ من عرض الصفحة وارتفاعه ٠٫٨٨ من شبكة السطر (٨٧px
+    // في صفحة ٢٠١٧px)، وبينه وبين السطر اللي بعده فراغ — عشان كده ما بينفعش
+    // الشريط ياخد الشبكة كلها ولا الاسم يطلع أطول من الشريط.
     band.style.width = `${(0.837 * pageW).toFixed(1)}px`
-    band.style.height = `${lineSlot.toFixed(1)}px`
+    band.style.height = `${(0.88 * lineSlot).toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
@@ -205,17 +208,27 @@ export default function QcfPage({
     const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
     let minX = 1e9
     let maxX = -1
+    let minY = 1e9
+    let maxY = -1
     for (let y = 0; y < canvas.height; y += 1) {
       for (let x = 0; x < canvas.width; x += 1) {
         if (px[(y * canvas.width + x) * 4 + 3] > 40) {
           if (x < minX) minX = x
           if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
         }
       }
     }
-    if (maxX < 0) return
+    if (maxX < 0 || maxY < 0) return
     const inkW = maxX - minX + 1
-    header.style.fontSize = `${((100 * (0.35 * pageW)) / inkW).toFixed(2)}px`
+    const inkH = maxY - minY + 1
+    // الاسم جوه الشريط: بنظبطه بارتفاع حبره (٠٫٥٨ من الشريط) مش بعرضه،
+    // لأن زخرفة QBSML نسبة عرضها لارتفاعها ٣٫٤٥:١ — لو ظبطناها بالعرض
+    // بتطلع أطول من الشريط وتلمس السطر اللي بعده. النتيجة عرضه مش مهم
+    // طول ما هو جوه الشريط.
+    const targetH = 0.58 * 0.88 * lineSlot
+    header.style.fontSize = `${((100 * targetH) / inkH).toFixed(2)}px`
     header.style.lineHeight = '1'
     header.style.transform = ''
   }, [])
