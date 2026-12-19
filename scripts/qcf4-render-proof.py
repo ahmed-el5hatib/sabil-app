@@ -148,13 +148,23 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     from PIL import Image
     import numpy as np
 
-    ref = Image.open(ref_path).convert('L')
+    # حبر النص بس: الطبعة فيها زخرفة ملوّنة (تيل/ذهبي) على أطراف الصفحة، ولو
+    # أخدنا أي بكسل غامق بنقيس الزخرفة على إنها طرف السطر، فكل سطر في المرجع
+    # بيطلع بعرض الصفحة كلها. بنشترط بكسل غامق وغير ملوّن (فرق أقصى قناة عن
+    # أقلها صغير) عشان الزخرفة الملوّنة تخرج من القياس.
+    def text_ink(img):
+        rgb = np.asarray(img.convert('RGB')).astype('int16')
+        gray = rgb.mean(axis=2)
+        chroma = rgb.max(axis=2) - rgb.min(axis=2)
+        return (gray < INK_THRESHOLD) & (chroma < 40)
+
+    ref = Image.open(ref_path).convert('RGB')
     w, h = ref.size
     ref = ref.crop((int(w * REF_INSET), int(h * REF_INSET), int(w * (1 - REF_INSET)), int(h * (1 - REF_INSET))))
-    ours = Image.open(ours_path).convert('L')
+    ours = Image.open(ours_path).convert('RGB')
 
-    ref_m = np.asarray(ref) < INK_THRESHOLD
-    ours_m = np.asarray(ours) < INK_THRESHOLD
+    ref_m = text_ink(ref)
+    ours_m = text_ink(ours)
     if not ref_m.any() or not ours_m.any():
         return {'error': 'مفيش حبر'}
 
