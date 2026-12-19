@@ -40,6 +40,7 @@ const PAGE_RATIO = 1080 / 2160
  * الصفحة الكاملة على صفحة قصيرة الخط بيطلع أصغر من الطبعة بـ٧٪.
  */
 const SHORT_PAGE_PITCH = 0.0525
+const LINE_HEIGHT_RATIO = 1.41
 const MARGIN_TOP = 0.131
 const MARGIN_BOTTOM = 0.133
 const MARGIN_SIDE = 0.045
@@ -115,7 +116,10 @@ export default function QcfPage({
     const frameEl = frame.current
     const frameH = frameEl?.clientHeight ?? 0
     if (frameH < 60) return
-    // الـ١٫٧٢ ارتفاع السطر في خطوط QCF4 نسبةً لحجم الخط (مقاس على رندر حقيقي).
+    // نسبة ارتفاع السطر لحجم الخط في خطوط QCF4. كانت ١٫٧٢ (تقدير)، والقياس
+    // على ٦٠٤ صفحة مقابل الطبعة طلّع الحرف عندنا ٠٫٨٢ من الطبعة بالظبط،
+    // و٠٫٨٢ × ١٫٧٢ = ١٫٤١ — يعني النسبة الحقيقية ١٫٤١ مش ١٫٧٢، والتقدير
+    // الكبير كان بيصغّر الخط ١٨٪ على كل صفحة.
     if (Math.abs(frameH - lastFrameH.current) < 0.5) return
     lastFrameH.current = frameH
     corrections.current = 0
@@ -123,7 +127,7 @@ export default function QcfPage({
     const slot = count > 0 && count < QCF_LINES_PER_PAGE
       ? SHORT_PAGE_PITCH * pageH
       : frameH / QCF_LINES_PER_PAGE
-    const target = Math.max(8, Math.min(46, slot / 1.72))
+    const target = Math.max(8, Math.min(46, slot / LINE_HEIGHT_RATIO))
     setSize(target)
   }, [])
 
@@ -204,7 +208,7 @@ export default function QcfPage({
     if (corrections.current >= 4) return
     corrections.current += 1
     // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
-    const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / 1.72
+    const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
     setSize((current) => Math.max(8, Math.min(46, Math.min(current * ratio * 0.999, ceiling))))
   }, [])
 
