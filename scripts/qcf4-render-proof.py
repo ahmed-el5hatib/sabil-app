@@ -381,8 +381,38 @@ def cdp_session(www):
             if res.get('result', {}).get('value'):
                 break
             time.sleep(0.2)
-        call('Runtime.evaluate', {'expression': 'document.fonts.ready.then(()=>true)', 'awaitPromise': True})
-        time.sleep(0.35)
+        # التصوير بعد ما الرسم يستقر فعلاً: التطبيق بيظبط المقاس والتبرير على
+        # كذا دورة (rAF + مؤقت + fonts.ready)، فالتصوير بعد ٣٥٠ms كان بيلقط
+        # حالة في النص — وده سبب إن صفحة تنجح مرة وتفشل مرة.
+        call('Runtime.evaluate', {'expression': """new Promise((resolve) => {
+          const sig = () => {
+            const frame = document.querySelector('.qcf-frame')
+            if (!frame) return null
+            const r = frame.getBoundingClientRect()
+            const lines = Array.from(frame.querySelectorAll('.qcf-line'))
+            const band = frame.querySelector('.qcf-band')
+            const name = frame.querySelector('.qcf-surah_header')
+            return JSON.stringify([
+              Math.round(r.width), Math.round(r.height), lines.length,
+              lines.map((l) => Math.round(l.getBoundingClientRect().top)).join(','),
+              band ? Math.round(band.getBoundingClientRect().width) : 0,
+              name ? Math.round(name.getBoundingClientRect().width) : 0
+            ])
+          }
+          let last = null
+          let same = 0
+          let tries = 0
+          const tick = () => {
+            tries += 1
+            const s = sig()
+            if (s && s === last) same += 1
+            else { same = 0; last = s }
+            if ((same >= 4 && document.fonts.status === 'loaded') || tries > 400) resolve(true)
+            else setTimeout(tick, 100)
+          }
+          tick()
+        })""", 'awaitPromise': True})
+        time.sleep(0.05)
         data = call('Page.captureScreenshot', {'format': 'png'})
         if 'data' not in data:
             return None
