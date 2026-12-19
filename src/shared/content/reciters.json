@@ -2835,7 +2835,8 @@
       "surahBase": "https://github.com/ahmed-el5hatib/sabil-app/releases/download/audio-kaseb/",
       "suras": 114,
       "surahPattern": "padded",
-      "source": "مستضاف في إصدار audio-kaseb على مستودع المشروع، الصوت من way2quran.com"
+      "source": "مستضاف في إصدار audio-kaseb على مستودع المشروع، الصوت من way2quran.com · ~119 kbps · 32 kHz",
+      "sourceUrl": "https://github.com/ahmed-el5hatib/sabil-app/releases/tag/audio-kaseb"
     }
   ]
 }
