@@ -126,20 +126,21 @@ export default function QcfPage({
     const frameEl = frame.current
     const pageEl = box.current
     if (!frameEl || !pageEl) return
-    const header = frameEl.querySelector<HTMLElement>('.qcf-surah_header')
-    if (!header) return
+    const band = frameEl.querySelector<HTMLElement>('.qcf-band')
+    const header = band?.querySelector<HTMLElement>('.qcf-surah_header')
+    if (!band || !header) return
     const pageW = pageEl.clientWidth
-    const frameH = frameEl.clientHeight - 12
-    if (pageW <= 0 || frameH <= 0) return
-    // أهداف المطبوعة: عرض الشريط ٠٫٨٣٧ من عرض الصفحة، وارتفاعه ٠٫١١٩٧ من
-    // ارتفاع كتلة النص (مقاسين على light/p1.png و p2.png من الطبعة).
+    const pageH = pageEl.clientHeight
+    if (pageW <= 0 || pageH <= 0) return
+    // أهداف المطبوعة (light/p1.png و p2.png من الطبعة المثبَّتة): الشريط
+    // ٨٣٫٧٪ من عرض الصفحة، ٤٫٠٣٪ من ارتفاعها، والاسم جواه حوالي ٦٢٪ من ارتفاعه.
     const targetW = 0.837 * pageW
-    const targetH = 0.1197 * frameH
+    const targetH = 0.0403 * pageH
+    band.style.width = `${targetW.toFixed(1)}px`
+    band.style.height = `${targetH.toFixed(1)}px`
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
     const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
-    // بنرسم الرسمة على canvas ونقيس حبرها بالبكسل: حبر حقيقي بخط الصفحة،
-    // مش صندوق سطر ولا تقدير ascent/descent.
     const canvas = document.createElement('canvas')
     canvas.width = 1800
     canvas.height = 1000
@@ -149,35 +150,22 @@ export default function QcfPage({
     ctx.fillStyle = '#000'
     ctx.textBaseline = 'alphabetic'
     ctx.fillText(glyph, 120, 800)
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let minX = 1e9, maxX = -1, minY = 1e9, maxY = -1
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+    let minY = 1e9
+    let maxY = -1
     for (let y = 0; y < canvas.height; y += 1) {
       for (let x = 0; x < canvas.width; x += 1) {
-        if (data[(y * canvas.width + x) * 4 + 3] > 40) {
-          if (x < minX) minX = x
-          if (x > maxX) maxX = x
+        if (px[(y * canvas.width + x) * 4 + 3] > 40) {
           if (y < minY) minY = y
           if (y > maxY) maxY = y
         }
       }
     }
-    if (maxX < 0 || maxY < 0) return
-    const inkW = maxX - minX + 1
+    if (maxY < 0) return
     const inkH = maxY - minY + 1
-    const font = (100 * targetW) / inkW
-    const inkAtFont = (inkH * font) / 100
-    const stretch = targetH / inkAtFont
-    header.style.display = 'inline-block'
-    header.style.fontSize = `${font.toFixed(2)}px`
-    header.style.height = `${targetH.toFixed(1)}px`
-    header.style.lineHeight = `${targetH.toFixed(1)}px`
-    header.style.verticalAlign = 'middle'
-    if (Math.abs(stretch - 1) > 0.02) {
-      header.style.transform = `scaleY(${stretch.toFixed(4)})`
-      header.style.transformOrigin = 'center center'
-    } else {
-      header.style.transform = ''
-    }
+    const nameH = targetH * 0.62
+    header.style.fontSize = `${((100 * nameH) / inkH).toFixed(2)}px`
+    header.style.lineHeight = '1'
   }, [])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
@@ -235,7 +223,30 @@ export default function QcfPage({
       <div className="qcf-frame" ref={frame}>
         {data.lines.map((line) => (
           <div className="qcf-line" key={line.line}>
+            {line.words.length === 1 && line.words[0].type === 'surah_header' ? (
+              <div
+                className="qcf-band"
+                style={{
+                  width: '83.7%',
+                  height: '4%',
+                  border: '1.5px solid rgba(214, 177, 74, 0.55)',
+                  borderRadius: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxSizing: 'border-box'
+                }}
+              >
+                <span
+                  className="qcf-w qcf-surah_header"
+                  style={{ fontFamily: `'${line.words[0].font ?? data.font}', 'Amiri Quran', serif` }}
+                >
+                  {line.words[0].char ?? ''}
+                </span>
+              </div>
+            ) : null}
             {groupLine(line.words).map((word, i) => {
+              if (word.type === 'surah_header') return null
               const key = word.verse_key ?? null
               const parsed = parseQcfVerseKey(word.verse_key)
               const isSelected = Boolean(key && selectedKey && key === selectedKey)
