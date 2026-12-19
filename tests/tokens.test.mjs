@@ -22,3 +22,8 @@ test('the gold pair that colours buttons is defined in the base theme', () => {
     assert.match(rootBlock, new RegExp(`${name}:\\s*#`), `${name} must be a real colour in :root`)
   }
 })
+
+test('radii come from the shape scale, not loose pixels', () => {
+  const raw = [...css.matchAll(/border-radius:\s*([0-9]+px)/g)].map((m) => m[0])
+  assert.deepEqual(raw, [], `raw pixel radii left in the stylesheet: ${raw.join(', ')}`)
+})
