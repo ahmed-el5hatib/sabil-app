@@ -109,7 +109,8 @@ test('Missed/expiring prayer detection, active Iqama, daily report, weekly repor
 })
 
 test('Bundled offline Adhan MP3 assets exist and are valid non-empty files', () => {
-  for (const name of ['basrawi.mp3', 'khouj.mp3', 'zaubaidi.mp3', 'rais.mp3', 'takbir.mp3']) {
+  // takbir.mp3 اتشال: مفيش صاحب ولا مصدر موثّق للتنبيه ده.
+  for (const name of ['basrawi.mp3', 'khouj.mp3', 'zaubaidi.mp3', 'rais.mp3']) {
     const p = new URL(`../src/renderer/src/assets/adhan/${name}`, import.meta.url)
     assert.ok(existsSync(p), `Missing Adhan audio asset: ${name}`)
     assert.ok(statSync(p).size > 20_000, `Adhan asset too small: ${name}`)
