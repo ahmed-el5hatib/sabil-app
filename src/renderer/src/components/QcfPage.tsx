@@ -193,7 +193,7 @@ export default function QcfPage({
     const gapTarget = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
     // المقاس على 0.902: عند 0.83 كان الحرف ٠٫٩٤ من الطبعة، وعند 0.987 بقى
     // ١٫٠٧ — الهدف اللي بيطلع الحرف في مقاس الطبعة بينهم.
-    const inner = (pageWForFit > 0 ? pageWForFit * 0.933 : element.clientWidth - 20) * unitScale
+    const inner = (pageWForFit > 0 ? pageWForFit * 0.918 : element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
     // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
