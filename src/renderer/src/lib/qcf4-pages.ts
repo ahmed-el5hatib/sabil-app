@@ -1,6 +1,7 @@
 import type { QcfPage } from '../../../shared/qcf4'
 import framesData from '../../../shared/content/qcf4/frames.json'
 import blocksData from '../../../shared/content/qcf4/blocks.json'
+import linesData from '../../../shared/content/qcf4/lines.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -61,5 +62,16 @@ export function qcfFrame(page: number): number[] | null {
  */
 export function qcfBlock(page: number): number[] | null {
   const map = blocksData as Record<string, number[]>
+  return map[String(page)] ?? null
+}
+
+
+/**
+ * هندسة سطور الطبعة لكل صفحة: [[مركز السطر, أول الحبر, آخر الحبر], ...] كنسبة
+ * من الصفحة، مستخرجة من صور المرجع بـ scripts/qcf4-line-geometry.py.
+ * ٦٠٣ صفحة من ٦٠٤ (صفحة ٥٧٢ مستبعدة: عدد شرائطها مش مطابق).
+ */
+export function qcfLines(page: number): number[][] | null {
+  const map = linesData as Record<string, number[][]>
   return map[String(page)] ?? null
 }
