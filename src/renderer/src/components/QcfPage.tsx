@@ -301,7 +301,12 @@ export default function QcfPage({
     const bandLine = band.parentElement
     if (bandLine) {
       const slotH = frameH / QCF_LINES_PER_PAGE
-      bandLine.style.height = `${Math.max(bandBoxH, slotH).toFixed(1)}px`
+      // الشريط بقى absolute فطوله ما بيأثرش على مكانه، وارتفاع سطره هو اللي
+      // بيحدد مكان السطور تحته. الطبعة بتسيب بين الشريط وأول سطر نص فراغ
+      // أكبر من اللي عندنا (p50: الطبعة 0.05 من الصفحة، إحنا 0.034)، فالسطر
+      // الأول كان بيطلع عالي 0.02-0.03. بنزوّد ارتفاع السطر ده بالفرق.
+      const bandGap = 0.016 * (box.current?.clientHeight ?? 0)
+      bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
       bandLine.style.alignItems = 'center'
       // الشريط بياخد مكانه من حد كتلة النص مش من توسيط السطر: الطبعة بتحط
       // الشريط عند 0.131 من الصفحة (نفس هامش الكتلة)، وإحنا كنا بنحطه عند
