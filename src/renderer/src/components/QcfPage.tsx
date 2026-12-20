@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfFrame } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -113,8 +113,15 @@ export default function QcfPage({
     boxEl.style.margin = 'auto'
     boxEl.style.width = `${pageW.toFixed(1)}px`
     boxEl.style.height = `${pageH.toFixed(1)}px`
-    boxEl.style.paddingTop = `${(MARGIN_TOP * pageH).toFixed(1)}px`
-    boxEl.style.paddingBottom = `${(MARGIN_BOTTOM * pageH).toFixed(1)}px`
+    // كتلة النص لصفحات رؤوس السور من قياس الطبعة نفسها (frames.json):
+    // الطبعة بتوسّع الكتلة على صفحات السور المتعددة لحد 0.0565-0.9648 من
+    // الصفحة (p604)، وإحنا كنا بنستخدم 0.131-0.867 على كل الصفحات، فسطورنا
+    // كانت بتتكدس في نص الصفحة وما تقابلش سطور الطبعة.
+    const frameBox = qcfFrame(page)
+    const padTopFrac = frameBox ? frameBox[0] : MARGIN_TOP
+    const padBottomFrac = frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
+    boxEl.style.paddingTop = `${(padTopFrac * pageH).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(padBottomFrac * pageH).toFixed(1)}px`
     boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     const frameEl = frame.current
@@ -133,7 +140,7 @@ export default function QcfPage({
       : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
     setSize(target)
-  }, [])
+  }, [page])
 
   useEffect(() => {
     const host = box.current?.parentElement
