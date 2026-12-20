@@ -209,7 +209,7 @@ export default function QcfPage({
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
     const ratio = inner / widest
     if (ratio > 0.995 && ratio < 1.005) return
-    if (corrections.current >= 4) return
+    if (corrections.current >= 12) return
     corrections.current += 1
     // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
     const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
