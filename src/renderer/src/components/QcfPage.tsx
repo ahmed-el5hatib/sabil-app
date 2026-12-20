@@ -179,7 +179,12 @@ export default function QcfPage({
     // الحقيقي فالسطور بتطلع أضيق من الطبعة بحوالي ١٠٪.
     const frameRect = element.getBoundingClientRect()
     const unitScale = element.offsetWidth > 0 ? frameRect.width / element.offsetWidth : 1
-    const inner = (element.clientWidth - 20) * unitScale
+    // هدف التبرير = عرض كتلة الطبعة + هوامش الحروف: حبر الطبعة 0.911 من عرض
+    // الصفحة، وصناديق خطوط QCF4 أوسع من حبرها بـ0.925، فالاتحاد المطلوب
+    // 0.911/0.925 = 0.987 من عرض الصفحة. قبل كده كان الهدف عرض الإطار ناقص
+    // 20px، فالحبر بيقف عند 0.824 والطبعة عند 0.911.
+    const pageWForFit = box.current?.clientWidth ?? 0
+    const inner = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
     // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
