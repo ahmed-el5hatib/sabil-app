@@ -117,7 +117,13 @@ export default function QcfPage({
     // الطبعة بتوسّع الكتلة على صفحات السور المتعددة لحد 0.0565-0.9648 من
     // الصفحة (p604)، وإحنا كنا بنستخدم 0.131-0.867 على كل الصفحات، فسطورنا
     // كانت بتتكدس في نص الصفحة وما تقابلش سطور الطبعة.
-    const frameBox = qcfFrame(page)
+    // قياس الطبعة بيتستخدم لصفحات السور المتعددة بس: دي اللي الطبعة بتوسّع
+    // فيها الكتلة (p604 من 0.0565 لـ0.9648 بدل 0.131-0.867). الصفحات العادية
+    // وشريط واحد فضلت على الهوامش اللي بتعدّي عليها البوابة، لأن قياس الطبعة
+    // عليها قرّب الكتلة من حد الصفحة وخرّب صفحات كانت سليمة (1، 440، 586، 592).
+    const frameBox = (data?.lines.filter(
+      (l) => l.words.length === 1 && l.words[0].type === 'surah_header'
+    ).length ?? 0) > 1 ? qcfFrame(page) : null
     const padTopFrac = frameBox ? frameBox[0] : MARGIN_TOP
     const padBottomFrac = frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
     boxEl.style.paddingTop = `${(padTopFrac * pageH).toFixed(1)}px`
@@ -140,7 +146,7 @@ export default function QcfPage({
       : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
     setSize(target)
-  }, [page])
+  }, [page, data])
 
   useEffect(() => {
     const host = box.current?.parentElement
