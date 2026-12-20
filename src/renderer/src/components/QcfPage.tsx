@@ -184,7 +184,10 @@ export default function QcfPage({
     // 0.911/0.925 = 0.987 من عرض الصفحة. قبل كده كان الهدف عرض الإطار ناقص
     // 20px، فالحبر بيقف عند 0.824 والطبعة عند 0.911.
     const pageWForFit = box.current?.clientWidth ?? 0
-    const inner = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
+    // المقاس بيتظبط على عرض الإطار (ناقص 20px) زي ما كان — ده اللي بيخلي
+    // الحرف في مقاس الطبعة. التبرير لوحده هو اللي بيروح لعرض كتلة الطبعة.
+    const inner = (element.clientWidth - 20) * unitScale
+    const gapTarget = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
     // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
@@ -242,7 +245,7 @@ export default function QcfPage({
       }
       const natural = r0 - l0
       if (natural <= 0) continue
-      const gap = Math.max(0, (inner - natural) / (words.length - 1))
+      const gap = Math.max(0, (gapTarget - natural) / (words.length - 1))
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
   }, [])
