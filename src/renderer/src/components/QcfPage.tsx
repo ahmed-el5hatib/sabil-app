@@ -172,12 +172,7 @@ export default function QcfPage({
     // بمسافات من الدورة اللي فاتت، القياس بيطلع = الهدف دايمًا، فالمقاس
     // ما بيتغيّرش أو بيتذبذب. بنصفّر المسافات، بنقيس الطبيعي، بنعدّل
     // المقاس، ولما نوصل بنوزّع الفرق المتبقي على الكلمات.
-    // سطر شريط السورة مستقل: عرضه بيحدده fitHeader (١٠٨٪ من الإطار)، ولو
-    // دخل في قياس أوسع سطر بيخلّي النسبة أقل من ١ فالمقاس يفضل يصغر أو
-    // يتذبذب. بنقيس سطور النص بس.
-    const lines = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line')).filter(
-      (line) => !line.querySelector('.qcf-band')
-    )
+    const lines = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
     for (const line of lines) line.style.columnGap = '0px'
     let widest = 0
     for (const line of lines) {
