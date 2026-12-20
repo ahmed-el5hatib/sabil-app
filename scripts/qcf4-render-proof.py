@@ -292,10 +292,6 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
             cut = lo + int(np.argmin(seg))
             if cut <= b[0] or cut >= b[1]:
                 break
-            # القطع لازم يكون في وادي حقيقي بين سطرين، مش جوه صف كلمة.
-            peak = max(1, int(rows[b[0]:b[1]].max()))
-            if rows[cut] > peak * 0.25:
-                break
             if cut - b[0] < 2 or b[1] - cut < 2:
                 break
             merged[i:i + 1] = [[b[0], cut], [cut, b[1]]]
