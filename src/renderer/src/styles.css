@@ -2691,7 +2691,21 @@ button {
 .import-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--elev-1);
+}
+
+.import-box .card-title {
+  margin: 0;
+}
+
+.import-box textarea {
+  align-self: stretch;
 }
 
 .code-box textarea,
