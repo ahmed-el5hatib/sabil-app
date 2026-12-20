@@ -147,8 +147,11 @@ export default function QcfPage({
     lastFrameH.current = frameH
     corrections.current = 0
     const count = frameEl?.querySelectorAll('.qcf-line').length ?? 0
+    const shortBlk = count > 0 && count < QCF_LINES_PER_PAGE ? qcfBlock(page) : null
     const slot = count > 0 && count < QCF_LINES_PER_PAGE
-      ? SHORT_PAGE_PITCH * pageH
+      ? (shortBlk
+          ? ((shortBlk[1] - shortBlk[0]) * pageH) / count
+          : SHORT_PAGE_PITCH * pageH)
       : frameH / QCF_LINES_PER_PAGE
     const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
     setSize(target)
