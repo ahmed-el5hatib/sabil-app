@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfFrame } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfBlock, qcfFrame } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -124,8 +124,14 @@ export default function QcfPage({
     const frameBox = (data?.lines.filter(
       (l) => l.words.length === 1 && l.words[0].type === 'surah_header'
     ).length ?? 0) > 1 ? qcfFrame(page) : null
-    const padTopFrac = frameBox ? frameBox[0] : MARGIN_TOP
-    const padBottomFrac = frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
+    const blk = qcfBlock(page)
+    const inkInset = 0.0035
+    const padTopFrac = blk
+      ? Math.max(0.02, blk[0] - inkInset)
+      : frameBox ? frameBox[0] : MARGIN_TOP
+    const padBottomFrac = blk
+      ? Math.max(0.02, 1 - blk[1] - inkInset)
+      : frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
     boxEl.style.paddingTop = `${(padTopFrac * pageH).toFixed(1)}px`
     boxEl.style.paddingBottom = `${(padBottomFrac * pageH).toFixed(1)}px`
     boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
@@ -147,6 +153,12 @@ export default function QcfPage({
     const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
     setSize(target)
   }, [page, data])
+
+  useEffect(() => {
+    const onBlocks = (): void => layout()
+    window.addEventListener('qcf4-blocks', onBlocks)
+    return () => window.removeEventListener('qcf4-blocks', onBlocks)
+  }, [layout])
 
   useEffect(() => {
     const host = box.current?.parentElement
