@@ -256,14 +256,10 @@ export default function QcfPage({
         line.style.alignItems = 'center'
       }
     } else {
-      // شبكة موحدة: كل سطر بياخد ارتفاع الشبكة بالظبط. قبل كده كانت
-      // space-between بتوزع الفايض بين سطور بارتفاعها الطبيعي، فتباعد
-      // السطور بيختلف من سطر لسطر وبينزح تراكميا (صفحات 587 و595-604
-      // كانت بتزح 7% على طول الصفحة).
-      frameEl.style.justifyContent = 'flex-start'
+      frameEl.style.justifyContent = 'space-between'
       for (const line of lines) {
-        line.style.height = `${(frameH / QCF_LINES_PER_PAGE).toFixed(1)}px`
-        line.style.alignItems = 'center'
+        line.style.height = ''
+        line.style.alignItems = ''
       }
     }
     // البسملة: الطبعة عرضها ٠٫٤٤٢ من عرض الصفحة. من قياس الرندر: ٧٨٫٣px على
