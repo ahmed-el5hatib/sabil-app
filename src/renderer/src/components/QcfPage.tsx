@@ -300,12 +300,9 @@ export default function QcfPage({
     // بارتفاع الشريط بالظبط فالشريطين بيلزقوا في شريط واحد.
     const bandLine = band.parentElement
     if (bandLine) {
-      // الشريط بيبدأ عند حد كتلة النص بالظبط زي الطبعة: حبر الشريط في p50
-      // عند 0.1315 من الصفحة، وهو نفسه MARGIN_TOP. قبل كده كان سطر الشريط
-      // بارتفاع شبكة كاملة (0.049) والشريط متوسّط جواه، فكان بينزل 0.03
-      // وكل الكتلة تحته تزل معاه.
-      bandLine.style.height = `${bandBoxH.toFixed(1)}px`
-      bandLine.style.alignItems = 'flex-start'
+      const slotH = frameH / QCF_LINES_PER_PAGE
+      bandLine.style.height = `${Math.max(bandBoxH, slotH).toFixed(1)}px`
+      bandLine.style.alignItems = 'center'
     }
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
