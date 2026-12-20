@@ -303,6 +303,17 @@ export default function QcfPage({
       const slotH = frameH / QCF_LINES_PER_PAGE
       bandLine.style.height = `${Math.max(bandBoxH, slotH).toFixed(1)}px`
       bandLine.style.alignItems = 'center'
+      // الشريط بياخد مكانه من حد كتلة النص مش من توسيط السطر: الطبعة بتحط
+      // الشريط عند 0.131 من الصفحة (نفس هامش الكتلة)، وإحنا كنا بنحطه عند
+      // 0.139 لأن الإطار ليه padding 6px والسطر بيتوسّط الشريط جواه. الشريط
+      // بقى absolute جوه سطره، فارتفاع السطر (اللي بيحدد مكان السطور تحته)
+      // ما بيتغيّرش لما نحرّك الشريط.
+      const padTop = parseFloat(getComputedStyle(frameEl).paddingTop) || 0
+      bandLine.style.position = 'relative'
+      band.style.position = 'absolute'
+      band.style.left = '50%'
+      band.style.transform = 'translateX(-50%)'
+      band.style.top = `${(-padTop).toFixed(1)}px`
     }
     const glyph = (header.textContent ?? '').trim()
     if (!glyph) return
