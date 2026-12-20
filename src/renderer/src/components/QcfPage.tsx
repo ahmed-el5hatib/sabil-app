@@ -384,17 +384,6 @@ export default function QcfPage({
     }
   }, [ready, page, layout, fitWidth, fitHeader])
 
-  // ضبط العرض بيغيّر المقاس، والمقاس الجديد بيفتح خطوة ضبط واحدة كمان. قبل كده
-  // كانت خطوة واحدة بس لكل تغيير إطار، فالسطور كانت تقف ١٨٪ جوّه الإطار على
-  // صفحات رؤوس السور. الخطوة هنا لوحدها (من غير layout وfitHeader) عشان
-  // ما تعملش دورة تذبذب: كل خطوة بتقرّب من العرض المستهدف، وبتقف عند سماحية
-  // ٠٫٥٪ أو عند سقف التصحيحات.
-  useEffect(() => {
-    if (!ready) return
-    const id = requestAnimationFrame(() => fitWidth())
-    return () => cancelAnimationFrame(id)
-  }, [size, ready, fitWidth])
-
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
   if (!data || !ready) {
