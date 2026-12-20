@@ -133,13 +133,14 @@ def page_meta(page, www):
         with open(path, encoding='utf-8') as fh:
             lines = json.load(fh)['lines']
     except Exception:
-        return None, False
+        return None, False, None
     # عدد رؤوس السور في الصفحة، مش True/False: في صفحات فيها سورتين أو تلاتة
     # (٥٨٧، ٥٩٥–٦٠٤) الطبعة بترسم شريط لكل سورة، والبوابة كانت بتشيل شريط واحد
     # بس فكانت بتقارن سطر نص بشريط.
-    headers = sum(1 for l in lines if len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')
-    text = [l for l in lines if not (len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header')]
-    return len(text), headers
+    model = [len(l['words']) == 1 and l['words'][0].get('type') == 'surah_header' for l in lines]
+    headers = sum(1 for m in model if m)
+    text = len(model) - headers
+    return text, headers, model
 
 
 def data_lines(page, www):
@@ -155,7 +156,7 @@ def data_lines(page, www):
         return None
 
 
-def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
+def metrics(ours_path, ref_path, expect_lines=None, has_header=False, model=None):
     """مقارنة صفحتنا بصور المرجع، سطر-بسطر.
 
     المقياس الأساسي (بيفصل pass/fail) هندسي: عدد السطور، مكان كل سطر رأسيًا،
@@ -242,7 +243,7 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         )
     ) > 127
 
-    def bands(mask):
+    def bands(mask, want=None):
         rows = mask.sum(axis=1)
         thresh = max(1, rows.max() * 0.04)
         out = []
@@ -295,10 +296,26 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
             if cut - b[0] < 2 or b[1] - cut < 2:
                 break
             merged[i:i + 1] = [[b[0], cut], [cut, b[1]]]
+        if want:
+            for _ in range(24):
+                if len(merged) >= want:
+                    break
+                i = max(range(len(merged)), key=lambda k: merged[k][1] - merged[k][0])
+                b = merged[i]
+                h = b[1] - b[0]
+                lo = b[0] + int(h * 0.28)
+                hi = b[1] - int(h * 0.28)
+                if hi <= lo:
+                    break
+                cut = lo + int(np.argmin(rows[lo:hi]))
+                if cut <= b[0] or cut >= b[1]:
+                    break
+                merged[i:i + 1] = [[b[0], cut], [cut, b[1]]]
         return merged
 
-    rb = bands(ref_m)
-    ob = bands(ours_m)
+    target_rows = len(model) if model else None
+    rb = bands(ref_m, target_rows)
+    ob = bands(ours_m, target_rows)
     problems = []
     # العدّ من البيانات (المصدر اللي بنرسم منه)، مش من بكسلات المرجع:
     # عدّ البكسلات بيقسّم سطر الطبعة الواحد لشريطين لما الفراغ بينهم صغير.
@@ -331,7 +348,12 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     if want and len(ob) > want:
         ob = ob[-want:]
     n_hdr = int(has_header or 0)
-    if n_hdr and len(rb) > n_hdr:
+    used_model = False
+    if model and len(rb) == len(model) and len(ob) == len(model):
+        rb = [b for b, isb in zip(rb, model) if not isb]
+        ob = [b for b, isb in zip(ob, model) if not isb]
+        used_model = True
+    if not used_model and n_hdr and len(rb) > n_hdr:
         rb = rb[n_hdr:]
     if len(ob) != want:
         problems.append(f'عدد السطور {len(ob)} بدل {want}')
@@ -603,8 +625,8 @@ def one(page, www, out_dir, cache_dir):
     if not ours:
         return {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
     try:
-        want, hdr = page_meta(page, www)
-        m = metrics(ours, ref, want, hdr)
+        want, hdr, model = page_meta(page, www)
+        m = metrics(ours, ref, want, hdr, model)
     except Exception as exc:  # noqa: BLE001
         return {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
     # صفحة فاضية (مفيش حبر) معناها إن الرندر مالحقش، مش إن الصفحة غلط. بنمسح
@@ -617,7 +639,7 @@ def one(page, www, out_dir, cache_dir):
         ours = render_ours(page, www, out_dir)
         if ours:
             try:
-                m = metrics(ours, ref, want, hdr)
+                m = metrics(ours, ref, want, hdr, model)
             except Exception:  # noqa: BLE001
                 pass
     return {'page': page, **m}
@@ -683,8 +705,8 @@ def main():
                         result = {'page': page, 'status': 'fail', 'error': 'الصفحة مااترسمتش'}
                     else:
                         try:
-                            _w, _h = page_meta(page, args.www)
-                            result = {'page': page, **metrics(ours, ref, _w, _h)}
+                            _w, _h, _m = page_meta(page, args.www)
+                            result = {'page': page, **metrics(ours, ref, _w, _h, None)}
                             # صفحة فاضية معناها إن الرندر مالحقش، مش إن الصفحة
                             # غلط: بنمسح الصورة ونعيد الرندر مرة واحدة.
                             if result.get('error') == 'مفيش حبر':
@@ -694,7 +716,7 @@ def main():
                                     pass
                                 ours = shot(page, args.work)
                                 if ours:
-                                    result = {'page': page, **metrics(ours, ref, _w, _h)}
+                                    result = {'page': page, **metrics(ours, ref, _w, _h, None)}
                         except Exception as exc:  # noqa: BLE001
                             result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
                 out.write(json.dumps(result, ensure_ascii=False) + '\n')
