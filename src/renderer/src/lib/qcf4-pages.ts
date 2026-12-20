@@ -1,7 +1,6 @@
 import type { QcfPage } from '../../../shared/qcf4'
 import framesData from '../../../shared/content/qcf4/frames.json'
 import blocksData from '../../../shared/content/qcf4/blocks.json'
-import linesData from '../../../shared/content/qcf4/lines.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -62,11 +61,5 @@ export function qcfFrame(page: number): number[] | null {
  */
 export function qcfBlock(page: number): number[] | null {
   const map = blocksData as Record<string, number[]>
-  return map[String(page)] ?? null
-}
-
-
-export function qcfLines(page: number): number[][] | null {
-  const map = linesData as Record<string, number[][]>
   return map[String(page)] ?? null
 }
