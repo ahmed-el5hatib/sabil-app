@@ -382,10 +382,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-    // ضبط العرض بيغيّر المقاس، وتغيير المقاس لازم يفتح لفة ضبط تانية: قبل كده
-    // كان بياخد خطوة واحدة بس لكل تغيير إطار، فالسطور كانت تقف ١٨٪ جوّه
-    // الإطار والتصحيحات الباقية ما بتتنفذش أبدًا.
-  }, [ready, page, layout, fitWidth, fitHeader, size])
+  }, [ready, page, layout, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
