@@ -164,17 +164,9 @@ export default function QcfPage({
   }, [page, data])
 
   useEffect(() => {
-    const timers: number[] = []
-    const onBlocks = (): void => {
-      layout()
-      timers.push(window.setTimeout(layout, 120))
-      timers.push(window.setTimeout(layout, 450))
-    }
+    const onBlocks = (): void => layout()
     window.addEventListener('qcf4-blocks', onBlocks)
-    return () => {
-      window.removeEventListener('qcf4-blocks', onBlocks)
-      for (const t of timers) window.clearTimeout(t)
-    }
+    return () => window.removeEventListener('qcf4-blocks', onBlocks)
   }, [layout])
 
   useEffect(() => {
