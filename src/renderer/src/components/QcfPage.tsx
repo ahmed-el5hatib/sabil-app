@@ -170,27 +170,64 @@ export default function QcfPage({
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
-    // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها.
+    // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
+    // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
+    // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
     if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
+    // لازم نفس وحدة القياس: مستطيلات الكلمات بعد التحويل (transform)، و
+    // clientWidth قبل التحويل. قبل كده كان التبرير بيستهدف عرض أصغر من
+    // الحقيقي فالسطور بتطلع أضيق من الطبعة بحوالي ١٠٪.
     const frameRect = element.getBoundingClientRect()
     const unitScale = element.offsetWidth > 0 ? frameRect.width / element.offsetWidth : 1
-    const pageW = box.current?.clientWidth ?? 0
-    if (pageW <= 0) return
-    // عرض حبر الطبعة 0.911 من عرض الصفحة. صناديق خطوط QCF4 أوسع من حبرها
-    // بنسبة 0.925 (اتحاد الصناديق 815px والحبر 754px على p221)، فهدف اتحاد
-    // الصناديق = 0.911 / 0.925 = 0.985 من عرض الصفحة. النتيجة إن الحبر يقف
-    // عند 0.911 زي الطبعة، والصناديق تطلع شوية بره الإطار (كله هوامش حروف،
-    // مش حبر) عشان كده الإطار مش بيقص أي حبر.
-    const target = pageW * 0.985 * unitScale
-    // المقاس مش بيتغيّر هنا خالص: المقاس بييجي من ارتفاع الشبكة (layout)،
-    // والتبرير بيوزّع الفرق على الكلمات بس. قبل كده كانت حلقة العرض بتكبّر
-    // الخط عشان تملا الإطار، فالحرف بيطلع أكبر من الطبعة.
-    const lines = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line')).filter(
-      (line) => !line.querySelector('.qcf-band') && line.children.length >= 2
-    )
-    for (const line of lines) {
+    const inner = (element.clientWidth - 20) * unitScale
+    if (inner <= 0) return
+    // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
+    // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
+    // الاتنين بيفسدوا قياس أوسع سطر لو دخلوا فيه.
+    const textLines = (): HTMLElement[] =>
+      Array.from(element.querySelectorAll<HTMLElement>('.qcf-line')).filter(
+        (line) => !line.querySelector('.qcf-band') && line.children.length >= 2
+      )
+    const measureWidest = (lines: HTMLElement[]): number => {
+      let widest = 0
+      for (const line of lines) {
+        let minLeft = Infinity
+        let maxRight = -Infinity
+        for (const word of line.children) {
+          const rect = word.getBoundingClientRect()
+          if (rect.left < minLeft) minLeft = rect.left
+          if (rect.right > maxRight) maxRight = rect.right
+        }
+        const width = maxRight - minLeft
+        if (width > widest) widest = width
+      }
+      return widest
+    }
+    // حلقة محدودة (٤ لفات): نصفّر المسافات، نقيس أوسع سطر، نعدّل المقاس على
+    // الصفحة نفسها (تغيير فوري بيعمل reflow فنقدر نقيس تاني)، ونعيد. قبل
+    // كده كانت خطوة واحدة بس لكل تغيير إطار، فالسطور كانت تقف 13% جوّه
+    // الإطار على صفحات رؤوس السور وما فيش تصحيح تاني.
+    const pageEl = element.parentElement
+    const pageScale = pageEl && size > 0 ? parseFloat(getComputedStyle(pageEl).fontSize) / size : 1
+    let applied = size
+    for (let pass = 0; pass < 4; pass += 1) {
+      const lines = textLines()
+      if (!lines.length) return
+      for (const line of lines) line.style.columnGap = '0px'
+      const widest = measureWidest(lines)
+      if (!widest) return
+      const ratio = inner / widest
+      if (ratio > 0.99 && ratio < 1.01) break
+      const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
+      const next = Math.max(8, Math.min(MAX_SIZE, Math.min(applied * ratio, ceiling)))
+      if (Math.abs(next - applied) < 0.05) break
+      applied = next
+      if (pageEl) pageEl.style.fontSize = `${(applied * (pageScale || 1)).toFixed(2)}px`
+    }
+    if (Math.abs(applied - size) > 0.05) setSize(applied)
+    // بعد ما المقاس يستقر: توزيع الفرق المتبقي على الكلمات (التبرير).
+    for (const line of textLines()) {
       const words = Array.from(line.children) as HTMLElement[]
-      line.style.columnGap = '0px'
       let l0 = Infinity
       let r0 = -Infinity
       for (const word of words) {
@@ -200,11 +237,9 @@ export default function QcfPage({
       }
       const natural = r0 - l0
       if (natural <= 0) continue
-      const gap = Math.max(0, (target - natural) / (words.length - 1))
+      const gap = Math.max(0, (inner - natural) / (words.length - 1))
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
-  }, [])
-
   }, [])
 
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
