@@ -166,7 +166,12 @@ export default function QcfPage({
     // الحقيقي فالسطور بتطلع أضيق من الطبعة بحوالي ١٠٪.
     const frameRect = element.getBoundingClientRect()
     const unitScale = element.offsetWidth > 0 ? frameRect.width / element.offsetWidth : 1
-    const inner = (element.clientWidth - 20) * unitScale
+    // الهدف عرض الحبر مش عرض صناديق الحروف: صناديق خطوط QCF4 أوسع من حبرها
+    // (قياس على p221: اتحاد الصناديق ٨١٥px والحبر ٧٥٤px = ٠٫٩٢٥)، فلو
+    // برّرنا على الصناديق الحبر بيقف ٧٫٥٪ جوّه الإطار وكل سطر يبان أضيق من
+    // الطبعة. بنبرّر على الحبر: الهدف = عرض الإطار ÷ ٠٫٩٢٥.
+    const INK_SLACK = 0.925
+    const inner = (element.clientWidth * unitScale) / INK_SLACK
     if (inner <= 0) return
     // التبرير: الطبعة سطورها مكتملة العرض، وعندنا بتختلف لحد ٢٫٥٪. بنوزّع
     // الفرق بين الكلمات كمسافة، وقبل قياس أوسع سطر عشان القياس يبقى بعد
@@ -209,7 +214,7 @@ export default function QcfPage({
     // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
     const ratio = inner / widest
     if (ratio > 0.995 && ratio < 1.005) return
-    if (corrections.current >= 4) return
+    if (corrections.current >= 12) return
     corrections.current += 1
     // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
     const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
