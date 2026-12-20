@@ -273,6 +273,28 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
                 merged[-1][1] = b[1]
             else:
                 merged.append(b)
+        # سطرين لازقين (المسافة بينهم مش بيضة خالص) بيطلعوا شريط واحد، والعدّ
+        # بيقل سطر. بنقسّم أي شريط أطول من ١٫٦× الوسيط عند أقل نقطة في بروفايل
+        # الصفوف في وسطه، وبانكرر لحد ما مفيش شريط طويل.
+        base = median
+        for _ in range(12):
+            tall = [i for i, b in enumerate(merged) if b[1] - b[0] > base * 1.55]
+            if not tall:
+                break
+            i = max(tall, key=lambda k: merged[k][1] - merged[k][0])
+            b = merged[i]
+            h = b[1] - b[0]
+            lo = b[0] + int(h * 0.28)
+            hi = b[1] - int(h * 0.28)
+            if hi <= lo:
+                break
+            seg = rows[lo:hi]
+            cut = lo + int(np.argmin(seg))
+            if cut <= b[0] or cut >= b[1]:
+                break
+            if cut - b[0] < 2 or b[1] - cut < 2:
+                break
+            merged[i:i + 1] = [[b[0], cut], [cut, b[1]]]
         return merged
 
     rb = bands(ref_m)
@@ -283,6 +305,29 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     want = expect_lines if expect_lines else len(rb)
     # بنقارن سطور النص بس، من تحت لفوق: شريط رأس السورة زخرفة مش سطر نص،
     # وبيطلع أكتر من شريط حبر (خط فوق + الاسم + خط تحت).
+    def fill_bands(bs, mask, target):
+        if not target or len(bs) >= target:
+            return bs
+        bs = [list(b) for b in bs]
+        rows = mask.sum(axis=1)
+        for _ in range(20):
+            if len(bs) >= target:
+                break
+            i = max(range(len(bs)), key=lambda k: bs[k][1] - bs[k][0])
+            b = bs[i]
+            h = b[1] - b[0]
+            lo = b[0] + int(h * 0.3)
+            hi = b[1] - int(h * 0.3)
+            if hi <= lo:
+                break
+            cut = lo + int(np.argmin(rows[lo:hi]))
+            if cut <= b[0] or cut >= b[1]:
+                break
+            bs[i:i + 1] = [[b[0], cut], [cut, b[1]]]
+        return bs
+    if want and want < 12:
+        ob = fill_bands(ob, ours_m, want)
+        rb = fill_bands(rb, ref_m, want)
     if want and len(ob) > want:
         ob = ob[-want:]
     n_hdr = int(has_header or 0)
