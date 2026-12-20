@@ -41,6 +41,7 @@ REF_INSET = 0.05
 INK_THRESHOLD = 128
 BAND_EDGE_TOL = 0.03   # ٣٪ من عرض الصفحة
 LINE_EDGE_TOL = 0.03   # طرف السطر: ٣٪ من عرض كتلة النص
+BLOCK_W_TOL = 0.012    # عرض كتلة النص مقابل الطبعة: ١٫٢٪ من عرض الصفحة
 LINE_Y_TOL = 0.02      # مكان السطر: ٢٪ من ارتفاع كتلة النص
 BAND_Y_TOL = 0.02      # ٢٪ من ارتفاع الصفحة
 IOU_WARN = 0.45
@@ -193,6 +194,24 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     if not ref_m.any() or not ours_m.any():
         return {'error': 'مفيش حبر'}
 
+    # كتلة النص المطلقة: البوابة بتطبّع كل صفحة على كتلة نصها، فصفحة كلها
+    # أضيق ١٠٪ من الطبعة كانت بتعدّي (القياس النسبي بيلغي الفرق العام). بنقيس
+    # امتداد الحبر على الصفحة الكاملة من غير تطبيع، وده اللي بيحكم على عرض
+    # الكتلة نفسه.
+    def block_ext(img):
+        m = text_ink(half(img))
+        if not m.any():
+            return None
+        rr = np.where(m.any(axis=1))[0]
+        cc = np.where(m.any(axis=0))[0]
+        H, W = m.shape
+        return {'l': round(cc[0] / W, 4), 'r': round((cc[-1] + 1) / W, 4),
+                'w': round((cc[-1] + 1 - cc[0]) / W, 4),
+                't': round(rr[0] / H, 4), 'b': round((rr[-1] + 1) / H, 4),
+                'h': round((rr[-1] + 1 - rr[0]) / H, 4)}
+    ref_ext = block_ext(Image.open(ref_path).convert('RGB'))
+    ours_ext = block_ext(Image.open(ours_path).convert('RGB'))
+
     def ink_bbox(mask):
         rows = np.where(mask.any(axis=1))[0]
         cols = np.where(mask.any(axis=0))[0]
@@ -344,7 +363,15 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     status = 'pass'
     if placed_ratio < 1.0 or not ob:
         status = 'fail'
+    block_dw = None
+    if ref_ext and ours_ext:
+        block_dw = round(ours_ext['w'] - ref_ext['w'], 4)
+    status_block = 'pass' if (block_dw is not None and abs(block_dw) <= BLOCK_W_TOL) else 'fail'
     return {
+        'block_ref': ref_ext,
+        'block_ours': ours_ext,
+        'block_dw': block_dw,
+        'status_block': status_block,
         'bands_ref': len(rb),
         'bands_ours': len(ob),
         'lines_placed': round(placed_ratio, 4),
