@@ -1,6 +1,5 @@
 import type { QcfPage } from '../../../shared/qcf4'
 import framesData from '../../../shared/content/qcf4/frames.json'
-import blocksData from '../../../shared/content/qcf4/blocks.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -51,15 +50,5 @@ export async function loadQcfPage(page: number): Promise<QcfPage | null> {
  */
 export function qcfFrame(page: number): number[] | null {
   const map = framesData as Record<string, number[]>
-  return map[String(page)] ?? null
-}
-
-
-/**
- * حدود حبر النص في الطبعة لكل صفحة: [أول حبر، آخر حبر] كنسبة من ارتفاع
- * الصفحة، مقاسة من صورة المرجع.
- */
-export function qcfBlock(page: number): number[] | null {
-  const map = blocksData as Record<string, number[]>
   return map[String(page)] ?? null
 }
