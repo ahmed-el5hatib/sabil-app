@@ -261,17 +261,7 @@ export default function QcfPage({
     }
     if (Math.abs(applied - size) > 0.05) setSize(applied)
     // بعد ما المقاس يستقر: توزيع الفرق المتبقي على الكلمات (التبرير).
-    // السطر اللي بعده شريط سورة هو آخر آية في السورة، والطبعة بتسيبه قصير.
-    const allLines = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
-    const ragged = new Set<HTMLElement>()
-    for (let i = 0; i + 1 < allLines.length; i += 1) {
-      if (allLines[i + 1].querySelector('.qcf-band')) ragged.add(allLines[i])
-    }
     for (const line of textLines()) {
-      if (ragged.has(line)) {
-        line.style.columnGap = '0px'
-        continue
-      }
       const words = Array.from(line.children) as HTMLElement[]
       let l0 = Infinity
       let r0 = -Infinity
