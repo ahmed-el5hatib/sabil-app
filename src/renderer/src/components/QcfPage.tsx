@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfBlock, qcfFrame } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfBlock, qcfFrame, qcfLines } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -261,7 +261,18 @@ export default function QcfPage({
     }
     if (Math.abs(applied - size) > 0.05) setSize(applied)
     // بعد ما المقاس يستقر: توزيع الفرق المتبقي على الكلمات (التبرير).
+    const geom = qcfLines(page)
+    const allLineEls = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
+    const perLineTarget = new Map<HTMLElement, number>()
+    if (geom && geom.length === allLineEls.length) {
+      allLineEls.forEach((el, i) => {
+        const g = geom[i]
+        if (!g || g[2] <= g[1]) return
+        perLineTarget.set(el, (g[2] - g[1]) * pageWForFit * unitScale)
+      })
+    }
     for (const line of textLines()) {
+      const lineTarget = perLineTarget.get(line) ?? gapTarget
       const words = Array.from(line.children) as HTMLElement[]
       let l0 = Infinity
       let r0 = -Infinity
@@ -272,7 +283,7 @@ export default function QcfPage({
       }
       const natural = r0 - l0
       if (natural <= 0) continue
-      const gap = Math.max(0, (gapTarget - natural) / (words.length - 1))
+      const gap = Math.max(0, (lineTarget - natural) / (words.length - 1))
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
   }, [])
