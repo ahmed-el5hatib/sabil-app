@@ -35,6 +35,8 @@ const api = {
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
   /** Opens an allow-listed source page in the user's browser. */
   openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke('sabil:open-external', url),
+  /** Opens the licence file that ships with this build (NOTICE.md). */
+  openLicenses: (): Promise<boolean> => ipcRenderer.invoke('sabil:open-licenses'),
   /** Back from the mouse side button or Alt+Left: the app steps back, never closes. */
   onGoBack: (callback: () => void): (() => void) => {
     const handler = (): void => callback()

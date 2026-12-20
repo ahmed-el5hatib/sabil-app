@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { SOURCES } from '../../../shared/sources'
 import { Ltr } from './Num'
 
@@ -9,6 +10,13 @@ import { Ltr } from './Num'
  * مش في واجهة التطبيق.
  */
 export default function Sources(): React.JSX.Element {
+  const [note, setNote] = useState('')
+
+  const openNotice = async (): Promise<void> => {
+    const ok = await window.sabil.openLicenses()
+    setNote(ok ? 'اتفتح ملف التراخيص اللي مع النسخة.' : 'ملف التراخيص مش موجود في النسخة دي.')
+  }
+
   return (
     <section className="page sources-page">
       <header className="page-head">
@@ -45,6 +53,15 @@ export default function Sources(): React.JSX.Element {
             </span>
           </div>
         ))}
+      </div>
+
+      <div className="sources-foot">
+        <button type="button" className="ghost-button" onClick={() => void openNotice()}>
+          افتح ملف التراخيص
+        </button>
+        <span className="muted small" role="status">
+          {note || 'الملف بيتبعت مع النسخة نفسها، مش محتاج إنترنت.'}
+        </span>
       </div>
 
     </section>
