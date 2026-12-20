@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfBlock, qcfFrame } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfBlock, qcfFrame, qcfLines } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -169,6 +169,52 @@ export default function QcfPage({
     return () => window.removeEventListener('qcf4-blocks', onBlocks)
   }, [layout])
 
+  const placeFromPrint = useCallback(() => {
+    const element = frame.current
+    const pageEl = box.current
+    if (!element || !pageEl) return
+    const geom = qcfLines(page)
+    const lineEls = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
+    if (!geom || !geom.length || geom.length !== lineEls.length) return
+    const pageRect = pageEl.getBoundingClientRect()
+    const frameRect = element.getBoundingClientRect()
+    if (pageRect.width < 40 || pageRect.height < 80) return
+    const scale = pageEl.offsetWidth > 0 ? pageRect.width / pageEl.offsetWidth : 1
+    const cs = getComputedStyle(element)
+    const originY = frameRect.top + (parseFloat(cs.paddingTop) || 0) * scale
+    const originX = frameRect.left + (parseFloat(cs.paddingLeft) || 0) * scale
+    element.style.position = 'relative'
+    element.style.justifyContent = 'flex-start'
+    lineEls.forEach((line, i) => {
+      const g = geom[i]
+      if (!g) return
+      const cy = g[0]
+      const l = g[1]
+      const r = g[2]
+      const h = line.offsetHeight
+      line.style.position = 'absolute'
+      line.style.margin = '0'
+      line.style.top = `${((cy * pageRect.height - originY) / scale - h / 2).toFixed(1)}px`
+      line.style.left = `${((l * pageRect.width - originX) / scale).toFixed(1)}px`
+      line.style.width = `${(((r - l) * pageRect.width) / scale).toFixed(1)}px`
+      line.style.justifyContent = 'space-between'
+      const words = Array.from(line.children) as HTMLElement[]
+      if (words.length < 2) return
+      line.style.columnGap = '0px'
+      let l0 = Infinity
+      let r0 = -Infinity
+      for (const word of words) {
+        const rc = word.getBoundingClientRect()
+        if (rc.left < l0) l0 = rc.left
+        if (rc.right > r0) r0 = rc.right
+      }
+      const natural = r0 - l0
+      const target = line.getBoundingClientRect().width
+      if (natural <= 0 || target <= 0) return
+      line.style.columnGap = `${Math.max(0, (target - natural) / (words.length - 1) / scale).toFixed(2)}px`
+    })
+  }, [page])
+
   useEffect(() => {
     const host = box.current?.parentElement
     if (!host) return
@@ -176,6 +222,7 @@ export default function QcfPage({
     // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
     const fit = (): void => {
       layout()
+      placeFromPrint()
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -183,7 +230,7 @@ export default function QcfPage({
     return () => ro.disconnect()
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
-  }, [layout, data, ready])
+  }, [layout, placeFromPrint, data, ready])
 
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
