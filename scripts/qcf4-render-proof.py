@@ -205,10 +205,25 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
         rr = np.where(m.any(axis=1))[0]
         cc = np.where(m.any(axis=0))[0]
         H, W = m.shape
+        rows = m.sum(axis=1)
+        th = max(1, rows.max() * 0.04)
+        segs = []
+        start = None
+        for y, v in enumerate(rows):
+            if v > th and start is None:
+                start = y
+            elif v <= th and start is not None:
+                if y - start >= 3:
+                    segs.append(y - start)
+                start = None
+        if start is not None:
+            segs.append(len(rows) - start)
+        lh = sorted(segs)[len(segs) // 2] / H if segs else None
         return {'l': round(cc[0] / W, 4), 'r': round((cc[-1] + 1) / W, 4),
                 'w': round((cc[-1] + 1 - cc[0]) / W, 4),
                 't': round(rr[0] / H, 4), 'b': round((rr[-1] + 1) / H, 4),
-                'h': round((rr[-1] + 1 - rr[0]) / H, 4)}
+                'h': round((rr[-1] + 1 - rr[0]) / H, 4),
+                'lh': (round(lh, 4) if lh else None)}
     ref_ext = block_ext(Image.open(ref_path).convert('RGB'))
     ours_ext = block_ext(Image.open(ours_path).convert('RGB'))
 
@@ -367,10 +382,14 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False):
     if ref_ext and ours_ext:
         block_dw = round(ours_ext['w'] - ref_ext['w'], 4)
     status_block = 'pass' if (block_dw is not None and abs(block_dw) <= BLOCK_W_TOL) else 'fail'
+    lineh_ratio = None
+    if ref_ext and ours_ext and ref_ext.get('lh') and ours_ext.get('lh'):
+        lineh_ratio = round(ours_ext['lh'] / ref_ext['lh'], 3)
     return {
         'block_ref': ref_ext,
         'block_ours': ours_ext,
         'block_dw': block_dw,
+        'lineh_ratio': lineh_ratio,
         'status_block': status_block,
         'bands_ref': len(rb),
         'bands_ours': len(ob),
