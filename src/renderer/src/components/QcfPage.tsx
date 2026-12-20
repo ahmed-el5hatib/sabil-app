@@ -153,7 +153,10 @@ export default function QcfPage({
           ? ((shortBlk[1] - shortBlk[0]) * pageH) / count
           : SHORT_PAGE_PITCH * pageH)
       : frameH / QCF_LINES_PER_PAGE
-    const target = Math.max(8, Math.min(MAX_SIZE, slot / LINE_HEIGHT_RATIO))
+    const ratio = count > 0 && count < QCF_LINES_PER_PAGE
+      ? LINE_HEIGHT_RATIO * 1.38
+      : LINE_HEIGHT_RATIO
+    const target = Math.max(8, Math.min(MAX_SIZE, slot / ratio))
     setSize(target)
   }, [page, data])
 
