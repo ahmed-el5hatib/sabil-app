@@ -289,7 +289,9 @@ export default function QcfPage({
     const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
     const pageWLayout = box.current?.clientWidth ?? 0
     if (basmalaLine && pageWLayout > 0) {
-      const next = Math.max(8, Math.min(300, 0.0776 * pageWLayout))
+      // البسملة: الطبعة حبرها ٠٫٧٨٣ من عرض الصفحة (قياس مرجع ص٥٠: من ٠٫١٠٨٣
+      // لـ٠٫٨٩١٧). قبل كده ٠٫٠٧٧٦ كان بيدي ٠٫٧١٦، يعني ٩٪ أصغر.
+      const next = Math.max(8, Math.min(300, 0.0848 * pageWLayout))
       basmalaLine.style.fontSize = `${next.toFixed(2)}px`
     }
     if (!band) return
@@ -359,8 +361,11 @@ export default function QcfPage({
       // 0.22 من عرض الشريط، وأي النسبتين أصغر هي اللي بتحكم.
       const bandH = bandBoxH
       const bandW = 0.915 * pageW
-      const byHeight = (100 * 0.90 * bandH) / inkH
-      const byWidth = (100 * 0.22 * bandW) / inkW
+      // عرض اسم السورة من الطبعة: حبره ٠٫٢٠٩ من عرض الصفحة (مرجع ص٥٠:
+      // ٠٫٣٩٢٦-٠٫٦٠١٩). قبل كده سقف العرض كان ٠٫٢٠١ وكان سقف الارتفاع بيحكم
+      // قبله، فالاسم طلع ٠٫١٨٧ — ٤٥px أضيق من الطبعة على كل صفحة سورة.
+      const byHeight = (100 * 1.0 * bandH) / inkH
+      const byWidth = (100 * 0.209 * pageW) / inkW
       header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
       header.style.lineHeight = '1'
       header.style.transform = ''
