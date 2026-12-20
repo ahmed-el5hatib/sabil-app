@@ -23,4 +23,4 @@
 ## اتقفل
 
 - **«تكبيرة قصيرة» (`takbir.mp3`)** — اتشالت من سطح المكتب (مفيش لها مصدر ولا صاحب). اختبار `tests/worship.test.mjs` بيتأكد إنها مش موجودة.
-- **نصوص OFL للخطوط** — `Cairo-OFL.txt` و`ArefRuqaa-OFL.txt` و`AmiriQuran-OFL.txt` بقت بتتشحن مع النسخة في `resources/licenses`، و`NOTICE.md` نفسه في `resources`، وفي صفحة «المصادر» زر بيفتح الملف من جوه التطبيق.
+- **نصوص OFL للخطوط** — `Cairo-OFL.txt` و`ArefRuqaa-OFL.txt` و`AmiriQuran-OFL.txt` بقت بتتشحن مع النسخة في `resources/licenses`، و`NOTICE.md` نفسه في `resources`. مفيش زر في الواجهة يفتحهم: الملفات بترحل مع النسخة وخلاص، وسطح الترخيص مش ظاهر للمستخدم.

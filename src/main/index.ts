@@ -475,27 +475,6 @@ function registerIpc(): void {
     }
   })
 
-  /**
-   * ملف التراخيص اللي بيتشحن مع النسخة: NOTICE.md وملفات OFL بتاعة الخطوط.
-   * OFL ١٫١ §١ بيطلب إن نص الرخصة يفضل مع الخط، والملفات دي بتتحط في
-   * resources وقت التغليف (extraResources في package.json).
-   */
-  ipcMain.handle('sabil:open-licenses', async () => {
-    const candidates = [
-      path.join(process.resourcesPath, 'NOTICE.md'),
-      path.join(app.getAppPath(), '..', 'NOTICE.md')
-    ]
-    for (const file of candidates) {
-      if (fs.existsSync(file)) {
-        const err = await shell.openPath(file)
-        // مفيش برنامج مسجّل لملفات .md على الجهاز: نفتح مكان الملف بدل ما نفشل.
-        if (err !== '') shell.showItemInFolder(file)
-        return true
-      }
-    }
-    return false
-  })
-
   ipcMain.handle('sabil:state', () => appState())
   ipcMain.handle('sabil:wird', () => wirdToday())
   ipcMain.handle('sabil:duas', () => duaCategories)
