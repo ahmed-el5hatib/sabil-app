@@ -305,7 +305,11 @@ export default function QcfPage({
       // بيحدد مكان السطور تحته. الطبعة بتسيب بين الشريط وأول سطر نص فراغ
       // أكبر من اللي عندنا (p50: الطبعة 0.05 من الصفحة، إحنا 0.034)، فالسطر
       // الأول كان بيطلع عالي 0.02-0.03. بنزوّد ارتفاع السطر ده بالفرق.
-      const bandGap = 0.016 * (box.current?.clientHeight ?? 0)
+      // صفحة فيها أكتر من سورة: الفراغ بيتقسم على عدد الشرائط، لأن كل شريط
+      // بيزح اللي بعده، والتجربة على 587 و595 و600 ورّت إن الفراغ الكامل
+      // بيثقل الصفحات دي.
+      const bandCount = frameEl.querySelectorAll('.qcf-band').length || 1
+      const bandGap = (0.016 * (box.current?.clientHeight ?? 0)) / bandCount
       bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
       bandLine.style.alignItems = 'center'
       // الشريط بياخد مكانه من حد كتلة النص مش من توسيط السطر: الطبعة بتحط
