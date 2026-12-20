@@ -310,17 +310,6 @@ export default function QcfPage({
       // لتحت، فبنسيبه زي ما هو عليها لحد ما نشتغل عليها لوحدها.
       const bandCount = frameEl.querySelectorAll('.qcf-band').length || 1
       const bandGap = bandCount === 1 ? 0.016 * (box.current?.clientHeight ?? 0) : 0
-      // صفحات السور المتعددة (587، 589-604): الطبعة بتحط كل سطر في شبكة
-      // موحّدة، وإحنا بنوزّع السطور بارتفاعها الطبيعي بـ space-between،
-      // فتباعدنا بيزيد تدريجيًا (زحف 0.05 على نص الصفحة) وبيلزق شريطين في
-      // واحد. هنا بس بنثبّت كل سطر على ارتفاع الشبكة.
-      if (bandCount > 1) {
-        frameEl.style.justifyContent = 'flex-start'
-        for (const line of lines) {
-          line.style.height = `${slotH.toFixed(1)}px`
-          line.style.alignItems = 'center'
-        }
-      }
       bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
       bandLine.style.alignItems = 'center'
       // الشريط بياخد مكانه من حد كتلة النص مش من توسيط السطر: الطبعة بتحط
