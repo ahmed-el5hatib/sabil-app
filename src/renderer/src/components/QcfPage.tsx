@@ -271,103 +271,79 @@ export default function QcfPage({
       const next = Math.max(8, Math.min(300, 0.0776 * pageWLayout))
       basmalaLine.style.fontSize = `${next.toFixed(2)}px`
     }
-    if (!band || !header) return
-    // شريط رأس السورة في الطبعة: ٠٫٩١٥ من عرض الصفحة و٠٫٠٥٧ من ارتفاعها
-    // (٩٨٨×١٢٣px في صفحة ١٠٨٠×٢١٦٠، مقاسين على p1 و p2 و p604). ارتفاعه
-    // أكبر من شبكة السطر (٠٫٠٤٩)، وده اللي بيفصله عن السطر اللي بعده.
+    if (!band) return
+    // كل شريط على الصفحة بيتظبط لوحده: صفحات 587 و589-604 فيها سورتين أو
+    // تلاتة، وكان الكود بيظبط أول شريط بس. الشرائط التانية كانت بتفضل
+    // بارتفاعها المضمّن 4% من سطرها (٢px) واسمها بيطلع بره الشريط، فحبر
+    // سطرين بيلزق في شريط واحد وعدد الشرائط يطلع أقل من الطبعة بواحد.
+    const allBands = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-band'))
     const pageH = box.current?.clientHeight ?? 0
-    // ارتفاع الشريط في الطبعة ٠٫٠٥٧ من الصفحة، لكن شبكة السطر عندنا ٠٫٠٤٩ —
-    // شريط أطول من شبكته لازم يلمس السطر اللي بعده، فبنسيبه ٠٫٩٥ من الشبكة
-    // ونسيب فراغ فوق وتحت.
-    // شريط الطبعة مقاس بالبكسل على p2.png: عرضه الكلي ٨٩٫٦٪ من عرض الصفحة،
-    // وارتفاعه ٤٫٠٪ من ارتفاعها، وحده الوردي ٤px في صفحة ١٠٨٠.
-    // العرض كنسبة من الإطار (٩١٫٣٪ من الصفحة): ٠٫٨٩٦ / ٠٫٩١٣ = ٩٨٫١٪
-    band.style.width = '108%'
-    const pageHBox = box.current?.clientHeight ?? 0
+    const pageHBox = pageH
     const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
-    band.style.height = `${bandBoxH.toFixed(1)}px`
-    // عرض الحد بالنسب مش مدعوم في CSS، فلازم يتحسب px من عرض الصفحة
-    // (٤px في صفحة ١٠٨٠ = ٠٫٣٧٪).
-    // الـ shorthand بـ«0.37%» غير صالح، فالحافة مكانت بترسم خالص؛ بنحدد
-    // النوع واللون صريح.
-    band.style.borderStyle = 'solid'
-    band.style.borderColor = '#FF0080'
-    band.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
-    // سطر الشريط بياخد ارتفاع الشريط نفسه: الشريط أطول من شبكة السطر، ولو
-    // سطر الشريط فضل بارتفاع الشبكة كان الشريط بيركب على السطر اللي بعده.
-    // سطر الشريط ياخد ارتفاع الشبكة العادي (٦٫٧٪ من الصفحة) والشريط جواه
-    // ٤٪، عشان يفضل فراغ بين الشريط والسطر اللي تحته. قبل كده كان السطر
-    // بارتفاع الشريط بالظبط فالشريطين بيلزقوا في شريط واحد.
-    const bandLine = band.parentElement
-    if (bandLine) {
-      const slotH = frameH / QCF_LINES_PER_PAGE
-      // الشريط بقى absolute فطوله ما بيأثرش على مكانه، وارتفاع سطره هو اللي
-      // بيحدد مكان السطور تحته. الطبعة بتسيب بين الشريط وأول سطر نص فراغ
-      // أكبر من اللي عندنا (p50: الطبعة 0.05 من الصفحة، إحنا 0.034)، فالسطر
-      // الأول كان بيطلع عالي 0.02-0.03. بنزوّد ارتفاع السطر ده بالفرق.
-      // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة (587، 589-604)
-      // ليها شبكة تانية، والتجربة ورّت إن الفراغ فيها بيزح الشرائط التانية
-      // لتحت، فبنسيبه زي ما هو عليها لحد ما نشتغل عليها لوحدها.
-      const bandCount = frameEl.querySelectorAll('.qcf-band').length || 1
-      const bandGap = bandCount === 1 ? 0.016 * (box.current?.clientHeight ?? 0) : 0
-      bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
-      bandLine.style.alignItems = 'center'
-      // الشريط بياخد مكانه من حد كتلة النص مش من توسيط السطر: الطبعة بتحط
-      // الشريط عند 0.131 من الصفحة (نفس هامش الكتلة)، وإحنا كنا بنحطه عند
-      // 0.139 لأن الإطار ليه padding 6px والسطر بيتوسّط الشريط جواه. الشريط
-      // بقى absolute جوه سطره، فارتفاع السطر (اللي بيحدد مكان السطور تحته)
-      // ما بيتغيّرش لما نحرّك الشريط.
-      const padTop = parseFloat(getComputedStyle(frameEl).paddingTop) || 0
-      bandLine.style.position = 'relative'
-      band.style.position = 'absolute'
-      band.style.left = '50%'
-      band.style.transform = 'translateX(-50%)'
-      band.style.top = `${(-padTop).toFixed(1)}px`
-    }
-    const glyph = (header.textContent ?? '').trim()
-    if (!glyph) return
-    const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
+    const slotH = frameH / QCF_LINES_PER_PAGE
+    const bandCount = allBands.length || 1
+    // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة ليها شبكة تانية،
+    // والتجربة ورّت إن الفراغ فيها بيزح الشرائط التانية لتحت.
+    const bandGap = bandCount === 1 ? 0.016 * pageH : 0
+    const padTop = parseFloat(getComputedStyle(frameEl).paddingTop) || 0
     const canvas = document.createElement('canvas')
     canvas.width = 1800
     canvas.height = 1000
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) return
-    ctx.font = `100px ${family}`
-    ctx.fillStyle = '#000'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillText(glyph, 120, 800)
-    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let minX = 1e9
-    let maxX = -1
-    let minY = 1e9
-    let maxY = -1
-    for (let y = 0; y < canvas.height; y += 1) {
-      for (let x = 0; x < canvas.width; x += 1) {
-        if (px[(y * canvas.width + x) * 4 + 3] > 40) {
-          if (x < minX) minX = x
-          if (x > maxX) maxX = x
-          if (y < minY) minY = y
-          if (y > maxY) maxY = y
+    for (const bandEl of allBands) {
+      const header = bandEl.querySelector<HTMLElement>('.qcf-surah_header')
+      bandEl.style.width = '108%'
+      bandEl.style.height = `${bandBoxH.toFixed(1)}px`
+      bandEl.style.borderStyle = 'solid'
+      bandEl.style.borderColor = '#FF0080'
+      bandEl.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
+      const bandLine = bandEl.parentElement
+      if (bandLine) {
+        bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
+        bandLine.style.alignItems = 'center'
+        bandLine.style.position = 'relative'
+        bandEl.style.position = 'absolute'
+        bandEl.style.left = '50%'
+        bandEl.style.transform = 'translateX(-50%)'
+        bandEl.style.top = `${(-padTop).toFixed(1)}px`
+      }
+      if (!header || !ctx) continue
+      const glyph = (header.textContent ?? '').trim()
+      if (!glyph) continue
+      const family = getComputedStyle(header).fontFamily || 'QCF4_QBSML'
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.font = `100px ${family}`
+      ctx.fillStyle = '#000'
+      ctx.textBaseline = 'alphabetic'
+      ctx.fillText(glyph, 120, 800)
+      const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+      let minX = 1e9
+      let maxX = -1
+      let minY = 1e9
+      let maxY = -1
+      for (let y = 0; y < canvas.height; y += 1) {
+        for (let x = 0; x < canvas.width; x += 1) {
+          if (px[(y * canvas.width + x) * 4 + 3] > 40) {
+            if (x < minX) minX = x
+            if (x > maxX) maxX = x
+            if (y < minY) minY = y
+            if (y > maxY) maxY = y
+          }
         }
       }
+      if (maxX < 0 || maxY < 0) continue
+      const inkW = maxX - minX + 1
+      const inkH = maxY - minY + 1
+      // مقاس اسم السورة من الطبعة: ارتفاع حبره 0.90 من ارتفاع الشريط، وعرضه
+      // 0.22 من عرض الشريط، وأي النسبتين أصغر هي اللي بتحكم.
+      const bandH = bandBoxH
+      const bandW = 0.915 * pageW
+      const byHeight = (100 * 0.90 * bandH) / inkH
+      const byWidth = (100 * 0.22 * bandW) / inkW
+      header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
+      header.style.lineHeight = '1'
+      header.style.transform = ''
     }
-    if (maxX < 0 || maxY < 0) return
-    const inkW = maxX - minX + 1
-    const inkH = maxY - minY + 1
-    // الاسم جوه الشريط: بنظبط ارتفاع حبره على ٠٫٨ من ارتفاع الشريط، لأن
-    // زخرفة QBSML نسبة عرضها لارتفاعها ٣٫٤٥:١ — لو ظبطنا العرض بتطلع أطول
-    // من الشريط وتلمس السطر اللي بعده. العرض بيتبع الارتفاع.
-    const bandH = bandBoxH
-    const bandW = 0.915 * pageW
-    // الاسم جوه الشريط: حبره ٠٫٦٢ من ارتفاع الشريط، فبيفضل بينه وبين الحد
-    // فراغ زي الطبعة بدل ما يلمس الحد أو السطر اللي تحته.
-    // مقاس اسم السورة من الطبعة: ارتفاع حبره ٢٫٧٨٪ من الصفحة والشريط ٣٫٧٢٪
-    // (٠٫٧٥ من الشريط)، وعرضه ١٩٫٨٪ من الصفحة والشريط ٨٩٫٨٪ (٠٫٢٢ من الشريط).
-    const byHeight = (100 * 0.90 * bandH) / inkH
-    const byWidth = (100 * 0.22 * bandW) / inkW
-    header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
-    header.style.lineHeight = '1'
-    header.style.transform = ''
   }, [])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
