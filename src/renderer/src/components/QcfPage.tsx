@@ -191,7 +191,9 @@ export default function QcfPage({
     // هوامش الحروف 0.925). قبل كده كان الهدف عرض الإطار ناقص 20px فالحرف وقف
     // عند 0.94 من الطبعة والفرق كان بيتعوّض بمسافات أوسع من الطبعة.
     const gapTarget = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
-    const inner = gapTarget
+    // المقاس على 0.902: عند 0.83 كان الحرف ٠٫٩٤ من الطبعة، وعند 0.987 بقى
+    // ١٫٠٧ — الهدف اللي بيطلع الحرف في مقاس الطبعة بينهم.
+    const inner = (pageWForFit > 0 ? pageWForFit * 0.902 : element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
     // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
