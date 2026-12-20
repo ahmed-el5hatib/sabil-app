@@ -6138,3 +6138,14 @@ button {
   overflow-wrap: normal;
   word-break: keep-all;
 }
+
+/* صفحة المصحف لما خطها ما ينزّلش: رسالة وزر بدل «بيتفتح…» اللي ما بتخلصش. */
+.qcf-fail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  text-align: center;
+  max-width: 32ch;
+}

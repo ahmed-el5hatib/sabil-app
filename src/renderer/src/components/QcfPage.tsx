@@ -57,6 +57,8 @@ export default function QcfPage({
   const corrections = useRef(0)
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [size, setSize] = useState(26)
 
   // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
@@ -65,20 +67,41 @@ export default function QcfPage({
     let live = true
     setData(null)
     setReady(false)
-    void loadQcfPage(page).then(async (p) => {
-      if (!live || !p) return
-      setData(p)
-      const families = new Set<string>([p.font])
-      for (const line of p.lines) {
-        for (const word of line.words) if (word.font) families.add(word.font)
-      }
-      const results = await Promise.all([...families].map((f) => ensureFont(f)))
-      if (live) setReady(results.every(Boolean))
-    })
+    setFailed(false)
+    // خط الصفحة بينزل من الشبكة أول مرة بس. لو النت مقطوع أو التنزيل اتعلّق،
+    // لازم الصفحة تقول كده بدل ما تفضل «بيتفتح…» للأبد.
+    const timer = window.setTimeout(() => {
+      if (live) setFailed(true)
+    }, 15000)
+    void loadQcfPage(page)
+      .then(async (p) => {
+        if (!live) return
+        if (!p) {
+          setFailed(true)
+          return
+        }
+        setData(p)
+        const families = new Set<string>([p.font])
+        for (const line of p.lines) {
+          for (const word of line.words) if (word.font) families.add(word.font)
+        }
+        const results = await Promise.all([...families].map((f) => ensureFont(f)))
+        if (!live) return
+        if (results.every(Boolean)) {
+          window.clearTimeout(timer)
+          setReady(true)
+        } else {
+          setFailed(true)
+        }
+      })
+      .catch(() => {
+        if (live) setFailed(true)
+      })
     return () => {
       live = false
+      window.clearTimeout(timer)
     }
-  }, [page])
+  }, [page, attempt])
 
   // الصفحة بنسبة الطبعة جوه المساحة المتاحة، والهوامش من الصندوق ده، والمقاس
   // من ارتفاع الإطار بعد الهوامش. الترتيب هو الإصلاح: قبل كده الهوامش كانت
@@ -258,6 +281,25 @@ export default function QcfPage({
   }, [ready, page, layout, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
+
+  if (failed) {
+    return (
+      <div className="qcf-page qcf-loading" ref={box} data-paper={paper}>
+        <div className="qcf-fail">
+          <span className="muted small">
+            صفحة المصحف بتنزّل خطها أول مرة، والتنزيل ما كمّلش. اتأكد من الإنترنت وكرّر.
+          </span>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            أعد المحاولة
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (!data || !ready) {
     return (
