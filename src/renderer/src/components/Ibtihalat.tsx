@@ -402,7 +402,7 @@ export default function Ibtihalat({
           className="input"
           style={{ flex: '1 1 220px' }}
           value={query}
-          placeholder="ابحث باسم الشيخ أو مطلع الابتهال (مثل: جل المنادي، أغيب، البردة)…"
+          placeholder="دوّر باسم الشيخ أو مطلع الابتهال (مثل: جل المنادي، أغيب، البردة)…"
           onChange={(e) => setQuery(e.target.value)}
         />
         <div className="chips">

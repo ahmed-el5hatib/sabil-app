@@ -553,7 +553,7 @@ export default function Lessons({
                   className="input"
                   style={{ width: '100%', marginBottom: 8 }}
                   value={personFilter}
-                  placeholder="ابحث عن شيخ أو بودكاست…"
+                  placeholder="دوّر باسم شيخ أو بودكاست…"
                   onChange={(e) => setPersonFilter(e.target.value)}
                 />
                 <ul className="channel-list">

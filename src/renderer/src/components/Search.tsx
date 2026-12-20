@@ -351,7 +351,7 @@ export default function Search({
             ref={inputRef}
             className="search-input"
             value={query}
-            placeholder="دوّر في السلاسل والدروس والفوائد والسور والآيات وأسماء الله والأدعية"
+            placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأدعية"
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>

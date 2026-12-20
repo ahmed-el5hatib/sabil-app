@@ -364,7 +364,7 @@ export default function App(): React.JSX.Element {
         </div>
 
         <button type="button" className="sidebar-search" onClick={() => setSearchOpen(true)}>
-          <span>ابحث في التطبيق…</span>
+          <span>دوّر في التطبيق…</span>
         </button>
 
         <nav className="nav">
