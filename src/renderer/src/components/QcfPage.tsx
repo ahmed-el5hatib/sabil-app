@@ -123,7 +123,7 @@ export default function QcfPage({
     // عليها قرّب الكتلة من حد الصفحة وخرّب صفحات كانت سليمة (1، 440، 586، 592).
     const frameBox = (data?.lines.filter(
       (l) => l.words.length === 1 && l.words[0].type === 'surah_header'
-    ).length ?? 0) > 0 ? qcfFrame(page) : null
+    ).length ?? 0) > 1 ? qcfFrame(page) : null
     const padTopFrac = frameBox ? frameBox[0] : MARGIN_TOP
     const padBottomFrac = frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
     boxEl.style.paddingTop = `${(padTopFrac * pageH).toFixed(1)}px`
