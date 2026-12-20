@@ -5835,7 +5835,9 @@ button {
 .qcf-w {
   display: inline-block;
   /* الكلمات عناصر flex: من غير ما نمنع انكماشها، الفlex بيضغطها لما السطر
-     يعدّي الإطار، والمسافة اللي التبرير بيحطها بتتاكل. */
+     يعدّي الإطار، والمسافة اللي التبرير بيحطها بتتاكل. شريط رأس السورة مستثنى:
+     عرضه من fitHeader، ولما منع انكماشه خرج بره الإطار وطرفه الشمال اتزح ٤٣px
+     عن الطبعة (صفحات ٥٠، ٢٠٨، ٤١٥، ٤٤٠). */
   flex: 0 0 auto;
   cursor: pointer;
 }
@@ -5849,6 +5851,9 @@ button {
 
 .qcf-end { cursor: default; }
 
+.qcf-w.qcf-surah_header {
+  flex: 0 1 auto;
+}
 .qcf-w.sel { background: rgba(214, 177, 74, 0.28); border-radius: 6px; }
 
 .qcf-page[data-paper='night'] .qcf-frame,
