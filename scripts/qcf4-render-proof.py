@@ -448,6 +448,16 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False, model=None
     block_dw = None
     if ref_ext and ours_ext:
         block_dw = round(ours_ext['w'] - ref_ext['w'], 4)
+    if os.environ.get('QCF_DUMP'):
+        print(f'== dump ref_rows={len(rb)} our_rows={len(ob)} want={want} hdr={n_hdr} model={bool(model)}')
+        for k, b in enumerate(rb):
+            li = line_info(ref_m, b)
+            if li:
+                print('   ref %2d  y %.4f  x %.4f-%.4f' % (k, li['center'], li['left'], li['right']))
+        for k, b in enumerate(ob):
+            li = line_info(ours_m, b)
+            if li:
+                print('   our %2d  y %.4f  x %.4f-%.4f' % (k, li['center'], li['left'], li['right']))
     status_block = 'pass' if (block_dw is not None and abs(block_dw) <= BLOCK_W_TOL) else 'fail'
     lineh_ratio = None
     if ref_ext and ours_ext and ref_ext.get('lh') and ours_ext.get('lh'):
@@ -706,7 +716,7 @@ def main():
                     else:
                         try:
                             _w, _h, _m = page_meta(page, args.www)
-                            result = {'page': page, **metrics(ours, ref, _w, _h, None)}
+                            result = {'page': page, **metrics(ours, ref, _w, _h, _m)}
                             # صفحة فاضية معناها إن الرندر مالحقش، مش إن الصفحة
                             # غلط: بنمسح الصورة ونعيد الرندر مرة واحدة.
                             if result.get('error') == 'مفيش حبر':
@@ -716,7 +726,7 @@ def main():
                                     pass
                                 ours = shot(page, args.work)
                                 if ours:
-                                    result = {'page': page, **metrics(ours, ref, _w, _h, None)}
+                                    result = {'page': page, **metrics(ours, ref, _w, _h, _m)}
                         except Exception as exc:  # noqa: BLE001
                             result = {'page': page, 'status': 'fail', 'error': f'مقارنة: {exc}'}
                 out.write(json.dumps(result, ensure_ascii=False) + '\n')
