@@ -3,7 +3,7 @@
 > ملف مولّد. ممنوع التعديل اليدوي: المصدر الوحيد هو `docs/third-party-sources.json`،
 > وإعادة التوليد بـ`npm run notice`.
 
-- المصدر: `docs/third-party-sources.json` (بصمة الملف `9525f2773598`، آخر تحقق من التراخيص: 2026-12-19)
+- المصدر: `docs/third-party-sources.json` (بصمة الملف `b2b11eba9cac`، آخر تحقق من التراخيص: 2026-12-19)
 - المكوّنات في هذه النسخة: 23 — منها 14 موثّقة، و8 مشحونة من غير ترخيص موثّق، و1 مش متشحنة.
 
 ## كود التطبيق
@@ -249,9 +249,7 @@ All three repos carry an MIT LICENSE file. Any NOTICE text saying the code is pr
 - AhmedBaset/hadith-json: four books with no licence at all. Either get one, replace the source, or drop the books.
 - Tafsir texts: the aggregator is MIT but the texts come from QUL/quran.com with per-resource terms that are not verified, and the build stamps them with an invented label 'Public / Educational' that is not a licence.
 - IslamHouse adhan voices: no terms page reachable, so no redistribution permission is documented.
-- takbir.mp3: no owner, no source. Remove it.
 - Web build fetches QCF fonts from @main while desktop and Android pin a commit: the same page can render from different font bytes on different builds, and the source can change under the user.
-- Cairo and Aref Ruqaa OFL text files are missing from every build, which OFL 1.1 §1 requires alongside the font.
 - None of the three NOTICE files is generated from a single source, which is how they drifted apart.
 
 ## ملفات رخصة الخطوط

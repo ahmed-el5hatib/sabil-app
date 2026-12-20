@@ -57,6 +57,17 @@
       {
         "from": "build/library",
         "to": "library"
+      },
+      {
+        "from": "NOTICE.md",
+        "to": "NOTICE.md"
+      },
+      {
+        "from": "src/renderer/src/assets/fonts",
+        "to": "licenses",
+        "filter": [
+          "*-OFL.txt"
+        ]
       }
     ],
     "win": {

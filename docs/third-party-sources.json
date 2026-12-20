@@ -526,9 +526,7 @@
     "AhmedBaset/hadith-json: four books with no licence at all. Either get one, replace the source, or drop the books.",
     "Tafsir texts: the aggregator is MIT but the texts come from QUL/quran.com with per-resource terms that are not verified, and the build stamps them with an invented label 'Public / Educational' that is not a licence.",
     "IslamHouse adhan voices: no terms page reachable, so no redistribution permission is documented.",
-    "takbir.mp3: no owner, no source. Remove it.",
     "Web build fetches QCF fonts from @main while desktop and Android pin a commit: the same page can render from different font bytes on different builds, and the source can change under the user.",
-    "Cairo and Aref Ruqaa OFL text files are missing from every build, which OFL 1.1 §1 requires alongside the font.",
     "None of the three NOTICE files is generated from a single source, which is how they drifted apart."
   ]
 }
