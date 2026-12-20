@@ -342,7 +342,7 @@ export default function QcfPage({
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     for (const bandEl of allBands) {
       const header = bandEl.querySelector<HTMLElement>('.qcf-surah_header')
-      bandEl.style.width = '108%'
+      bandEl.style.width = `${(0.708 * pageW).toFixed(1)}px`
       bandEl.style.height = `${bandBoxH.toFixed(1)}px`
       bandEl.style.borderStyle = 'solid'
       bandEl.style.borderColor = '#FF0080'
