@@ -168,31 +168,14 @@ export default function QcfPage({
     const unitScale = element.offsetWidth > 0 ? frameRect.width / element.offsetWidth : 1
     const inner = (element.clientWidth - 20) * unitScale
     if (inner <= 0) return
-    // التبرير: الطبعة سطورها مكتملة العرض، وعندنا بتختلف لحد ٢٫٥٪. بنوزّع
-    // الفرق بين الكلمات كمسافة، وقبل قياس أوسع سطر عشان القياس يبقى بعد
-    // التبرير (قبل كده كان القياس قبله فالتصحيح كان بيكرر ويطلع أسوأ).
-    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
-      const words = Array.from(line.children) as HTMLElement[]
-      if (words.length < 2) continue
-      // العرض الطبيعي = المقيس ناقص المسافات المطبّقة حاليًا. من غير كده
-      // القياس بيلاقي السطر ممدود من الدورة اللي فاتت فيحسب مسافة صفر
-      // فيرجّعه، وبعدين يمدّه تاني — تذبذب. ومش بنصفّر الـ DOM لأن التصفير
-      // بيعمل حالة وسيطة بتتلقط في القياس.
-      const prevGap = parseFloat(line.style.columnGap || '0') || 0
-      let l0 = Infinity
-      let r0 = -Infinity
-      for (const word of words) {
-        const rect = word.getBoundingClientRect()
-        if (rect.left < l0) l0 = rect.left
-        if (rect.right > r0) r0 = rect.right
-      }
-      const natural = (r0 - l0) - prevGap * (words.length - 1)
-      if (natural <= 0) continue
-      const gap = Math.max(0, (inner - natural) / (words.length - 1))
-      line.style.columnGap = `${gap.toFixed(2)}px`
-    }
+    // قياس العرض الطبيعي لازم يكون بمسافات صفر: لو قِسنا والسطر ممدود
+    // بمسافات من الدورة اللي فاتت، القياس بيطلع = الهدف دايمًا، فالمقاس
+    // ما بيتغيّرش أو بيتذبذب. بنصفّر المسافات، بنقيس الطبيعي، بنعدّل
+    // المقاس، ولما نوصل بنوزّع الفرق المتبقي على الكلمات.
+    const lines = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
+    for (const line of lines) line.style.columnGap = '0px'
     let widest = 0
-    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
+    for (const line of lines) {
       if (!line.children.length) continue
       let minLeft = Infinity
       let maxRight = -Infinity
@@ -205,13 +188,29 @@ export default function QcfPage({
       if (width > widest) widest = width
     }
     if (!widest) return
-    // المطبوعة بتبرّر كل سطر على عرض الصفحة كامل: بنكبّر أو بنصغّر بنسبة الفرق
-    // لحد ما أوسع سطر يملا الإطار بالظبط (مش بنصغّر بس).
     const ratio = inner / widest
-    if (ratio > 0.995 && ratio < 1.005) return
+    if (ratio > 0.995 && ratio < 1.005) {
+      // وصلنا: نوزّع الفرق المتبقي على الكلمات
+      for (const line of lines) {
+        const words = Array.from(line.children) as HTMLElement[]
+        if (words.length < 2) continue
+        let l0 = Infinity
+        let r0 = -Infinity
+        for (const word of words) {
+          const rect = word.getBoundingClientRect()
+          if (rect.left < l0) l0 = rect.left
+          if (rect.right > r0) r0 = rect.right
+        }
+        const natural = r0 - l0
+        if (natural <= 0) continue
+        const gap = Math.max(0, (inner - natural) / (words.length - 1))
+        line.style.columnGap = `${gap.toFixed(2)}px`
+      }
+      return
+    }
     if (corrections.current >= 12) return
     corrections.current += 1
-    // السقف الرأسي: مهما طلبت العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
+    // السقف الرأسي: مهما طلب العرض، ١٥ سطر ما يزيدوش عن ارتفاع الإطار.
     const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
     setSize((current) => Math.max(8, Math.min(MAX_SIZE, Math.min(current * ratio * 0.999, ceiling))))
   }, [])
