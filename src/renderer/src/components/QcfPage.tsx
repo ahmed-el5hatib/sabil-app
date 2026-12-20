@@ -124,7 +124,7 @@ export default function QcfPage({
     const frameBox = (data?.lines.filter(
       (l) => l.words.length === 1 && l.words[0].type === 'surah_header'
     ).length ?? 0) > 1 ? qcfFrame(page) : null
-    const blk = qcfBlock(page)
+    const blk = (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
     const inkInset = 0.0035
     const padTopFrac = blk
       ? Math.max(0.02, blk[0] - inkInset)
