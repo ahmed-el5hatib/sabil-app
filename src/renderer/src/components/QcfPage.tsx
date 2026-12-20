@@ -70,9 +70,22 @@ export default function QcfPage({
   // آخر ارتفاع إطار اتظبط عليه المقاس. من غيره كل لفة كانت بترجّع المقاس
   // للأساس وتمسح اللي fitWidth ظبطه، فالسطر ما كانش بيوصل لعرض الصفحة أبدًا.
   const lastFrameH = useRef(0)
+  // مقاس الضبط النهائي مخزّن مع مفتاح التخطيط. المقاس لازم يبقى مستقل عن
+  // هندسة السطر (موضعه وعرضه): لو الهندسة دخلت في حساب المقاس، قصّ عرض السطر
+  // بيخلّي الكلمات تنكمش فالقياس يطلع أصغر فاللفّة تكبّر الخط للتعويض،
+  // فالصفحة كلها تتغيّر — وده اللي طلّع كل صفحة أضيق ٦٫٣٪ في كل محاولة.
+  const fitScale = useRef<{ key: string; scale: number } | null>(null)
+  // بيتزوّد كل ما خط الصفحة يخلص تحميل: الضبط اللي اتعمل على خط بديل ما ينفعش
+  // يتخزّن كأنه نهائي.
+  const fontGen = useRef(0)
   const [data, setData] = useState<QcfPageData | null>(null)
   const [ready, setReady] = useState(false)
   const [size, setSize] = useState(26)
+
+  // المقاس المخزّن بتاع صفحة تانية ما ينفعش يتحسب لهذه الصفحة.
+  useEffect(() => {
+    fitScale.current = null
+  }, [page])
 
   // الخطوط مش جوه الحزمة: بنتأكد من خط الصفحة (وخط رأس السورة لو موجود)
   // قبل الرسم. لو ناقص بيتحمّل من الشبكة مرة واحدة وبيتخزن على الجهاز.
@@ -188,6 +201,13 @@ export default function QcfPage({
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
   // الفايض في RTL بيتطلّع بره الصندوق من غير ما يتحسب) ونصغّر بنسبة الفرق.
+  // خطوة ٢ هتحط هنا موضع كل سطر وعرضه من lines.json — بإحداثيات الإطار
+  // نفسه — بعد ما المقاس يتقفل ويتخزّن. دلوقتي فاضية عن قصد: هدف خطوة ١ إن
+  // المقاس يبقى مستقل عن الهندسة، مش إن السطور تتحرك.
+  const applyLineGeom = useCallback((_scale: number): void => {
+    void _scale
+  }, [])
+
   const fitWidth = useCallback(() => {
     const element = frame.current
     if (!element) return
@@ -195,6 +215,29 @@ export default function QcfPage({
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
     if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
+    // خطوة ١: الضبط ما يقيسش هندسة السطر. بنشيل أي عرض أو موضع مضمّن على
+    // السطر قبل القياس، فالمقاس يتحدد من اتحاد الكلمات الطبيعية في إحداثيات
+    // الصفحة، والهندسة بعد كده ما تعملش لفّة تصحيح عكسية.
+    for (const line of element.querySelectorAll<HTMLElement>('.qcf-line')) {
+      line.style.width = ''
+      line.style.position = ''
+      line.style.top = ''
+      line.style.left = ''
+      line.style.right = ''
+    }
+    const pageElForKey = box.current
+    const fitKey = [
+      element.clientWidth.toFixed(2),
+      element.clientHeight.toFixed(2),
+      (pageElForKey?.clientWidth ?? 0).toFixed(2),
+      (pageElForKey?.clientHeight ?? 0).toFixed(2),
+      pageElForKey ? getComputedStyle(pageElForKey).fontSize : '',
+      fontGen.current
+    ].join('|')
+    if (fitScale.current && fitScale.current.key === fitKey) {
+      applyLineGeom(fitScale.current.scale)
+      return
+    }
     // لازم نفس وحدة القياس: مستطيلات الكلمات بعد التحويل (transform)، و
     // clientWidth قبل التحويل. قبل كده كان التبرير بيستهدف عرض أصغر من
     // الحقيقي فالسطور بتطلع أضيق من الطبعة بحوالي ١٠٪.
@@ -275,7 +318,10 @@ export default function QcfPage({
       const gap = Math.max(0, (gapTarget - natural) / (words.length - 1))
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
-  }, [])
+    // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
+    fitScale.current = { key: fitKey, scale: applied }
+    applyLineGeom(applied)
+  }, [applyLineGeom])
 
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
   // وارتفاعه ٠٫١١٩ من كتلة النص (مقاسين على light/p1.png و p2.png من
@@ -414,6 +460,12 @@ export default function QcfPage({
       fitHeader()
     }
     const frameEl = frame.current
+    // منفذ تشخيصي: سكربت الإثبات بينادي إعادة الضبط بعد ما يحطّ عرض سطر
+    // مضمّن، عشان يشوف إذا المقاس بيتأثر بالهندسة ولا لأ (خطوة ١).
+    ;(window as unknown as { __qcfRefit?: () => void }).__qcfRefit = () => {
+      fitWidth()
+      fitHeader()
+    }
     run()
     const raf = requestAnimationFrame(() => requestAnimationFrame(run))
     let observer: ResizeObserver | null = null
@@ -435,6 +487,8 @@ export default function QcfPage({
       : Promise.resolve(undefined)
     void loadFont.then(() => {
       if (cancelled) return
+      fontGen.current += 1
+      fitScale.current = null
       corrections.current = 0
       run()
     })
