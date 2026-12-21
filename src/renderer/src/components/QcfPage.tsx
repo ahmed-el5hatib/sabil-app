@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfBlock, qcfFrame } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfBlock, qcfFrame, qcfLines } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -205,8 +205,59 @@ export default function QcfPage({
   // نفسه — بعد ما المقاس يتقفل ويتخزّن. دلوقتي فاضية عن قصد: هدف خطوة ١ إن
   // المقاس يبقى مستقل عن الهندسة، مش إن السطور تتحرك.
   const applyLineGeom = useCallback((_scale: number): void => {
-    void _scale
-  }, [])
+    const frameEl = frame.current
+    const pageEl = box.current
+    if (!frameEl || !pageEl) return
+    const rows = qcfLines(page)
+    if (!rows) return
+    const lines = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-line'))
+    if (!lines.length) return
+    const pr = pageEl.getBoundingClientRect()
+    const fr = frameEl.getBoundingClientRect()
+    const unit = pageEl.offsetWidth > 0 ? pr.width / pageEl.offsetWidth : 1
+    if (!unit) return
+    const offX = (fr.left - pr.left) / unit
+    const offY = (fr.top - pr.top) / unit
+    const pageW = pageEl.clientWidth
+    const pageH = pageEl.clientHeight
+    frameEl.style.position = 'relative'
+    for (let i = 0; i < lines.length; i += 1) {
+      const row = rows[i]
+      const el = lines[i]
+      if (!row) continue
+      // شريط رأس السورة زخرفة مش سطر نص: موضعه وعرضه من fitHeader، وقياس
+      // الطبعة ليه عرض اسمه بس.
+      if (el.querySelector('.qcf-band')) continue
+      const words = Array.from(el.children) as HTMLElement[]
+      if (!words.length) continue
+      let l0 = Infinity
+      let r0 = -Infinity
+      for (const w of words) {
+        const r = w.getBoundingClientRect()
+        if (r.left < l0) l0 = r.left
+        if (r.right > r0) r0 = r.right
+      }
+      const natural = (r0 - l0) / unit
+      if (!isFinite(natural) || natural <= 0) continue
+      // حبر الطبعة أضيق من صندوق حرفنا بنسبة ٠٫٩٢٥ (قياس على ٦٠٤ صفحة)،
+      // فصندوق السطر المطلوب = حبر الطبعة ÷ ٠٫٩٢٥.
+      const inkW = (row[2] - row[1]) * pageW
+      const targetW = inkW / 0.925
+      const cx = ((row[1] + row[2]) / 2) * pageW
+      const h = el.offsetHeight
+      const width = Math.max(targetW, natural)
+      el.style.position = 'absolute'
+      el.style.width = `${width.toFixed(1)}px`
+      el.style.left = `${(cx - offX - width / 2).toFixed(1)}px`
+      el.style.top = `${(row[0] * pageH - offY - h / 2).toFixed(1)}px`
+      el.style.right = 'auto'
+      el.style.justifyContent = 'space-between'
+      el.style.columnGap = '0px'
+      const sx = targetW < natural ? targetW / natural : 1
+      el.style.transformOrigin = 'center'
+      el.style.transform = sx < 0.999 ? `scaleX(${sx.toFixed(4)})` : ''
+    }
+  }, [page])
 
   const fitWidth = useCallback(() => {
     const element = frame.current
