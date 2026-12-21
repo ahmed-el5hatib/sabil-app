@@ -225,9 +225,16 @@ export default function QcfPage({
       const row = rows[i]
       const el = lines[i]
       if (!row) continue
-      // شريط رأس السورة زخرفة مش سطر نص: موضعه وعرضه من fitHeader، وقياس
-      // الطبعة ليه عرض اسمه بس.
-      if (el.querySelector('.qcf-band')) continue
+      // شريط رأس السورة زخرفة: عرضه وارتفاعه من fitHeader، وموضعه الرأسي من
+      // الطبعة زي أي سطر — من غيره الشريط بيزح صندوق الحبر كله فتطلع كل
+      // السطور مزحولة بنفس المقدار.
+      if (el.querySelector('.qcf-band')) {
+        const hb = el.offsetHeight
+        el.style.position = 'absolute'
+        el.style.left = `${(0.5 * pageW - offX - el.offsetWidth / 2).toFixed(1)}px`
+        el.style.top = `${(row[0] * pageH - offY - hb / 2).toFixed(1)}px`
+        continue
+      }
       const words = Array.from(el.children) as HTMLElement[]
       if (!words.length) continue
       let l0 = Infinity
@@ -244,6 +251,24 @@ export default function QcfPage({
       const inkW = (row[2] - row[1]) * pageW
       const targetW = inkW / 0.925
       const cx = ((row[1] + row[2]) / 2) * pageW
+      // سطر بكلمة واحدة (البسملة في خط QBSML): المسافات مش هتوسّعه، فمقاس
+      // حرفه هو اللي بيتظبط على عرض حبر الطبعة. الطبعة نفسها بتكتب البسملة
+      // بمقاس أكبر، فالتكبير هنا مطابق للطبعة مش تمديد.
+      if (words.length === 1) {
+        const cur = parseFloat(getComputedStyle(el).fontSize) || 0
+        if (cur > 0 && natural > 0) {
+          const next = Math.max(8, Math.min(400, (cur * targetW) / natural))
+          if (Math.abs(next - cur) > 0.05) el.style.fontSize = `${next.toFixed(2)}px`
+        }
+        el.style.position = 'absolute'
+        el.style.width = `${targetW.toFixed(1)}px`
+        el.style.left = `${(cx - offX - targetW / 2).toFixed(1)}px`
+        el.style.top = `${(row[0] * pageH - offY - el.offsetHeight / 2).toFixed(1)}px`
+        el.style.right = 'auto'
+        el.style.justifyContent = 'center'
+        el.style.transform = ''
+        continue
+      }
       const h = el.offsetHeight
       const width = Math.max(targetW, natural)
       el.style.position = 'absolute'
