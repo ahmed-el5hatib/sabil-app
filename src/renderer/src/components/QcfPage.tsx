@@ -204,6 +204,40 @@ export default function QcfPage({
   // خطوة ٢ هتحط هنا موضع كل سطر وعرضه من lines.json — بإحداثيات الإطار
   // نفسه — بعد ما المقاس يتقفل ويتخزّن. دلوقتي فاضية عن قصد: هدف خطوة ١ إن
   // المقاس يبقى مستقل عن الهندسة، مش إن السطور تتحرك.
+  // مركز حبر السطر جوه صندوقه، مش مركز الصندوق: مقاييس الحبر بتختلف من سطر
+  // لسطر (سطر فيه مدالية نازلة لتحت، سطر كله حروف عالية). الموضع بالمركز
+  // الهندسي طلّع آخر سطور بعض الصفحات 0.02-0.029 بعيدة راسيا وأطرافها مطابقة.
+  // المقاييس الرأسية من الكانفس موثوقة؛ أفقيا لأ (اتجربت وفشلت).
+  const inkCenterFromTop = (words: HTMLElement[], boxH: number): number => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return boxH / 2
+    let asc = 0
+    let desc = 0
+    let fAsc = 0
+    let fDesc = 0
+    let size = 0
+    for (const w of words) {
+      const cs = getComputedStyle(w)
+      const text = (w.textContent ?? '').trim()
+      if (!text) continue
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`
+      const m = ctx.measureText(text)
+      asc = Math.max(asc, m.actualBoundingBoxAscent ?? 0)
+      desc = Math.max(desc, m.actualBoundingBoxDescent ?? 0)
+      if (!size) {
+        fAsc = m.fontBoundingBoxAscent ?? 0
+        fDesc = m.fontBoundingBoxDescent ?? 0
+        size = parseFloat(cs.fontSize) || 0
+      }
+    }
+    if (!size || (!asc && !desc)) return boxH / 2
+    const baselineFromTop = (size - (fAsc + fDesc)) / 2 + fAsc
+    const center = baselineFromTop + (desc - asc) / 2
+    if (!isFinite(center) || center < 0 || center > boxH * 1.2) return boxH / 2
+    return center
+  }
+
   const applyLineGeom = useCallback((_scale: number): void => {
     const frameEl = frame.current
     const pageEl = box.current
@@ -274,7 +308,7 @@ export default function QcfPage({
       el.style.position = 'absolute'
       el.style.width = `${width.toFixed(1)}px`
       el.style.left = `${(cx - offX - width / 2).toFixed(1)}px`
-      el.style.top = `${(row[0] * pageH - offY - h / 2).toFixed(1)}px`
+      el.style.top = `${(row[0] * pageH - offY - inkCenterFromTop(words, h)).toFixed(1)}px`
       el.style.right = 'auto'
       el.style.justifyContent = 'space-between'
       el.style.columnGap = '0px'
