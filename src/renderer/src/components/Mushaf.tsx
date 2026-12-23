@@ -392,6 +392,7 @@ export default function Mushaf({
   // بنعيد استخدام نفس بيانات الصفحة القديمة.
   const [turn, setTurn] = useState<{ data: PageData; dir: 1 | -1; key: number } | null>(null)
   const lastPageDataRef = useRef<PageData | null>(null)
+  const dwellRef = useRef<number | null>(null)
   const [mode, setMode] = useState<'page' | 'ayah'>('page')
   const [paper, setPaper] = useState<PaperTheme>(() => loadPaperTheme())
   const [fontScale, setFontScale] = useState<number>(() => loadFontScale())
@@ -580,13 +581,20 @@ export default function Mushaf({
         const next = (await window.sabil.mushafPage(page)) as PageData
         if (!alive) return
         setData(next)
-        void window.sabil.mushafOpen(page).catch(() => undefined)
+        // The saved position is where he actually stopped, not every page that
+        // flashed by: the write waits until the page has stayed on screen, and a
+        // page he only passed through never overwrites where he was reading.
+        const dwell = window.setTimeout(() => {
+          void window.sabil.mushafOpen(page).catch(() => undefined)
+        }, 2500)
+        dwellRef.current = dwell
       } catch (err) {
         if (alive) setLoadError(arabicError(String(err)))
       }
     })()
     return () => {
       alive = false
+      if (dwellRef.current) window.clearTimeout(dwellRef.current)
     }
   }, [page])
 

@@ -33,6 +33,8 @@ interface Props {
   onPlayQueue?: (tracks: Track[], at?: number) => void
 }
 
+const RESUME_DISMISSED_KEY = 'sabil.home.resume-dismissed.v1'
+
 function streakPhrase(days: number): string {
   if (days === 1) return 'يوم واحد'
   if (days === 2) return 'يومان'
@@ -91,10 +93,39 @@ export default function Landing({
   const [streak, setStreak] = useState(0)
   const [now, setNow] = useState(() => new Date())
   const [prayerExpanded, setPrayerExpanded] = useState(false)
+  // Where he stopped in the mushaf. Null means nothing saved (a fresh install),
+  // and then there is no card at all.
+  const [resume, setResume] = useState<{ page: number; suraName: string | null } | null>(null)
+  const [resumeDismissed, setResumeDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(RESUME_DISMISSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000)
     return () => window.clearInterval(id)
+  }, [])
+
+  // The reading position, read once when the home screen opens. A failure here
+  // stays silent: no card is better than an error over a card he may not want.
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        if (typeof window.sabil.mushafResume !== 'function') return
+        const saved = await window.sabil.mushafResume()
+        if (!alive || !saved || !saved.page) return
+        setResume({ page: saved.page, suraName: saved.suraName ?? null })
+      } catch {
+        if (alive) setResume(null)
+      }
+    })()
+    return () => {
+      alive = false
+    }
   }, [])
 
   const prayerSchedule = useMemo(() => computePrayerScheduleForDate(now, settings), [now, settings])
@@ -429,6 +460,39 @@ export default function Landing({
           ) : null}
         </article>
       </div>
+
+      {resume && !resumeDismissed ? (
+        <article className="card landing-resume">
+          <div className="resume-main">
+            <span className="resume-kicker">كمّل قراءتك</span>
+            <span className="resume-line">
+              <strong className="resume-page">
+                صفحة <Num>{toArabicDigits(resume.page)}</Num>
+              </strong>
+              {resume.suraName ? <span className="resume-sura">سورة {resume.suraName}</span> : null}
+            </span>
+          </div>
+          <div className="row">
+            <button type="button" className="primary small" onClick={() => onOpenMushafPage?.(resume.page)}>
+              افتح الصفحة
+            </button>
+            <button
+              type="button"
+              className="ghost-button small"
+              onClick={() => {
+                setResumeDismissed(true)
+                try {
+                  window.sessionStorage.setItem(RESUME_DISMISSED_KEY, '1')
+                } catch {
+                  // session-only hiding is a convenience; failing to remember it is harmless
+                }
+              }}
+            >
+              إخفاء
+            </button>
+          </div>
+        </article>
+      ) : null}
 
       {nudges.length > 0 ? (
         <div className="ibadah-nudges">

@@ -990,8 +990,32 @@ function registerIpc(): void {
   })
   ipcMain.handle('sabil:mushaf-open', (_event, pageNumber: number) => {
     const state = readJson<{ lastPage?: number; bookmarks?: number[] }>(mushafFile(), {})
-    writeJson(mushafFile(), { ...state, lastPage: Math.max(1, Math.min(604, Math.round(pageNumber))) })
+    writeJson(mushafFile(), {
+      ...state,
+      lastPage: Math.max(1, Math.min(604, Math.round(pageNumber))),
+      lastPageAt: new Date().toISOString()
+    })
     return { ok: true }
+  })
+  /**
+   * Where he stopped reading, for the card on the home screen: the page and the
+   * surah at the top of it. Null when nothing is saved, so a fresh install has
+   * no card and no page he never opened is invented.
+   */
+  ipcMain.handle('sabil:mushaf-resume', () => {
+    const state = readJson<{ lastPage?: number; lastPageAt?: string; bookmarks?: number[] }>(mushafFile(), {})
+    const last = Number(state.lastPage)
+    if (!Number.isFinite(last) || last < 1) return null
+    const page = Math.max(1, Math.min(604, Math.round(last)))
+    const data = buildMushafPage(quranData, page, state)
+    const top = data.ayahs[0]
+    const sura = top ? quranData.suras.find((entry) => entry.n === top.sura) : undefined
+    return {
+      page,
+      sura: sura?.n ?? null,
+      suraName: sura?.name ?? null,
+      at: state.lastPageAt ?? null
+    }
   })
   ipcMain.handle('sabil:mushaf-bookmark', (_event, pageNumber: number) => {
     const state = readJson<{ lastPage?: number; bookmarks?: number[] }>(mushafFile(), {})

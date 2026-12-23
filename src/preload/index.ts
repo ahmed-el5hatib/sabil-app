@@ -174,6 +174,9 @@ const api = {
   mushafMeta: () => ipcRenderer.invoke('sabil:mushaf-meta'),
   mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
   mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),
+  /** The saved reading position for the home card; null when nothing is saved. */
+  mushafResume: (): Promise<{ page: number; sura: number | null; suraName: string | null; at: string | null } | null> =>
+    ipcRenderer.invoke('sabil:mushaf-resume'),
   mushafBookmark: (page: number) => ipcRenderer.invoke('sabil:mushaf-bookmark', page),
   mushafVerseMarks: (): Promise<{ marks: Array<{ sura: number; aya: number; page: number }> }> =>
     ipcRenderer.invoke('sabil:mushaf-verse-marks'),
