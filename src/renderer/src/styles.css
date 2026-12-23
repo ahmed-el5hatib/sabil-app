@@ -5896,14 +5896,10 @@ button {
 
 .qcf-end { cursor: default; }
 
-<<<<<<< HEAD
 .qcf-w.qcf-surah_header {
   flex: 0 1 auto;
 }
-.qcf-w.sel { background: rgba(214, 177, 74, 0.28); border-radius: 6px; }
-=======
 .qcf-w.sel { background: rgba(214, 177, 74, 0.28); border-radius: var(--radius-xs); }
->>>>>>> e16845c (الأنصاف: كل border-radius بقى من مقياس الشكل (٨ / ١١ / ١٦ / pill))
 
 .qcf-page[data-paper='night'] .qcf-frame,
 .qcf-page[data-paper='oled'] .qcf-frame { border-color: rgba(214, 177, 74, 0.35); }
