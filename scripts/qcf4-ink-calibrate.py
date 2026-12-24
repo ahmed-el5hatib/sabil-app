@@ -410,6 +410,19 @@ class Session:
         except Exception:
             return {}
 
+    def line_keys(self):
+        """نص كل سطر في DOM بترتيب العناصر: [{text, band}] — المفتاح اللي
+        التطبيق بيقرا بيه التصحيح، مش رقم السطر."""
+        expr = ("JSON.stringify([...document.querySelectorAll('.qcf-line')]"
+                ".map(l => ({t: (l.textContent || '').trim(), b: !!l.querySelector('.qcf-band')})))")
+        res = self.call('Runtime.evaluate', {'expression': expr, 'returnByValue': True})
+        raw = res.get('result', {}).get('value')
+        try:
+            data = json.loads(raw) if raw else []
+        except Exception:
+            data = []
+        return data
+
     def close(self):
         try:
             self.ws.close()
@@ -534,7 +547,11 @@ def calibrate_page(page, session, args, fix):
         e = mapping.get(t['i'])
         if e is None or e >= len(rows):
             continue
-        dcy = t['dy'] * ink_h / scale_y / page_h
+        # dy نسبة من ارتفاع كتلة حبر الطبعة (صورتنا بتتصغّر على قصاصة المرجع
+        # قبل القياس)، فالتحويل لِنِسَب صفحتنا: dy × ارتفاع كتلة الطبعة ÷
+        # ارتفاع صفحتنا. كان بيستخدم ارتفاع كتلة حبرنا في الصورة، فالتصحيح
+        # بيطلع أصغر من المطلوب ٢-٣ مرات والسطر يفضل مكانه غلط.
+        dcy = t['dy'] * (m['ref_ink_px']['h'] / scale_y) / page_h
         dl = t['dl'] * ink_w / scale_x / page_w
         dr = t['dr'] * ink_w / scale_x / page_w
         if args.freeze == 'rows':
@@ -542,8 +559,9 @@ def calibrate_page(page, session, args, fix):
         if abs(dcy) > 0.0004 or abs(dl) > 0.0004 or abs(dr) > 0.0004:
             changed = True
         rows[e][0] = round(rows[e][0] - dcy, 5)
-        rows[e][1] = round(rows[e][1] - dl, 5)
-        rows[e][2] = round(rows[e][2] - dr, 5)
+        if not args.vertical_only:
+            rows[e][1] = round(rows[e][1] - dl, 5)
+            rows[e][2] = round(rows[e][2] - dr, 5)
     if ih_new and ih_new != ih_old:
         changed = True
     # مفيش تصحيح لصفحة بتعدّي البوابة: أي تعديل عليها مخاطرة بلا داعي،
@@ -551,6 +569,29 @@ def calibrate_page(page, session, args, fix):
     if changed and (gate.get('status') != 'pass' or str(page) in fix):
         entry_out = {'ih': ih_new} if ih_new else {}
         entry_out['rows'] = [[round(v, 5) for v in r] for r in rows]
+        # الخريطة بالمفتاح النصي: مفيش فهرس يتزح بين عناصر السطور وصفوف
+        # القياس. المفتاح = نص السطر زي ما التطبيق بيقراه من DOM، والتكرار
+        # بياخد لاحقة #n.
+        try:
+            keys = [k for k in session.line_keys() if not k.get('b')]
+            by_text = {}
+            seen_keys = {}
+            for t in m['table']:
+                k = t['i']
+                if k >= len(keys):
+                    continue
+                e2 = mapping.get(k)
+                if e2 is None or e2 >= len(rows):
+                    continue
+                text = keys[k].get('t') or ''
+                n_seen = seen_keys.get(text, 0)
+                seen_keys[text] = n_seen + 1
+                key = text if n_seen == 0 else f'{text}#{n_seen}'
+                by_text[key] = [round(v, 5) for v in rows[e2]]
+            if by_text:
+                entry_out['rowsByText'] = by_text
+        except Exception:
+            pass
         fix[str(page)] = entry_out
     result = {
         'page': page,
@@ -591,6 +632,10 @@ def main():
     # فلو اتعدّلوا في نفس اللفة الاتنين بيطاردوا بعض. بنقفل ih الأول وبعدين
     # نظبط المواضع.
     ap.add_argument('--freeze', choices=['ih', 'rows'], default=None)
+    # التصحيح الرأسي بس: أطراف السطر بتتقاس من الحبر، وحدود الصف في lines.json
+    # صندوق مش حبر (البسملة صندوقها 0.78 وعرض حبرها 0.20)، فتصحيح الطرف
+    # بالحبر بيزوّد عرض السطر ويخرّب صفحات كانت سليمة.
+    ap.add_argument('--vertical-only', action='store_true')
     args = ap.parse_args()
 
     fix_path = args.fix or os.path.join(args.www, 'qcf4', 'inkfix.json')
