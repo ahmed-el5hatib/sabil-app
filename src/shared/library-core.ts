@@ -190,15 +190,7 @@ export function hadithCountLabel(value: number): string {
  * بيدوّر بعينه على سبب ظهور الموضع. المطابقة بتتم على النص المطوي (من غير
  * تشكيل وبلا همزات) زي باقي البحث، وبعدين بنرجّع أماكنها في النص الأصلي.
  */
-export function highlightSegments(
-  text: string,
-  needle: string
-): Array<{ text: string; match: boolean }> {
-  const raw = String(text ?? '')
-  const target = foldForSearch(String(needle ?? ''))
-  if (!target) return [{ text: raw, match: false }]
-
-  // النص المطوي + خريطة لكل حرف مطوي على مكانه في النص الأصلي.
+function foldWithMap(raw: string): { folded: string; map: number[] } {
   const map: number[] = []
   let folded = ''
   for (let index = 0; index < raw.length; index += 1) {
@@ -209,6 +201,18 @@ export function highlightSegments(
       map.push(index)
     }
   }
+  return { folded, map }
+}
+
+export function highlightSegments(
+  text: string,
+  needle: string
+): Array<{ text: string; match: boolean }> {
+  const raw = String(text ?? '')
+  const target = foldForSearch(String(needle ?? ''))
+  if (!target) return [{ text: raw, match: false }]
+
+  const { folded, map } = foldWithMap(raw)
   if (!folded) return [{ text: raw, match: false }]
 
   const ranges: Array<{ start: number; end: number }> = []
@@ -237,6 +241,28 @@ export function highlightSegments(
   }
   if (cursor < raw.length) out.push({ text: raw.slice(cursor), match: false })
   return out
+}
+
+/**
+ * مقتطف من نص طويل حوالين أول مطابقة.
+ *
+ * نتايج البحث جوه الكتب كانت بتاخد أول ١٤٠ حرف من الصفحة، فلو الكلمة في نص
+ * الصفحة النتيجة بتظهر بمقتطف مالوش علاقة بالبحث. دلوقتي المقتطف بيبدأ قبل
+ * المطابقة شوية، وبعلامة «…» على الجانب اللي اتقص.
+ */
+export function excerptAround(text: string, needle: string, maxLength = 140): string {
+  const raw = String(text ?? '')
+  const limit = Math.max(20, Math.round(maxLength))
+  if (raw.length <= limit) return raw
+  const target = foldForSearch(String(needle ?? ''))
+  if (!target) return raw.slice(0, limit)
+  const { folded, map } = foldWithMap(raw)
+  const at = folded.indexOf(target)
+  if (at === -1 || map[at] === undefined) return raw.slice(0, limit)
+  const start = Math.max(0, map[at] - Math.floor(limit / 3))
+  const end = Math.min(raw.length, start + limit)
+  const body = raw.slice(start, end).trim()
+  return `${start > 0 ? '…' : ''}${body}${end < raw.length ? '…' : ''}`
 }
 
 export function proseMatchLabel(hits: number): string {
