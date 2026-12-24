@@ -26,6 +26,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+import subprocess
 import numpy as np
 from PIL import Image
 
@@ -636,6 +637,12 @@ def main():
     # صندوق مش حبر (البسملة صندوقها 0.78 وعرض حبرها 0.20)، فتصحيح الطرف
     # بالحبر بيزوّد عرض السطر ويخرّب صفحات كانت سليمة.
     ap.add_argument('--vertical-only', action='store_true')
+    # inkfix.json بتتبني جوه البيلد (import ثابت في qcf4-pages.ts)، مش بتتقرأ
+    # وقت التشغيل. يعني الكتابة لوحدها مش بتغيّر اللي بيتقاس: لازم rebuild
+    # للـwww بعد كل لفة، وإلا القياس بيتعمل على صورة قديمة والتصحيح بيتجمع
+    # على نفسه بدل ما يستقر.
+    ap.add_argument('--rebuild', default=None,
+                    help='أمر يُنفَّذ بعد كتابة التصحيح وقبل اللفة التالية')
     args = ap.parse_args()
 
     fix_path = args.fix or os.path.join(args.www, 'qcf4', 'inkfix.json')
@@ -659,6 +666,10 @@ def main():
                           flush=True)
                 if not args.dry:
                     save_fix(fix_path, fix)
+                if args.rebuild and (it + 1 < args.iters or n < len(pages)):
+                    rc = subprocess.call(args.rebuild, shell=True)
+                    if rc != 0:
+                        print(f'  rebuild فشل (كود {rc}) — القياس الجاي على صورة قديمة', flush=True)
             report = it_report
             if not args.probe:
                 with open(args.out, 'a', encoding='utf-8') as fh:
