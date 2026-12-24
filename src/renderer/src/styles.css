@@ -2831,6 +2831,12 @@ button {
   background: var(--hover-bg);
 }
 
+.search-group li.active button {
+  background: var(--hover-bg);
+  border-inline-start: 2px solid var(--gold);
+  padding-inline-start: 8px;
+}
+
 .search-label {
   overflow: hidden;
   text-overflow: ellipsis;

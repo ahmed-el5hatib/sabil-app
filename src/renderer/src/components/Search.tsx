@@ -63,6 +63,7 @@ export default function Search({
   const [ayahs, setAyahs] = useState<AyahHit[]>([])
   const [notes] = useState<LessonNote[]>(() => loadLessonNotes())
   const [error, setError] = useState<string | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
@@ -337,7 +338,20 @@ export default function Search({
     return out.filter((group) => group.rows.length > 0)
   }, [query, seriesList, lessons, notes, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas])
 
-  const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
+  const rowsFlat = useMemo(() => groups.flatMap((group) => group.rows), [groups])
+  const total = rowsFlat.length
+
+  // كل بحث جديد يبدأ من أول نتيجة، عشان Enter تفتح اللي المستخدم شايفه فوق.
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [query])
+
+  useEffect(() => {
+    const row = rowsFlat[activeIndex]
+    if (!row) return
+    const node = document.querySelector(`.search-results li[data-key="${row.key}"]`)
+    node?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex, rowsFlat])
 
   return (
     <div className="search-backdrop" onClick={onClose}>
@@ -353,13 +367,30 @@ export default function Search({
             value={query}
             placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأدعية"
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (rowsFlat.length === 0) return
+                event.preventDefault()
+                const step = event.key === 'ArrowDown' ? 1 : -1
+                setActiveIndex((current) => Math.min(rowsFlat.length - 1, Math.max(0, current + step)))
+                return
+              }
+              if (event.key === 'Enter') {
+                const row = rowsFlat[activeIndex]
+                if (!row) return
+                event.preventDefault()
+                row.run()
+                onClose()
+              }
+            }}
           />
         </div>
         {error ? <p className="notice error" style={{ margin: '8px 14px' }}>{error}</p> : null}
         <div className="search-results">
           {query.trim() === '' ? (
             <p className="search-hint muted small">
-              اختصار <Ltr>Ctrl+K</Ltr> بيفتح البحث من أي مكان، ومفتاح <Ltr>Esc</Ltr> بيقفله.
+              اختصار <Ltr>Ctrl+K</Ltr> بيفتح البحث من أي مكان، والأسهم بتتنقل بين النتايج و<Ltr>Enter</Ltr>{' '}
+              بتفتح اللي مختاره، ومفتاح <Ltr>Esc</Ltr> بيقفله.
             </p>
           ) : total === 0 ? (
             <p className="muted small">مفيش نتايج لـ «{query.trim()}».</p>
@@ -376,7 +407,11 @@ export default function Search({
                   </h3>
                   <ul>
                     {group.rows.map((row) => (
-                      <li key={row.key}>
+                      <li
+                        key={row.key}
+                        data-key={row.key}
+                        className={row.key === rowsFlat[activeIndex]?.key ? 'active' : undefined}
+                      >
                         <button
                           type="button"
                           onClick={() => {
