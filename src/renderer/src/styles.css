@@ -2831,6 +2831,21 @@ button {
   background: var(--hover-bg);
 }
 
+.wird-done {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}
+
+.wird-done strong {
+  color: var(--ink);
+}
+
 .library-hit {
   background: color-mix(in srgb, var(--gold) 22%, transparent);
   color: inherit;

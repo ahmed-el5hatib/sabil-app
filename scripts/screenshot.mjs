@@ -199,6 +199,17 @@ await key('keyDown', 'Escape', 'Escape')
 await key('keyUp', 'Escape', 'Escape')
 await wait(800)
 
+// ورد اليوم بعد ما يتعلّم كله: الحالة دي مابتظهرش على بروفايل فاضي، وبنضغط
+// التلاتة بنفس اللي المستخدم بيعمله.
+await evaluate(`document.querySelectorAll('.nav-item')[1]?.click()`)
+await wait(1600)
+const ticked = await evaluate(
+  `(() => { const ticks = [...document.querySelectorAll('.wird-tick')]; ticks.forEach((b) => { if (!b.classList.contains('on')) b.click() }); return ticks.length })()`
+)
+console.log(`wird ticks clicked: ${ticked}`)
+await wait(1600)
+await shoot('home-wird-done')
+
 // تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
 // النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
 // عند المستخدم مش عندنا.

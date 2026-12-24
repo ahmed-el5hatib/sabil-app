@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { toHijriDate } from '../../../shared/hijri'
 import { computeWorshipSummary, loadActivityStore, setDailyPageGoal, type ActivityStore } from '../../../shared/stats'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
+import { isWirdComplete } from '../../../shared/wird'
 import { arabicError, clockTime, count, countWords, percentLabel, toArabicDigits, todayLabel } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -191,6 +192,15 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
           </div>
         </article>
       </div>
+
+      {isWirdComplete(done) ? (
+        <p className="wird-done">
+          <strong>تمّ ورد النهاردة</strong>
+          <span className="muted small">
+            {streak > 1 ? `${streakPhrase(streak)} ورا بعض. كمّل كده.` : 'أول يوم في السلسلة. بكرة كمان.'}
+          </span>
+        </p>
+      ) : null}
 
       {recent.length > 0 ? (
         <article className="card">
