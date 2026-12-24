@@ -344,7 +344,7 @@ export default function QcfPage({
       // سطر النص = عرض حبر الطبعة بالظبط. كان مقسوم على ٠٫٩٢٥ (تقدير إن صندوق
       // خطنا أوسع من حبره) فكل سطر بيطلع ٦٫٧٪ أوسع من الطبعة ويمسك الإطار
       // الذهبي. البسملة (كلمة واحدة) سايبينها على القديم لحد ما تتظبط لوحدها.
-      const targetW = words.length === 1 ? inkW / 0.925 : inkW
+      const targetW = inkW
       const cx = ((row[1] + row[2]) / 2) * pageW
       // سطر بكلمة واحدة (البسملة في خط QBSML): المسافات مش هتوسّعه، فمقاس
       // حرفه هو اللي بيتظبط على عرض حبر الطبعة. الطبعة نفسها بتكتب البسملة
@@ -409,13 +409,23 @@ export default function QcfPage({
         }
         if (r0 > l0 && unit > 0) widest = Math.max(widest, (r0 - l0) / unit)
       }
-      // الطبعة سطورها جوه الإطار وبينهم هامش ٣٪ من عرض الإطار من كل جنب
-      // (قياس ص٢: النص ٠٫٧٩٦–٠٫٩١٤٨ والإطار ٠٫٤٩١–٠٫٩٤٥٤). بنسمح بالسطر
-      // يوصل ٠٫٩٢ من عرض الإطار وبس؛ أكتر من كده معناه إنه لامس الإطار.
-      const limit = inner * 0.92
-      if (widest > limit + 0.5) {
+      // هدف الصفحة القصيرة = عرض كتلة الطبعة نفسها (من صفوفها)، مش عرض الإطار:
+      // الفاتحة حبرها ٠٫١٣١٥–٠٫٨٧٥٩ بينما الإطار ٠٫٠٤٧–٠٫٩٦٠. لو مدّيناها على
+      // الإطار بتبقى ٨٪ أوسع من الطبعة (فحص الحبر المطلق كان بيمسكها).
+      const rows = qcfInkFix(page)?.rows ?? qcfLines(page)
+      const pageWNow = box.current?.clientWidth ?? 0
+      let refWidest = 0
+      if (rows && pageWNow > 0) {
+        for (const row of rows) {
+          if (!row || row.length < 3) continue
+          refWidest = Math.max(refWidest, (row[2] - row[1]) * pageWNow)
+        }
+      }
+      // سقف الإطار برضه لازم يتحترم (شاشة ضيقة).
+      const limit = Math.min(inner, refWidest > 0 ? refWidest : inner * 0.92)
+      if (widest > 0 && Math.abs(widest - limit) > 0.5) {
         const curCss = parseFloat(getComputedStyle(pageEl).fontSize) || size
-        const nextCss = Math.max(8, curCss * (limit / widest))
+        const nextCss = Math.max(8, Math.min(300, curCss * (limit / widest)))
         if (Math.abs(nextCss - curCss) > 0.05) pageEl.style.fontSize = `${nextCss.toFixed(2)}px`
       }
       return
@@ -705,7 +715,15 @@ export default function QcfPage({
       // ٠٫٣٩٢٦-٠٫٦٠١٩). قبل كده سقف العرض كان ٠٫٢٠١ وكان سقف الارتفاع بيحكم
       // قبله، فالاسم طلع ٠٫١٨٧ — ٤٥px أضيق من الطبعة على كل صفحة سورة.
       const byHeight = (100 * 1.0 * bandH) / inkH
-      const byWidth = (100 * 0.209 * pageW) / inkW
+      // عرض اسم السورة = عرض حبره في الطبعة لنفس الشريط (من صفوفها)، مش نسبة
+      // ثابتة ٠٫٢٠٩: على ٥٩٧ الطبعة ٠٫١٧٩ وإحنا كنا ٠٫٢٢٨، فطرفه بيزيد ٠٫٠٣١.
+      const bandRows = qcfInkFix(page)?.rows ?? qcfLines(page)
+      let nameW = 0.209
+      if (bandRows && bandLineIndex >= 0 && bandRows[bandLineIndex]) {
+        const row = bandRows[bandLineIndex]
+        if (row && row.length >= 3 && row[2] > row[1]) nameW = row[2] - row[1]
+      }
+      const byWidth = (100 * nameW * pageW) / inkW
       header.style.fontSize = `${Math.min(byHeight, byWidth).toFixed(2)}px`
       header.style.lineHeight = '1'
       header.style.transform = ''
