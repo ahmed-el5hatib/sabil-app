@@ -679,8 +679,12 @@ export default function QcfPage({
       // طلعت ٠٫٠٥٢٥ مقابل ٠٫٠٤٢٣ للطبعة (+٦٪) بالشبكة الثابتة.
       const lhFix = qcfInkFix(page)?.lh
       const slotPx = lhFix ? lhFix * pageEl.clientHeight : lineSlot
+      // سطر الشريط لازم ياخد ارتفاع الشريط كامل، وإلا الشريط يفيض على السطر
+      // اللي بعده ويزح الكتلة (ارتفاع الشريط بقى من الطبعة ٠٫٠٥٥٢).
+      const bandLineH = Math.max(slotPx, 0.0552 * pageEl.clientHeight)
       for (const line of lines) {
-        line.style.height = `${slotPx.toFixed(1)}px`
+        const h = line.querySelector('.qcf-band') ? bandLineH : slotPx
+        line.style.height = `${h.toFixed(1)}px`
         line.style.alignItems = 'center'
       }
     } else {
@@ -762,11 +766,12 @@ export default function QcfPage({
     const allBands = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-band'))
     const pageH = box.current?.clientHeight ?? 0
     const pageHBox = pageH
-    // ارتفاع شريط السورة: حبره عندنا ٠٫٠٢٩ من الصفحة والطبعة ٠٫٠٤٠ (الحبر جوه
-    // العنصر ٧٣٪ منه). bh مفتاح لكل صفحة على ارتفاع الشريط، والحد الأعلى مسافة
-    // السطر.
-    const bandFrac = 0.04 * (qcfInkFix(page)?.bh ?? 1)
-    const bandBoxH = Math.min(pageHBox > 0 ? bandFrac * pageHBox : lineSlot, lineSlot)
+    // ارتفاع شريط السورة من الطبعة: حبر الشريط ٠٫٠٤٠٣ من ارتفاع الصفحة على كل
+    // الصفحات اللي فيها سورة (قياس على صور المرجع الـ٦٠٤)، والحبر جوه العنصر
+    // ٧٣٪ منه. كان ٠٫٠٤ من العنصر = حبر ٠٫٠٢٩ — أي ٧٢٪ من الطبعة، وده اللي
+    // كان بيزح كل اللي تحت الشريط.
+    const bandFrac = 0.0552 * (qcfInkFix(page)?.bh ?? 1)
+    const bandBoxH = Math.min(pageHBox > 0 ? bandFrac * pageHBox : lineSlot, Math.max(lineSlot, pageHBox * 0.06))
     const slotH = frameH / QCF_LINES_PER_PAGE
     const bandCount = allBands.length || 1
     // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة ليها شبكة تانية،
