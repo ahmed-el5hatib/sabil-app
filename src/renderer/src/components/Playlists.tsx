@@ -234,9 +234,12 @@ export default function Playlists({
                 }}
               >
                 <span className="playlist-name">★ المفضلة</span>
-                <span className="count-pill">
-                  <Num>{toArabicDigits(favorites.length)}</Num>
-                </span>
+                {/* صفر مش بيتعرض: «٠» في الpill بتتقري نقطة سايبة مش عدد. */}
+                {favorites.length > 0 ? (
+                  <span className="count-pill">
+                    <Num>{toArabicDigits(favorites.length)}</Num>
+                  </span>
+                ) : null}
               </button>
             </li>
             <li>
@@ -252,9 +255,11 @@ export default function Playlists({
                 }}
               >
                 <span className="playlist-name">✎ فوائدي</span>
-                <span className="count-pill">
-                  <Num>{toArabicDigits(lessonNotes.length)}</Num>
-                </span>
+                {lessonNotes.length > 0 ? (
+                  <span className="count-pill">
+                    <Num>{toArabicDigits(lessonNotes.length)}</Num>
+                  </span>
+                ) : null}
               </button>
             </li>
             {lists.map((entry) => (
@@ -270,9 +275,11 @@ export default function Playlists({
                   }}
                 >
                   <span className="playlist-name">{entry.name}</span>
-                  <span className="count-pill">
-                    <Num>{toArabicDigits(entry.items.length)}</Num>
-                  </span>
+                  {entry.items.length > 0 ? (
+                    <span className="count-pill">
+                      <Num>{toArabicDigits(entry.items.length)}</Num>
+                    </span>
+                  ) : null}
                 </button>
               </li>
             ))}
