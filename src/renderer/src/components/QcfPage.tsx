@@ -404,8 +404,12 @@ export default function QcfPage({
       // بمقاس أكبر، فالتكبير هنا مطابق للطبعة مش تمديد.
       if (words.length === 1) {
         const cur = parseFloat(getComputedStyle(el).fontSize) || 0
-        if (cur > 0 && natural > 0) {
-          const next = Math.max(8, Math.min(400, (cur * targetW) / natural))
+        // الكلمة الواحدة (البسملة) بتملا صندوقها بـflex، فمستطيلها بيساوي
+        // الصندوق مش عرض النص — والنص بيطلع منه بره. scrollWidth هو عرض النص
+        // الحقيقي، وعليه بنحسب المقاس اللي يوصله لعرض الطبعة.
+        const natural1 = Math.max(natural, el.scrollWidth || 0, words[0]?.scrollWidth || 0)
+        if (cur > 0 && natural1 > 0) {
+          const next = Math.max(8, Math.min(400, (cur * targetW) / natural1))
           if (Math.abs(next - cur) > 0.05) el.style.fontSize = `${next.toFixed(2)}px`
         }
         el.style.position = 'absolute'
@@ -703,6 +707,36 @@ export default function QcfPage({
       const next = Math.max(8, Math.min(300, 0.0848 * pageWLayout))
       for (const line of basmalaLines) {
         if (line) line.style.fontSize = `${next.toFixed(2)}px`
+      }
+      // المقاس ده تقدير ثابت (٨٫٤٨٪ من عرض الصفحة) وبيقفل الموضوع: البسملة
+      // بتطلع أوسع من الطبعة لأن صندوقها flex بياخد عرض السطر والنص بيزيد
+      // عنه. الطبعة هي المرجع: بنقيس عرض النص الفعلي (scrollWidth للكلمة) ونضرب
+      // المقاس في نسبة عرض حبر الطبعة لنفس السطر.
+      const rowsB = qcfInkFix(page)?.rows ?? qcfLines(page)
+      const fixB = qcfInkFix(page)
+      const dlB = fixB ? (fixB.dl ?? 0) : DEFAULT_LEFT_EXTEND
+      const bwB = fixB?.bw ?? 0.925
+      const allLinesB = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-line'))
+      for (const line of basmalaLines) {
+        if (!line || !rowsB) continue
+        const idx = allLinesB.indexOf(line)
+        const row = idx >= 0 ? rowsB[idx] : null
+        if (!row || row.length < 3) continue
+        const targetWB = ((row[2] - (row[1] - dlB)) * pageWLayout) / bwB
+        const wordEl = line.children[0] as HTMLElement | undefined
+        // عرض النص نفسه مش عرض الصندوق: عنصر flex بيملا السطر، فـscrollWidth
+        // بيرجع عرض الصندوق. Range على محتوى الكلمة بيرجع عرض النص الحقيقي.
+        let textW = 0
+        if (wordEl) {
+          const range = document.createRange()
+          range.selectNodeContents(wordEl)
+          textW = range.getBoundingClientRect().width
+        }
+        if (!(textW > 0)) textW = wordEl?.scrollWidth || 0
+        const curB = parseFloat(getComputedStyle(line).fontSize) || 0
+        if (curB > 0 && textW > 0 && targetWB > 0) {
+          line.style.fontSize = `${Math.max(8, Math.min(400, (curB * targetWB) / textW)).toFixed(2)}px`
+        }
       }
       // لو البسملة أوسع من ٠٫٩٢ من عرض الإطار، نقصّها: الطبعة سطورها جوه
       // الإطار وبينهم هامش (ص٢: البسملة ٠٫١١–٠٫٨٩ والإطار ٠٫٠٤٩–٠٫٩٤٥).
