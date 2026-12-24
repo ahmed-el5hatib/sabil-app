@@ -762,7 +762,11 @@ export default function QcfPage({
     const allBands = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-band'))
     const pageH = box.current?.clientHeight ?? 0
     const pageHBox = pageH
-    const bandBoxH = Math.min(pageHBox > 0 ? 0.04 * pageHBox : lineSlot, lineSlot)
+    // ارتفاع شريط السورة: حبره عندنا ٠٫٠٢٩ من الصفحة والطبعة ٠٫٠٤٠ (الحبر جوه
+    // العنصر ٧٣٪ منه). bh مفتاح لكل صفحة على ارتفاع الشريط، والحد الأعلى مسافة
+    // السطر.
+    const bandFrac = 0.04 * (qcfInkFix(page)?.bh ?? 1)
+    const bandBoxH = Math.min(pageHBox > 0 ? bandFrac * pageHBox : lineSlot, lineSlot)
     const slotH = frameH / QCF_LINES_PER_PAGE
     const bandCount = allBands.length || 1
     // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة ليها شبكة تانية،
