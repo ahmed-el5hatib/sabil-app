@@ -534,13 +534,21 @@ export default function QcfPage({
     // البسملة: الطبعة عرضها ٠٫٤٤٢ من عرض الصفحة. من قياس الرندر: ٧٨٫٣px على
     // صفحة ١٠٨٠ بتطلع ٠٫٤٤٢ → البسملة = ٧٫٧٦٪ من عرض الصفحة (نسبة مش رقم
     // مطلق، عشان تفضل صح على أي مقاس شاشة).
-    const basmalaLine = frameEl.querySelector<HTMLElement>('.qcf-bismillah')?.closest<HTMLElement>('.qcf-line')
+    // كل بسملة على الصفحة بتتظبط لوحدها. قبل كده كان `querySelector` بيلقط
+    // أول بسملة بس، فالبسملة التانية والتالتة (صفحات ٥٨٧ و٥٩٥–٦٠٤) كانت
+    // بترندر بالمقاس الافتراضي — حوالي نص مقاس الطبعة — وده كان أوضح فرق
+    // بصري في المقارنة مع المطبوع.
+    const basmalaLines = Array.from(
+      frameEl.querySelectorAll<HTMLElement>('.qcf-bismillah')
+    ).map((el) => el.closest<HTMLElement>('.qcf-line'))
     const pageWLayout = box.current?.clientWidth ?? 0
-    if (basmalaLine && pageWLayout > 0) {
+    if (pageWLayout > 0) {
       // البسملة: الطبعة حبرها ٠٫٧٨٣ من عرض الصفحة (قياس مرجع ص٥٠: من ٠٫١٠٨٣
       // لـ٠٫٨٩١٧). قبل كده ٠٫٠٧٧٦ كان بيدي ٠٫٧١٦، يعني ٩٪ أصغر.
       const next = Math.max(8, Math.min(300, 0.0848 * pageWLayout))
-      basmalaLine.style.fontSize = `${next.toFixed(2)}px`
+      for (const line of basmalaLines) {
+        if (line) line.style.fontSize = `${next.toFixed(2)}px`
+      }
     }
     if (!band) return
     // كل شريط على الصفحة بيتظبط لوحده: صفحات 587 و589-604 فيها سورتين أو
@@ -556,6 +564,7 @@ export default function QcfPage({
     // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة ليها شبكة تانية،
     // والتجربة ورّت إن الفراغ فيها بيزح الشرائط التانية لتحت.
     const bandGap = bandCount === 1 ? 0.016 * pageH : 0
+    const padTop = parseFloat(getComputedStyle(frameEl).paddingTop) || 0
     const canvas = document.createElement('canvas')
     canvas.width = 1800
     canvas.height = 1000
@@ -574,7 +583,28 @@ export default function QcfPage({
       // الصفحات متعددة الشرائط كان بيتزح لآخر الإطار ويزيد عليه إزاحة
       // الهندسة، فيطلع بره الصفحة أصلاً ومش بيتقاس خالص.
       const bandLine = bandEl.parentElement
-      if (bandLine) {
+      const bandLineIndex = bandLine
+        ? Array.prototype.indexOf.call(bandLine.parentElement?.children ?? [], bandLine)
+        : -1
+      // شريط واحد وهو أول سطر (صفحة ١): التدفق بيوصله صح وده اللي كل الصفحات
+      // بشريط واحد متقاسة عليه. أي شريط تاني — سواء صفحة بأكتر من شريط أو
+      // شريط جوه الصفحة (٥٨٩ و٥٩٣ عندهم شريط واحد في السطر التالت) — بياخد
+      // موضعه من الطبعة مطلق.
+      const flowBand = bandCount === 1 && bandLineIndex === 0
+      if (bandLine && flowBand) {
+        // صفحة بشريط واحد: الشريط أول سطر في الإطار فالتدفق بيوصله صح،
+        // وده السلوك اللي كل الصفحات بشريط واحد متقاسة عليه. تحويله لموضع
+        // مطلق زحزح صفوف صفحة ١ بحوالي ٠٫٠٣، فسبناه زي ما هو.
+        bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
+        bandLine.style.alignItems = 'center'
+        bandLine.style.position = 'relative'
+        bandEl.style.position = 'absolute'
+        bandEl.style.left = '50%'
+        bandEl.style.transform = 'translateX(-50%)'
+        bandEl.style.top = `${(-padTop).toFixed(1)}px`
+      } else if (bandLine) {
+        // صفحة بأكتر من شريط: كل شريط سطره لوحده بارتفاع الشريط، وموضعه من
+        // الطبعة زي أي سطر (applyLineGeom في آخر الدالة).
         bandLine.style.height = `${(bandBoxH + bandGap).toFixed(1)}px`
         bandLine.style.alignItems = 'center'
         bandLine.style.justifyContent = 'center'
@@ -625,8 +655,12 @@ export default function QcfPage({
       header.style.transform = ''
     }
     // الشرائط اتغيّر ارتفاعها فوق، فالهندسة لازم تتحسب تاني على الارتفاع
-    // النهائي: موضع كل سطر شريط = مركز سطر الطبعة ناقص نص ارتفاعه.
-    applyLineGeom(0)
+    // النهائي: موضع كل سطر شريط = مركز سطر الطبعة ناقص نص ارتفاعه. الصفحات
+    // بشريط واحد مش محتاجة ده (وبتتكسر لو اتعمل).
+    const firstLineHasBand = Boolean(frameEl.querySelector('.qcf-line')?.querySelector('.qcf-band'))
+    if (!(bandCount === 1 && firstLineHasBand)) {
+      applyLineGeom(0)
+    }
   }, [applyLineGeom])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
