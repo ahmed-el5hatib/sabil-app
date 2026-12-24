@@ -18,8 +18,9 @@ export interface PrayerCity {
   country: string
   lat: number
   lng: number
-  /** Standard UTC offset in hours (fallback when device timezone differs, or used with local offset). */
   method: PrayerMethodId
+  /** المنطقة الزمنية بتاعة المدينة نفسها، عشان التوقيت يتبع المدينة مش توقيت الجهاز. */
+  timeZone?: string
 }
 
 export const PRAYER_METHODS: Record<
@@ -33,42 +34,42 @@ export const PRAYER_METHODS: Record<
 }
 
 export const PRAYER_CITIES: PrayerCity[] = [
-  { id: 'cairo', name: 'القاهرة', country: 'مصر', lat: 30.0444, lng: 31.2357, method: 'egypt' },
-  { id: 'alexandria', name: 'الإسكندرية', country: 'مصر', lat: 31.2001, lng: 29.9187, method: 'egypt' },
-  { id: 'giza', name: 'الجيزة', country: 'مصر', lat: 30.0131, lng: 31.2089, method: 'egypt' },
-  { id: 'mansoura', name: 'المنصورة', country: 'مصر', lat: 31.0409, lng: 31.3785, method: 'egypt' },
-  { id: 'tanta', name: 'طنطا', country: 'مصر', lat: 30.7865, lng: 31.0004, method: 'egypt' },
-  { id: 'zagazig', name: 'الزقازيق', country: 'مصر', lat: 30.5877, lng: 31.502, method: 'egypt' },
-  { id: 'assiut', name: 'أسيوط', country: 'مصر', lat: 27.1809, lng: 31.1837, method: 'egypt' },
-  { id: 'aswan', name: 'أسوان', country: 'مصر', lat: 24.0889, lng: 32.8998, method: 'egypt' },
-  { id: 'makkah', name: 'مكة المكرمة', country: 'السعودية', lat: 21.4225, lng: 39.8262, method: 'makkah' },
-  { id: 'madinah', name: 'المدينة المنورة', country: 'السعودية', lat: 24.4672, lng: 39.6112, method: 'makkah' },
-  { id: 'riyadh', name: 'الرياض', country: 'السعودية', lat: 24.7136, lng: 46.6753, method: 'makkah' },
-  { id: 'jeddah', name: 'جدة', country: 'السعودية', lat: 21.5433, lng: 39.1728, method: 'makkah' },
-  { id: 'dammam', name: 'الدمام', country: 'السعودية', lat: 26.4207, lng: 50.0888, method: 'makkah' },
-  { id: 'quds', name: 'القدس', country: 'فلسطين', lat: 31.7683, lng: 35.2137, method: 'egypt' },
-  { id: 'gaza', name: 'غزة', country: 'فلسطين', lat: 31.5017, lng: 34.4668, method: 'egypt' },
-  { id: 'amman', name: 'عمّان', country: 'الأردن', lat: 31.9454, lng: 35.9284, method: 'egypt' },
-  { id: 'damascus', name: 'دمشق', country: 'سوريا', lat: 33.5138, lng: 36.2765, method: 'egypt' },
-  { id: 'beirut', name: 'بيروت', country: 'لبنان', lat: 33.8938, lng: 35.5018, method: 'egypt' },
-  { id: 'baghdad', name: 'بغداد', country: 'العراق', lat: 33.3152, lng: 44.3661, method: 'mwl' },
-  { id: 'kuwait', name: 'الكويت', country: 'الكويت', lat: 29.3759, lng: 47.9774, method: 'makkah' },
-  { id: 'doha', name: 'الدوحة', country: 'قطر', lat: 25.2854, lng: 51.531, method: 'makkah' },
-  { id: 'dubai', name: 'دبي', country: 'الإمارات', lat: 25.2048, lng: 55.2708, method: 'makkah' },
-  { id: 'abudhabi', name: 'أبوظبي', country: 'الإمارات', lat: 24.4539, lng: 54.3773, method: 'makkah' },
-  { id: 'manama', name: 'المنامة', country: 'البحرين', lat: 26.2285, lng: 50.586, method: 'makkah' },
-  { id: 'muscat', name: 'مسقط', country: 'عُمان', lat: 23.588, lng: 58.3829, method: 'makkah' },
-  { id: 'sanaa', name: 'صنعاء', country: 'اليمن', lat: 15.3694, lng: 44.191, method: 'makkah' },
-  { id: 'khartoum', name: 'الخرطوم', country: 'السودان', lat: 15.5007, lng: 32.5599, method: 'egypt' },
-  { id: 'tripoli', name: 'طرابلس', country: 'ليبيا', lat: 32.8872, lng: 13.1913, method: 'egypt' },
-  { id: 'tunis', name: 'تونس', country: 'تونس', lat: 36.8065, lng: 10.1815, method: 'mwl' },
-  { id: 'algiers', name: 'الجزائر', country: 'الجزائر', lat: 36.7538, lng: 3.0588, method: 'mwl' },
-  { id: 'rabat', name: 'الرباط', country: 'المغرب', lat: 34.0209, lng: -6.8416, method: 'mwl' },
-  { id: 'casablanca', name: 'الدار البيضاء', country: 'المغرب', lat: 33.5731, lng: -7.5898, method: 'mwl' },
-  { id: 'istanbul', name: 'إسطنبول', country: 'تركيا', lat: 41.0082, lng: 28.9784, method: 'mwl' },
-  { id: 'london', name: 'لندن', country: 'بريطانيا', lat: 51.5072, lng: -0.1276, method: 'mwl' },
-  { id: 'paris', name: 'باريس', country: 'فرنسا', lat: 48.8566, lng: 2.3522, method: 'mwl' },
-  { id: 'newyork', name: 'نيويورك', country: 'أمريكا', lat: 40.7128, lng: -74.006, method: 'mwl' }
+  { id: 'cairo', name: 'القاهرة', country: 'مصر', lat: 30.0444, lng: 31.2357, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'alexandria', name: 'الإسكندرية', country: 'مصر', lat: 31.2001, lng: 29.9187, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'giza', name: 'الجيزة', country: 'مصر', lat: 30.0131, lng: 31.2089, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'mansoura', name: 'المنصورة', country: 'مصر', lat: 31.0409, lng: 31.3785, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'tanta', name: 'طنطا', country: 'مصر', lat: 30.7865, lng: 31.0004, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'zagazig', name: 'الزقازيق', country: 'مصر', lat: 30.5877, lng: 31.502, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'assiut', name: 'أسيوط', country: 'مصر', lat: 27.1809, lng: 31.1837, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'aswan', name: 'أسوان', country: 'مصر', lat: 24.0889, lng: 32.8998, method: 'egypt', timeZone: 'Africa/Cairo' },
+  { id: 'makkah', name: 'مكة المكرمة', country: 'السعودية', lat: 21.4225, lng: 39.8262, method: 'makkah', timeZone: 'Asia/Riyadh' },
+  { id: 'madinah', name: 'المدينة المنورة', country: 'السعودية', lat: 24.4672, lng: 39.6112, method: 'makkah', timeZone: 'Asia/Riyadh' },
+  { id: 'riyadh', name: 'الرياض', country: 'السعودية', lat: 24.7136, lng: 46.6753, method: 'makkah', timeZone: 'Asia/Riyadh' },
+  { id: 'jeddah', name: 'جدة', country: 'السعودية', lat: 21.5433, lng: 39.1728, method: 'makkah', timeZone: 'Asia/Riyadh' },
+  { id: 'dammam', name: 'الدمام', country: 'السعودية', lat: 26.4207, lng: 50.0888, method: 'makkah', timeZone: 'Asia/Riyadh' },
+  { id: 'quds', name: 'القدس', country: 'فلسطين', lat: 31.7683, lng: 35.2137, method: 'egypt', timeZone: 'Asia/Jerusalem' },
+  { id: 'gaza', name: 'غزة', country: 'فلسطين', lat: 31.5017, lng: 34.4668, method: 'egypt', timeZone: 'Asia/Gaza' },
+  { id: 'amman', name: 'عمّان', country: 'الأردن', lat: 31.9454, lng: 35.9284, method: 'egypt', timeZone: 'Asia/Amman' },
+  { id: 'damascus', name: 'دمشق', country: 'سوريا', lat: 33.5138, lng: 36.2765, method: 'egypt', timeZone: 'Asia/Damascus' },
+  { id: 'beirut', name: 'بيروت', country: 'لبنان', lat: 33.8938, lng: 35.5018, method: 'egypt', timeZone: 'Asia/Beirut' },
+  { id: 'baghdad', name: 'بغداد', country: 'العراق', lat: 33.3152, lng: 44.3661, method: 'mwl', timeZone: 'Asia/Baghdad' },
+  { id: 'kuwait', name: 'الكويت', country: 'الكويت', lat: 29.3759, lng: 47.9774, method: 'makkah', timeZone: 'Asia/Kuwait' },
+  { id: 'doha', name: 'الدوحة', country: 'قطر', lat: 25.2854, lng: 51.531, method: 'makkah', timeZone: 'Asia/Qatar' },
+  { id: 'dubai', name: 'دبي', country: 'الإمارات', lat: 25.2048, lng: 55.2708, method: 'makkah', timeZone: 'Asia/Dubai' },
+  { id: 'abudhabi', name: 'أبوظبي', country: 'الإمارات', lat: 24.4539, lng: 54.3773, method: 'makkah', timeZone: 'Asia/Dubai' },
+  { id: 'manama', name: 'المنامة', country: 'البحرين', lat: 26.2285, lng: 50.586, method: 'makkah', timeZone: 'Asia/Bahrain' },
+  { id: 'muscat', name: 'مسقط', country: 'عُمان', lat: 23.588, lng: 58.3829, method: 'makkah', timeZone: 'Asia/Muscat' },
+  { id: 'sanaa', name: 'صنعاء', country: 'اليمن', lat: 15.3694, lng: 44.191, method: 'makkah', timeZone: 'Asia/Aden' },
+  { id: 'khartoum', name: 'الخرطوم', country: 'السودان', lat: 15.5007, lng: 32.5599, method: 'egypt', timeZone: 'Africa/Khartoum' },
+  { id: 'tripoli', name: 'طرابلس', country: 'ليبيا', lat: 32.8872, lng: 13.1913, method: 'egypt', timeZone: 'Africa/Tripoli' },
+  { id: 'tunis', name: 'تونس', country: 'تونس', lat: 36.8065, lng: 10.1815, method: 'mwl', timeZone: 'Africa/Tunis' },
+  { id: 'algiers', name: 'الجزائر', country: 'الجزائر', lat: 36.7538, lng: 3.0588, method: 'mwl', timeZone: 'Africa/Algiers' },
+  { id: 'rabat', name: 'الرباط', country: 'المغرب', lat: 34.0209, lng: -6.8416, method: 'mwl', timeZone: 'Africa/Casablanca' },
+  { id: 'casablanca', name: 'الدار البيضاء', country: 'المغرب', lat: 33.5731, lng: -7.5898, method: 'mwl', timeZone: 'Africa/Casablanca' },
+  { id: 'istanbul', name: 'إسطنبول', country: 'تركيا', lat: 41.0082, lng: 28.9784, method: 'mwl', timeZone: 'Europe/Istanbul' },
+  { id: 'london', name: 'لندن', country: 'بريطانيا', lat: 51.5072, lng: -0.1276, method: 'mwl', timeZone: 'Europe/London' },
+  { id: 'paris', name: 'باريس', country: 'فرنسا', lat: 48.8566, lng: 2.3522, method: 'mwl', timeZone: 'Europe/Paris' },
+  { id: 'newyork', name: 'نيويورك', country: 'أمريكا', lat: 40.7128, lng: -74.006, method: 'mwl', timeZone: 'America/New_York' }
 ]
 
 export function findPrayerCity(id: string | null | undefined): PrayerCity {
@@ -184,8 +185,36 @@ function normMin(hours: number): number {
 }
 
 /**
- * Compute daily prayer times for a local calendar date using the device's UTC offset
- * (or an explicit `tzOffsetHours` in tests).
+ * فرق توقيت المدينة عن UTC في اللحظة دي، بالساعات، ومعاه التوقيت الصيفي.
+ *
+ * اللي بيختار القاهرة لازم يشوف توقيت القاهرة: لابتوب على UTC، أو مسافر، أو
+ * جهاز بإعداد غلط — كلهم كانوا بياخدوا توقيت الجهاز فتطلع الصلوات غلط بساعات.
+ */
+export function cityOffsetHours(timeZone: string | undefined, date: Date): number {
+  if (!timeZone) return -date.getTimezoneOffset() / 60
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).formatToParts(date)
+    const part = (type: string): number => Number(parts.find((entry) => entry.type === type)?.value ?? 0)
+    const asUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour') % 24, part('minute'), part('second'))
+    const diffMinutes = (asUtc - date.getTime()) / 60000
+    return Math.round(diffMinutes / 15) / 4
+  } catch {
+    return -date.getTimezoneOffset() / 60
+  }
+}
+
+/**
+ * Compute daily prayer times for a city's own calendar day and timezone
+ * (an explicit `tzOffsetHours` still wins, for tests and offsets).
  */
 export function computePrayerTimes(
   date: Date,
@@ -201,7 +230,8 @@ export function computePrayerTimes(
     options?.method && options.method !== 'auto' ? options.method : city.method
   const method = PRAYER_METHODS[methodId] ?? PRAYER_METHODS.egypt
   const madhhab: PrayerMadhhab = options?.madhhab ?? 'shafi'
-  const tz = typeof options?.tzOffsetHours === 'number' ? options.tzOffsetHours : -date.getTimezoneOffset() / 60
+  const tz =
+    typeof options?.tzOffsetHours === 'number' ? options.tzOffsetHours : cityOffsetHours(city.timeZone, date)
   const off = options?.offsets ?? {}
 
   const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - city.lng / (15 * 24)
