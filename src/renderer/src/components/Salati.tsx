@@ -83,6 +83,12 @@ const ALERT_MODES: Array<{ id: PrayerAlertMode; label: string }> = [
   { id: 'off', label: 'إيقاف' }
 ]
 
+function alertModeLabel(mode: PrayerAlertMode): string {
+  if (mode === 'adhan') return '🔔 أذان كامل'
+  if (mode === 'silent') return '🔕 صامت'
+  return 'التنبيه مقفول'
+}
+
 const EOD_TIMES = [
   { value: '21:30', label: '٩:٣٠ م' },
   { value: '22:00', label: '١٠:٠٠ م' },
@@ -204,6 +210,14 @@ export default function Salati({
   const allRows = useMemo(() => prayerRows(schedule), [schedule])
   const qibla = useMemo(() => computeQibla(schedule.city), [schedule.city])
   const nightThirds = useMemo(() => computeNightThirds(schedule), [schedule])
+  // كل صلاة ليها إعداد تنبيه لوحدها. لو الخمسة على نفس الإعداد بنقوله مرة واحدة
+  // في رأس القسم، ولو مختلفين بنسيب السطر يبان جنب كل صلاة عشان يبقى واضح
+  // أنهي واحدة على إيه. السطر المتكرر على الخمسة كان ضوضاء من غير معلومة.
+  const alertModes = useMemo(
+    () => FARD_PRAYERS.map((prayer) => worship.prefs.perPrayer[prayer.key] ?? 'adhan'),
+    [worship.prefs.perPrayer]
+  )
+  const alertsUniform = alertModes.every((mode) => mode === alertModes[0])
   const hijriToday = useMemo(() => toHijriDate(now), [now])
   const iqama = useMemo(() => computeActiveIqama(now, schedule, worship.prefs), [now, schedule, worship.prefs])
   const pendingNudges = useMemo(
@@ -604,6 +618,13 @@ export default function Salati({
                 <p className="muted small" style={{ margin: '2px 0 0' }}>
                   علّم على كل صلاة بعد أدائها — ولو فاتتك صلاة سجّلها «فاتتني» عشان تفضل في سجل القضاء لحد ما تقضيها.
                 </p>
+                <p className="muted small" style={{ margin: '2px 0 0' }}>
+                  {!worship.prefs.enabled
+                    ? 'التنبيهات مقفولة من الإعدادات'
+                    : alertsUniform
+                      ? `التنبيه: ${alertModeLabel(alertModes[0])}`
+                      : 'التنبيه مختلف لكل صلاة — التفاصيل جنب كل صلاة'}
+                </p>
               </div>
               <span className="count-pill">
                 <Num>{toArabicDigits(dailyReport.prayersDone)}</Num> / <Num>٥</Num>
@@ -626,13 +647,9 @@ export default function Salati({
                         </span>
                         {isNext ? <span className="ibadah-badge">القادمة</span> : null}
                       </div>
-                      <span className="muted small">
-                        {!worship.prefs.enabled || alertMode === 'off'
-                          ? 'التنبيه مقفول'
-                          : alertMode === 'adhan'
-                            ? '🔔 أذان كامل'
-                            : '🔕 صامت'}
-                      </span>
+                      {worship.prefs.enabled && !alertsUniform ? (
+                        <span className="muted small">{alertModeLabel(alertMode)}</span>
+                      ) : null}
                     </div>
                     <div className="salati-status-pills" role="group" aria-label={`حالة صلاة ${p.name}`}>
                       {STATUS_OPTIONS.map((opt) => {
