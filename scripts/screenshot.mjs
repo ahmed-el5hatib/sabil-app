@@ -326,6 +326,12 @@ try {
     const landed = await readPage()
     // تشخيص: الرقم المعروض، عدد صفحات QCF المرسومة، وأول سطر من كل صفحة،
     // عشان نعرف الحالة بتحكي إيه والصفحة المرسومة بتحكي إيه.
+    const numbers = await evaluate(`(() => {
+      const toEn = (t) => String(t || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      const nodes = [...document.querySelectorAll('.mushaf-scrub-foot span, .page-head p, .mushaf-nav, .mushaf-hud-foot, [class*="scrub"]')]
+      return nodes.slice(0, 8).map((n) => toEn(n.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60))
+    })()`)
+    console.log(`mushaf page ${target} labels: ${JSON.stringify(numbers)}`)
     const diag = await evaluate(`(() => {
       const pages = [...document.querySelectorAll('.qcf-page')]
       const firstLines = pages.map((el) => (el.innerText || '').replace(/\\s+/g, ' ').slice(0, 40))
