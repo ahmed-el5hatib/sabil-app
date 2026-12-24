@@ -279,6 +279,13 @@ try {
     `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('المصحف')); if (!b) return false; b.click(); return true })()`
   )
   await wait(5000)
+  // وضع «ورقة» (صفحة واحدة) عشان الصفحة المطلوبة تكون هي المعروضة بالظبط،
+  // مش جوّه انتشار صفحتين بيرقّم الصفحة الأولى بس.
+  const single = await evaluate(
+    `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'ورقة'); if (!b) return false; b.click(); return true })()`
+  )
+  console.log(`mushaf single page mode: ${single}`)
+  await wait(2500)
   const readPage = async () =>
     evaluate(`(() => {
       const text = document.body.innerText.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
