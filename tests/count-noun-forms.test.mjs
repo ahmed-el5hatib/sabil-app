@@ -12,6 +12,7 @@ import {
   HOUR_FORMS,
   MINUTE_FORMS,
   PAGE_FORMS,
+  PART_FORMS,
   SURAH_FORMS,
   TASBIH_FORMS
 } from '../src/shared/numerals.ts'
@@ -60,4 +61,16 @@ test('عدّاد الصلاة الجاي بيتكتب بصيغة سليمة', ()
   // ١١ دقيقة قبل العصر.
   const elevenMin = nextPrayerInfo(new Date(2026, 11, 24, 14, 59), schedule)
   assert.equal(elevenMin.remainingLabel, '١١ دقيقة')
+})
+
+test('الأجزاء: صيغة صحيحة لكل عدد', () => {
+  assert.equal(countPhrase(1, PART_FORMS), 'جزء واحد')
+  assert.equal(countPhrase(2, PART_FORMS), 'جزءان')
+  assert.equal(countPhrase(7, PART_FORMS), '٧ أجزاء')
+  assert.equal(countPhrase(14, PART_FORMS), '١٤ جزءًا')
+  assert.equal(countPhrase(30, PART_FORMS), '٣٠ جزءًا')
+  assert.equal(countPhrase(60, PART_FORMS), '٦٠ جزءًا')
+  // ٣٠ جزءًا من ٦٠٤ صفحة = ٢١ صفحة للجزء، و٧ أجزاء = ٨٧ صفحة للجزء.
+  assert.equal(countPhrase(21, PAGE_FORMS), '٢١ صفحة')
+  assert.equal(countPhrase(87, PAGE_FORMS), '٨٧ صفحة')
 })

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
 import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
 import { khatmaProgress, splitPages } from '../../../shared/khatma'
-import { toArabicDigits } from '../../../shared/numerals'
+import { countPhrase, PAGE_FORMS, PART_FORMS, toArabicDigits } from '../../../shared/numerals'
 import { Num } from './Num'
 
 /** خمسة أجزاء كانت الافتراضي، و«٥» بتتقري «٠» على المقاس الصغير. الشهر هو النية الغالبة. */
@@ -240,16 +240,16 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
         <span className="muted small">خطط جاهزة:</span>
         {/* الترتيب من الأقصر للأطول، والوحدة واحدة: أجزاء — زي اللي الختمة بتقسمه فعلًا. */}
         <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوع', 7)}>
-          أسبوع (<Num>٧</Num> أجزاء)
+          أسبوع ({countPhrase(7, PART_FORMS)})
         </button>
         <button type="button" className="chip" onClick={() => void createPreset('ختمة أسبوعين', 14)}>
-          أسبوعين (<Num>١٤</Num> جزء)
+          أسبوعين ({countPhrase(14, PART_FORMS)})
         </button>
         <button type="button" className="chip" onClick={() => void createPreset('ختمة شهر', 30)}>
-          شهر (<Num>٣٠</Num> جزء)
+          شهر ({countPhrase(30, PART_FORMS)})
         </button>
         <button type="button" className="chip" onClick={() => void createPreset('ختمة شهرين', 60)}>
-          شهرين (<Num>٦٠</Num> جزء)
+          شهرين ({countPhrase(60, PART_FORMS)})
         </button>
       </div>
 
@@ -270,11 +270,9 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
       </div>
 
       <p className="muted small khatma-plan">
-        <Num>{toArabicDigits(plannedParts)}</Num> جزء ·{' '}
+        {countPhrase(plannedParts, PART_FORMS)} ·{' '}
         {perPartLow === perPartHigh ? (
-          <>
-            <Num>{toArabicDigits(perPartLow)}</Num> صفحة للجزء
-          </>
+          <>{countPhrase(perPartLow, PAGE_FORMS)} للجزء</>
         ) : (
           <>
             <Num>{toArabicDigits(perPartLow)}</Num>–<Num>{toArabicDigits(perPartHigh)}</Num> صفحة للجزء

@@ -224,6 +224,7 @@ export const HOUR_FORMS: CountForms = { one: 'ساعة واحدة', two: 'ساع
 export const SURAH_FORMS: CountForms = { one: 'سورة واحدة', two: 'سورتان', few: 'سور', many: 'سورة' }
 export const PAGE_FORMS: CountForms = { one: 'صفحة واحدة', two: 'صفحتان', few: 'صفحات', many: 'صفحة' }
 export const TASBIH_FORMS: CountForms = { one: 'تسبيحة واحدة', two: 'تسبيحتان', few: 'تسبيحات', many: 'تسبيحة' }
+export const PART_FORMS: CountForms = { one: 'جزء واحد', two: 'جزءان', few: 'أجزاء', many: 'جزءًا', masculine: true }
 
 /**
  * Positions, page numbers, ayah numbers, juz numbers, and code lengths:
