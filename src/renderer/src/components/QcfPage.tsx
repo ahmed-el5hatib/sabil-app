@@ -382,7 +382,41 @@ export default function QcfPage({
     // الصفحة الكاملة بس هي اللي المطبوعة بتملا عرضها: الطبعة بخط واحد لكل
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
-    if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
+    if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) {
+      // صفحة قصيرة (الفاتحة وأول البقرة): المطبوعة سطورها أقصر بطبيعتها، فمش
+      // بنمدّها على الإطار. بس لو السطر أوسع من الإطار بنصغّره لحد ما يدخل —
+      // على شاشة ضيقة كتلة النص كانت بتعدّي الإطار الذهبي من الجناب.
+      const pageEl = box.current
+      const inner = element.clientWidth
+      if (!pageEl || inner <= 0) return
+      const fr = element.getBoundingClientRect()
+      const unit = element.offsetWidth > 0 ? fr.width / element.offsetWidth : 1
+      let widest = 0
+      for (const line of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
+        // الشريط والبسملة ليهم مقاساتهم الخاصة (fitHeader)، فمش بيدخلوا في
+        // قياس أعرض سطر نص.
+        if (line.querySelector('.qcf-band') || line.querySelector('.qcf-bismillah')) continue
+        const ws = Array.from(line.children) as HTMLElement[]
+        let l0 = Infinity
+        let r0 = -Infinity
+        for (const w of ws) {
+          const r = w.getBoundingClientRect()
+          if (r.left < l0) l0 = r.left
+          if (r.right > r0) r0 = r.right
+        }
+        if (r0 > l0 && unit > 0) widest = Math.max(widest, (r0 - l0) / unit)
+      }
+      // الطبعة سطورها جوه الإطار وبينهم هامش ٣٪ من عرض الإطار من كل جنب
+      // (قياس ص٢: النص ٠٫٧٩٦–٠٫٩١٤٨ والإطار ٠٫٤٩١–٠٫٩٤٥٤). بنسمح بالسطر
+      // يوصل ٠٫٩٢ من عرض الإطار وبس؛ أكتر من كده معناه إنه لامس الإطار.
+      const limit = inner * 0.92
+      if (widest > limit + 0.5) {
+        const curCss = parseFloat(getComputedStyle(pageEl).fontSize) || size
+        const nextCss = Math.max(8, curCss * (limit / widest))
+        if (Math.abs(nextCss - curCss) > 0.05) pageEl.style.fontSize = `${nextCss.toFixed(2)}px`
+      }
+      return
+    }
     // صفحة معايرة: مقاس حبرها مقيس من الطبعة، وضبط العرض بيغيّره (بيصغّر
     // الحرف لحد ما السطر يوصل العرض، وده بالظبط اللي كان بيخلّي الحبر نص
     // مقاس الطبعة). فبنطبّق الهندسة المقيسة على طول.
@@ -548,6 +582,21 @@ export default function QcfPage({
       const next = Math.max(8, Math.min(300, 0.0848 * pageWLayout))
       for (const line of basmalaLines) {
         if (line) line.style.fontSize = `${next.toFixed(2)}px`
+      }
+      // لو البسملة أوسع من ٠٫٩٢ من عرض الإطار، نقصّها: الطبعة سطورها جوه
+      // الإطار وبينهم هامش (ص٢: البسملة ٠٫١١–٠٫٨٩ والإطار ٠٫٠٤٩–٠٫٩٤٥).
+      const frRect = frameEl.getBoundingClientRect()
+      const unitNow = frameEl.offsetWidth > 0 ? frRect.width / frameEl.offsetWidth : 1
+      const limit = frameEl.clientWidth * 0.92 * unitNow
+      if (limit > 0) {
+        for (const line of basmalaLines) {
+          if (!line) continue
+          const w = line.getBoundingClientRect().width
+          if (w > limit + 0.5) {
+            const cur = parseFloat(getComputedStyle(line).fontSize) || 0
+            if (cur > 0) line.style.fontSize = `${Math.max(8, cur * (limit / w)).toFixed(2)}px`
+          }
+        }
       }
     }
     if (!band) return
