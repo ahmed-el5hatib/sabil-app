@@ -341,7 +341,10 @@ export default function QcfPage({
       // حبر الطبعة أضيق من صندوق حرفنا بنسبة ٠٫٩٢٥ (قياس على ٦٠٤ صفحة)،
       // فصندوق السطر المطلوب = حبر الطبعة ÷ ٠٫٩٢٥.
       const inkW = (row[2] - row[1]) * pageW
-      const targetW = inkW / 0.925
+      // سطر النص = عرض حبر الطبعة بالظبط. كان مقسوم على ٠٫٩٢٥ (تقدير إن صندوق
+      // خطنا أوسع من حبره) فكل سطر بيطلع ٦٫٧٪ أوسع من الطبعة ويمسك الإطار
+      // الذهبي. البسملة (كلمة واحدة) سايبينها على القديم لحد ما تتظبط لوحدها.
+      const targetW = words.length === 1 ? inkW / 0.925 : inkW
       const cx = ((row[1] + row[2]) / 2) * pageW
       // سطر بكلمة واحدة (البسملة في خط QBSML): المسافات مش هتوسّعه، فمقاس
       // حرفه هو اللي بيتظبط على عرض حبر الطبعة. الطبعة نفسها بتكتب البسملة
@@ -463,10 +466,14 @@ export default function QcfPage({
     // مسافات) يوصل اتحاد صناديق الطبعة (0.987 من الصفحة = حبر 0.913 بعد
     // هوامش الحروف 0.925). قبل كده كان الهدف عرض الإطار ناقص 20px فالحرف وقف
     // عند 0.94 من الطبعة والفرق كان بيتعوّض بمسافات أوسع من الطبعة.
-    const gapTarget = (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
+    // هدف التبرير والمقاس بقى عرض الإطار الداخلي: الطبعة حبرها ٠٫٠٤٧–٠٫٩٦٠
+    // من الصفحة وإطارها ٠٫٠٤٧–٠٫٩٦٠، فالكتلة بتملا الإطار بالظبط. قبل كده
+    // كان ٠٫٩٨٧ من الصفحة — ٨٪ أوسع من الطبعة.
+    const frameInnerFit = element.clientWidth
+    const gapTarget = frameInnerFit > 0 ? frameInnerFit * unitScale : (pageWForFit > 0 ? pageWForFit * 0.987 : element.clientWidth - 20) * unitScale
     // المقاس على 0.902: عند 0.83 كان الحرف ٠٫٩٤ من الطبعة، وعند 0.987 بقى
     // ١٫٠٧ — الهدف اللي بيطلع الحرف في مقاس الطبعة بينهم.
-    const inner = (pageWForFit > 0 ? pageWForFit * 0.918 : element.clientWidth - 20) * unitScale
+    const inner = frameInnerFit > 0 ? frameInnerFit * unitScale : (pageWForFit > 0 ? pageWForFit * 0.918 : element.clientWidth - 20) * unitScale
     if (inner <= 0) return
     // سطور النص بس: سطر الشريط عرضه من fitHeader (108% من الإطار)، وسطر
     // البسملة عنصره flex:1 1 auto فبياخد عرض السطر كله مهما كان مقاسه.
