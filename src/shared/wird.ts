@@ -51,20 +51,26 @@ export function wirdFor(content: WirdContent, now = new Date()): WirdDay {
   }
 }
 
-/** How many days in a row are complete, counting back from `today` (YYYY-MM-DD). */
+/**
+ * How many days in a row are complete, counting back from `today` (YYYY-MM-DD).
+ *
+ * اليوم اللي لسه ما خلصش مش بيكسر السلسلة. قبل كده كان العد بيبدأ من النهارده،
+ * فالصبح قبل ما يخلّص ورده الرقم كان بيرجع صفر بعد أربعين يوم متواصلين ويرجع
+ * تاني بعد ما يخلّص. دلوقتي: لو النهارده ناقص بيبدأ العد من إمبارح، ولو خلص
+ * بيكمّل عليه. اليوم اللي فات وناقص هو اللي بيكسر السلسلة فعلًا.
+ */
 export function streak(data: WirdLog, today: string): number {
   let total = 0
   const cursor = new Date(`${today}T00:00:00Z`)
   if (Number.isNaN(cursor.getTime())) return 0
+  const complete = (key: string): boolean =>
+    WIRD_ITEMS.every((item) => (data.days[key] ?? []).includes(item))
+  if (!complete(today)) cursor.setUTCDate(cursor.getUTCDate() - 1)
   for (;;) {
     const key = cursor.toISOString().slice(0, 10)
-    const done = data.days[key] ?? []
-    if (WIRD_ITEMS.every((item) => done.includes(item))) {
-      total += 1
-      cursor.setUTCDate(cursor.getUTCDate() - 1)
-      continue
-    }
-    break
+    if (!complete(key)) break
+    total += 1
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
   }
   return total
 }

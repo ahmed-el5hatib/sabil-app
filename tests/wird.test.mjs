@@ -29,3 +29,28 @@ test('a streak counts consecutive complete days back from today', () => {
   for (const item of ['verse', 'dhikr', 'dua']) toggleItem(f, '2026-12-14', item, false)
   assert.equal(streak(logFor(f), '2026-12-15'), 1)
 })
+
+test('اليوم اللي لسه ما خلصش مش بيكسر السلسلة', () => {
+  const f = file()
+  for (const day of ['2026-12-13', '2026-12-14']) {
+    for (const item of ['verse', 'dhikr', 'dua']) toggleItem(f, day, item, true)
+  }
+  // النهارده لسه فيه ولا حاجة: السلسلة لسه ٢ مش صفر
+  assert.equal(streak(logFor(f), '2026-12-15'), 2)
+  // خلّص النهارده: بقت ٣
+  for (const item of ['verse', 'dhikr', 'dua']) toggleItem(f, '2026-12-15', item, true)
+  assert.equal(streak(logFor(f), '2026-12-15'), 3)
+})
+
+test('اليوم اللي فات وناقص هو اللي بيكسر السلسلة', () => {
+  const f = file()
+  for (const day of ['2026-12-12', '2026-12-13']) {
+    for (const item of ['verse', 'dhikr', 'dua']) toggleItem(f, day, item, true)
+  }
+  // إمبارح (١٤) فاضي، النهارده (١٥) لسه: مفيش سلسلة
+  assert.equal(streak(logFor(f), '2026-12-15'), 0)
+})
+
+test('سجل فاضي = صفر', () => {
+  assert.equal(streak({ days: {} }, '2026-12-15'), 0)
+})
