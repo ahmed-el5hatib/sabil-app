@@ -789,6 +789,11 @@ export default function QcfPage({
       bandEl.style.width = `${(0.9 * pageW).toFixed(1)}px`
       bandEl.style.borderRadius = '2px'
       bandEl.style.height = `${bandBoxH.toFixed(1)}px`
+      // سطر الشريط بياخد ارتفاع الشريط بالظبط: من غير كده السطر بيطلع أطول من
+      // الشريط (٠٫٠٧١ من الصفحة مقابل ٠٫٠٤٠٣ حبر الطبعة) وبياكل مسافة من
+      // توزيع space-between، فاللي تحت الشريط بيتزح (ص٥٧٧).
+      const bandLineEl = bandEl.closest<HTMLElement>('.qcf-line')
+      if (bandLineEl) bandLineEl.style.height = `${bandBoxH.toFixed(1)}px`
       bandEl.style.borderStyle = 'solid'
       // لون الطبعة: إطار فاتح، مش وردي تشخيصي — الحدود الغامقة كانت بتبان للمستخدم.
       bandEl.style.borderColor = '#8FA98F'
