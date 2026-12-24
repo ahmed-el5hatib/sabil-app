@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
 import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
-import { splitPages } from '../../../shared/khatma'
+import { khatmaProgress, splitPages } from '../../../shared/khatma'
 import { toArabicDigits } from '../../../shared/numerals'
 import { Num } from './Num'
 
@@ -54,7 +54,8 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
   }, [])
 
   const khatma = khatmas.find((entry) => entry.id === selected) ?? null
-  const read = khatma ? khatma.parts.reduce((sum, part) => sum + part.read.length, 0) : 0
+  const progress = khatma ? khatmaProgress(khatma) : { read: 0, total: 0, percent: 0, complete: false }
+  const read = progress.read
   // نفس الحساب اللي الختمة بتعمله فعلًا، عشان اللي مكتوب جنب الحقل هو اللي هيطلع.
   const plannedParts = Math.min(60, Math.max(1, fromArabicDigits(parts) || DEFAULT_PARTS))
   const plannedSizes = splitPages(KHATMA_PAGES, plannedParts).map((range) => range.toPage - range.fromPage + 1)
@@ -325,9 +326,18 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
                   <Num>{percentLabel((read / khatma.totalPages) * 100)}</Num>)
                 </span>
                 <span className="part-bar">
-                  <span style={{ width: `${Math.round((read / khatma.totalPages) * 100)}%` }} />
+                  <span style={{ width: `${progress.percent}%` }} />
                 </span>
               </div>
+              {progress.complete ? (
+                <div className="khatma-done">
+                  <strong>تمّت الختمة — تقبّل الله</strong>
+                  <span className="muted small">
+                    كل <Num>{pageNumber(khatma.totalPages)}</Num> صفحة اتقرأت. تقدر تبدأ ختمة جديدة من فوق، أو تسيب دي
+                    زي ما هي في السجل.
+                  </span>
+                </div>
+              ) : null}
               <ul className="khatma-parts">
                 {khatma.parts.map((part) => {
                   const total = part.toPage - part.fromPage + 1

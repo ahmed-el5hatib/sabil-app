@@ -62,6 +62,21 @@ export function splitPages(totalPages: number, parts: number): Array<{ fromPage:
   return out
 }
 
+/**
+ * حالة الختمة اللي العرض بيعرضها: كام صفحة اتقرأت، ونسبة الإنجاز، وهل خلصت.
+ *
+ * لما آخر صفحة تتعلّم مفيش أي حاجة كانت بتقول للمستخدم إن الختمة تمّت — الشريط
+ * بيوصل ١٠٠٪ وبس. الفانكشن دي بتخلي الحالة واضحة وقابلة للاختبار.
+ */
+export function khatmaProgress(
+  khatma: Pick<Khatma, 'totalPages' | 'parts'>
+): { read: number; total: number; percent: number; complete: boolean } {
+  const total = Math.max(0, Math.round(Number(khatma.totalPages) || 0))
+  const read = khatma.parts.reduce((sum, part) => sum + (Array.isArray(part.read) ? part.read.length : 0), 0)
+  const percent = total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0
+  return { read, total, percent, complete: total > 0 && read >= total }
+}
+
 export function makeId(prefix = 'k'): string {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`

@@ -2862,6 +2862,21 @@ button {
   margin: 8px 2px 0;
 }
 
+.khatma-done {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}
+
+.khatma-done strong {
+  color: var(--ink);
+}
+
 .khatma-new input {
   padding: 8px 12px;
   border: 1px solid var(--line);

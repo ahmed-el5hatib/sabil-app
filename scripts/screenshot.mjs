@@ -15,6 +15,52 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 fs.mkdirSync(OUT, { recursive: true })
 
+/**
+ * ختمة مكتملة قبل التصوير.
+ *
+ * بانر «تمّت الختمة» مابيظهرش على بروفايل فاضي، فمن غير البذرة دي الحالة
+ * مش هتتصوّر أبدًا وهنشحن واجهة من غير ما نشوفها. بنكتب ملف الختمة في
+ * مجلد بيانات التطبيق قبل ما الشاشة تفتح (التطبيق بيقرا الملف مع كل نداء).
+ */
+const USER_DATA = process.env.SHOTS_USER_DATA ?? '/tmp/sabil-shots'
+const KHATMA_TOTAL_PAGES = 604
+
+function seedCompletedKhatma() {
+  const parts = 3
+  const base = Math.floor(KHATMA_TOTAL_PAGES / parts)
+  const remainder = KHATMA_TOTAL_PAGES % parts
+  const names = ['الجزء الأول', 'الجزء الثاني', 'الجزء الثالث']
+  let cursor = 1
+  const seeded = []
+  for (let index = 0; index < parts; index += 1) {
+    const size = base + (index < remainder ? 1 : 0)
+    const fromPage = cursor
+    const toPage = cursor + size - 1
+    cursor = toPage + 1
+    seeded.push({
+      id: `seed-part-${index}`,
+      name: names[index] ?? `الجزء ${index + 1}`,
+      fromPage,
+      toPage,
+      read: Array.from({ length: size }, (_, offset) => fromPage + offset)
+    })
+  }
+  const file = path.join(USER_DATA, 'khatma.json')
+  const data = {
+    version: 1,
+    khatmas: [{ id: 'seed-khatma', name: 'ختمة الأهل', createdAt: Date.now(), totalPages: KHATMA_TOTAL_PAGES, parts: seeded }]
+  }
+  try {
+    fs.mkdirSync(USER_DATA, { recursive: true })
+    fs.writeFileSync(file, JSON.stringify(data))
+    console.log(`seeded completed khatma at ${file}`)
+  } catch (error) {
+    console.log(`khatma seed skipped: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+seedCompletedKhatma()
+
 async function findPage() {
   for (let attempt = 0; attempt < 90; attempt++) {
     try {
