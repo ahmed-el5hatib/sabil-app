@@ -13,6 +13,7 @@ import {
   type IbtihalItem
 } from '../../../shared/ibtihalat'
 import type { PlaylistItem } from '../../../shared/playlists'
+import { highlightSegments } from '../../../shared/library-core'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, count, humanDuration, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
@@ -448,7 +449,17 @@ export default function Ibtihalat({
                   {isNow ? '❚❚' : '▶'}
                 </span>
                 <span className="ibtihal-info">
-                  <span className="ibtihal-title">{item.title}</span>
+                  <span className="ibtihal-title">
+                    {highlightSegments(item.title, query).map((part, partIndex) =>
+                      part.match ? (
+                        <mark key={partIndex} className="library-hit">
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <span key={partIndex}>{part.text}</span>
+                      )
+                    )}
+                  </span>
                   <span className="ibtihal-meta">
                     <span>{item.sheikhName}</span>
                     <span aria-hidden="true">·</span>
