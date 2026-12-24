@@ -6,7 +6,7 @@ name: screenshots
 on:
   workflow_dispatch:
   push:
-    branches: ['shots/**']
+    branches: [main, 'shots/**']
 
 permissions:
   contents: read
