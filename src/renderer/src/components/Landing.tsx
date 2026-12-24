@@ -10,12 +10,14 @@ import {
   prayerRows
 } from '../../../shared/prayer'
 import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
-import { arabicError, clockTime, count, countWords, humanDuration, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, count, countPhrase, countWords, humanDuration, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import SkeletonRows from './SkeletonRows'
 import { Num } from './Num'
 import type { Track } from './Player'
 import Thumb from './Thumb'
+
+const EPISODE_FORMS = { one: 'حلقة واحدة', two: 'حلقتان', few: 'حلقات', many: 'حلقة' }
 
 interface Props {
   wird: WirdDay | null
@@ -731,7 +733,7 @@ export default function Landing({
                   {openSeries.episodes ? (
                     <>
                       {' · '}
-                      <Num>{count(openSeries.episodes, true)}</Num> حلقة
+                      {countPhrase(openSeries.episodes, EPISODE_FORMS)}
                     </>
                   ) : null}
                 </p>

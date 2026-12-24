@@ -5,9 +5,11 @@ import { highlightSegments } from '../../../shared/library-core'
 import { loadLessonNotes, type LessonNote } from '../../../shared/lesson-notes'
 import type { Channel, DuaCategory, SeriesEntry } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
-import { arabicError, clockTime, count, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, count, countPhrase, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
+
+const EPISODE_FORMS = { one: 'حلقة واحدة', two: 'حلقتان', few: 'حلقات', many: 'حلقة' }
 
 const NAMES_99 = (names99Data as { names: Array<{ n: number; name: string; meaning: string }> }).names ?? []
 
@@ -179,7 +181,7 @@ export default function Search({
         label: entry.title,
         sub: (
           <>
-            {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
+            {entry.author} · {countPhrase(entry.episodes, EPISODE_FORMS)}
             {entry.rssUrl || entry.archiveId ? ' · صوت مباشر' : ''}
           </>
         ),

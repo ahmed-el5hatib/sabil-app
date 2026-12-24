@@ -7,13 +7,15 @@ import { groupReciters, pageOfAyah, splitLeadingBasmala } from '../../../shared/
 import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
-import { arabicError, clockTime, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, count, countPhrase, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
 import QcfPage from './QcfPage'
 import { shouldShowSpread, leftPageOf } from '../lib/mushaf-spread'
 import { clearFonts, fontStats, prefetchAll, type FontStats } from '../lib/qcf4-fonts'
+
+const EPISODE_FORMS = { one: 'حلقة واحدة', two: 'حلقتان', few: 'حلقات', many: 'حلقة' }
 
 interface Sura {
   n: number
@@ -61,6 +63,9 @@ const PAPER_KEY = 'sabil.mushaf.paper.v1'
 const FONT_SCALE_KEY = 'sabil.mushaf.font-scale.v1'
 const TASHKEEL_KEY = 'sabil.mushaf.tashkeel.v1'
 const FULL_MODE_KEY = 'sabil.mushaf.full.v1'
+const AYAH_FORMS = { one: 'آية واحدة', two: 'آيتان', few: 'آيات', many: 'آية' }
+const SURAH_FORMS = { one: 'سورة واحدة', two: 'سورتان', few: 'سور', many: 'سورة' }
+
 const SPREAD_KEY = 'sabil.mushaf.spread.v1'
 
 type PaperTheme = 'warm' | 'white' | 'night' | 'oled'
@@ -1219,7 +1224,7 @@ export default function Mushaf({
       setDownloaded(true)
       setReciteNote(
         result.kind === 'ayah'
-          ? `اتنزّلت السورة (${count(result.files, true)} آية). هتشتغل من غير إنترنت.`
+          ? `اتنزّلت السورة (${countPhrase(result.files, AYAH_FORMS)}). هتشتغل من غير إنترنت.`
           : 'اتنزّلت السورة. هتشتغل من غير إنترنت.'
       )
     } catch (error) {
@@ -1467,7 +1472,7 @@ export default function Mushaf({
                         </button>
                         <span className={`badge ${entry.ayahBase ? 'ok' : 'soft'}`}>
                           {entry.partial
-                            ? `مختارات · ${count(entry.suras, true)} سورة`
+                            ? `مختارات · ${countPhrase(entry.suras, SURAH_FORMS)}`
                             : entry.ayahBase
                               ? 'آية آية'
                               : 'سورة كاملة'}
@@ -1970,7 +1975,7 @@ export default function Mushaf({
                 <div className="mushaf-tafsir-text">
                   <span className="mushaf-tafsir-title">{entry.title}</span>
                   <span className="muted small">
-                    {entry.author} · <Num>{count(entry.episodes, true)}</Num> حلقة
+                    {entry.author} · {countPhrase(entry.episodes, EPISODE_FORMS)}
                   </span>
                 </div>
                 {onPlay ? (
