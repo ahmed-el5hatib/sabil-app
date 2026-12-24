@@ -364,32 +364,34 @@ export default function Search({
           ) : total === 0 ? (
             <p className="muted small">مفيش نتايج لـ «{query.trim()}».</p>
           ) : (
-            groups.map((group) => (
-              <section key={group.title} className="search-group">
-                <h3 className="search-group-head">
-                  <span>{group.title}</span>
-                  <span className="muted small">
-                    <Num>{count(group.rows.length)}</Num>
-                  </span>
-                </h3>
-                <ul>
-                  {group.rows.map((row) => (
-                    <li key={row.key}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          row.run()
-                          onClose()
-                        }}
-                      >
-                        <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>{row.label}</span>
-                        <span className="muted small">{row.sub}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            groups
+              .filter((group) => group.rows.length > 0)
+              .map((group) => (
+                <section key={group.title} className="search-group">
+                  <h3 className="search-group-head">
+                    <span>{group.title}</span>
+                    <span className="muted small">
+                      <Num>{count(group.rows.length)}</Num>
+                    </span>
+                  </h3>
+                  <ul>
+                    {group.rows.map((row) => (
+                      <li key={row.key}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            row.run()
+                            onClose()
+                          }}
+                        >
+                          <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>{row.label}</span>
+                          <span className="muted small">{row.sub}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
           )}
         </div>
       </div>

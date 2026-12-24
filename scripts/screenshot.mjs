@@ -185,6 +185,11 @@ await key('keyDown', 'KeyK', 'k', 2) // 2 = Ctrl
 await key('keyUp', 'KeyK', 'k', 2)
 await wait(1500)
 await shoot('search-modal')
+// نتايج فعلية: البحث الفاضي مش بيورّي لا المجموعات ولا ترتيبها، وده اللي
+// المستخدم بيشوفه. بنكتب كلمة ليها نتايج في أكتر من قسم.
+await send('Input.insertText', { text: 'الرحمن' })
+await wait(2200)
+await shoot('search-results')
 await key('keyDown', 'Escape', 'Escape')
 await key('keyUp', 'Escape', 'Escape')
 await wait(800)
