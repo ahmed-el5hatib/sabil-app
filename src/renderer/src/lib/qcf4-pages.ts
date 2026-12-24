@@ -2,6 +2,7 @@ import type { QcfPage } from '../../../shared/qcf4'
 import framesData from '../../../shared/content/qcf4/frames.json'
 import blocksData from '../../../shared/content/qcf4/blocks.json'
 import linesData from '../../../shared/content/qcf4/lines.json'
+import inkfixData from '../../../shared/content/qcf4/inkfix.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -65,6 +66,21 @@ export function qcfBlock(page: number): number[] | null {
   return map[String(page)] ?? null
 }
 
+
+/**
+ * تصحيح الحبر المقيس من بره التطبيق (scripts/qcf4-ink-calibrate.py): لكل صفحة
+ * ارتفاع حبر السطر المطلوب كنسبة من ارتفاع الصفحة (ih)، وهندسة كل سطر بعد
+ * التصحيح [مركز رأسي، أول الحبر، آخر الحبر].
+ *
+ * ده قياس بكسلات من نفس مسار البوابة، مش تقدير: التطبيق مكانش شايف بكسلاته،
+ * فكان بيصحّح على تقدير صندوق حبره. الصفحات اللي مش هنا بتفضل على lines.json.
+ */
+export type QcfInkFix = { ih?: number; rows: number[][] }
+
+export function qcfInkFix(page: number): QcfInkFix | null {
+  const map = inkfixData as Record<string, QcfInkFix>
+  return map[String(page)] ?? null
+}
 
 /**
  * هندسة سطور الطبعة لكل صفحة: [[مركز السطر, أول الحبر, آخر الحبر], ...] كنسبة

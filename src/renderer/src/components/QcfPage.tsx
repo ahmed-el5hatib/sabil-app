@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfBlock, qcfFrame, qcfLines } from '../lib/qcf4-pages'
+import { loadQcfPage, qcfBlock, qcfFrame, qcfInkFix, qcfLines } from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -261,11 +261,35 @@ export default function QcfPage({
     return center
   }
 
+  // ارتفاع حبر السطر بالبكسل من مقاييس الخط نفسه. البوابة بتقيس ارتفاع شريط
+  // الحبر في الصورة، والتطبيق ما بيلهوش وصول للصورة؛ الكانفس بيدي نفس الحبر
+  // (صعود + هبوط الحرف) فبنستخدمه كوحدة قياس للمقاس.
+  const inkHeightPx = (words: HTMLElement[]): number => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return 0
+    let asc = 0
+    let desc = 0
+    for (const w of words) {
+      const cs = getComputedStyle(w)
+      const text = (w.textContent ?? '').trim()
+      if (!text) continue
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`
+      const m = ctx.measureText(text)
+      asc = Math.max(asc, m.actualBoundingBoxAscent ?? 0)
+      desc = Math.max(desc, m.actualBoundingBoxDescent ?? 0)
+    }
+    return asc + desc
+  }
+
   const applyLineGeom = useCallback((_scale: number): void => {
     const frameEl = frame.current
     const pageEl = box.current
     if (!frameEl || !pageEl) return
-    const rows = qcfLines(page)
+    // الصفحة المعايرة بتيجي بهندسة مقيسة من بكسلات الرسم نفسه (inkfix.json)؛
+    // غير كده بنفضل على هندسة الطبعة الخام.
+    const fix = qcfInkFix(page)
+    const rows = fix?.rows ?? qcfLines(page)
     if (!rows) return
     const lines = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-line'))
     if (!lines.length) return
@@ -294,6 +318,17 @@ export default function QcfPage({
       }
       const words = Array.from(el.children) as HTMLElement[]
       if (!words.length) continue
+      // مقاس الحرف من قياس الطبعة: ارتفاع حبر السطر المطلوب (ih × ارتفاع
+      // الصفحة) مقسوم على نسبة حبر الخط للمقاس. ده بيفصل المقاس عن العرض:
+      // الحرف بياخد مقاس الطبعة، والتبرير بيظبط عرض السطر بعده.
+      if (fix?.ih && words.length > 1) {
+        const cur = parseFloat(getComputedStyle(el).fontSize) || 0
+        const ink = inkHeightPx(words)
+        if (cur > 0 && ink > 0) {
+          const next = Math.max(6, Math.min(400, (fix.ih * pageH) / (ink / cur)))
+          if (Math.abs(next - cur) > 0.05) el.style.fontSize = `${next.toFixed(2)}px`
+        }
+      }
       let l0 = Infinity
       let r0 = -Infinity
       for (const w of words) {
@@ -348,6 +383,13 @@ export default function QcfPage({
     // الصفحات، فصفحة الفاتحة سطورها أقصر بطبيعتها. تمديدها على الإطار بيكبّر
     // خطها عن خط الطبعة، وده اللي كان بيطلّع طرف السطر غلط بـ١٣٪.
     if (element.querySelectorAll('.qcf-line').length < QCF_LINES_PER_PAGE) return
+    // صفحة معايرة: مقاس حبرها مقيس من الطبعة، وضبط العرض بيغيّره (بيصغّر
+    // الحرف لحد ما السطر يوصل العرض، وده بالظبط اللي كان بيخلّي الحبر نص
+    // مقاس الطبعة). فبنطبّق الهندسة المقيسة على طول.
+    if (qcfInkFix(page)?.ih) {
+      applyLineGeom(size)
+      return
+    }
     // خطوة ١: الضبط ما يقيسش هندسة السطر. بنشيل أي عرض أو موضع مضمّن على
     // السطر قبل القياس، فالمقاس يتحدد من اتحاد الكلمات الطبيعية في إحداثيات
     // الصفحة، والهندسة بعد كده ما تعملش لفّة تصحيح عكسية.
