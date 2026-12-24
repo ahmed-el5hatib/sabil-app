@@ -296,18 +296,26 @@ try {
       return m ? Number(m[1]) : null
     })()`)
   for (const target of MUSHAF_PAGES) {
-    const moved = await evaluate(`(() => {
+    // خطوتين منفصلتين: تحديث قيمة السلايدر (React) وبعدين keyup اللي بينفّذ
+    // go(scrubPage). في خطوة واحدة الـkeyup بيسبق تحديث الحالة فالصفحة مش بتتغير.
+    await evaluate(`(() => {
       const slider = document.querySelector('input.mushaf-scrubber')
       if (!slider) return 'no-slider'
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
       setter.call(slider, '${target}')
       slider.dispatchEvent(new Event('input', { bubbles: true }))
-      slider.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true }))
-      return 'sent'
+      return 'value-set'
     })()`.replace('${target}', String(target)))
+    await wait(700)
+    const fired = await evaluate(`(() => {
+      const slider = document.querySelector('input.mushaf-scrubber')
+      if (!slider) return 'no-slider'
+      slider.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true }))
+      return 'keyup-sent'
+    })()`)
     await wait(3000)
     const landed = await readPage()
-    console.log(`mushaf page ${target}: ${moved} -> landed ${landed}`)
+    console.log(`mushaf page ${target}: ${fired} -> landed ${landed}`)
     await shoot(`mushaf-page-${target}`)
   }
 } catch (error) {
