@@ -644,6 +644,10 @@ def main():
     ap.add_argument('--rebuild', default=None,
                     help='أمر يُنفَّذ بعد كتابة التصحيح وقبل اللفة التالية')
     args = ap.parse_args()
+    # rebuild إجباري لأي لفة بعد الأولى: القياس من غير rebuild بيتعمل على صورة
+    # قديمة والتصحيح بيتجمع على نفسه بدل ما يستقر.
+    if args.iters > 1 and not args.rebuild and not args.dry:
+        ap.error('--iters أكبر من ١ لازم معاه --rebuild: inkfix.json مبنية جوه البيلد')
 
     fix_path = args.fix or os.path.join(args.www, 'qcf4', 'inkfix.json')
     pages = ([int(x) for x in args.pages.split(',') if x.strip()]
