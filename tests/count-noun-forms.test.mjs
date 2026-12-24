@@ -8,7 +8,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  BOOK_FORMS,
   countPhrase,
+  countPhraseSentence,
+  HADITH_FORMS,
   HOUR_FORMS,
   MINUTE_FORMS,
   PAGE_FORMS,
@@ -73,4 +76,23 @@ test('الأجزاء: صيغة صحيحة لكل عدد', () => {
   // ٣٠ جزءًا من ٦٠٤ صفحة = ٢١ صفحة للجزء، و٧ أجزاء = ٨٧ صفحة للجزء.
   assert.equal(countPhrase(21, PAGE_FORMS), '٢١ صفحة')
   assert.equal(countPhrase(87, PAGE_FORMS), '٨٧ صفحة')
+})
+
+test('جملة فيها أكتر من عدد بتفضل بأسلوب واحد', () => {
+  // ٥٧ فيه خمسة، فالاتنين بيتكتبوا بالحروف.
+  assert.deepEqual(
+    countPhraseSentence([
+      { value: 57, forms: BOOK_FORMS },
+      { value: 7360, forms: HADITH_FORMS }
+    ]),
+    ['سبعة وخمسون كتابًا', 'سبعة آلاف وثلاثمئة وستون حديثًا']
+  )
+  // من غير خمسة: أرقام زي باقي التطبيق.
+  assert.deepEqual(
+    countPhraseSentence([
+      { value: 3, forms: BOOK_FORMS },
+      { value: 96, forms: HADITH_FORMS }
+    ]),
+    ['٣ كتب', '٩٦ حديثًا']
+  )
 })

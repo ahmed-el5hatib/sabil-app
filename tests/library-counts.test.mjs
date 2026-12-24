@@ -12,7 +12,8 @@ test('العدد بيتكتب بصيغته العربية الصح', () => {
   assert.equal(hadithCountLabel(7), '٧ أحاديث')
   assert.equal(hadithCountLabel(10), '١٠ أحاديث')
   assert.equal(hadithCountLabel(11), '١١ حديثًا')
-  assert.equal(hadithCountLabel(120), '١٢٠ حديث')
+  assert.equal(hadithCountLabel(120), '١٢٠ حديثًا')
+  assert.equal(hadithCountLabel(436), '٤٣٦ حديثًا')
 })
 
 test('الأعداد اللي فيها ٥ بتتكتب بالحروف زي قاعدة الأرقام', () => {

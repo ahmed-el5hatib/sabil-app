@@ -3,7 +3,7 @@
  * Shared cleanly between Desktop (Node main process) and Android (WebView lazy asset loader).
  */
 import { foldForSearch } from './arabic.js'
-import { count } from './numerals.js'
+import { count, countPhrase, HADITH_FORMS } from './numerals.js'
 import type {
   HadithBookId,
   LibraryBook,
@@ -168,12 +168,9 @@ export function indexHadithFile(id: HadithBookId, raw: RawHadithFile): IndexedHa
 export function hadithCountLabel(value: number): string {
   const n = Math.max(0, Math.round(Number(value) || 0))
   if (n === 0) return 'بدون أحاديث'
-  if (n === 1) return 'حديث واحد'
-  if (n === 2) return 'حديثان'
-  const digits = count(n)
-  if (n <= 10) return `${digits} أحاديث`
-  if (n < 100) return `${digits} حديثًا`
-  return `${digits} حديث`
+  // فوق الـ١٠ الاسم مفرد منصوب دايمًا: «٤٣٦ حديثًا» مش «٤٣٦ حديث».
+  // الحد اللي كان على ١٠٠ هو اللي كان بيخلي أبواب صحيح مسلم بترجع «حديث».
+  return countPhrase(n, HADITH_FORMS)
 }
 
 /**

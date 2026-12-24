@@ -13,7 +13,10 @@ import type {
   TafsirBookId,
   TafsirSearchHit
 } from '../../../shared/types'
-import { arabicError, count, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, pageNumber, toArabicDigits } from '../lib/format'
+import { AYAH_FORMS, BOOK_FORMS, countPhrase, countPhraseSentence, HADITH_FORMS } from '../../../shared/numerals'
+
+const RESULT_FORMS = { one: 'نتيجة واحدة', two: 'نتيجتان', few: 'نتائج', many: 'نتيجة' }
 import MyBooks from './MyBooks'
 import { Ltr, Num } from './Num'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
@@ -268,7 +271,13 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
     })
   }, [])
 
-  const metaCounts = info ? countSentence([{ value: info.sections }, { value: info.count }]) : null
+  // العدد ومعدوده في نفس الجملة: «٥٧ كتابًا · ٧٣٦٠ حديثًا» بدل «كتاب» و«حديث».
+  const metaCounts = info
+    ? countPhraseSentence([
+        { value: info.sections, forms: BOOK_FORMS },
+        { value: info.count, forms: HADITH_FORMS }
+      ])
+    : null
   const suraNameOf = (n: number): string => suras.find((s) => s.n === n)?.name ?? `سورة ${pageNumber(n)}`
   const openBookMeta = openBook !== null ? books.find((b) => b.book === openBook) ?? null : null
 
@@ -323,13 +332,9 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
         </div>
         {!isTafsir && metaCounts ? (
           <p className="library-meta" style={{ margin: 0 }}>
-            <span>
-              <Num>{metaCounts[0]}</Num> كتاب
-            </span>
+            <span>{metaCounts[0]}</span>
             <span>·</span>
-            <span>
-              <Num>{metaCounts[1]}</Num> حديث
-            </span>
+            <span>{metaCounts[1]}</span>
           </p>
         ) : isTafsir ? (
           <p className="library-meta" style={{ margin: 0 }}>
@@ -516,11 +521,11 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
                         كتاب <Num>{pageNumber(openBook)}</Num>
                       </>
                     )}{' '}
-                    · <Num>{count(results.length)}</Num> حديث
+                    · {countPhrase(results.length, HADITH_FORMS)}
                   </>
                 ) : (
                   <>
-                    <Num>{count(total)}</Num> نتيجة
+                    {countPhrase(total, RESULT_FORMS)}
                   </>
                 )}
               </span>
@@ -590,7 +595,7 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
           <div className="library-results">
             <div className="library-bar">
               <span className="muted small">
-                <Num>{count(total)}</Num> نتيجة في {catalogEntry.title}
+                {countPhrase(total, RESULT_FORMS)} في {catalogEntry.title}
               </span>
             </div>
             {tafsirHits.length === 0 && !loading ? (
@@ -631,9 +636,7 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
                   <span>
                     <Num>{pageNumber(s.n)}</Num>. {s.name}
                   </span>
-                  <span className="muted small">
-                    <Num>{count(s.ayahs, true)}</Num> آية
-                  </span>
+                  <span className="muted small">{countPhrase(s.ayahs, AYAH_FORMS)}</span>
                 </button>
               ))}
             </div>

@@ -225,6 +225,27 @@ export const SURAH_FORMS: CountForms = { one: 'سورة واحدة', two: 'سو�
 export const PAGE_FORMS: CountForms = { one: 'صفحة واحدة', two: 'صفحتان', few: 'صفحات', many: 'صفحة' }
 export const TASBIH_FORMS: CountForms = { one: 'تسبيحة واحدة', two: 'تسبيحتان', few: 'تسبيحات', many: 'تسبيحة' }
 export const PART_FORMS: CountForms = { one: 'جزء واحد', two: 'جزءان', few: 'أجزاء', many: 'جزءًا', masculine: true }
+export const BOOK_FORMS: CountForms = { one: 'كتاب واحد', two: 'كتابان', few: 'كتب', many: 'كتابًا', masculine: true }
+export const HADITH_FORMS: CountForms = { one: 'حديث واحد', two: 'حديثان', few: 'أحاديث', many: 'حديثًا', masculine: true }
+
+/**
+ * نفس `countPhrase` لكن لجملة فيها أكتر من عدد: القاعدة «جملة واحدة، أسلوب
+ * واحد» — لو أي عدد فيها فيه ٥ كلهم بيتكتبوا بالحروف، وإلا كلهم أرقام.
+ */
+export function countPhraseSentence(items: Array<{ value: number; forms: CountForms }>): string[] {
+  const spell = items.some((entry) => hasFive(entry.value))
+  return items.map(({ value, forms }) => {
+    const n = Math.max(0, Math.round(finite(value)))
+    if (n === 0) return `لا ${forms.many}`
+    if (n === 1) return forms.one
+    if (n === 2) return forms.two
+    if (n <= 10) {
+      const numeral = spell ? words(n, false) : toArabicDigits(n)
+      return `${forms.masculine ? numeral : numeral.replace(/ة$/, '')} ${forms.few}`
+    }
+    return `${spell ? words(n, true) : toArabicDigits(n)} ${forms.many}`
+  })
+}
 
 /**
  * Positions, page numbers, ayah numbers, juz numbers, and code lengths:
