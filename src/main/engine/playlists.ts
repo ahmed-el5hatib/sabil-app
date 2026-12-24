@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { extractShareCodePayload } from '../../shared/share-code.js'
 import {
   FAVORITES_ID,
   PLAYLIST_CODE_PREFIX,
@@ -94,7 +95,7 @@ export interface ImportResult {
 }
 
 export function importPlaylist(file: string, code: string): ImportResult & { data?: PlaylistFile } {
-  const raw = code.trim().replace(/^سبيل\s*:\s*/, '').trim()
+  const raw = extractShareCodePayload(code)
   if (!raw) return { playlist: null, imported: 0, skipped: 0, error: 'الكود فاضي.' }
   let payload: { n?: string; items?: Array<Record<string, unknown>> }
   try {

@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { extractShareCodePayload } from '../../shared/share-code.js'
 import {
   KHATMA_CODE_PREFIX,
   applyPartProgressData,
@@ -74,7 +75,7 @@ export function encodePart(khatma: Khatma, part: KhatmaPart): string {
 }
 
 export function decodePart(code: string): PartCode | null {
-  const raw = code.trim().replace(/^سبيل-ختمة\s*:\s*/, '').trim()
+  const raw = extractShareCodePayload(code)
   if (!raw) return null
   try {
     const buffer = Buffer.from(raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64')
