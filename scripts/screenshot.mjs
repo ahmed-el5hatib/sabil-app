@@ -1,0 +1,91 @@
+/**
+ * صور الشاشات من البيلد نفسه.
+ *
+ * بيتكلم مع Chromium اللي جوه التطبيق عبر CDP (من غير أي مكتبة زيادة)، بيدوس
+ * على كل تاب في الشريط الجانبي بالترتيب، وبيصوّر اللي ظهر. الغرض إن أي دفعة
+ * فيها واجهة يبقى معاها صورة حقيقية من النسخة اللي اتبنت، في CI، من غير أي
+ * اعتماد على جهاز حد.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+
+const OUT = process.env.SHOTS_DIR ?? 'screenshots'
+const PORT = Number(process.env.CDP_PORT ?? 9222)
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+fs.mkdirSync(OUT, { recursive: true })
+
+async function findPage() {
+  for (let attempt = 0; attempt < 90; attempt++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()
+      const page = list.find((target) => target.type === 'page' && !String(target.url).startsWith('devtools://'))
+      if (page?.webSocketDebuggerUrl) return page
+    } catch {
+      // التطبيق لسه بيفتح
+    }
+    await wait(1000)
+  }
+  throw new Error('CDP target never appeared')
+}
+
+const page = await findPage()
+const socket = new WebSocket(page.webSocketDebuggerUrl)
+let nextId = 0
+const pending = new Map()
+socket.addEventListener('message', (event) => {
+  const message = JSON.parse(event.data)
+  if (message.id && pending.has(message.id)) {
+    pending.get(message.id)(message)
+    pending.delete(message.id)
+  }
+})
+await new Promise((resolve, reject) => {
+  socket.addEventListener('open', resolve)
+  socket.addEventListener('error', reject)
+})
+
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const id = ++nextId
+    pending.set(id, resolve)
+    socket.send(JSON.stringify({ id, method, params }))
+  })
+
+const evaluate = async (expression) => {
+  const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+  if (result.result?.exceptionDetails) return undefined
+  return result.result?.result?.value
+}
+
+const shoot = async (name) => {
+  const result = await send('Page.captureScreenshot', { format: 'png' })
+  const data = result.result?.data
+  if (!data) throw new Error(`empty screenshot for ${name}`)
+  fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'))
+  console.log(`shot ${name}.png`)
+}
+
+await send('Page.enable')
+await send('Runtime.enable')
+// الواجهة بتترسم والمحتوى بيتحمّل؛ ثانيتين مش كفاية على رَنر بارد.
+await wait(12000)
+await shoot('00-start')
+
+const labels = await evaluate(
+  `[...document.querySelectorAll('.nav-item')].map((button) => (button.textContent || '').trim())`
+)
+const names = Array.isArray(labels) ? labels : []
+console.log(`nav items: ${JSON.stringify(names)}`)
+
+for (let index = 0; index < names.length; index++) {
+  const clicked = await evaluate(
+    `(() => { const button = document.querySelectorAll('.nav-item')[${index}]; if (!button) return false; button.click(); return true })()`
+  )
+  if (!clicked) continue
+  await wait(2500)
+  const slug = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+  await shoot(`${String(index + 1).padStart(2, '0')}-${slug || `nav-${index}`}`)
+}
+
+socket.close()
