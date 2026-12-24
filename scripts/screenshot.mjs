@@ -122,4 +122,26 @@ for (let index = 0; index < names.length; index++) {
   }
 }
 
+// تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
+// النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
+// عند المستخدم مش عندنا.
+const NARROW_WIDTH = 940
+const NARROW_HEIGHT = 720
+await send('Emulation.setDeviceMetricsOverride', {
+  width: NARROW_WIDTH,
+  height: NARROW_HEIGHT,
+  deviceScaleFactor: 2,
+  mobile: false
+})
+await wait(1500)
+for (const index of [0, 1, 2, 3]) {
+  const clicked = await evaluate(
+    `(() => { const button = document.querySelectorAll('.nav-item')[${index}]; if (!button) return false; button.click(); return true })()`
+  )
+  if (!clicked) continue
+  await wait(2200)
+  const label = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+  await shoot(`narrow-${String(index + 1).padStart(2, '0')}-${label || `nav-${index}`}`)
+}
+
 socket.close()
