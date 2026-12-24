@@ -654,12 +654,23 @@ export default function QcfPage({
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     for (const bandEl of allBands) {
       const header = bandEl.querySelector<HTMLElement>('.qcf-surah_header')
-      bandEl.style.width = `${(0.708 * pageW).toFixed(1)}px`
+      // عرض شريط الطبعة: الشريط بياخد عرض الصفحة تقريبًا (٠٫٠٥–٠٫٩٥)، مش
+      // ٠٫٧٠٨ اللي كان محسوب من غير قياس — الفرق باين في المقارنة.
+      bandEl.style.width = `${(0.9 * pageW).toFixed(1)}px`
+      bandEl.style.borderRadius = '2px'
       bandEl.style.height = `${bandBoxH.toFixed(1)}px`
       bandEl.style.borderStyle = 'solid'
       // لون الطبعة: إطار فاتح، مش وردي تشخيصي — الحدود الغامقة كانت بتبان للمستخدم.
       bandEl.style.borderColor = '#8FA98F'
       bandEl.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
+      // إطار الطبعة المزخرف: خطين حوالين الشريط (ذهبي ثم وردي) بفراغ أبيض
+      // بينهم — من غير ما نغيّر مقاس الشريط نفسه.
+      bandEl.style.boxShadow = [
+        `0 0 0 ${(0.0022 * pageW).toFixed(1)}px #ffffff`,
+        `0 0 0 ${(0.0044 * pageW).toFixed(1)}px #c9a24a`,
+        `0 0 0 ${(0.0066 * pageW).toFixed(1)}px #ffffff`,
+        `0 0 0 ${(0.0088 * pageW).toFixed(1)}px #d98fa6`
+      ].join(', ')
       // كل شريط بياخد سطر لوحده بارتفاع الشريط نفسه، وموضعه الرأسي من الطبعة
       // زي أي سطر (applyLineGeom في آخر الدالة). قبل كده سطر الشريط كان
       // بيفضل في التدفق (position: relative) فشريط السورة التانية على
