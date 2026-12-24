@@ -289,7 +289,14 @@ export default function QcfPage({
     // الصفحة المعايرة بتيجي بهندسة مقيسة من بكسلات الرسم نفسه (inkfix.json)؛
     // غير كده بنفضل على هندسة الطبعة الخام.
     const fix = qcfInkFix(page)
-    const rows = fix?.rows ?? qcfLines(page)
+    // لو فيه تصحيح نصي، السطور اللي مالهاش مفتاح (الشرائط) تاخد صفوفها من
+    // الطبعة زي ما هي — مش من صفوف التصحيح المفهرسة.
+    const rows = fix?.rowsByText ? qcfLines(page) : (fix?.rows ?? qcfLines(page))
+    // التصحيح النصي: بنقراه بنص السطر نفسه (زي ما الأداة كتبته من DOM)، مش
+    // بفهرس — عشان أي إزاحة بين فهرس العناصر وفهرس صفوف القياس ما تزحش
+    // التصحيح لسطر تاني. التكرار بياخد لاحقة #n.
+    const rowsByText = fix?.rowsByText
+    const seenText = new Map<string, number>()
     if (!rows) return
     const lines = Array.from(frameEl.querySelectorAll<HTMLElement>('.qcf-line'))
     if (!lines.length) return
@@ -303,8 +310,16 @@ export default function QcfPage({
     const pageH = pageEl.clientHeight
     frameEl.style.position = 'relative'
     for (let i = 0; i < lines.length; i += 1) {
-      const row = rows[i]
       const el = lines[i]
+      let row = rows[i]
+      if (rowsByText) {
+        const t = (el.textContent ?? '').trim()
+        const nSeen = seenText.get(t) ?? 0
+        seenText.set(t, nSeen + 1)
+        const key = nSeen === 0 ? t : `${t}#${nSeen}`
+        const byText = rowsByText[key]
+        if (byText) row = byText
+      }
       if (!row) continue
       // شريط رأس السورة زخرفة: عرضه وارتفاعه من fitHeader، وموضعه الرأسي من
       // الطبعة زي أي سطر — من غيره الشريط بيزح صندوق الحبر كله فتطلع كل

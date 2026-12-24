@@ -75,7 +75,12 @@ export function qcfBlock(page: number): number[] | null {
  * ده قياس بكسلات من نفس مسار البوابة، مش تقدير: التطبيق مكانش شايف بكسلاته،
  * فكان بيصحّح على تقدير صندوق حبره. الصفحات اللي مش هنا بتفضل على lines.json.
  */
-export type QcfInkFix = { ih?: number; rows: number[][] }
+export type QcfInkFix = {
+  ih?: number
+  rows?: number[][]
+  /** التصحيح بمفتاح نص السطر (نص الـDOM نفسه) — مفيش فهرس يتزح. */
+  rowsByText?: Record<string, number[]>
+}
 
 export function qcfInkFix(page: number): QcfInkFix | null {
   const map = inkfixData as Record<string, QcfInkFix>
