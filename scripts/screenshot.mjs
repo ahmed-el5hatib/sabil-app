@@ -221,6 +221,29 @@ console.log(`wird ticks clicked: ${ticked}`)
 await wait(1600)
 await shoot('home-wird-done')
 
+// بحث جوّه أذكاري: التعليم في الشاشات المحلية زي البحث الشامل.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('أذكاري')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(1600)
+  const typed = await evaluate(
+    `(() => {
+      const input = document.querySelector('.page .search-input, .page input[type="text"]')
+      if (!input) return false
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+      setter.call(input, 'سبحان')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return true
+    })()`
+  )
+  console.log(`adhkar search typed: ${typed}`)
+  await wait(1200)
+  await shoot('adhkar-search')
+} catch (error) {
+  console.log(`adhkar search shot skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
 // تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
 // النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
 // عند المستخدم مش عندنا.

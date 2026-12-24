@@ -6,6 +6,7 @@ import { readAdhkarCount, writeAdhkarCount } from '../../../shared/adhkar-log'
 import { recordAdhkarCompleted, recordTasbihTick } from '../../../shared/stats'
 import type { AdhkarCategory } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
+import { highlightSegments } from '../../../shared/library-core'
 import { normaliseArabic } from '../lib/arabic'
 import { count, countSentence, percentLabel, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
@@ -540,7 +541,17 @@ export default function Adhkari({
               return (
                 <li key={item.id} className={`card${finished ? ' dua-done' : ''}`}>
                   {query.trim() ? <span className="muted small">{catTitle}</span> : null}
-                  <p className="card-body adhkar-body">{item.text}</p>
+                  <p className="card-body adhkar-body">
+                    {highlightSegments(item.text, query).map((part, partIndex) =>
+                      part.match ? (
+                        <mark key={partIndex} className="library-hit">
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <span key={partIndex}>{part.text}</span>
+                      )
+                    )}
+                  </p>
                   <div className="card-foot">
                     <span className="ref">{item.ref}</span>
                     <div className="row">
