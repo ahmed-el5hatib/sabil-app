@@ -9,7 +9,7 @@ import { countPhrase, MINUTE_FORMS, toArabicDigits } from './numerals.js'
 import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule } from './prayer.js'
 import type { ActivityStore } from './stats.js'
 import type { Settings } from './types.js'
-import { dateKey } from './wird.js'
+import { dateKey, WIRD_ITEMS } from './wird.js'
 
 export const WORSHIP_STORE_KEY = 'sabil.worship.v1'
 
@@ -550,9 +550,10 @@ export function computeDailyReport(
   const listenMinutes = Math.floor((act?.listenSeconds ?? 0) / 60)
 
   // Weighted calm worship score (out of 100): Prayers 60%, Quran 15%, Wird 15%, Adhkar/Sunnah 10%
-  const prayerPts = ((jamaahCount * 12 + ontimeCount * 11 + lateCount * 8) / 60) * 60
+  const prayerPts = jamaahCount * 12 + ontimeCount * 11 + lateCount * 8
   const quranPts = Math.min(1, pagesRead / Math.max(1, pagesGoal)) * 15
-  const wirdPts = Math.min(1, wirdDone / 3) * 15
+  // نسبة الورد من عدد عناصره الحقيقي، عشان لو زاد عنصر أو نقص النسبة تفضل صح.
+  const wirdPts = Math.min(1, wirdDone / Math.max(1, WIRD_ITEMS.length)) * 15
   const extraPts = Math.min(1, (sunnahCount + (adhkarDone > 0 ? 1 : 0) + (tasbihCount >= 33 ? 1 : 0)) / 3) * 10
   const scorePercent = Math.min(100, Math.round(prayerPts + quranPts + wirdPts + extraPts))
 

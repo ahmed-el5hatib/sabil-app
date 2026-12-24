@@ -6,6 +6,7 @@
  * progress dashboard across both Desktop and Android.
  */
 import { toArabicDigits } from './numerals.js'
+import { WIRD_ITEMS } from './wird.js'
 import { dateKey } from './wird.js'
 
 export const ACTIVITY_STORE_KEY = 'sabil.activity.v1'
@@ -206,7 +207,8 @@ export function computeWorshipSummary(
     let points = 0
     if (pages >= store.dailyPageGoal) points += 2
     else if (pages > 0) points += 1
-    if (wirdDone >= 3) points += 2
+    // عدد عناصر الورد مصدره `WIRD_ITEMS`، مش رقم ٣ مكتوب هنا.
+    if (wirdDone >= WIRD_ITEMS.length) points += 2
     else if (wirdDone > 0) points += 1
     if (adhkar >= 3 || tasbih >= 33) points += 1
     if (listenMin >= 5) points += 1
