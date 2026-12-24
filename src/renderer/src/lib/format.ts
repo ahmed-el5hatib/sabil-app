@@ -4,6 +4,7 @@ export {
   ARABIC_DIGITS,
   clockTime,
   count,
+  countPhrase,
   countSentence,
   countWords,
   formatDecimal,

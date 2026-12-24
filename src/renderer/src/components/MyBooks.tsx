@@ -8,6 +8,7 @@ import {
   type MyBookPage
 } from '../../../shared/ebooks'
 import { excerptAround, highlightSegments } from '../../../shared/library-core'
+import { countPhrase } from '../../../shared/numerals'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, count, humanBytes, pageNumber, percentLabel } from '../lib/format'
 import { Num } from './Num'
@@ -97,6 +98,9 @@ async function deleteMyBook(id: string): Promise<void> {
  * «كتبي» — قارئ كتب محلي أوفلاين بالكامل (EPUB / TXT / MD / PDF).
  * كل ملف يضيفه المستخدم يُحفظ محليًا على جهازه فقط ولا يغادر الجهاز أبدًا.
  */
+const PAGES = { one: 'صفحة واحدة', two: 'صفحتان', few: 'صفحات', many: 'صفحة' }
+const HITS = { one: 'نتيجة واحدة', two: 'نتيجتان', few: 'نتائج', many: 'نتيجة' }
+
 export default function MyBooks(): React.JSX.Element {
   const [books, setBooks] = useState<MyBookMeta[]>([])
   const [loadingList, setLoadingList] = useState(true)
@@ -170,7 +174,7 @@ export default function MyBooks(): React.JSX.Element {
         }
         await saveMyBook(meta, { id, format: 'epub', pages: parsed.pages, chapters: parsed.chapters })
         setBooks((prev) => [meta, ...prev])
-        setNote(`✓ اتضاف كتاب «${meta.title}» (${count(meta.pageCount, true)} صفحة) أوفلاين.`)
+        setNote(`✓ اتضاف كتاب «${meta.title}» (${countPhrase(meta.pageCount, PAGES)}) أوفلاين.`)
       } else if (lower.endsWith('.txt') || lower.endsWith('.md')) {
         const text = new TextDecoder('utf-8').decode(buf)
         const parsed = parsePlainTextBook(text, file.name)
@@ -188,7 +192,7 @@ export default function MyBooks(): React.JSX.Element {
         }
         await saveMyBook(meta, { id, format: 'txt', pages: parsed.pages, chapters: parsed.chapters })
         setBooks((prev) => [meta, ...prev])
-        setNote(`✓ اتضاف كتاب «${meta.title}» (${count(meta.pageCount, true)} صفحة) أوفلاين.`)
+        setNote(`✓ اتضاف كتاب «${meta.title}» (${countPhrase(meta.pageCount, PAGES)}) أوفلاين.`)
       } else if (lower.endsWith('.pdf')) {
         const title = file.name.replace(/\.pdf$/i, '').trim() || 'كتاب PDF'
         const meta: MyBookMeta = {
@@ -449,7 +453,7 @@ export default function MyBooks(): React.JSX.Element {
               <div className="mushaf-results">
                 <div className="row" style={{ justifyContent: 'space-between' }}>
                   <span className="muted small">
-                    <Num>{count(searchHits.length, true)}</Num> نتيجة
+                    {countPhrase(searchHits.length, HITS)}
                   </span>
                   <button type="button" className="link" onClick={() => setBookQuery('')}>
                     إغلاق البحث

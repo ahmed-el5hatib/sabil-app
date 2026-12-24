@@ -180,6 +180,36 @@ export function countSentence(
 }
 
 /**
+ * عدد + الاسم اللي بعده بصيغة عربية سليمة.
+ *
+ * `count` بترجّع الرقم بس، والاسم بيفضل زي ما هو، فبيطلع «٥ صفحة» و«٢ آية».
+ * القاعدة: ١ و٢ ليهم صيغة، ٣–١٠ جمع، ١١+ مفرد منصوب، والرقم نفسه بيتغيّر
+ * مع الجمع (خمس صفحات مش خمسة صفحات).
+ */
+export interface CountForms {
+  /** واحدة: «صفحة واحدة» */
+  one: string
+  /** اتنين: «صفحتان» */
+  two: string
+  /** ٣–١٠: «صفحات» */
+  few: string
+  /** ١١ وأكتر: «صفحة» */
+  many: string
+}
+
+export function countPhrase(value: number, forms: CountForms): string {
+  const n = Math.max(0, Math.round(finite(value)))
+  if (n === 0) return `لا ${forms.many}`
+  if (n === 1) return forms.one
+  if (n === 2) return forms.two
+  if (n <= 10) {
+    // مع الجمع الرقم بيتعرّى من التاء: «خمس صفحات» مش «خمسة صفحات».
+    return `${count(n, false).replace(/ة$/, '')} ${forms.few}`
+  }
+  return `${count(n, true)} ${forms.many}`
+}
+
+/**
  * Positions, page numbers, ayah numbers, juz numbers, and code lengths:
  * always Arabic-Indic digits, never words.
  */

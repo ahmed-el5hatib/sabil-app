@@ -8,7 +8,7 @@ import {
   type LessonNote
 } from '../../../shared/lesson-notes'
 import { FAVORITES_ID, type PlaylistItem } from '../../../shared/playlists'
-import { arabicError, clockTime, countSentence, pageNumber, toArabicDigits } from '../lib/format'
+import { arabicError, clockTime, countPhrase, pageNumber, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
 import Thumb from './Thumb'
@@ -30,6 +30,9 @@ interface Props {
   favorites: PlaylistItem[]
   onFavoritesChange: (items: PlaylistItem[]) => void
 }
+
+const LESSONS = { one: 'درس واحد', two: 'درسان', few: 'دروس', many: 'درسًا' }
+const SKIPPED = { one: 'درس واحد مش عارفين نقراه', two: 'درسين مش عارفين نقراهُم', few: 'دروس مش عارفين نقراهُم', many: 'درسًا مش عارفين نقراه' }
 
 export default function Playlists({
   onPlay,
@@ -158,11 +161,11 @@ export default function Playlists({
       if (result.playlists[0]?.id) setSelected(result.playlists[0].id)
       setPaste('')
       if (result.skipped > 0) {
-        const [imp, skip] = countSentence([{ value: result.imported }, { value: result.skipped }])
-        setNote(`اتضافت القائمة كنسخة: ${imp} درس، و${skip} مش عارفين نقراهُم.`)
+        setNote(
+          `اتضافت القائمة كنسخة: ${countPhrase(result.imported, LESSONS)}، و${countPhrase(result.skipped, SKIPPED)}.`
+        )
       } else {
-        const [imp] = countSentence([{ value: result.imported }])
-        setNote(`اتضافت القائمة كنسخة: ${imp} درس.`)
+        setNote(`اتضافت القائمة كنسخة: ${countPhrase(result.imported, LESSONS)}.`)
       }
     } catch (err) {
       setNote(arabicError(String(err)))
