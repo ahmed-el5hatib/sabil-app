@@ -8,9 +8,24 @@
  */
 const TASHKEEL = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g
 
+/**
+ * الأرقام الهندية (٠١٢٣٤٥٦٧٨٩) والفارسية (۰۱۲۳۴۵۶۷۸۹).
+ *
+ * الواجهة بتعرض الأرقام هندية، فاللي بيكتب رقم في البحث بيكتبه زي ما شايفه.
+ * من غير التحويل ده الرقم بيتشال خالص في `foldForSearch` (اللي بيسيب الحروف
+ * والأرقام اللاتينية بس)، فالبحث برقم حديث بيطلع فاضي.
+ */
+const ARABIC_INDIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g
+
+const toAsciiDigit = (digit: string): string => {
+  const code = digit.charCodeAt(0)
+  return String(code - (code >= 0x06f0 ? 0x06f0 : 0x0660))
+}
+
 export function normaliseArabic(input: string): string {
   return input
     .replace(TASHKEEL, '')
+    .replace(ARABIC_INDIC_DIGITS, toAsciiDigit)
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ؤ/g, 'و')
