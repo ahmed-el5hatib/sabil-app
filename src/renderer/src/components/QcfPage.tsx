@@ -682,8 +682,13 @@ export default function QcfPage({
       // سطر الشريط لازم ياخد ارتفاع الشريط كامل، وإلا الشريط يفيض على السطر
       // اللي بعده ويزح الكتلة (ارتفاع الشريط بقى من الطبعة ٠٫٠٥٥٢).
       const bandLineH = Math.max(slotPx, 0.0552 * pageEl.clientHeight)
+      // bl: مسافة إضافية لسطر البسملة (نسبة من ارتفاع الصفحة). الطبعة بتدي
+      // البسملة مساحة أطول من مسافة السطر، فاللي تحتها بيطلع أعلى من مكانه.
+      const blFix = (qcfInkFix(page)?.bl ?? 0) * pageEl.clientHeight
       for (const line of lines) {
-        const h = line.querySelector('.qcf-band') ? bandLineH : slotPx
+        let h = slotPx
+        if (line.querySelector('.qcf-band')) h = bandLineH
+        else if (blFix > 0 && line.querySelector('.qcf-bismillah')) h = slotPx + blFix
         line.style.height = `${h.toFixed(1)}px`
         line.style.alignItems = 'center'
       }
