@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import recitersData from '../../../shared/content/reciters.json'
 import suraNames from '../../../shared/content/sura-names.json'
 import { searchReciters } from '../lib/reciter-search'
+import { countPhrase, SURAH_FORMS } from '../../../shared/numerals'
 import { toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -117,8 +118,8 @@ export default function Tilawat({ onPlay }: { onPlay: (track: Track) => void }):
               <span>{entry.name}</span>
               <span className="muted small">
                 {entry.partial
-                  ? `مختارات · ${toArabicDigits(entry.suras)} سورة`
-                  : `${[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · ${toArabicDigits(entry.suras)} سورة`}
+                  ? `مختارات · ${countPhrase(entry.suras, SURAH_FORMS)}`
+                  : `${[entry.rewaya, entry.style].filter(Boolean).join(' · ')} · ${countPhrase(entry.suras, SURAH_FORMS)}`}
               </span>
             </button>
             {entry.credit ? (

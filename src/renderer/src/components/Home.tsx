@@ -3,6 +3,7 @@ import { toHijriDate } from '../../../shared/hijri'
 import { computeWorshipSummary, loadActivityStore, setDailyPageGoal, type ActivityStore } from '../../../shared/stats'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
 import { isWirdComplete } from '../../../shared/wird'
+import { countPhrase, PAGE_FORMS, TASBIH_FORMS } from '../../../shared/numerals'
 import { arabicError, clockTime, count, countWords, percentLabel, toArabicDigits, todayLabel } from '../lib/format'
 import { Num } from './Num'
 import type { Track } from './Player'
@@ -311,7 +312,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
               <div
                 key={cell.dateKey}
                 className={`heatmap-cell lv-${cell.level}`}
-                title={`${cell.dateKey} · ${toArabicDigits(cell.pages)} صفحة · ${toArabicDigits(cell.wirdDone)}/٣ ورد · ${toArabicDigits(cell.tasbih)} تسبيحة`}
+                title={`${cell.dateKey} · ${countPhrase(cell.pages, PAGE_FORMS)} · ${toArabicDigits(cell.wirdDone)}/٣ ورد · ${countPhrase(cell.tasbih, TASBIH_FORMS)}`}
               >
                 <Num>{cell.dayNum}</Num>
               </div>

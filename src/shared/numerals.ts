@@ -210,6 +210,16 @@ export function countPhrase(value: number, forms: CountForms): string {
 }
 
 /**
+ * صيغ الأسماء اللي بتتعدّ في أكتر من شاشة، عشان الاسم يفضل زي بعضه في التطبيق
+ * كله بدل ما كل ملف يكتب «دقيقة» و«سورة» لوحده.
+ */
+export const MINUTE_FORMS: CountForms = { one: 'دقيقة واحدة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة' }
+export const HOUR_FORMS: CountForms = { one: 'ساعة واحدة', two: 'ساعتان', few: 'ساعات', many: 'ساعة' }
+export const SURAH_FORMS: CountForms = { one: 'سورة واحدة', two: 'سورتان', few: 'سور', many: 'سورة' }
+export const PAGE_FORMS: CountForms = { one: 'صفحة واحدة', two: 'صفحتان', few: 'صفحات', many: 'صفحة' }
+export const TASBIH_FORMS: CountForms = { one: 'تسبيحة واحدة', two: 'تسبيحتان', few: 'تسبيحات', many: 'تسبيحة' }
+
+/**
  * Positions, page numbers, ayah numbers, juz numbers, and code lengths:
  * always Arabic-Indic digits, never words.
  */

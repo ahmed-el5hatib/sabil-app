@@ -5,7 +5,7 @@
  * Shared single-source between Desktop (Electron) and Android (AlarmManager + AdhanService).
  */
 import { toHijriDate } from './hijri.js'
-import { toArabicDigits } from './numerals.js'
+import { countPhrase, MINUTE_FORMS, toArabicDigits } from './numerals.js'
 import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule } from './prayer.js'
 import type { ActivityStore } from './stats.js'
 import type { Settings } from './types.js'
@@ -466,7 +466,7 @@ export function detectPendingMissedPrayers(
         prayer: w.key,
         name: prayerNameAr(w.key),
         kind: 'expiring',
-        message: `باقي ${toArabicDigits(left)} دقيقة على ${w.nextName} — بادر بصلاة ${prayerNameAr(w.key)}.`
+        message: `باقي ${countPhrase(left, MINUTE_FORMS)} على ${w.nextName} — بادر بصلاة ${prayerNameAr(w.key)}.`
       })
     }
   }
@@ -776,7 +776,7 @@ export function buildUpcomingAlarms(
               dayKey: dk,
               triggerAtMs: preAt,
               title: `قرب أذان ${p.name}`,
-              body: `باقي ${toArabicDigits(prefs.preReminderMin)} دقيقة على صلاة ${p.name} (${clock}) — استعدّ وتوضّأ.`,
+              body: `باقي ${countPhrase(prefs.preReminderMin, MINUTE_FORMS)} على صلاة ${p.name} (${clock}) — استعدّ وتوضّأ.`,
               sound: 'silent'
             })
           }
@@ -817,7 +817,7 @@ export function buildUpcomingAlarms(
                 dayKey: dk,
                 triggerAtMs: nudgeAt,
                 title: `هل صليت ${p.name}؟`,
-                body: `باقي ${toArabicDigits(prefs.missedReminderMin)} دقيقة على ${endInfo.label} — علّم عليها لو صليتها أو بادر بها الآن.`,
+                body: `باقي ${countPhrase(prefs.missedReminderMin, MINUTE_FORMS)} على ${endInfo.label} — علّم عليها لو صليتها أو بادر بها الآن.`,
                 sound: 'silent'
               })
             }

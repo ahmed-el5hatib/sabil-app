@@ -41,6 +41,7 @@ import {
   type WorshipStore
 } from '../../../shared/worship'
 import { playAdhanAudio, stopAdhanAudio, syncDeviceAlarms } from '../lib/adhan-engine'
+import { countPhrase, PAGE_FORMS, TASBIH_FORMS } from '../../../shared/numerals'
 import { count, formatDecimal, percentLabel, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
@@ -896,7 +897,7 @@ export default function Salati({
                   onClick={() =>
                     setCardPayload({
                       kind: 'dhikr',
-                      text: `الحمد لله — أنجزت اليوم ${toArabicDigits(dailyReport.prayersDone)} من ٥ صلوات، وقرأت ${toArabicDigits(dailyReport.pagesRead)} صفحة من المصحف، وسبّحت ${toArabicDigits(dailyReport.tasbihCount)} تسبيحة.`,
+                      text: `الحمد لله — أنجزت اليوم ${toArabicDigits(dailyReport.prayersDone)} من ٥ صلوات، وقرأت ${countPhrase(dailyReport.pagesRead, PAGE_FORMS)} من المصحف، وسبّحت ${countPhrase(dailyReport.tasbihCount, TASBIH_FORMS)}.`,
                       reference: `تقرير يومي · ${hijriToday.formatted}`,
                       subtitle: dailyReport.reflection
                     })

@@ -4,7 +4,7 @@
  * Uses Jean Meeus solar coordinates (declination + equation of time) and standard Islamic
  * calculation conventions (Egyptian General Authority of Survey, Umm al-Qura, MWL, Karachi).
  */
-import { toArabicDigits } from './numerals.js'
+import { countPhrase, HOUR_FORMS, MINUTE_FORMS, toArabicDigits } from './numerals.js'
 import type { CustomLocation, PrayerOffsets, Settings } from './types.js'
 
 export type PrayerMethodId = 'egypt' | 'makkah' | 'mwl' | 'karachi'
@@ -370,9 +370,9 @@ export function nextPrayerInfo(now: Date, schedule: PrayerSchedule): NextPrayerI
   if (hrs > 0 && mins > 0) {
     remainingLabel = `${toArabicDigits(hrs)} س و${toArabicDigits(mins)} د`
   } else if (hrs > 0) {
-    remainingLabel = `${toArabicDigits(hrs)} ساعة`
+    remainingLabel = countPhrase(hrs, HOUR_FORMS)
   } else {
-    remainingLabel = `${toArabicDigits(Math.max(1, mins))} دقيقة`
+    remainingLabel = countPhrase(Math.max(1, mins), MINUTE_FORMS)
   }
   return {
     key: target.key,
