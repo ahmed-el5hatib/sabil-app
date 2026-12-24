@@ -345,6 +345,27 @@ try {
   console.log(`mushaf pages skipped: ${error instanceof Error ? error.message : String(error)}`)
 }
 
+// سطور «اللي هيتشال» في الإعدادات: الأعداد اللي فيها (سجل العبادة، الورد،
+// العلامات) بتتحسب من السجل نفسه ومابتظهرش غير بعد ثانية، فبننزل ليها ونستنى.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('الإعدادات')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(2500)
+  const scrolled = await evaluate(
+    `(() => { const list = document.querySelector('.reset-list'); if (!list) return 'no-list'; list.scrollIntoView({ block: 'center' }); return 'ok' })()`
+  )
+  console.log(`settings reset list: ${scrolled}`)
+  await wait(1800)
+  const lines = await evaluate(
+    `[...document.querySelectorAll('.reset-list li')].map((li) => (li.textContent || '').replace(/\\s+/g, ' ').trim())`
+  )
+  console.log(`settings reset lines: ${JSON.stringify(lines)}`)
+  await shoot('settings-reset')
+} catch (error) {
+  console.log(`settings reset shot skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
 // تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
 // النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
 // عند المستخدم مش عندنا.

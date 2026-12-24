@@ -598,15 +598,23 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
                           one: 'يوم واحد فيه صلاة أو سنة أو صيام',
                           two: 'يومين فيهم صلاة أو سنة أو صيام',
                           few: 'أيام فيهم صلاة أو سنة أو صيام',
-                          many: 'يومًا فيهم صلاة أو سنة أو صيام'
+                          many: 'يومًا فيهم صلاة أو سنة أو صيام',
+                          masculine: true
                         })
                       : 'بيتحسب…'}
-                    {inventory && inventory.prayerMarks > 0 ? ` (${toAr(inventory.prayerMarks)} صلاة مسجّلة)` : ''}
+                    {inventory && inventory.prayerMarks > 0
+                      ? ` (${arabicCount(inventory.prayerMarks, {
+                          one: 'صلاة واحدة مسجّلة',
+                          two: 'صلاتين مسجلتين',
+                          few: 'صلوات مسجّلة',
+                          many: 'صلاة مسجّلة'
+                        })})`
+                      : ''}
                   </li>
                   <li>
                     <strong>الورد:</strong>{' '}
                     {inventory
-                      ? arabicCount(inventory.wirdDays, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يومًا' })
+                      ? arabicCount(inventory.wirdDays, { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يومًا', masculine: true })
                       : 'بيتحسب…'}
                   </li>
                   <li>
@@ -616,7 +624,8 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
                           one: 'يوم واحد فيه نشاط',
                           two: 'يومين فيهم نشاط',
                           few: 'أيام فيها نشاط',
-                          many: 'يومًا فيها نشاط'
+                          many: 'يومًا فيها نشاط',
+                          masculine: true
                         })
                       : 'بيتحسب…'}
                   </li>

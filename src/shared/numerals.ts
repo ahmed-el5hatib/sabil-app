@@ -195,6 +195,11 @@ export interface CountForms {
   few: string
   /** ١١ وأكتر: «صفحة» */
   many: string
+  /**
+   * المعدود مذكّر؟ (أيام، دروس). الرقم من ٣ لـ١٠ بياخد التاء مع المذكّر
+   * («خمسة أيام») وبيسيبها مع المؤنّث («خمس صفحات»).
+   */
+  masculine?: boolean
 }
 
 export function countPhrase(value: number, forms: CountForms): string {
@@ -203,8 +208,9 @@ export function countPhrase(value: number, forms: CountForms): string {
   if (n === 1) return forms.one
   if (n === 2) return forms.two
   if (n <= 10) {
-    // مع الجمع الرقم بيتعرّى من التاء: «خمس صفحات» مش «خمسة صفحات».
-    return `${count(n, false).replace(/ة$/, '')} ${forms.few}`
+    // المؤنّث بيسيب التاء من الرقم («خمس صفحات»)، والمذكّر بياخدها («خمسة أيام»).
+    const numeral = count(n, false)
+    return `${forms.masculine ? numeral : numeral.replace(/ة$/, '')} ${forms.few}`
   }
   return `${count(n, true)} ${forms.many}`
 }
@@ -307,16 +313,13 @@ export function todayLabel(now = new Date()): string {
 
 /**
  * صيغة العدد مع المعدود: ١ يوم واحد، ٢ يومين، ٣–١٠ أيام، ١١+ يومًا.
- * الأرقام نفسها بتفضل أرقام عربية (قاعدة الأعداد في التطبيق).
+ *
+ * كانت بتكتب الرقم دايمًا، فـ«٥ أيام» بتعدّي من غير قاعدة الخمسة اللي التطبيق
+ * بيمشي عليها. بقت بتفوّض لـ`countPhrase` عشان يبقى فيه حساب واحد للأعداد في
+ * التطبيق كله، وبتسيب الصفر برقمه لأن ده سطر إحصاء مش جملة.
  */
-export function arabicCount(
-  value: number,
-  forms: { one: string; two: string; few: string; many: string }
-): string {
-  const n = Math.max(0, Math.round(value))
-  if (n === 1) return forms.one
-  if (n === 2) return forms.two
-  const digits = toArabicDigits(n)
-  if (n >= 3 && n <= 10) return `${digits} ${forms.few}`
-  return `${digits} ${forms.many}`
+export function arabicCount(value: number, forms: CountForms): string {
+  const n = Math.max(0, Math.round(finite(value)))
+  if (n === 0) return `${toArabicDigits(0)} ${forms.many}`
+  return countPhrase(n, forms)
 }

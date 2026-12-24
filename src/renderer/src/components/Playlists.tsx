@@ -31,8 +31,14 @@ interface Props {
   onFavoritesChange: (items: PlaylistItem[]) => void
 }
 
-const LESSONS = { one: 'درس واحد', two: 'درسان', few: 'دروس', many: 'درسًا' }
-const SKIPPED = { one: 'درس واحد مش عارفين نقراه', two: 'درسين مش عارفين نقراهُم', few: 'دروس مش عارفين نقراهُم', many: 'درسًا مش عارفين نقراه' }
+const LESSONS = { one: 'درس واحد', two: 'درسان', few: 'دروس', many: 'درسًا', masculine: true }
+const SKIPPED = {
+  one: 'درس واحد مش عارفين نقراه',
+  two: 'درسين مش عارفين نقراهُم',
+  few: 'دروس مش عارفين نقراهُم',
+  many: 'درسًا مش عارفين نقراه',
+  masculine: true
+}
 
 export default function Playlists({
   onPlay,
