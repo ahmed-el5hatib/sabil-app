@@ -455,8 +455,41 @@ export default function QcfPage({
       const limit = Math.min(inner, refWidest > 0 ? refWidest : inner * 0.92)
       if (widest > 0 && Math.abs(widest - limit) > 0.5) {
         const curCss = parseFloat(getComputedStyle(pageEl).fontSize) || size
-        const nextCss = Math.max(8, Math.min(300, curCss * (limit / widest)))
+        // مقاس الصفحة القصيرة من الطبعة + معامل مقيس لكل صفحة (fs): التباعد
+        // وارتفاع الحبر في الصفحة القصيرة مشتقين من المقاس، فأي زيادة في
+        // ارتفاع الحبر بتتقاس وتتصحح بمعامل واحد.
+        const fs = qcfInkFix(page)?.fs ?? 1
+        const nextCss = Math.max(8, Math.min(300, (curCss * (limit / widest)) * fs))
         if (Math.abs(nextCss - curCss) > 0.05) pageEl.style.fontSize = `${nextCss.toFixed(2)}px`
+      }
+      // ضبط تباعد الصفحة القصيرة من غير ما نلمس المقاس: زيادة حشو تحت
+      // الإطار بتقلّل الفراغ اللي space-between بيوزّعه، فالتباعد يقل والكتلة
+      // تفضل من فوق زي ما هي. وdy بيزح الإطار كله لو الكتلة واقعة غلط.
+      const fixShort = qcfInkFix(page)
+      if (fixShort) {
+        const pageHNow = pageEl.clientHeight
+        const pdb = fixShort.pdb ?? 0
+        const pdt = fixShort.pdt ?? 0
+        if (pdb || pdt) {
+          element.style.paddingBottom = `${Math.max(0, pdb * pageHNow).toFixed(1)}px`
+          element.style.paddingTop = `${Math.max(0, 6 + pdt * pageHNow).toFixed(1)}px`
+        }
+        // تباعد ثابت من الطبعة: الإطار justify-content:center، فالتباعد =
+        // ارتفاع صندوق السطر، وده كان ٢× المقاس (٠٫٠٥٢٥ مقابل ٠٫٠٤٢٣ للطبعة).
+        // بنحط ارتفاع كل سطر = مسافة الطبعة.
+        const lhFix = fixShort.lh
+        if (lhFix) {
+          const S = lhFix * pageHNow
+          for (const el of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
+            el.style.height = `${S.toFixed(1)}px`
+            el.style.minHeight = `${S.toFixed(1)}px`
+            el.style.alignItems = 'center'
+          }
+        }
+        if (fixShort.dy) {
+          element.style.position = 'relative'
+          element.style.top = `${(fixShort.dy * pageHNow).toFixed(1)}px`
+        }
       }
       return
     }
@@ -601,8 +634,12 @@ export default function QcfPage({
       // ارتفاع الصفحة) والكتلة في نص الإطار. صفحة ٢ في الطبعة حبرها من
       // ٢٩٫٦٪ لـ٧٢٫٥٪ = كتلة ٨ سطور متوسّطة، مش كتلة ملزوقة في الأول.
       frameEl.style.justifyContent = 'center'
+      // تباعد الطبعة للصفحة القصيرة (inkfix.lh) بدل شبكة ثابتة ٤٫٩٪: صفحة ١
+      // طلعت ٠٫٠٥٢٥ مقابل ٠٫٠٤٢٣ للطبعة (+٦٪) بالشبكة الثابتة.
+      const lhFix = qcfInkFix(page)?.lh
+      const slotPx = lhFix ? lhFix * pageEl.clientHeight : lineSlot
       for (const line of lines) {
-        line.style.height = `${lineSlot.toFixed(1)}px`
+        line.style.height = `${slotPx.toFixed(1)}px`
         line.style.alignItems = 'center'
       }
     } else {
