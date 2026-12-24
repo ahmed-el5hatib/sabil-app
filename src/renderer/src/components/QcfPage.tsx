@@ -475,6 +475,14 @@ export default function QcfPage({
       // الإطار بتقلّل الفراغ اللي space-between بيوزّعه، فالتباعد يقل والكتلة
       // تفضل من فوق زي ما هي. وdy بيزح الإطار كله لو الكتلة واقعة غلط.
       const fixShort = qcfInkFix(page)
+      if (fixShort?.rows) {
+        // الصفحات القصيرة كانت بترجع من هنا قبل applyLineGeom، فأي `rows`
+        // مكتوب لها كان بيتجاهل بالكامل (ص٦٠٤: تلات تعديلات مختلفة على صفوفها
+        // وطلعت نفس النتيجة حرف بحرف). لو فيه صفوف مقيسة، بنسلّم الهندسة
+        // للسطور نفسها بنفس مسار الصفحات المعايرة بدل شبكة الارتفاع الثابتة.
+        applyLineGeom(0)
+        return
+      }
       if (fixShort) {
         const pageHNow = pageEl.clientHeight
         const pdb = fixShort.pdb ?? 0
