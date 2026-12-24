@@ -203,6 +203,12 @@ await wait(800)
 // التلاتة بنفس اللي المستخدم بيعمله.
 await evaluate(`document.querySelectorAll('.nav-item')[1]?.click()`)
 await wait(1600)
+// شاشة «ورد اليوم» مش في الشريط الجانبي؛ بتتفتح من كارت الورد في الرئيسية.
+const opened = await evaluate(
+  `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('افتح الورد')); if (!b) return false; b.click(); return true })()`
+)
+console.log(`wird screen opened: ${opened}`)
+await wait(1800)
 const ticked = await evaluate(
   `(() => { const ticks = [...document.querySelectorAll('.wird-tick')]; ticks.forEach((b) => { if (!b.classList.contains('on')) b.click() }); return ticks.length })()`
 )
