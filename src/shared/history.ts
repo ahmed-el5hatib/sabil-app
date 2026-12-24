@@ -11,7 +11,7 @@
  * بيبدأ من أول يوم فيه أي أثر، والإحصاء بيقيس على الأيام اللي فيها أثر بس.
  */
 import { toHijriDate } from './hijri.js'
-import { toArabicDigits } from './numerals.js'
+import { count, toArabicDigits } from './numerals.js'
 import type { ActivityStore } from './stats.js'
 import type { FardKey } from './prayer.js'
 import { FARD_PRAYERS, type PrayerStatus, type WorshipStore } from './worship.js'
@@ -81,6 +81,36 @@ function parseKey(key: string): Date | null {
 }
 
 /** اليوم ده فيه أي أثر؟ لو لأ، مش بنعرضه ومش بنحسبه. */
+/**
+ * صياغة عنوان سجل العبادة: «٧ أيام فيها سجل · آخر شهر».
+ *
+ * النص القديم كان «٧ يوم فيه سجل · آخر الكل» — «آخر الكل» مش عربي، والعدد
+ * كان دايمًا بالمفرد. الاتنين بيتصلحوا هنا وبيتقفلوا باختبار.
+ */
+export function historyDaysLabel(days: number): string {
+  const n = Math.max(0, Math.round(Number(days) || 0))
+  if (n === 0) return 'مفيش أيام'
+  if (n === 1) return 'يوم واحد فيه سجل'
+  if (n === 2) return 'يومين فيهم سجل'
+  const digits = count(n)
+  if (n <= 10) return `${digits} أيام فيهم سجل`
+  return `${digits} يومًا فيهم سجل`
+}
+
+/** وصف الفترة المختارة في نفس العنوان. */
+export function historyPeriodLabel(period: number): string {
+  switch (Math.round(Number(period) || 0)) {
+    case 7:
+      return 'آخر أسبوع'
+    case 30:
+      return 'آخر شهر'
+    case 90:
+      return 'آخر ٣ أشهر'
+    default:
+      return 'كل الفترة'
+  }
+}
+
 export function dayHasRecord(
   key: string,
   worship: WorshipStore,

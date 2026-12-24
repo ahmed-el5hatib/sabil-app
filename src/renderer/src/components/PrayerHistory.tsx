@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import {
   buildHistory,
+  historyDaysLabel,
+  historyPeriodLabel,
   summariseHistory,
   type HistoryDay
 } from '../../../shared/history'
@@ -44,9 +46,7 @@ export default function PrayerHistory({ worship, activity, wirdDays }: Props): R
             <span className="ibadah-badge">سجل العبادة</span>
             <h2 className="card-title" style={{ margin: '2px 0 0' }}>
               {summary.recordedDays > 0
-                ? `${countSentence([{ value: summary.recordedDays }])[0]} يوم فيه سجل · آخر ${
-                    PERIODS.find((p) => p.id === period)?.label ?? 'سنة'
-                  }`
+                ? `${historyDaysLabel(summary.recordedDays)} · ${historyPeriodLabel(period)}`
                 : 'لسه مفيش سجل'}
             </h2>
           </div>
