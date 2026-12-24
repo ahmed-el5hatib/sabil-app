@@ -173,8 +173,17 @@ export default function QcfPage({
     const padBottomFrac = blk
       ? Math.max(0.02, 1 - blk[1] - inkInset)
       : frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
-    boxEl.style.paddingTop = `${(padTopFrac * pageH).toFixed(1)}px`
-    boxEl.style.paddingBottom = `${(padBottomFrac * pageH).toFixed(1)}px`
+    // هامش الصفحة من frames.json، مع تصحيح لكل صفحة: pdt/pdb بيقلّلو الهامش
+    // (يعني بيكبّروا الإطار) لما كتلة حبر الطبعة أطول من كتلتنا — التباعد في
+    // الصفحة الكاملة جاي من ارتفاع الإطار، مش من مقاس الحرف (ص٥٧٢: كتلتنا
+    // ٠٫٧٣٧ من الصفحة والطبعة ٠٫٧٧٨، −٤٫٨٪).
+    // الصفحات القصيرة ليها مسار تاني للهامش (pdt/pdb على الإطار)، فالمفتاح
+    // هنا للصفحة الكاملة بس عشان ما يتضاعفش.
+    const inkFixPad = (data?.lines?.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfInkFix(page) : null
+    const padTopFracFix = Math.max(0.02, padTopFrac - (inkFixPad?.pdt ?? 0))
+    const padBottomFracFix = Math.max(0.02, padBottomFrac - (inkFixPad?.pdb ?? 0))
+    boxEl.style.paddingTop = `${(padTopFracFix * pageH).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(padBottomFracFix * pageH).toFixed(1)}px`
     boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
     const frameEl = frame.current
@@ -409,7 +418,9 @@ export default function QcfPage({
         continue
       }
       const h = el.offsetHeight
-      const width = Math.max(targetW, natural)
+      // مع ih/fs/fh الحرف بيكبر فالنص الطبيعي بيبقى أوسع من الطبعة: الصندوق
+      // يفضل عرض الطبعة وscaleX يضغط النص، وإلا الطرف بيزيد عن الطبعة.
+      const width = (fix?.ih || fix?.fs || fix?.fh) && targetW < natural ? targetW : Math.max(targetW, natural)
       el.style.position = 'absolute'
       el.style.width = `${width.toFixed(1)}px`
       el.style.left = `${(cx + dxPx - offX - width / 2).toFixed(1)}px`
@@ -607,7 +618,11 @@ export default function QcfPage({
       if (!widest) return
       const ratio = inner / widest
       if (ratio > 0.99 && ratio < 1.01) break
-      const ceiling = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
+      // سقف المقاس = ارتفاع الإطار ÷ عدد السطور ÷ نسبة ارتفاع السطر. لو الطبعة
+      // حبرها أطول من كده على صفحة معيّنة، السقف بيمنع المقاس يكبر وحبرنا يطلع
+      // أقصر من الطبعة (ص٥٧٢: −٤٫٨٪). fh مفتاح لكل صفحة على السقف ده.
+      const ceiling =
+        (element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO) * (qcfInkFix(page)?.fh ?? 1)
       const next = Math.max(8, Math.min(MAX_SIZE, Math.min(applied * ratio, ceiling)))
       if (Math.abs(next - applied) < 0.05) break
       applied = next
