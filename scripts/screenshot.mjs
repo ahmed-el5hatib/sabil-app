@@ -352,11 +352,18 @@ try {
     `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('الإعدادات')); if (!b) return false; b.click(); return true })()`
   )
   await wait(2500)
+  // الأرقام جوه نافذة تأكيد «مسح السجل والبيانات»، مش في الصفحة نفسها:
+  // بنفتح النافذة (من غير ما نأكد المسح) عشان السطور تتحسب وتتصوّر.
+  const opened = await evaluate(
+    `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'مسح السجل والبيانات'); if (!b) return 'no-button'; b.click(); return 'opened' })()`
+  )
+  console.log(`settings reset dialog: ${opened}`)
+  await wait(2000)
   const scrolled = await evaluate(
     `(() => { const list = document.querySelector('.reset-list'); if (!list) return 'no-list'; list.scrollIntoView({ block: 'center' }); return 'ok' })()`
   )
   console.log(`settings reset list: ${scrolled}`)
-  await wait(1800)
+  await wait(1200)
   const lines = await evaluate(
     `[...document.querySelectorAll('.reset-list li')].map((li) => (li.textContent || '').replace(/\\s+/g, ' ').trim())`
   )
