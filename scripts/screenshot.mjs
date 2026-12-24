@@ -195,6 +195,11 @@ await key('keyDown', 'ArrowDown', 'ArrowDown')
 await key('keyUp', 'ArrowDown', 'ArrowDown')
 await wait(600)
 await shoot('search-keyboard')
+// آخر النتايج: الأقسام اللي تحت (آيات، أسماء الله، أذكار، أدعية) مش بتظهر في
+// صورة فوق، والقايمة بتتسكرول.
+await evaluate(`(() => { const box = document.querySelector('.search-results'); if (!box) return false; box.scrollTop = box.scrollHeight; return true })()`)
+await wait(900)
+await shoot('search-results-bottom')
 await key('keyDown', 'Escape', 'Escape')
 await key('keyUp', 'Escape', 'Escape')
 await wait(800)
