@@ -665,6 +665,29 @@ export default function QcfPage({
       bandEl.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
       // إطار الطبعة المزخرف: خطين حوالين الشريط (ذهبي ثم وردي) بفراغ أبيض
       // بينهم — من غير ما نغيّر مقاس الشريط نفسه.
+      // زخرفة الطبعة: شريط ذهبي متكرر على الحافة العلوية، وتفريعة صغيرة في
+      // الأربع زوايا. SVG مضمّن، فمفيش ملفات ولا طلبات شبكة.
+      const gold = '#c9a24a'
+      const strip = `<svg xmlns='http://www.w3.org/2000/svg' width='26' height='9' viewBox='0 0 26 9'>` +
+        `<path d='M0 4.5h5M12 4.5h2M21 4.5h5' stroke='${gold}' stroke-width='0.9'/>` +
+        `<circle cx='8.5' cy='4.5' r='1.3' fill='${gold}'/>` +
+        `<path d='M16.5 2.2l2.3 2.3-2.3 2.3-2.3-2.3z' fill='none' stroke='${gold}' stroke-width='0.9'/>` +
+        `</svg>`
+      const cornerL = `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'>` +
+        `<path d='M1 17V6c0-3 2-5 5-5h6' fill='none' stroke='${gold}' stroke-width='1'/>` +
+        `<path d='M4 17V8c0-2 1.5-4 4-4h4' fill='none' stroke='${gold}' stroke-width='0.7'/>` +
+        `<circle cx='5' cy='5' r='1.4' fill='${gold}'/>` +
+        `</svg>`
+      const cornerR = `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'>` +
+        `<path d='M17 17V6c0-3-2-5-5-5H6' fill='none' stroke='${gold}' stroke-width='1'/>` +
+        `<path d='M14 17V8c0-2-1.5-4-4-4H6' fill='none' stroke='${gold}' stroke-width='0.7'/>` +
+        `<circle cx='13' cy='5' r='1.4' fill='${gold}'/>` +
+        `</svg>`
+      const uri = (svg: string): string => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+      bandEl.style.backgroundImage = [uri(strip), uri(cornerL), uri(cornerR), uri(cornerL), uri(cornerR)].join(', ')
+      bandEl.style.backgroundRepeat = 'repeat-x, no-repeat, no-repeat, no-repeat, no-repeat'
+      bandEl.style.backgroundPosition = 'top 4px left 0, left 3px top 2px, right 3px top 2px, left 3px bottom 2px, right 3px bottom 2px'
+      bandEl.style.backgroundSize = `auto ${Math.max(4, (0.0075 * pageW)).toFixed(1)}px, auto auto, auto auto, auto auto, auto auto`
       bandEl.style.boxShadow = [
         `0 0 0 ${(0.0022 * pageW).toFixed(1)}px #ffffff`,
         `0 0 0 ${(0.0044 * pageW).toFixed(1)}px #c9a24a`,
