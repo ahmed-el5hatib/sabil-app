@@ -8,6 +8,7 @@ import {
 } from '../../../shared/history'
 import type { ActivityStore } from '../../../shared/stats'
 import { FARD_PRAYERS, type PrayerStatus, type WorshipStore } from '../../../shared/worship'
+import { countPhrase, MINUTE_FORMS, PAGE_FORMS } from '../../../shared/numerals'
 import { countSentence, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 
@@ -19,10 +20,12 @@ const STATUS_LABEL: Record<PrayerStatus, string> = {
   missed: 'فايتة'
 }
 
+const DAY_FORMS = { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يومًا', masculine: true }
+
 const PERIODS: Array<{ id: number; label: string }> = [
-  { id: 7, label: '٧ أيام' },
-  { id: 30, label: '٣٠ يوم' },
-  { id: 90, label: '٩٠ يوم' },
+  { id: 7, label: countPhrase(7, DAY_FORMS) },
+  { id: 30, label: countPhrase(30, DAY_FORMS) },
+  { id: 90, label: countPhrase(90, DAY_FORMS) },
   { id: 0, label: 'الكل' }
 ]
 
@@ -178,11 +181,13 @@ function HistoryRow({ day }: { day: HistoryDay }): React.JSX.Element {
             ورد <Num>{toArabicDigits(day.wirdDone)}</Num>/<Num>٣</Num>
           </span>
         ) : null}
-        {day.pages > 0 ? <span className="history-chip">مصحف: <Num>{toArabicDigits(day.pages)}</Num> ص</span> : null}
+        {day.pages > 0 ? (
+          <span className="history-chip">مصحف: {countPhrase(day.pages, PAGE_FORMS)}</span>
+        ) : null}
         {day.adhkar > 0 ? <span className="history-chip">أذكار: <Num>{toArabicDigits(day.adhkar)}</Num></span> : null}
         {day.tasbih > 0 ? <span className="history-chip">تسبيح: <Num>{toArabicDigits(day.tasbih)}</Num></span> : null}
         {day.listenMinutes > 0 ? (
-          <span className="history-chip">سماع: <Num>{toArabicDigits(day.listenMinutes)}</Num> د</span>
+          <span className="history-chip">سماع: {countPhrase(day.listenMinutes, MINUTE_FORMS)}</span>
         ) : null}
       </div>
     </article>

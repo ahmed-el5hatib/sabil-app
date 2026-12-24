@@ -15,7 +15,7 @@ import { count, toArabicDigits } from './numerals.js'
 import type { ActivityStore } from './stats.js'
 import type { FardKey } from './prayer.js'
 import { FARD_PRAYERS, type PrayerStatus, type WorshipStore } from './worship.js'
-import { dateKey } from './wird.js'
+import { dateKey, WIRD_ITEMS } from './wird.js'
 
 export interface HistoryDay {
   dateKey: string
@@ -250,7 +250,9 @@ export function summariseHistory(entries: HistoryDay[], qadaPending = 0): Histor
     onTime += day.jamaah + (day.fardDone - day.jamaah - day.late)
     sunnah += day.sunnah
     if (day.fasted) fastedDays++
-    if (day.wirdDone >= 3) wirdFullDays++
+    // عدد عناصر الورد مصدره `WIRD_ITEMS` نفسه: لو زاد عنصر رابع يوم،
+    // الإحصاء بيمشي معاه بدل ما يفضل مربوط برقم ٣.
+    if (day.wirdDone >= WIRD_ITEMS.length) wirdFullDays++
     pages += day.pages
     adhkar += day.adhkar
     tasbih += day.tasbih
