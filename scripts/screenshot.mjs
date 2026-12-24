@@ -122,6 +122,27 @@ for (let index = 0; index < names.length; index++) {
   }
 }
 
+// البحث الشامل (Ctrl+K): شاشة كاملة مابتظهرش في أي صورة عادية، وبتتفتح
+// بالكيبورد. بنبعت الحدث مباشرة عبر CDP بدل ما ندوّر على زرار.
+const key = async (type, code, keyName, modifiers = 0) => {
+  await send('Input.dispatchKeyEvent', {
+    type,
+    code,
+    key: keyName,
+    windowsVirtualKeyCode: keyName.length === 1 ? keyName.toUpperCase().charCodeAt(0) : 0,
+    modifiers
+  })
+}
+await evaluate(`document.querySelectorAll('.nav-item')[1]?.click()`)
+await wait(1800)
+await key('keyDown', 'KeyK', 'k', 2) // 2 = Ctrl
+await key('keyUp', 'KeyK', 'k', 2)
+await wait(1500)
+await shoot('search-modal')
+await key('keyDown', 'Escape', 'Escape')
+await key('keyUp', 'Escape', 'Escape')
+await wait(800)
+
 // تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
 // النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
 // عند المستخدم مش عندنا.
