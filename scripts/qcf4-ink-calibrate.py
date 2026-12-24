@@ -474,8 +474,13 @@ def calibrate_page(page, session, args, fix):
         return {'page': page, 'status': 'fail', 'error': m['error']}
     # حكم البوابة نفسه على نفس الصورة — الشاهد إن قياسنا هو قياس البوابة.
     gate = GATE.metrics(ours, ref, want, hdr, model)
-    if m['used_model']:
+    # الخريطة بتتبني من الـmodel طول ما هو موجود، مش من used_model: الشرط
+    # القديم كان بيتحقق بس لما len(rb)==len(ob)==len(model)، وعلى الصفحات
+    # اللي فيها شرائط الأطوال مختلفة فكانت الخريطة بتفضل فاضية وكل تصحيح
+    # الصفوف بيتخطى (و ih بس اللي بيتكتب).
+    if model:
         mapping = {k: element_index(k, model) for k in range(len(m['table']))}
+        mapping = {k: v for k, v in mapping.items() if v is not None}
     elif not hdr:
         mapping = {k: k for k in range(len(m['table']))}
     else:
