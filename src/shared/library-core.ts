@@ -176,6 +176,19 @@ export function hadithCountLabel(value: number): string {
   return `${digits} حديث`
 }
 
+/**
+ * سطر نتايج البحث في نصوص المكتبة.
+ *
+ * كان بيكتب `${proseHits.length}` على طول، فالرقم بيطلع لاتيني وسط جملة عربية
+ * وكل التطبيق بيعرض أرقام هندية. `count` بتحافظ على نفس عُرف التطبيق (والقاعدة
+ * بتاعة الخمسة بتتحسب جوّاها).
+ */
+export function proseMatchLabel(hits: number): string {
+  const n = Math.max(0, Math.round(Number(hits) || 0))
+  if (n === 0) return 'مفيش موضع فيه الكلمات دي.'
+  return `${count(n)} موضع فيه الكلمات دي.`
+}
+
 export function hadithBooksSummary(indexed: IndexedHadithBook): LibraryBook[] {
   const counts = new Map<number, number>()
   for (const entry of indexed.entries) {

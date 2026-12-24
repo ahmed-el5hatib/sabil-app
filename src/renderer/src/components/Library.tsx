@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
-import { LIBRARY_CATALOG, hadithCountLabel } from '../../../shared/library-core'
+import { LIBRARY_CATALOG, hadithCountLabel, proseMatchLabel } from '../../../shared/library-core'
 import type {
   HadithBookId,
   LibraryBook,
@@ -412,7 +412,7 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
         ) : query.trim().length >= 2 ? (
           <>
             <p className="muted small">
-              {proseHits.length === 0 ? 'مفيش موضع فيه الكلمات دي.' : `${proseHits.length} موضع فيه الكلمات دي.`}
+              {proseMatchLabel(proseHits.length)}
             </p>
             <ul className="library-list">
               {proseHits.map((hit, position) => (
