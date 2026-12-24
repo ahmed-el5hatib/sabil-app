@@ -90,6 +90,7 @@ export type QcfInkFix = {
   pdb?: number
   /** مسافة ثابتة بين السطور (نسبة من ارتفاع الصفحة) للصفحة القصيرة. */
   lh?: number
+
   rows?: number[][]
   /** التصحيح بمفتاح نص السطر (نص الـDOM نفسه) — مفيش فهرس يتزح. */
   rowsByText?: Record<string, number[]>

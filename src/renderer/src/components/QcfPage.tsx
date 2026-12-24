@@ -315,6 +315,7 @@ export default function QcfPage({
     const dyPx = (fix?.dy ?? 0) * pageH
     // وإزاحة أفقية واحدة كمان: الكتلة كلها بتتزح يمين/شمال بنفس المنطق.
     const dxPx = (fix?.dx ?? 0) * pageW
+
     frameEl.style.position = 'relative'
     for (let i = 0; i < lines.length; i += 1) {
       const el = lines[i]
