@@ -295,6 +295,15 @@ try {
       const m = text.match(/صفحة\\s+(\\d+)\\s+من/)
       return m ? Number(m[1]) : null
     })()`)
+  // حقيقة طبقة البيانات: اللي بترجّعه الصفحة ١ و٢ من الـAPI نفسه.
+  const apiProbe = await evaluate(`(async () => {
+    try {
+      const one = await window.sabil.mushafPage(1)
+      const two = await window.sabil.mushafPage(2)
+      return { one: one && one.page, two: two && two.page, oneFirst: one && one.ayahs && one.ayahs[0] && one.ayahs[0].text.slice(0, 24) }
+    } catch (e) { return { error: String(e) } }
+  })()`)
+  console.log(`mushaf api probe: ${JSON.stringify(apiProbe)}`)
   for (const target of MUSHAF_PAGES) {
     // خطوتين منفصلتين: تحديث قيمة السلايدر (React) وبعدين keyup اللي بينفّذ
     // go(scrubPage). في خطوة واحدة الـkeyup بيسبق تحديث الحالة فالصفحة مش بتتغير.
