@@ -77,6 +77,10 @@ export function qcfBlock(page: number): number[] | null {
  */
 export type QcfInkFix = {
   ih?: number
+  /** إزاحة رأسية واحدة للصفحة كلها (نسبة من ارتفاع الصفحة). */
+  dy?: number
+  /** إزاحة أفقية واحدة للصفحة كلها (نسبة من عرض الصفحة). */
+  dx?: number
   rows?: number[][]
   /** التصحيح بمفتاح نص السطر (نص الـDOM نفسه) — مفيش فهرس يتزح. */
   rowsByText?: Record<string, number[]>

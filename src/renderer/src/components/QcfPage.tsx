@@ -308,6 +308,13 @@ export default function QcfPage({
     const offY = (fr.top - pr.top) / unit
     const pageW = pageEl.clientWidth
     const pageH = pageEl.clientHeight
+    // إزاحة رأسية واحدة للصفحة كلها (نسبة من ارتفاع الصفحة). الصفحات اللي
+    // تباعدها متساوي زي الطبعة بتحتاج رقم واحد بدل ١٥ صف: الكتلة بتتحرك
+    // كلها، والتباعد ما بيتغيّرش. الرقم بيتحسب من فرق أول حبر بينّا وبين
+    // الطبعة (أداة المعايرة بتكتبه).
+    const dyPx = (fix?.dy ?? 0) * pageH
+    // وإزاحة أفقية واحدة كمان: الكتلة كلها بتتزح يمين/شمال بنفس المنطق.
+    const dxPx = (fix?.dx ?? 0) * pageW
     frameEl.style.position = 'relative'
     for (let i = 0; i < lines.length; i += 1) {
       const el = lines[i]
@@ -327,8 +334,8 @@ export default function QcfPage({
       if (el.querySelector('.qcf-band')) {
         const hb = el.offsetHeight
         el.style.position = 'absolute'
-        el.style.left = `${(0.5 * pageW - offX - el.offsetWidth / 2).toFixed(1)}px`
-        el.style.top = `${(row[0] * pageH - offY - hb / 2).toFixed(1)}px`
+        el.style.left = `${(0.5 * pageW + dxPx - offX - el.offsetWidth / 2).toFixed(1)}px`
+        el.style.top = `${(row[0] * pageH + dyPx - offY - hb / 2).toFixed(1)}px`
         continue
       }
       const words = Array.from(el.children) as HTMLElement[]
@@ -374,8 +381,8 @@ export default function QcfPage({
         }
         el.style.position = 'absolute'
         el.style.width = `${targetW.toFixed(1)}px`
-        el.style.left = `${(cx - offX - targetW / 2).toFixed(1)}px`
-        el.style.top = `${(row[0] * pageH - offY - el.offsetHeight / 2).toFixed(1)}px`
+        el.style.left = `${(cx + dxPx - offX - targetW / 2).toFixed(1)}px`
+        el.style.top = `${(row[0] * pageH + dyPx - offY - el.offsetHeight / 2).toFixed(1)}px`
         el.style.right = 'auto'
         el.style.justifyContent = 'center'
         el.style.transform = ''
@@ -385,8 +392,8 @@ export default function QcfPage({
       const width = Math.max(targetW, natural)
       el.style.position = 'absolute'
       el.style.width = `${width.toFixed(1)}px`
-      el.style.left = `${(cx - offX - width / 2).toFixed(1)}px`
-      el.style.top = `${(row[0] * pageH - offY - inkCenterFromTop(words, h)).toFixed(1)}px`
+      el.style.left = `${(cx + dxPx - offX - width / 2).toFixed(1)}px`
+      el.style.top = `${(row[0] * pageH + dyPx - offY - inkCenterFromTop(words, h)).toFixed(1)}px`
       el.style.right = 'auto'
       el.style.justifyContent = 'space-between'
       el.style.columnGap = '0px'
