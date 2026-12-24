@@ -183,6 +183,62 @@ export function hadithCountLabel(value: number): string {
  * وكل التطبيق بيعرض أرقام هندية. `count` بتحافظ على نفس عُرف التطبيق (والقاعدة
  * بتاعة الخمسة بتتحسب جوّاها).
  */
+/**
+ * تقسيم نص نتيجة البحث لأجزاء، والجزء اللي طابق البحث بيتعلّم.
+ *
+ * النتيجة كانت بتتعرض كنص خام من غير أي علامة على الكلمة اللي طلبتها، فالمستخدم
+ * بيدوّر بعينه على سبب ظهور الموضع. المطابقة بتتم على النص المطوي (من غير
+ * تشكيل وبلا همزات) زي باقي البحث، وبعدين بنرجّع أماكنها في النص الأصلي.
+ */
+export function highlightSegments(
+  text: string,
+  needle: string
+): Array<{ text: string; match: boolean }> {
+  const raw = String(text ?? '')
+  const target = foldForSearch(String(needle ?? ''))
+  if (!target) return [{ text: raw, match: false }]
+
+  // النص المطوي + خريطة لكل حرف مطوي على مكانه في النص الأصلي.
+  const map: number[] = []
+  let folded = ''
+  for (let index = 0; index < raw.length; index += 1) {
+    // المسافة بتتشال في الطي (trim)، فبنحتفظ بيها هنا عشان البحث بكلمتين يطابق.
+    const piece = /\s/.test(raw[index]) ? ' ' : foldForSearch(raw[index])
+    for (const char of piece) {
+      folded += char
+      map.push(index)
+    }
+  }
+  if (!folded) return [{ text: raw, match: false }]
+
+  const ranges: Array<{ start: number; end: number }> = []
+  let from = 0
+  for (;;) {
+    const at = folded.indexOf(target, from)
+    if (at === -1) break
+    const start = map[at]
+    const end = map[at + target.length - 1]
+    if (start !== undefined && end !== undefined) {
+      // ناخد التشكيل اللي بعد آخر حرف مطابق كمان، عشان التعليم ما يقطعش الحركة.
+      let stop = end + 1
+      while (stop < raw.length && !/\s/.test(raw[stop]) && foldForSearch(raw[stop]) === '') stop += 1
+      ranges.push({ start, end: stop })
+    }
+    from = at + target.length
+  }
+  if (ranges.length === 0) return [{ text: raw, match: false }]
+
+  const out: Array<{ text: string; match: boolean }> = []
+  let cursor = 0
+  for (const range of ranges) {
+    if (range.start > cursor) out.push({ text: raw.slice(cursor, range.start), match: false })
+    out.push({ text: raw.slice(range.start, range.end), match: true })
+    cursor = range.end
+  }
+  if (cursor < raw.length) out.push({ text: raw.slice(cursor), match: false })
+  return out
+}
+
 export function proseMatchLabel(hits: number): string {
   const n = Math.max(0, Math.round(Number(hits) || 0))
   if (n === 0) return 'مفيش موضع فيه الكلمات دي.'

@@ -2831,6 +2831,13 @@ button {
   background: var(--hover-bg);
 }
 
+.library-hit {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  color: inherit;
+  border-radius: var(--radius-xs);
+  padding: 0 1px;
+}
+
 .search-group li.active button {
   background: var(--hover-bg);
   border-inline-start: 2px solid var(--gold);

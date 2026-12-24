@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import names99Data from '../../../shared/content/names99.json'
+import { highlightSegments } from '../../../shared/library-core'
 import { loadLessonNotes, type LessonNote } from '../../../shared/lesson-notes'
 import type { Channel, DuaCategory, SeriesEntry } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
@@ -419,7 +420,17 @@ export default function Search({
                             onClose()
                           }}
                         >
-                          <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>{row.label}</span>
+                          <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>
+                            {highlightSegments(row.label, query).map((part, partIndex) =>
+                              part.match ? (
+                                <mark key={partIndex} className="library-hit">
+                                  {part.text}
+                                </mark>
+                              ) : (
+                                <span key={partIndex}>{part.text}</span>
+                              )
+                            )}
+                          </span>
                           <span className="muted small">{row.sub}</span>
                         </button>
                       </li>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
-import { LIBRARY_CATALOG, hadithCountLabel, proseMatchLabel } from '../../../shared/library-core'
+import { LIBRARY_CATALOG, hadithCountLabel, highlightSegments, proseMatchLabel } from '../../../shared/library-core'
 import type {
   HadithBookId,
   LibraryBook,
@@ -417,7 +417,17 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
             <ul className="library-list">
               {proseHits.map((hit, position) => (
                 <li key={`${hit.index}-${position}`} className="card library-card">
-                  <p className="card-body library-text">{hit.snippet}</p>
+                  <p className="card-body library-text">
+                    {highlightSegments(hit.snippet, query).map((part, partIndex) =>
+                      part.match ? (
+                        <mark key={partIndex} className="library-hit">
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <span key={partIndex}>{part.text}</span>
+                      )
+                    )}
+                  </p>
                   <div className="card-foot">
                     <button type="button" className="link" onClick={() => void openChapterNow(hit.index)}>
                       {/* The source titles already start with «باب» or «فصل», so the number is not glued to a second «باب». */}
