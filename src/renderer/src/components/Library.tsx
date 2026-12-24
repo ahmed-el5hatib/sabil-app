@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
-import { LIBRARY_CATALOG } from '../../../shared/library-core'
+import { LIBRARY_CATALOG, hadithCountLabel } from '../../../shared/library-core'
 import type {
   HadithBookId,
   LibraryBook,
@@ -474,9 +474,7 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
                       </>
                     )}
                   </span>
-                  <span className="muted small">
-                    <Num>{toArabicDigits(entry.count)}</Num>
-                  </span>
+                  <span className="muted small">{hadithCountLabel(entry.count)}</span>
                 </button>
               ))}
             </div>

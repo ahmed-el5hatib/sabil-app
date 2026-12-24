@@ -3,6 +3,7 @@
  * Shared cleanly between Desktop (Node main process) and Android (WebView lazy asset loader).
  */
 import { foldForSearch } from './arabic.js'
+import { count } from './numerals.js'
 import type {
   HadithBookId,
   LibraryBook,
@@ -155,6 +156,24 @@ export function indexHadithFile(id: HadithBookId, raw: RawHadithFile): IndexedHa
       sections: raw.sectionCount ?? Object.keys(chapters).length
     }
   }
+}
+
+/**
+ * عدد الأحاديث في كتاب أو باب، بالصيغة العربية الصح ومع الوحدة.
+ *
+ * الكارت في المكتبة كان بيعرض رقم لوحده تحت «كتاب ١»، فبيتقري كأنه رقم الكتاب
+ * نفسه مش عدد أحاديثه. والأعداد اللي فيها ٥ بتتكتب بالحروف
+ * (docs/arabic-numbers.md) لأن «٥» بتتقري «٠» على المقاس الصغير.
+ */
+export function hadithCountLabel(value: number): string {
+  const n = Math.max(0, Math.round(Number(value) || 0))
+  if (n === 0) return 'بدون أحاديث'
+  if (n === 1) return 'حديث واحد'
+  if (n === 2) return 'حديثان'
+  const digits = count(n)
+  if (n <= 10) return `${digits} أحاديث`
+  if (n < 100) return `${digits} حديثًا`
+  return `${digits} حديث`
 }
 
 export function hadithBooksSummary(indexed: IndexedHadithBook): LibraryBook[] {
