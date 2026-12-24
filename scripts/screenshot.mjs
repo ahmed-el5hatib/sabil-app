@@ -97,7 +97,29 @@ for (let index = 0; index < names.length; index++) {
   if (!clicked) continue
   await wait(2500)
   const slug = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
-  await shoot(`${String(index + 1).padStart(2, '0')}-${slug || `nav-${index}`}`)
+  const prefix = `${String(index + 1).padStart(2, '0')}-${slug || `nav-${index}`}`
+  await shoot(prefix)
+
+  // تبويبات فرعية جوه الشاشة (شرائح): من غيرها شاشات زي «التقرير» و«السجل» في
+  // صلاتي، و«السجّل» و«التقرير» في غيرها، مابتتصوّرش خالص. بنصوّر أول اتنين
+  // مختلفين عن المحدد عشان الـartifact يفضل مقروء.
+  const chips = await evaluate(
+    `[...document.querySelectorAll('.chips .chip, .chips button')]
+       .map((chip, i) => ({ i, label: (chip.textContent || '').trim(), active: chip.classList.contains('active') }))
+       .filter((chip) => !chip.active)
+       .slice(0, 2)`
+  )
+  if (Array.isArray(chips)) {
+    for (const chip of chips) {
+      const clicked = await evaluate(
+        `(() => { const list = [...document.querySelectorAll('.chips .chip, .chips button')].filter((c) => !c.classList.contains('active')); const target = list[${chips.indexOf(chip)}]; if (!target) return false; target.click(); return true })()`
+      )
+      if (!clicked) continue
+      await wait(2000)
+      const chipSlug = String(chip.label ?? '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 20)
+      await shoot(`${prefix}-${chipSlug || 'chip'}`)
+    }
+  }
 }
 
 socket.close()
