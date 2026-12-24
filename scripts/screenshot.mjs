@@ -68,6 +68,18 @@ const shoot = async (name) => {
 
 await send('Page.enable')
 await send('Runtime.enable')
+// دقة مضاعفة: الصورة بتطلع بنفس المقاس المنطقي بس بكسلات أكتر، فالنص الصغير
+// (أرقام الصلوات، «أذان كامل») يبقى مقروء للمراجع بدل ما يتخمّن.
+const viewport = (await evaluate('({ width: window.innerWidth, height: window.innerHeight })')) ?? {
+  width: 1120,
+  height: 780
+}
+await send('Emulation.setDeviceMetricsOverride', {
+  width: Math.round(viewport.width),
+  height: Math.round(viewport.height),
+  deviceScaleFactor: 2,
+  mobile: false
+})
 // الواجهة بتترسم والمحتوى بيتحمّل؛ ثانيتين مش كفاية على رَنر بارد.
 await wait(12000)
 await shoot('00-start')
