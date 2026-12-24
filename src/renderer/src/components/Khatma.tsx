@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
 import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
+import { splitPages } from '../../../shared/khatma'
+import { toArabicDigits } from '../../../shared/numerals'
 import { Num } from './Num'
+
+/** خمسة أجزاء كانت الافتراضي، و«٥» بتتقري «٠» على المقاس الصغير. الشهر هو النية الغالبة. */
+const DEFAULT_PARTS = 30
+const KHATMA_PAGES = 604
 
 interface Part {
   id: string
@@ -49,11 +55,15 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
 
   const khatma = khatmas.find((entry) => entry.id === selected) ?? null
   const read = khatma ? khatma.parts.reduce((sum, part) => sum + part.read.length, 0) : 0
+  // نفس الحساب اللي الختمة بتعمله فعلًا، عشان اللي مكتوب جنب الحقل هو اللي هيطلع.
+  const plannedParts = Math.min(60, Math.max(1, fromArabicDigits(parts) || DEFAULT_PARTS))
+  const plannedSizes = splitPages(KHATMA_PAGES, plannedParts).map((range) => range.toPage - range.fromPage + 1)
+  const perPartLow = Math.min(...plannedSizes)
+  const perPartHigh = Math.max(...plannedSizes)
 
   const create = async (): Promise<void> => {
     try {
-      const parsedParts = fromArabicDigits(parts) || 5
-      const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', parsedParts, [])) as {
+      const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', plannedParts, [])) as {
         khatmas: Khatma[]
       }
       setName('')
@@ -248,7 +258,7 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
           <input
             className="parts-input"
             value={parts}
-            placeholder="٥"
+            placeholder={toArabicDigits(DEFAULT_PARTS)}
             onChange={(event) => setParts(event.target.value)}
           />
         </label>
@@ -256,6 +266,19 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
           ابدأ ختمة
         </button>
       </div>
+
+      <p className="muted small khatma-plan">
+        <Num>{toArabicDigits(plannedParts)}</Num> جزء ·{' '}
+        {perPartLow === perPartHigh ? (
+          <>
+            <Num>{toArabicDigits(perPartLow)}</Num> صفحة للجزء
+          </>
+        ) : (
+          <>
+            <Num>{toArabicDigits(perPartLow)}</Num>–<Num>{toArabicDigits(perPartHigh)}</Num> صفحة للجزء
+          </>
+        )}
+      </p>
 
       {khatmas.length === 0 ? (
         <div className="empty-card">

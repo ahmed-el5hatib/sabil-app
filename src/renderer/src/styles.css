@@ -2858,6 +2858,10 @@ button {
   flex-wrap: wrap;
 }
 
+.khatma-plan {
+  margin: 8px 2px 0;
+}
+
 .khatma-new input {
   padding: 8px 12px;
   border: 1px solid var(--line);

@@ -55,3 +55,14 @@ test('a part code round-trips and records progress onto the matching part', () =
   assert.deepEqual(listKhatmas(f)[0].parts[1].read, [part.fromPage, part.fromPage + 1])
   assert.equal(decodePart('سبيل-ختمة:nonsense'), null)
 })
+
+test('عدد الأجزاء بيتحدّد بين جزء واحد وستين جزء', () => {
+  assert.equal(splitPages(604, 0).length, 1)
+  assert.equal(splitPages(604, 100).length, 60)
+  // والشهر (الافتراضي الجديد) بيقسم ٦٠٤ على ٣٠: ٢٠ أو ٢١ صفحة للجزء
+  const month = splitPages(604, 30)
+  const sizes = month.map((range) => range.toPage - range.fromPage + 1)
+  assert.equal(Math.min(...sizes), 20)
+  assert.equal(Math.max(...sizes), 21)
+  assert.equal(month.at(-1).toPage, 604)
+})
