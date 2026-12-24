@@ -59,6 +59,11 @@ export function wirdFor(content: WirdContent, now = new Date()): WirdDay {
  * تاني بعد ما يخلّص. دلوقتي: لو النهارده ناقص بيبدأ العد من إمبارح، ولو خلص
  * بيكمّل عليه. اليوم اللي فات وناقص هو اللي بيكسر السلسلة فعلًا.
  */
+/** هل اتعملت عناصر الورد التلاتة كلها؟ */
+export function isWirdComplete(done: readonly string[]): boolean {
+  return WIRD_ITEMS.every((item) => done.includes(item))
+}
+
 export function streak(data: WirdLog, today: string): number {
   let total = 0
   const cursor = new Date(`${today}T00:00:00Z`)

@@ -76,6 +76,17 @@ export function findPrayerCity(id: string | null | undefined): PrayerCity {
   return PRAYER_CITIES.find((c) => c.id === id) ?? PRAYER_CITIES[0]
 }
 
+/**
+ * هل المعرّف ده مدينة من القايمة؟
+ *
+ * بنستخدمها وقت الحفظ مش وقت الحساب: القيمة المحفوظة لازم تطابق المدينة اللي
+ * بتتحسب فعلًا، وإلا الإعدادات بتقول حاجة والتطبيق بيحسب حاجة تانية (القاهرة)
+ * من غير ما حد يعرف.
+ */
+export function isKnownPrayerCityId(id: unknown): id is string {
+  return typeof id === 'string' && PRAYER_CITIES.some((city) => city.id === id)
+}
+
 /** Infer the regional Islamic calculation method for any GPS lat/lng coordinate. */
 export function inferMethodForLocation(lat: number, lng: number): PrayerMethodId {
   // Arabian Peninsula & Gulf (Saudi, UAE, Qatar, Kuwait, Bahrain, Oman, Yemen)

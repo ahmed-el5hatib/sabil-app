@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { logFor, streak, toggleItem } from '../src/main/engine/wird.ts'
+import { isWirdComplete } from '../src/shared/wird.ts'
 
 const file = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sabil-wird-')), 'wird-log.json')
 
@@ -53,4 +54,12 @@ test('اليوم اللي فات وناقص هو اللي بيكسر السلس�
 
 test('سجل فاضي = صفر', () => {
   assert.equal(streak({ days: {} }, '2026-12-15'), 0)
+})
+
+// إتمام ورد اليوم: لازم التلاتة كلهم.
+test('الورد ما يتمش غير بالتلاتة', () => {
+  assert.equal(isWirdComplete([]), false)
+  assert.equal(isWirdComplete(['verse', 'dhikr']), false)
+  assert.equal(isWirdComplete(['verse', 'dhikr', 'dua']), true)
+  assert.equal(isWirdComplete(['dua', 'verse', 'dhikr']), true)
 })

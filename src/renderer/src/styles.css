@@ -2831,6 +2831,34 @@ button {
   background: var(--hover-bg);
 }
 
+.wird-done {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}
+
+.wird-done strong {
+  color: var(--ink);
+}
+
+.library-hit {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  color: inherit;
+  border-radius: var(--radius-xs);
+  padding: 0 1px;
+}
+
+.search-group li.active button {
+  background: var(--hover-bg);
+  border-inline-start: 2px solid var(--gold);
+  padding-inline-start: 8px;
+}
+
 .search-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2860,6 +2888,21 @@ button {
 
 .khatma-plan {
   margin: 8px 2px 0;
+}
+
+.khatma-done {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}
+
+.khatma-done strong {
+  color: var(--ink);
 }
 
 .khatma-new input {

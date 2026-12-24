@@ -24,6 +24,24 @@ export const RADIO_CATEGORIES: Array<{ id: RadioCategory | 'all' | 'fav'; label:
   { id: 'fav', label: 'المفضلة' }
 ]
 
+/**
+ * قراءة مفضلة الإذاعة من اللي محفوظ.
+ *
+ * أول تشغيل كان بيرجّع «إذاعة القرآن من القاهرة» كأنها مفضلة، فالمستخدم بيفتح
+ * التطبيق ويلاقي «المفضلة ١» وهو ماضافش حاجة. المفضلة بتعكس فعل المستخدم بس:
+ * مفيش حاجة محفوظة = مفيش مفضلة.
+ */
+export function parseFavouriteRadioIds(raw: string | null): string[] {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((entry): entry is string => typeof entry === 'string')
+  } catch {
+    return []
+  }
+}
+
 export const RADIO_STATIONS: RadioStation[] = [
   // 1. Live National & General Broadcasts
   {

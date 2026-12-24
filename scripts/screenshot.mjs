@@ -15,6 +15,52 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 fs.mkdirSync(OUT, { recursive: true })
 
+/**
+ * ختمة مكتملة قبل التصوير.
+ *
+ * بانر «تمّت الختمة» مابيظهرش على بروفايل فاضي، فمن غير البذرة دي الحالة
+ * مش هتتصوّر أبدًا وهنشحن واجهة من غير ما نشوفها. بنكتب ملف الختمة في
+ * مجلد بيانات التطبيق قبل ما الشاشة تفتح (التطبيق بيقرا الملف مع كل نداء).
+ */
+const USER_DATA = process.env.SHOTS_USER_DATA ?? '/tmp/sabil-shots'
+const KHATMA_TOTAL_PAGES = 604
+
+function seedCompletedKhatma() {
+  const parts = 3
+  const base = Math.floor(KHATMA_TOTAL_PAGES / parts)
+  const remainder = KHATMA_TOTAL_PAGES % parts
+  const names = ['الجزء الأول', 'الجزء الثاني', 'الجزء الثالث']
+  let cursor = 1
+  const seeded = []
+  for (let index = 0; index < parts; index += 1) {
+    const size = base + (index < remainder ? 1 : 0)
+    const fromPage = cursor
+    const toPage = cursor + size - 1
+    cursor = toPage + 1
+    seeded.push({
+      id: `seed-part-${index}`,
+      name: names[index] ?? `الجزء ${index + 1}`,
+      fromPage,
+      toPage,
+      read: Array.from({ length: size }, (_, offset) => fromPage + offset)
+    })
+  }
+  const file = path.join(USER_DATA, 'khatma.json')
+  const data = {
+    version: 1,
+    khatmas: [{ id: 'seed-khatma', name: 'ختمة الأهل', createdAt: Date.now(), totalPages: KHATMA_TOTAL_PAGES, parts: seeded }]
+  }
+  try {
+    fs.mkdirSync(USER_DATA, { recursive: true })
+    fs.writeFileSync(file, JSON.stringify(data))
+    console.log(`seeded completed khatma at ${file}`)
+  } catch (error) {
+    console.log(`khatma seed skipped: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+seedCompletedKhatma()
+
 async function findPage() {
   for (let attempt = 0; attempt < 90; attempt++) {
     try {
@@ -120,6 +166,130 @@ for (let index = 0; index < names.length; index++) {
       await shoot(`${prefix}-${chipSlug || 'chip'}`)
     }
   }
+}
+
+// البحث الشامل (Ctrl+K): شاشة كاملة مابتظهرش في أي صورة عادية، وبتتفتح
+// بالكيبورد. بنبعت الحدث مباشرة عبر CDP بدل ما ندوّر على زرار.
+const key = async (type, code, keyName, modifiers = 0) => {
+  await send('Input.dispatchKeyEvent', {
+    type,
+    code,
+    key: keyName,
+    windowsVirtualKeyCode: keyName.length === 1 ? keyName.toUpperCase().charCodeAt(0) : 0,
+    modifiers
+  })
+}
+await evaluate(`document.querySelectorAll('.nav-item')[1]?.click()`)
+await wait(1800)
+await key('keyDown', 'KeyK', 'k', 2) // 2 = Ctrl
+await key('keyUp', 'KeyK', 'k', 2)
+await wait(1500)
+await shoot('search-modal')
+// نتايج فعلية: البحث الفاضي مش بيورّي لا المجموعات ولا ترتيبها، وده اللي
+// المستخدم بيشوفه. بنكتب كلمة ليها نتايج في أكتر من قسم.
+await send('Input.insertText', { text: 'الرحمن' })
+await wait(2200)
+await shoot('search-results')
+// التنقل بالكيبورد: صورة تانية بعد سهم لتحت، عشان الاختيار المتحرك يتشاف.
+await key('keyDown', 'ArrowDown', 'ArrowDown')
+await key('keyUp', 'ArrowDown', 'ArrowDown')
+await wait(600)
+await shoot('search-keyboard')
+// آخر النتايج: الأقسام اللي تحت (آيات، أسماء الله، أذكار، أدعية) مش بتظهر في
+// صورة فوق، والقايمة بتتسكرول.
+await evaluate(`(() => { const box = document.querySelector('.search-results'); if (!box) return false; box.scrollTop = box.scrollHeight; return true })()`)
+await wait(900)
+await shoot('search-results-bottom')
+await key('keyDown', 'Escape', 'Escape')
+await key('keyUp', 'Escape', 'Escape')
+await wait(800)
+
+// ورد اليوم بعد ما يتعلّم كله: الحالة دي مابتظهرش على بروفايل فاضي، وبنضغط
+// التلاتة بنفس اللي المستخدم بيعمله.
+await evaluate(`document.querySelectorAll('.nav-item')[1]?.click()`)
+await wait(1600)
+// شاشة «ورد اليوم» مش في الشريط الجانبي؛ بتتفتح من كارت الورد في الرئيسية.
+const opened = await evaluate(
+  `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('افتح الورد')); if (!b) return false; b.click(); return true })()`
+)
+console.log(`wird screen opened: ${opened}`)
+await wait(1800)
+const ticked = await evaluate(
+  `(() => { const ticks = [...document.querySelectorAll('.wird-tick')]; ticks.forEach((b) => { if (!b.classList.contains('on')) b.click() }); return ticks.length })()`
+)
+console.log(`wird ticks clicked: ${ticked}`)
+await wait(1600)
+await shoot('home-wird-done')
+
+// بحث جوّه أذكاري: التعليم في الشاشات المحلية زي البحث الشامل.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('أذكاري')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(1600)
+  const typed = await evaluate(
+    `(() => {
+      const input =
+        document.querySelector('.page input.input') ||
+        document.querySelector('.page .search-input') ||
+        document.querySelector('.page input')
+      if (!input) return false
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+      setter.call(input, 'سبحان')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return true
+    })()`
+  )
+  console.log(`adhkar search typed: ${typed}`)
+  await wait(1200)
+  await shoot('adhkar-search')
+} catch (error) {
+  console.log(`adhkar search shot skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+// وبحث جوّه الإذاعة كمان: نفس التعليم في شاشة تالتة.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('إذاعة')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(1600)
+  const typedRadio = await evaluate(
+    `(() => {
+      const input = document.querySelector('.page input.input') || document.querySelector('.page .search-input') || document.querySelector('.page input')
+      if (!input) return false
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+      setter.call(input, 'القرآن')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return true
+    })()`
+  )
+  console.log(`radio search typed: ${typedRadio}`)
+  await wait(1200)
+  await shoot('radio-search')
+} catch (error) {
+  console.log(`radio search shot skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+// تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
+// النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
+// عند المستخدم مش عندنا.
+const NARROW_WIDTH = 940
+const NARROW_HEIGHT = 720
+await send('Emulation.setDeviceMetricsOverride', {
+  width: NARROW_WIDTH,
+  height: NARROW_HEIGHT,
+  deviceScaleFactor: 2,
+  mobile: false
+})
+await wait(1500)
+for (const index of [0, 1, 2, 3]) {
+  const clicked = await evaluate(
+    `(() => { const button = document.querySelectorAll('.nav-item')[${index}]; if (!button) return false; button.click(); return true })()`
+  )
+  if (!clicked) continue
+  await wait(2200)
+  const label = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+  await shoot(`narrow-${String(index + 1).padStart(2, '0')}-${label || `nav-${index}`}`)
 }
 
 socket.close()

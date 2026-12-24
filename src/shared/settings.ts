@@ -2,6 +2,7 @@
  * Settings: their shape, defaults, and normalization.
  * Shared so Desktop and Android never disagree about settings semantics.
  */
+import { isKnownPrayerCityId } from './prayer.js'
 import type { Settings, Theme } from './types.js'
 
 export interface ThemeMeta {
@@ -149,7 +150,7 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
     cookiesFromBrowser:
       typeof input.cookiesFromBrowser === 'string' && input.cookiesFromBrowser.trim() ? input.cookiesFromBrowser : null,
     autoKhatma: input.autoKhatma !== false,
-    prayerCityId: typeof input.prayerCityId === 'string' && input.prayerCityId.trim() ? input.prayerCityId : base.prayerCityId,
+    prayerCityId: isKnownPrayerCityId(input.prayerCityId) ? input.prayerCityId : base.prayerCityId,
     prayerUseGps: input.prayerUseGps === true,
     prayerCustomLocation:
       input.prayerCustomLocation &&

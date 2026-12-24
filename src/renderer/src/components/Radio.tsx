@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LIVE_RADIO_CHANNELS, RADIO_CATEGORIES, RADIO_STATIONS, type RadioCategory, type RadioStation } from '../../../shared/radio'
+import {
+  LIVE_RADIO_CHANNELS,
+  RADIO_CATEGORIES,
+  RADIO_STATIONS,
+  parseFavouriteRadioIds,
+  type RadioCategory,
+  type RadioStation
+} from '../../../shared/radio'
+import { highlightSegments } from '../../../shared/library-core'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, count, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
@@ -14,12 +22,9 @@ interface Props {
 
 function loadFavRadioIds(): string[] {
   try {
-    const raw = window.localStorage.getItem(RADIO_FAV_KEY)
-    if (!raw) return ['cairo-quran']
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : ['cairo-quran']
+    return parseFavouriteRadioIds(window.localStorage.getItem(RADIO_FAV_KEY))
   } catch {
-    return ['cairo-quran']
+    return []
   }
 }
 
@@ -274,10 +279,26 @@ export default function Radio({ activeTrackId, onPlayQueue }: Props): React.JSX.
                     className={`radio-dot ${status[st.id] === undefined ? 'unknown' : status[st.id] ? 'on' : 'off'}`}
                     aria-hidden="true"
                   />
-                  {st.name}
+                  {highlightSegments(st.name, query).map((part, partIndex) =>
+                    part.match ? (
+                      <mark key={partIndex} className="library-hit">
+                        {part.text}
+                      </mark>
+                    ) : (
+                      <span key={partIndex}>{part.text}</span>
+                    )
+                  )}
                 </span>
                 <span className="muted small">
-                  {st.subtitle}
+                  {highlightSegments(st.subtitle, query).map((part, partIndex) =>
+                    part.match ? (
+                      <mark key={partIndex} className="library-hit">
+                        {part.text}
+                      </mark>
+                    ) : (
+                      <span key={partIndex}>{part.text}</span>
+                    )
+                  )}
                   {status[st.id] === false ? ' · الرابط مش شغّال دلوقتي' : ''}
                 </span>
               </div>

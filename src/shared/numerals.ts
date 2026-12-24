@@ -21,6 +21,16 @@ export function toArabicDigits(value: number | string): string {
 }
 
 /**
+ * أي رقم مش منتهي (NaN أو Infinity) بيتحسب صفر.
+ *
+ * من غيرها `Math.round(NaN)` بيفضل NaN، و`toArabicDigits` بتحوّله نص «NaN»
+ * اللي بيطلع في الواجهة وسط جملة عربية. الحاصل ده مش رقم، فالتطبيق بيعرض صفر.
+ */
+function finite(value: number): number {
+  return Number.isFinite(value) ? value : 0
+}
+
+/**
  * Format a numeric value with Arabic-Indic digits, Arabic decimal separator ٫,
  * and no trailing zeros (e.g. 3.0 -> ٣, 0.75 -> ٠٫٧٥, 1.50 -> ١٫٥).
  */
@@ -136,7 +146,7 @@ function words(n: number, feminine = false): string {
 
 /** True when the rounded integer would display the digit ٥. */
 export function hasFive(value: number): boolean {
-  return String(Math.max(0, Math.round(value))).includes('5')
+  return String(Math.max(0, Math.round(finite(value)))).includes('5')
 }
 
 /**
@@ -144,12 +154,12 @@ export function hasFive(value: number): boolean {
  * Pass `feminine = true` for feminine nouns (نسخة، صفحة، آية، سورة، حلقة، سلسلة).
  */
 export function countWords(value: number, feminine = false): string {
-  return words(Math.max(0, Math.round(value)), feminine)
+  return words(Math.max(0, Math.round(finite(value))), feminine)
 }
 
 /** Digits normally; spelled out in words when the number contains 5. */
 export function count(value: number, feminine = false): string {
-  const n = Math.max(0, Math.round(value))
+  const n = Math.max(0, Math.round(finite(value)))
   return hasFive(n) ? words(n, feminine) : toArabicDigits(n)
 }
 
@@ -164,7 +174,7 @@ export function countSentence(
 ): string[] {
   const spell = forceWords || items.some((entry) => hasFive(entry.value))
   return items.map((entry) => {
-    const n = Math.max(0, Math.round(entry.value))
+    const n = Math.max(0, Math.round(finite(entry.value)))
     return spell ? words(n, entry.feminine === true) : toArabicDigits(n)
   })
 }
@@ -174,7 +184,7 @@ export function countSentence(
  * always Arabic-Indic digits, never words.
  */
 export function pageNumber(value: number): string {
-  return toArabicDigits(Math.max(0, Math.round(value)))
+  return toArabicDigits(Math.max(0, Math.round(finite(value))))
 }
 
 export const positionNumber = pageNumber
@@ -235,7 +245,7 @@ export function speedLabel(value: number): string {
 
 /** Percentage in Arabic-Indic digits with Arabic percent sign ٪. */
 export function percentLabel(value: number): string {
-  const clamped = Math.max(0, Math.min(100, Math.round(value)))
+  const clamped = Math.max(0, Math.min(100, Math.round(finite(value))))
   return `${toArabicDigits(clamped)}٪`
 }
 

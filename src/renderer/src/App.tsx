@@ -648,6 +648,7 @@ export default function App(): React.JSX.Element {
             setFocusDuaCategory(catId ?? null)
             navigate('duas')
           }}
+          onOpenAdhkari={() => navigate('adhkar')}
         />
       ) : null}
 

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import adhkarData from '../../../shared/content/adhkar.json'
 import names99Data from '../../../shared/content/names99.json'
+import { highlightSegments } from '../../../shared/library-core'
 import { loadLessonNotes, type LessonNote } from '../../../shared/lesson-notes'
 import type { Channel, DuaCategory, SeriesEntry } from '../../../shared/types'
 import { normaliseArabic } from '../lib/arabic'
@@ -8,6 +10,32 @@ import { Ltr, Num } from './Num'
 import type { Track } from './Player'
 
 const NAMES_99 = (names99Data as { names: Array<{ n: number; name: string; meaning: string }> }).names ?? []
+
+/**
+ * الأذكار مسطّحة عشان البحث الشامل يشملها.
+ *
+ * البحث كان بيدوّر في السلاسل والدروس والفوائد والقنوات والسور والآيات وأسماء الله
+ * والأدعية، والأذكار — اللي هي نص كبير من التطبيق — مش موجودة خالص. اللي بيدوّر
+ * «آية الكرسي» مكانش بيلاقيها.
+ */
+interface AdhkarHit {
+  key: string
+  text: string
+  ref: string
+  category: string
+}
+
+const ADHKAR_ITEMS: AdhkarHit[] = (
+  (adhkarData as { categories?: Array<{ id: string; title: string; items?: Array<{ id: string; text: string; ref?: string }> }> })
+    .categories ?? []
+).flatMap((category) =>
+  (category.items ?? []).map((item) => ({
+    key: `z-${category.id}-${item.id}`,
+    text: item.text,
+    ref: item.ref ?? '',
+    category: category.title
+  }))
+)
 
 interface LessonHit {
   videoId: string
@@ -40,6 +68,7 @@ interface Props {
   onOpenChannel: (id: string) => void
   onOpenPage: (page: number) => void
   onOpenDuas: (categoryId?: string) => void
+  onOpenAdhkari: () => void
 }
 
 type SearchRow = { key: string; label: string; sub: React.ReactNode; isAyah?: boolean; run: () => void }
@@ -54,7 +83,8 @@ export default function Search({
   onPlayQueue,
   onOpenChannel,
   onOpenPage,
-  onOpenDuas
+  onOpenDuas,
+  onOpenAdhkari
 }: Props): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [lessons, setLessons] = useState<LessonHit[]>([])
@@ -63,6 +93,7 @@ export default function Search({
   const [ayahs, setAyahs] = useState<AyahHit[]>([])
   const [notes] = useState<LessonNote[]>(() => loadLessonNotes())
   const [error, setError] = useState<string | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
@@ -324,6 +355,17 @@ export default function Search({
         run: () => onOpenDuas()
       }))
 
+    const adhkarRows: SearchRow[] = ADHKAR_ITEMS.filter(
+      (entry) => normaliseArabic(entry.text).includes(needle) || normaliseArabic(entry.category).includes(needle)
+    )
+      .slice(0, 5)
+      .map((entry) => ({
+        key: entry.key,
+        label: entry.text.slice(0, 90),
+        sub: entry.category,
+        run: () => onOpenAdhkari()
+      }))
+
     const out: Group[] = [
       { title: 'سلاسل', rows: seriesRows },
       { title: 'دروس', rows: lessonRows },
@@ -332,12 +374,26 @@ export default function Search({
       { title: 'سور', rows: suraRows },
       { title: 'آيات', rows: ayahRows },
       { title: 'أسماء الله الحسنى', rows: nameRows },
+      { title: 'أذكار', rows: adhkarRows },
       { title: 'أدعية', rows: duaRows }
     ]
     return out.filter((group) => group.rows.length > 0)
-  }, [query, seriesList, lessons, notes, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas])
+  }, [query, seriesList, lessons, notes, channels, suras, ayahs, duas, audioOnly, onPlay, onPlayQueue, onOpenChannel, onOpenPage, onOpenDuas, onOpenAdhkari])
 
-  const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
+  const rowsFlat = useMemo(() => groups.flatMap((group) => group.rows), [groups])
+  const total = rowsFlat.length
+
+  // كل بحث جديد يبدأ من أول نتيجة، عشان Enter تفتح اللي المستخدم شايفه فوق.
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [query])
+
+  useEffect(() => {
+    const row = rowsFlat[activeIndex]
+    if (!row) return
+    const node = document.querySelector(`.search-results li[data-key="${row.key}"]`)
+    node?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex, rowsFlat])
 
   return (
     <div className="search-backdrop" onClick={onClose}>
@@ -351,45 +407,78 @@ export default function Search({
             ref={inputRef}
             className="search-input"
             value={query}
-            placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأدعية"
+            placeholder="دوّر في السلاسل والدروس وفوائدك والسور والآيات وأسماء الله والأذكار والأدعية"
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (rowsFlat.length === 0) return
+                event.preventDefault()
+                const step = event.key === 'ArrowDown' ? 1 : -1
+                setActiveIndex((current) => Math.min(rowsFlat.length - 1, Math.max(0, current + step)))
+                return
+              }
+              if (event.key === 'Enter') {
+                const row = rowsFlat[activeIndex]
+                if (!row) return
+                event.preventDefault()
+                row.run()
+                onClose()
+              }
+            }}
           />
         </div>
         {error ? <p className="notice error" style={{ margin: '8px 14px' }}>{error}</p> : null}
         <div className="search-results">
           {query.trim() === '' ? (
             <p className="search-hint muted small">
-              اختصار <Ltr>Ctrl+K</Ltr> بيفتح البحث من أي مكان، ومفتاح <Ltr>Esc</Ltr> بيقفله.
+              اختصار <Ltr>Ctrl+K</Ltr> بيفتح البحث من أي مكان، والأسهم بتتنقل بين النتايج و<Ltr>Enter</Ltr>{' '}
+              بتفتح اللي مختاره، ومفتاح <Ltr>Esc</Ltr> بيقفله.
             </p>
           ) : total === 0 ? (
             <p className="muted small">مفيش نتايج لـ «{query.trim()}».</p>
           ) : (
-            groups.map((group) => (
-              <section key={group.title} className="search-group">
-                <h3 className="search-group-head">
-                  <span>{group.title}</span>
-                  <span className="muted small">
-                    <Num>{count(group.rows.length)}</Num>
-                  </span>
-                </h3>
-                <ul>
-                  {group.rows.map((row) => (
-                    <li key={row.key}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          row.run()
-                          onClose()
-                        }}
+            groups
+              .filter((group) => group.rows.length > 0)
+              .map((group) => (
+                <section key={group.title} className="search-group">
+                  <h3 className="search-group-head">
+                    <span>{group.title}</span>
+                    <span className="muted small">
+                      <Num>{count(group.rows.length)}</Num>
+                    </span>
+                  </h3>
+                  <ul>
+                    {group.rows.map((row) => (
+                      <li
+                        key={row.key}
+                        data-key={row.key}
+                        className={row.key === rowsFlat[activeIndex]?.key ? 'active' : undefined}
                       >
-                        <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>{row.label}</span>
-                        <span className="muted small">{row.sub}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+                        <button
+                          type="button"
+                          onClick={() => {
+                            row.run()
+                            onClose()
+                          }}
+                        >
+                          <span className={row.isAyah ? 'search-label search-ayah' : 'search-label'}>
+                            {highlightSegments(row.label, query).map((part, partIndex) =>
+                              part.match ? (
+                                <mark key={partIndex} className="library-hit">
+                                  {part.text}
+                                </mark>
+                              ) : (
+                                <span key={partIndex}>{part.text}</span>
+                              )
+                            )}
+                          </span>
+                          <span className="muted small">{row.sub}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
           )}
         </div>
       </div>

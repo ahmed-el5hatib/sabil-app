@@ -7,6 +7,7 @@ import {
   type MyBookMeta,
   type MyBookPage
 } from '../../../shared/ebooks'
+import { excerptAround, highlightSegments } from '../../../shared/library-core'
 import { normaliseArabic } from '../lib/arabic'
 import { arabicError, count, humanBytes, pageNumber, percentLabel } from '../lib/format'
 import { Num } from './Num'
@@ -274,7 +275,7 @@ export default function MyBooks(): React.JSX.Element {
     for (let i = 0; i < openBody.pages.length; i++) {
       const txt = openBody.pages[i].text
       if (normaliseArabic(txt).includes(q)) {
-        hits.push({ page: i + 1, excerpt: txt.slice(0, 140) })
+        hits.push({ page: i + 1, excerpt: excerptAround(txt, bookQuery) })
         if (hits.length >= 25) break
       }
     }
@@ -465,7 +466,17 @@ export default function MyBooks(): React.JSX.Element {
                       setBookQuery('')
                     }}
                   >
-                    <span>{hit.excerpt}…</span>
+                    <span>
+                      {highlightSegments(hit.excerpt, bookQuery).map((part, partIndex) =>
+                        part.match ? (
+                          <mark key={partIndex} className="library-hit">
+                            {part.text}
+                          </mark>
+                        ) : (
+                          <span key={partIndex}>{part.text}</span>
+                        )
+                      )}
+                    </span>
                     <span className="muted small">
                       ص <Num>{pageNumber(hit.page)}</Num>
                     </span>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
-import { LIBRARY_CATALOG, hadithCountLabel } from '../../../shared/library-core'
+import { LIBRARY_CATALOG, hadithCountLabel, highlightSegments, proseMatchLabel } from '../../../shared/library-core'
 import type {
   HadithBookId,
   LibraryBook,
@@ -412,12 +412,22 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
         ) : query.trim().length >= 2 ? (
           <>
             <p className="muted small">
-              {proseHits.length === 0 ? 'مفيش موضع فيه الكلمات دي.' : `${proseHits.length} موضع فيه الكلمات دي.`}
+              {proseMatchLabel(proseHits.length)}
             </p>
             <ul className="library-list">
               {proseHits.map((hit, position) => (
                 <li key={`${hit.index}-${position}`} className="card library-card">
-                  <p className="card-body library-text">{hit.snippet}</p>
+                  <p className="card-body library-text">
+                    {highlightSegments(hit.snippet, query).map((part, partIndex) =>
+                      part.match ? (
+                        <mark key={partIndex} className="library-hit">
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <span key={partIndex}>{part.text}</span>
+                      )
+                    )}
+                  </p>
                   <div className="card-foot">
                     <button type="button" className="link" onClick={() => void openChapterNow(hit.index)}>
                       {/* The source titles already start with «باب» or «فصل», so the number is not glued to a second «باب». */}
@@ -555,7 +565,17 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
                         </button>
                       </div>
                     </div>
-                    <p className="hadith-body">{h.text}</p>
+                    <p className="hadith-body">
+                      {highlightSegments(h.text, query).map((part, partIndex) =>
+                        part.match ? (
+                          <mark key={partIndex} className="library-hit">
+                            {part.text}
+                          </mark>
+                        ) : (
+                          <span key={partIndex}>{part.text}</span>
+                        )
+                      )}
+                    </p>
                   </li>
                 ))}
               </ul>
