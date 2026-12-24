@@ -81,6 +81,8 @@ export type QcfInkFix = {
   dy?: number
   /** إزاحة أفقية واحدة للصفحة كلها (نسبة من عرض الصفحة). */
   dx?: number
+  /** توسيع يمين السطور (نسبة من عرض الصفحة). */
+  dw?: number
   rows?: number[][]
   /** التصحيح بمفتاح نص السطر (نص الـDOM نفسه) — مفيش فهرس يتزح. */
   rowsByText?: Record<string, number[]>
