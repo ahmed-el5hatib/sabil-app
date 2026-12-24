@@ -8,12 +8,19 @@
  */
 const PAYLOAD_RUN = /[A-Za-z0-9_-]{16,}/g
 
-export function extractShareCodePayload(text: string): string | null {
-  // المسافات بتتشال الأول: الكود اللي بيتقسم على سطرين في رسالة لازم يتلزق
-  // تاني. الحروف العربية بتقطع المقطع، فالكلام اللي حوالين الكود مش بيخليه.
-  const matches = String(text ?? '')
-    .replace(/\s+/g, '')
-    .match(PAYLOAD_RUN)
+function longestRun(text: string): string | null {
+  const matches = text.match(PAYLOAD_RUN)
   if (!matches || matches.length === 0) return null
   return matches.reduce((longest, current) => (current.length > longest.length ? current : longest), '')
+}
+
+export function extractShareCodePayload(text: string): string | null {
+  const raw = String(text ?? '')
+  // الأول المقطع زي ما هو. شيل المسافات قبل التدوير بيلزق أي حروف لاتينية
+  // قصيرة حوالين الكود (زي «x» أو «id») بالكود نفسه، فيطلع كود غلط.
+  const direct = longestRun(raw)
+  if (direct) return direct
+  // ولو مفيش: يبقى الكود نفسه اتقسم على سطرين أو اتكتب بمسافات جوّاه،
+  // وده اللي بيتصلّح بشيل المسافات.
+  return longestRun(raw.replace(/\s+/g, ''))
 }

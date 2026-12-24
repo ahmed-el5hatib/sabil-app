@@ -45,3 +45,16 @@ test('كود القائمة بيرجع زي ما هو بعد اللف والدو
   assert.equal(wrapped.playlist?.name, 'دروس التفسير')
   assert.notEqual(importPlaylist(file('import3.json'), 'مش كود').error, null)
 })
+
+// حروف لاتينية قصيرة حوالين الكود مابتتلزقش بيه لما نشيل المسافات.
+test('الكود بيتاخد لوحده حتى لو حواليه حروف لاتينية', () => {
+  const code = 'B'.repeat(30)
+  assert.equal(extractShareCodePayload(`x ${code} y`), code)
+  assert.equal(extractShareCodePayload(`id=${code}`), code)
+})
+
+test('الكود اللي اتقسم على سطرين بيتلزق تاني', () => {
+  const first = 'A'.repeat(12)
+  const second = 'c'.repeat(12)
+  assert.equal(extractShareCodePayload(`سبيل-ختمة:${first}\n${second}`), `${first}${second}`)
+})

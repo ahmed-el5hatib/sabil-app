@@ -565,7 +565,17 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
                         </button>
                       </div>
                     </div>
-                    <p className="hadith-body">{h.text}</p>
+                    <p className="hadith-body">
+                      {highlightSegments(h.text, query).map((part, partIndex) =>
+                        part.match ? (
+                          <mark key={partIndex} className="library-hit">
+                            {part.text}
+                          </mark>
+                        ) : (
+                          <span key={partIndex}>{part.text}</span>
+                        )
+                      )}
+                    </p>
                   </li>
                 ))}
               </ul>
