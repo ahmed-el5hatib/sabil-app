@@ -655,19 +655,27 @@ export function computeWeeklyReport(
   }
 
   const ontimePercent = Math.round((totalOntimeOrJamaah / 35) * 100)
+  // من غير أي صلاة مسجّلة، كل الصلوات صفر — فاختيار «أقل صلاة» بيختار الفجر
+  // ويقول للمستخدم إنه مقصّر فيها وهو لسه ما سجّلش حاجة أصلًا. التقرير مابيشاورش
+  // على صلاة إلا لما يبقى فيه بيانات حقيقية.
+  const anyLogged = totalPrayersDone > 0
   let weakest: { key: FardKey; name: string; doneCount: number } | null = null
-  for (const p of FARD_PRAYERS) {
-    if (!weakest || perPrayerDone[p.key] < weakest.doneCount) {
-      weakest = { key: p.key, name: p.name, doneCount: perPrayerDone[p.key] }
+  if (anyLogged) {
+    for (const p of FARD_PRAYERS) {
+      if (!weakest || perPrayerDone[p.key] < weakest.doneCount) {
+        weakest = { key: p.key, name: p.name, doneCount: perPrayerDone[p.key] }
+      }
     }
+    if (weakest && weakest.doneCount === 7) weakest = null
   }
-  if (weakest && weakest.doneCount === 7) weakest = null
 
-  const advice = weakest
-    ? `أكثر صلاة تحتاج منك عناية هذا الأسبوع هي صلاة ${weakest.name} (${toArabicDigits(weakest.doneCount)} من ٧ في وقتها) — جرّب تفعيل التذكير قبل الأذان بـ ١٥ دقيقة.`
-    : totalOntimeOrJamaah === 35
-      ? 'ما شاء الله! حافظت على الصلوات الخمس في وقتها طوال الأسبوع — ثبّتك الله وزادك هدى.'
-      : 'استمر في تسجيل صلواتك يوميًا؛ المداومة تصنع الفرق بإذن الله.'
+  const advice = !anyLogged
+    ? 'لسه مفيش صلوات مسجّلة الأسبوع ده — علّم على صلاة بعد ما تصليها، والتقرير هيتظبط على طول.'
+    : weakest
+      ? `أكثر صلاة تحتاج منك عناية هذا الأسبوع هي صلاة ${weakest.name} (${toArabicDigits(weakest.doneCount)} من ٧ في وقتها) — جرّب تفعيل التذكير قبل الأذان بـ ١٥ دقيقة.`
+      : totalOntimeOrJamaah === 35
+        ? 'ما شاء الله! حافظت على الصلوات الخمس في وقتها طوال الأسبوع — ثبّتك الله وزادك هدى.'
+        : 'استمر في تسجيل صلواتك يوميًا؛ المداومة تصنع الفرق بإذن الله.'
 
   return {
     days,
