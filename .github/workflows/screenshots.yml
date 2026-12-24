@@ -28,15 +28,15 @@ jobs:
       - name: install xvfb and the libraries electron needs
         run: |
           sudo apt-get update
-          # خط الإيموجي بالألوان: من غيره الرموز اللي في الواجهة (🔔 🔕 ⚠️) بتطلع
-          # رمادية بشكل مضلّل، والمراجع بيشوف حاجة مش اللي المستخدم شايفها.
+          # خط الإيموجي بالألوان (بيتحمّل لغيرنا، لكن رموز التطبيق نفسها لسه
+          # بتطلع رمادية لأن الـCSS بتاع التطبيق بيحسم الخط قبل fallback الإيموجي).
           sudo apt-get install -y xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libxtst6 fonts-noto-color-emoji \
             || sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 fonts-noto-color-emoji
       - name: capture screens
         run: |
           xvfb-run -a --server-args="-screen 0 1500x1100x24" bash -c '
             npx electron . --no-sandbox --disable-gpu --disable-dev-shm-usage \
-              --remote-debugging-port=9222 --user-data-dir=/tmp/sabil-shots --window-size=1400,980 &
+              --remote-debugging-port=9222 --user-data-dir=/tmp/sabil-shots &
             APP=$!
             node scripts/screenshot.mjs
             STATUS=$?
