@@ -225,6 +225,7 @@ export const SURAH_FORMS: CountForms = { one: 'سورة واحدة', two: 'سو�
 export const PAGE_FORMS: CountForms = { one: 'صفحة واحدة', two: 'صفحتان', few: 'صفحات', many: 'صفحة' }
 export const TASBIH_FORMS: CountForms = { one: 'تسبيحة واحدة', two: 'تسبيحتان', few: 'تسبيحات', many: 'تسبيحة' }
 export const PART_FORMS: CountForms = { one: 'جزء واحد', two: 'جزءان', few: 'أجزاء', many: 'جزءًا', masculine: true }
+export const AYAH_FORMS: CountForms = { one: 'آية واحدة', two: 'آيتان', few: 'آيات', many: 'آية' }
 export const BOOK_FORMS: CountForms = { one: 'كتاب واحد', two: 'كتابان', few: 'كتب', many: 'كتابًا', masculine: true }
 export const HADITH_FORMS: CountForms = { one: 'حديث واحد', two: 'حديثان', few: 'أحاديث', many: 'حديثًا', masculine: true }
 
