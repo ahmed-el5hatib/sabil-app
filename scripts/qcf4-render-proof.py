@@ -45,6 +45,10 @@ BLOCK_W_TOL = 0.012    # عرض كتلة النص مقابل الطبعة: ١٫�
 LINE_Y_TOL = 0.02      # مكان السطر: ٢٪ من ارتفاع كتلة النص
 BAND_Y_TOL = 0.02      # ٢٪ من ارتفاع الصفحة
 IOU_WARN = 0.45
+# فحص عرض الحبر المطلق: حبرنا مقابل حبر الطبعة على نفس الصفحة، نسبةً من عرض
+# الصفحة، من غير أي تطبيع. التطبيع بيخفي فرق المقاس العام (٦٫٧٪ كان بيعدّي
+# و٥٨٦ صفحة سليمة والنص طالع بره كتلة الطبعة)، وده الفحص اللي بيمسكه.
+ABS_EXTENT_TOL = 0.01
 
 
 def fetch_ref(page, cache_dir):
@@ -189,6 +193,24 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False, model=None
         return im.resize((max(1, im.width // 2), max(1, im.height // 2)), Image.LANCZOS)
     ref = half(ref)
     ours = half(ours)
+
+    # عرض الحبر المطلق على الصفحة كلها (مش على كتلة الحبر): بنقيس الصورة
+    # الكاملة قبل أي قص أو تطبيع، لأن ده اللي بيقيس مقاس الكتلة نفسه.
+    def abs_extent(img):
+        # نسبة من عرض الصفحة، مش من عرض الصورة: صفحتنا بتترسم بنسبة الطبعة
+        # (عرض = ارتفاع/٢) ومتمركزة، فالهامش الجانبي في الصورة مش من الصفحة.
+        # نفس المعادلة بتطلع صفحة الطبعة كاملة (عرضها = ارتفاعها/٢).
+        m = text_ink(half(img))
+        if not m.any():
+            return None
+        H, W = m.shape
+        page_w = min(W, H * 0.5)
+        x0 = (W - page_w) / 2
+        cols = np.where(m.any(axis=0))[0]
+        return (cols[0] - x0) / page_w, (cols[-1] + 1 - x0) / page_w
+
+    ref_abs = abs_extent(Image.open(ref_path).convert('RGB'))
+    our_abs = abs_extent(Image.open(ours_path).convert('RGB'))
 
     ref_m = text_ink(ref)
     ours_m = text_ink(ours)
@@ -445,6 +467,18 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False, model=None
     status = 'pass'
     if placed_ratio < 1.0 or not ob:
         status = 'fail'
+    abs_dl = abs_dr = None
+    if ref_abs and our_abs:
+        abs_dl = round(our_abs[0] - ref_abs[0], 4)
+        abs_dr = round(our_abs[1] - ref_abs[1], 4)
+    status_abs = ('pass' if (abs_dl is not None and abs(abs_dl) <= ABS_EXTENT_TOL
+                             and abs(abs_dr) <= ABS_EXTENT_TOL) else 'fail')
+    if status_abs == 'fail':
+        status = 'fail'
+        problems.append(
+            f'عرض الحبر: طرف {abs_dl:+.4f}/{abs_dr:+.4f} '
+            f'(الطبعة {ref_abs[0]:.4f}-{ref_abs[1]:.4f})' if abs_dl is not None
+            else 'عرض الحبر: مفيش حبر')
     block_dw = None
     if ref_ext and ours_ext:
         block_dw = round(ours_ext['w'] - ref_ext['w'], 4)
@@ -477,6 +511,11 @@ def metrics(ours_path, ref_path, expect_lines=None, has_header=False, model=None
         'line_h_ref': round(ref_h, 4) if ref_h else None,
         'line_h_ours': round(our_h, 4) if our_h else None,
         'status_strict': status_strict,
+        'abs_dl': abs_dl,
+        'abs_dr': abs_dr,
+        'status_abs': status_abs,
+        'ink_ref': [round(ref_abs[0], 4), round(ref_abs[1], 4)] if ref_abs else None,
+        'ink_ours': [round(our_abs[0], 4), round(our_abs[1], 4)] if our_abs else None,
         'edge_spread': (round(edge_spread, 4) if edge_spread is not None else None),
         'count_ok': bool(count_ok),
         'y_ok': bool(y_ok),
