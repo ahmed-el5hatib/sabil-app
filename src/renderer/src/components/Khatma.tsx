@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { copyTextUniversal } from '../../../shared/companion'
 import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
 import { khatmaProgress, splitPages } from '../../../shared/khatma'
@@ -28,6 +28,7 @@ interface Khatma {
 export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: number) => void }): React.JSX.Element {
   const [khatmas, setKhatmas] = useState<Khatma[]>([])
   const [selected, setSelected] = useState<string | null>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [parts, setParts] = useState('')
   const [code, setCode] = useState<string | null>(null)
@@ -253,7 +254,7 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
       </div>
 
       <div className="khatma-new">
-        <input value={name} placeholder="اسم الختمة" onChange={(event) => setName(event.target.value)} />
+        <input ref={nameRef} value={name} placeholder="اسم الختمة" onChange={(event) => setName(event.target.value)} />
         <label className="muted small">
           عدد الأجزاء
           <input
@@ -336,6 +337,18 @@ export default function KhatmaScreen({ onOpenPage }: { onOpenPage?: (page: numbe
                     كل <Num>{pageNumber(khatma.totalPages)}</Num> صفحة اتقرأت. تقدر تبدأ ختمة جديدة من فوق، أو تسيب دي
                     زي ما هي في السجل.
                   </span>
+                  <button
+                    type="button"
+                    className="ghost-button small"
+                    onClick={() => {
+                      setParts(toArabicDigits(khatma.parts.length))
+                      setName('')
+                      setNote('عدد الأجزاء جاهز. اكتب اسم الختمة الجديدة واضغط «ابدأ ختمة».')
+                      nameRef.current?.focus()
+                    }}
+                  >
+                    ختمة جديدة بنفس العدد
+                  </button>
                 </div>
               ) : null}
               <ul className="khatma-parts">
