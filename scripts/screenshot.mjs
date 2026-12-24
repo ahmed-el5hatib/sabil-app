@@ -229,7 +229,10 @@ try {
   await wait(1600)
   const typed = await evaluate(
     `(() => {
-      const input = document.querySelector('.page .search-input, .page input[type="text"]')
+      const input =
+        document.querySelector('.page input.input') ||
+        document.querySelector('.page .search-input') ||
+        document.querySelector('.page input')
       if (!input) return false
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
       setter.call(input, 'سبحان')
