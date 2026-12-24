@@ -315,7 +315,15 @@ try {
     })()`)
     await wait(3000)
     const landed = await readPage()
-    console.log(`mushaf page ${target}: ${fired} -> landed ${landed}`)
+    // تشخيص: الرقم المعروض، عدد صفحات QCF المرسومة، وأول سطر من كل صفحة،
+    // عشان نعرف الحالة بتحكي إيه والصفحة المرسومة بتحكي إيه.
+    const diag = await evaluate(`(() => {
+      const pages = [...document.querySelectorAll('.qcf-page')]
+      const firstLines = pages.map((el) => (el.innerText || '').replace(/\\s+/g, ' ').slice(0, 40))
+      const api = window.sabil && window.sabil.mushafPage ? 'api' : 'no-api'
+      return { rendered: pages.length, firstLines, api }
+    })()`)
+    console.log(`mushaf page ${target}: ${fired} -> landed ${landed} :: ${JSON.stringify(diag)}`)
     await shoot(`mushaf-page-${target}`)
   }
 } catch (error) {
