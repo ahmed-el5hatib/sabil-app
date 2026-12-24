@@ -270,6 +270,49 @@ try {
   console.log(`radio search shot skipped: ${error instanceof Error ? error.message : String(error)}`)
 }
 
+// صفحات المصحف المطلوبة من التطبيق نفسه: ٢ و٥٧٧ و٦٠٤.
+// التقليب بالسهم الشمال (RTL = الصفحة اللي بعدها) بنفس مفاتيح المستخدم،
+// وبعد كل صفحة بنقرا رقمها من الشاشة نفسها بدل ما نفترض إنها وصلت.
+const MUCHAF_PAGES = [2, 577, 604]
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('المصحف')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(4000)
+  const currentPage = async () =>
+    evaluate(`(() => {
+      const node = [...document.querySelectorAll('.mushaf-scrub-foot span, .mushaf-nav, .mushaf-hud')].map((n) => n.textContent).join(' ')
+      const digits = node.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      const m = digits.match(/صفحة\s+(\d+)/)
+      return m ? Number(m[1]) : null
+    })()`)
+  for (const target of MUCHAF_PAGES) {
+    let page = await currentPage()
+    let guard = 0
+    while (page !== null && page < target && guard < 700) {
+      const steps = Math.min(40, target - page)
+      await evaluate(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+        for (let i = 0; i < ${steps}; i += 1) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+          await wait(35)
+        }
+        return true
+      })()`)
+      const next = await currentPage()
+      if (next === page) break
+      page = next
+      guard += 1
+    }
+    await wait(2500)
+    const landed = await currentPage()
+    console.log(`mushaf page ${target}: landed on ${landed}`)
+    await shoot(`mushaf-page-${target}`)
+  }
+} catch (error) {
+  console.log(`mushaf pages skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
 // تمريرة تانية بعرض ضيّق: التطبيق بيسمح بنافذة ٩٤٠ بكسل، وعلى المقاس ده
 // النص بيدخل في بعضه (زي ما حصل في المصحف). من غير التمريرة دي العيب بيتشاف
 // عند المستخدم مش عندنا.
