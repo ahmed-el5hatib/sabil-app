@@ -556,7 +556,6 @@ export default function QcfPage({
     // الفراغ ده لصفحة فيها شريط واحد. صفحات السور المتعددة ليها شبكة تانية،
     // والتجربة ورّت إن الفراغ فيها بيزح الشرائط التانية لتحت.
     const bandGap = bandCount === 1 ? 0.016 * pageH : 0
-    const padTop = parseFloat(getComputedStyle(frameEl).paddingTop) || 0
     const canvas = document.createElement('canvas')
     canvas.width = 1800
     canvas.height = 1000
@@ -566,17 +565,24 @@ export default function QcfPage({
       bandEl.style.width = `${(0.708 * pageW).toFixed(1)}px`
       bandEl.style.height = `${bandBoxH.toFixed(1)}px`
       bandEl.style.borderStyle = 'solid'
-      bandEl.style.borderColor = '#FF0080'
+      // لون الطبعة: إطار فاتح، مش وردي تشخيصي — الحدود الغامقة كانت بتبان للمستخدم.
+      bandEl.style.borderColor = '#8FA98F'
       bandEl.style.borderWidth = `${Math.max(1, (0.0037 * pageW)).toFixed(1)}px`
+      // كل شريط بياخد سطر لوحده بارتفاع الشريط نفسه، وموضعه الرأسي من الطبعة
+      // زي أي سطر (applyLineGeom في آخر الدالة). قبل كده سطر الشريط كان
+      // بيفضل في التدفق (position: relative) فشريط السورة التانية على
+      // الصفحات متعددة الشرائط كان بيتزح لآخر الإطار ويزيد عليه إزاحة
+      // الهندسة، فيطلع بره الصفحة أصلاً ومش بيتقاس خالص.
       const bandLine = bandEl.parentElement
       if (bandLine) {
-        bandLine.style.height = `${(Math.max(bandBoxH, slotH) + bandGap).toFixed(1)}px`
+        bandLine.style.height = `${(bandBoxH + bandGap).toFixed(1)}px`
         bandLine.style.alignItems = 'center'
-        bandLine.style.position = 'relative'
-        bandEl.style.position = 'absolute'
-        bandEl.style.left = '50%'
-        bandEl.style.transform = 'translateX(-50%)'
-        bandEl.style.top = `${(-padTop).toFixed(1)}px`
+        bandLine.style.justifyContent = 'center'
+        bandLine.style.position = 'absolute'
+        bandEl.style.position = 'relative'
+        bandEl.style.left = '0'
+        bandEl.style.transform = ''
+        bandEl.style.top = '0'
       }
       if (!header || !ctx) continue
       const glyph = (header.textContent ?? '').trim()
@@ -618,7 +624,10 @@ export default function QcfPage({
       header.style.lineHeight = '1'
       header.style.transform = ''
     }
-  }, [])
+    // الشرائط اتغيّر ارتفاعها فوق، فالهندسة لازم تتحسب تاني على الارتفاع
+    // النهائي: موضع كل سطر شريط = مركز سطر الطبعة ناقص نص ارتفاعه.
+    applyLineGeom(0)
+  }, [applyLineGeom])
 
   // القياس لازم يتكرر: مرة بعد الرسم، ومرة تانية بعد ما خط الصفحة يتطبق فعلاً
   // (قبل كده السطور بتتقاس بخط بديل فبتطلع من غير فايض)، وكل مرة الإطار يتغيّر.
@@ -729,8 +738,8 @@ export default function QcfPage({
                   justifyContent: 'center',
                   overflow: 'hidden',
                   background: '#D8E9D8',
-                  border: '0.37% solid #FF0080',
-                  boxShadow: '0 0 0 1.5px #2CA4AB',
+                  border: '0.37% solid #8FA98F',
+                  boxShadow: 'none',
                   borderRadius: '6px',
                   color: '#111'
                 }}
