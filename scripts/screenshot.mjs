@@ -210,6 +210,28 @@ for (let index = 0; index < names.length; index++) {
   }
 }
 
+// «سجل العبادة» في صلاتي: شاشة جوّه تاب فرعي، ومابتتصوّرش في اللفة العادية
+// لأن الشرائح بتتصوّر بالترتيب. بنفتحها بالاسم عشان الشرائح اللي فيها
+// (فترة، صفحات، دقايق سماع) تبقى في الـartifact.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('صلاتي')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(2000)
+  const historyOpened = await evaluate(
+    `(() => { const chip = [...document.querySelectorAll('.chips button, .chips .chip')].find((x) => x.textContent.trim() === 'السجل'); if (!chip) return 'no-chip'; chip.click(); return 'opened' })()`
+  )
+  console.log(`history screen: ${historyOpened}`)
+  await wait(2000)
+  const historyText = await evaluate(
+    `(() => { const el = document.querySelector('.history-summary'); return el ? (el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 220) : 'no-summary' })()`
+  )
+  console.log(`history summary text: ${JSON.stringify(historyText)}`)
+  await shoot('prayer-history')
+} catch (error) {
+  console.log(`history shot skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
 // البحث الشامل (Ctrl+K): شاشة كاملة مابتظهرش في أي صورة عادية، وبتتفتح
 // بالكيبورد. بنبعت الحدث مباشرة عبر CDP بدل ما ندوّر على زرار.
 const key = async (type, code, keyName, modifiers = 0) => {
