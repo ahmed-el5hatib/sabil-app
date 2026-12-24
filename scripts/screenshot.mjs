@@ -91,6 +91,30 @@ await new Promise((resolve, reject) => {
   socket.addEventListener('error', reject)
 })
 
+// أخطاء الكونسول: صور الشاشات مابتوريش إن فيه كومبوننت بيرمي أو React بيحذّر
+// من مفتاح ناقص. بنجمعهم هنا وبنطبعهم في آخر التشغيل، عشان أي عيب في الواجهة
+// يبان في الـCI بدل ما يعدّي.
+const consoleIssues = []
+socket.addEventListener('message', (event) => {
+  let message
+  try {
+    message = JSON.parse(event.data)
+  } catch {
+    return
+  }
+  if (message.method === 'Runtime.consoleAPICalled' && (message.params.type === 'error' || message.params.type === 'warning')) {
+    const text = (message.params.args ?? [])
+      .map((arg) => arg.value ?? arg.description ?? arg.preview?.description ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (text) consoleIssues.push(`${message.params.type}: ${text}`.slice(0, 400))
+  }
+  if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') {
+    consoleIssues.push(`log: ${String(message.params.entry.text).replace(/\s+/g, ' ').slice(0, 400)}`)
+  }
+})
+
 const send = (method, params = {}) =>
   new Promise((resolve) => {
     const id = ++nextId
@@ -151,6 +175,7 @@ const seedProfile = async () => {
 
 await send('Page.enable')
 await send('Runtime.enable')
+await send('Log.enable')
 // دقة مضاعفة: الصورة بتطلع بنفس المقاس المنطقي بس بكسلات أكتر، فالنص الصغير
 // (أرقام الصلوات، «أذان كامل») يبقى مقروء للمراجع بدل ما يتخمّن.
 const viewport = (await evaluate('({ width: window.innerWidth, height: window.innerHeight })')) ?? {
@@ -458,5 +483,10 @@ for (const index of [0, 1, 2, 3]) {
   const label = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
   await shoot(`narrow-${String(index + 1).padStart(2, '0')}-${label || `nav-${index}`}`)
 }
+
+// ملخص أخطاء الواجهة: أول ٢٥ سطر، ومن غير تكرار.
+const uniqueIssues = [...new Set(consoleIssues)]
+console.log(`console issues: ${consoleIssues.length} (unique ${uniqueIssues.length})`)
+for (const issue of uniqueIssues.slice(0, 25)) console.log(`  ${issue}`)
 
 socket.close()
