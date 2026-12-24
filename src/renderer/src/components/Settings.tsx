@@ -651,6 +651,18 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
                   <li>
                     <strong>الإعدادات:</strong> كلها ترجع زي أول مرة.
                   </li>
+                  <li>
+                    <strong>التنزيلات:</strong>{' '}
+                    {inventory && inventory.downloads > 0
+                      ? `${arabicCount(inventory.downloads, {
+                          one: 'ملف واحد',
+                          two: 'ملفين',
+                          few: 'ملفات',
+                          many: 'ملفًا',
+                          masculine: true
+                        })} هتفضل على جهازك — المسح ده مش بيطالها.`
+                      : 'مفيش ملفات منزّلة على الجهاز.'}
+                  </li>
                 </ul>
                 <p className="muted small" style={{ margin: 0 }}>
                   الملفات اللي نزّلتها على جهازك مش هتتمسح من مكانها.

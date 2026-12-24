@@ -352,6 +352,43 @@ try {
     `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('الإعدادات')); if (!b) return false; b.click(); return true })()`
   )
   await wait(2500)
+  // البروفايل اللي الـCI بيشتغل عليه فاضي، فالنافذة بتصوّر أصفار ومابنشوفش
+  // صيغة الأعداد نفسها. بنبذر سجل بسيط (يومين، ٥ صلوات، صفحات وتسبيح) عشان
+  // الصورة تبقى دليل حقيقي على الكلام اللي المستخدم هيقراه قبل المسح.
+  const seeded = await evaluate(`(() => {
+    try {
+      const worship = {
+        version: 1,
+        qadaQueue: [],
+        days: {
+          '2026-12-20': {
+            fard: { fajr: 'jamaah', dhuhr: 'ontime', asr: 'late', maghrib: 'ontime', isha: 'none' },
+            sunnah: ['duha'],
+            fasted: true
+          },
+          '2026-12-21': {
+            fard: { fajr: 'ontime', dhuhr: 'none', asr: 'none', maghrib: 'none', isha: 'none' },
+            sunnah: [],
+            fasted: false
+          }
+        }
+      }
+      const activity = {
+        version: 1,
+        dailyPageGoal: 4,
+        days: {
+          '2026-12-20': { pages: [1, 2, 3], adhkarDone: 2, tasbih: 33, listenSeconds: 600 },
+          '2026-12-21': { pages: [4], adhkarDone: 0, tasbih: 0, listenSeconds: 0 }
+        }
+      }
+      window.localStorage.setItem('sabil.worship.v1', JSON.stringify(worship))
+      window.localStorage.setItem('sabil.activity.v1', JSON.stringify(activity))
+      return 'seeded'
+    } catch (error) {
+      return String(error)
+    }
+  })()`)
+  console.log(`settings reset seed: ${seeded}`)
   // الأرقام جوه نافذة تأكيد «مسح السجل والبيانات»، مش في الصفحة نفسها:
   // بنفتح النافذة (من غير ما نأكد المسح) عشان السطور تتحسب وتتصوّر.
   const opened = await evaluate(
