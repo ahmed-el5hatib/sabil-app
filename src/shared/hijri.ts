@@ -98,12 +98,14 @@ function tabularHijri(mjd: number): { year: number; month: number; day: number }
  * Convert a JS Date (local calendar day) to Hijri date.
  * Umm al-Qura table first; the tabular calendar only outside its range.
  */
-export function toHijriDate(date: Date = new Date()): HijriDate {
-  const jd = gregorianToJdn(date.getFullYear(), date.getMonth() + 1, date.getDate())
+export function toHijriDate(date: Date = new Date(), timeZone?: string): HijriDate {
+  // يوم المدينة مش يوم الجهاز: الهجري بيتقلب على نص ليل المدينة
+  const wall = cityWallDate(date, timeZone)
+  const jd = gregorianToJdn(wall.getFullYear(), wall.getMonth() + 1, wall.getDate())
   const mjd = jd - 2400000
   const { year, month, day } = ummAlQuraMonth(mjd) ?? tabularHijri(mjd)
   const monthName = HIJRI_MONTHS[month - 1] ?? ''
-  const weekdayName = ARABIC_WEEKDAYS[date.getDay()] ?? ''
+  const weekdayName = ARABIC_WEEKDAYS[wall.getDay()] ?? ''
   const shortFormatted = `${toArabicDigits(day)} ${monthName} ${toArabicDigits(year)} هـ`
   return {
     year,

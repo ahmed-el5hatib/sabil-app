@@ -34,7 +34,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay, 
   const [duaCount, setDuaCount] = useState(0)
   const [activity, setActivity] = useState<ActivityStore>(() => loadActivityStore())
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
-  const hijriToday = useMemo(() => toHijriDate(), [])
+  const hijriToday = useMemo(() => toHijriDate(new Date(), cityTimeZone), [cityTimeZone])
   const summary = useMemo(() => computeWorshipSummary(activity, wirdDays), [activity, wirdDays])
   const goalPct = summary.dailyPageGoal > 0 ? Math.min(100, Math.round((summary.pagesToday / summary.dailyPageGoal) * 100)) : 0
 

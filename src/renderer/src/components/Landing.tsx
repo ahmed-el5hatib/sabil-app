@@ -137,7 +137,7 @@ export default function Landing({
   const allPrayers = useMemo(() => prayerRows(prayerSchedule), [prayerSchedule])
   const qibla = useMemo(() => computeQibla(prayerCity), [prayerCity])
   const nightThirds = useMemo(() => computeNightThirds(prayerSchedule), [prayerSchedule])
-  const hijriToday = useMemo(() => toHijriDate(now), [now])
+  const hijriToday = useMemo(() => toHijriDate(now, cityTimeZoneFor(settings)), [now, settings])
   const nudges = useMemo(() => dailyIbadahNudges(now, prayerSchedule), [now, prayerSchedule])
 
   const audioOnly = settings?.audioOnly ?? true

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PRAYER_CITIES, cityDayKey, cityTimeZoneFor } from '../src/shared/prayer.ts'
 import { dateKey, dayNumber } from '../src/shared/wird.ts'
+import { toHijriDate } from '../src/shared/hijri.ts'
 import { computeFastingSummary, computeWeeklyReport, emptyWorshipStore, toggleFastingData } from '../src/shared/worship.ts'
 import { defaultSettings } from '../src/shared/settings.ts'
 
@@ -68,4 +69,14 @@ test('صفحة المصحف اليومية بتتحدد بيوم المدينة'
   const cairoPage = dayNumber(now, 'Africa/Cairo')
   const utcPage = dayNumber(now, 'UTC')
   assert.equal(cairoPage - utcPage, 1, 'يوم المصحف لازم يتقدّم مع يوم المدينة')
+})
+
+test('التاريخ الهجري بيتبع يوم المدينة مش يوم الجهاز', () => {
+  // ١٥:٣٠ UTC = ١٧:٣٠ القاهرة (جمعة ١٦ رجب) = ٠٠:٣٠ طوكيو (سبت ١٧ رجب)
+  const now = new Date('2026-12-25T15:30:00Z')
+  const cairo = toHijriDate(now, 'Africa/Cairo')
+  assert.equal(cairo.day, 16, 'هجري القاهرة')
+  assert.equal(cairo.weekdayName, 'الجمعة')
+  const tokyo = toHijriDate(now, 'Asia/Tokyo')
+  assert.equal(tokyo.day, 17, 'هجري طوكيو')
 })

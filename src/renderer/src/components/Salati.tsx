@@ -222,7 +222,7 @@ export default function Salati({
     [worship.prefs.perPrayer]
   )
   const alertsUniform = alertModes.every((mode) => mode === alertModes[0])
-  const hijriToday = useMemo(() => toHijriDate(now), [now])
+  const hijriToday = useMemo(() => toHijriDate(now, cityTz), [now, cityTz])
   const iqama = useMemo(() => computeActiveIqama(now, schedule, worship.prefs), [now, schedule, worship.prefs])
   const pendingNudges = useMemo(
     () => detectPendingMissedPrayers(now, schedule, todayRec, worship.prefs.missedReminderMin || 25),

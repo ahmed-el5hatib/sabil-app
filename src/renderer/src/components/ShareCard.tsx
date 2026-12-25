@@ -122,7 +122,7 @@ export default function ShareCard({
   const effective: ShareCardPayload = payload ?? {
     kind: 'hamd',
     text: 'الحمد لله',
-    reference: toHijriDate().formatted
+    reference: toHijriDate(new Date(), cityTimeZone).formatted
   }
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -268,7 +268,7 @@ export default function ShareCard({
       ctx.fillText('سبيل', w / 2, footY - 12)
       ctx.font = '400 22px Cairo'
       ctx.fillStyle = palette.muted
-      ctx.fillText(toHijriDate().shortFormatted, w / 2, footY + 30)
+      ctx.fillText(toHijriDate(new Date(), cityTimeZone).shortFormatted, w / 2, footY + 30)
     }
 
     const loadAndDraw = async (): Promise<void> => {
