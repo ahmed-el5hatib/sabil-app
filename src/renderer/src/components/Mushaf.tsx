@@ -7,7 +7,6 @@ import { groupReciters, pageOfAyah, splitLeadingBasmala } from '../../../shared/
 import { loadActivityStore, recordPageRead } from '../../../shared/stats'
 import type { RecitationEdition, Reflection, SeriesEntry, TafsirBookId } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
-import { cityTimeZoneFor } from '../../../shared/prayer'
 import { arabicError, clockTime, count, countPhrase, countSentence, pageNumber, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import type { Track } from './Player'
@@ -500,13 +499,11 @@ export default function Mushaf({
   const [scrubPage, setScrubPage] = useState<number | null>(null)
   const [reciteExpanded, setReciteExpanded] = useState(false)
   const [hifzLevel, setHifzLevel] = useState<HifzLevel>('off')
-  // يوم المدينة مش يوم الجهاز، عشان صفحات المصحف تتسجّل في يومها الصح
-  const cityTz = cityTimeZoneFor(settings)
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set())
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null)
   const [todayPages, setTodayPages] = useState<{ done: number; goal: number }>(() => {
     const store = loadActivityStore()
-    return { done: store.days[dateKey(new Date(), cityTz)]?.pages.length ?? 0, goal: store.dailyPageGoal }
+    return { done: store.days[dateKey()]?.pages.length ?? 0, goal: store.dailyPageGoal }
   })
   const [verseMarks, setVerseMarks] = useState<Array<{ sura: number; aya: number; page: number }>>([])
   useEffect(() => {
@@ -620,7 +617,7 @@ export default function Mushaf({
     pageEnteredAtRef.current = { page, at: Date.now() }
     const timer = window.setTimeout(() => {
       const next = recordPageRead(page)
-      setTodayPages({ done: next.days[dateKey(new Date(), cityTz)]?.pages.length ?? 0, goal: next.dailyPageGoal })
+      setTodayPages({ done: next.days[dateKey()]?.pages.length ?? 0, goal: next.dailyPageGoal })
     }, 15_000)
     return () => window.clearTimeout(timer)
   }, [page])
@@ -730,7 +727,7 @@ export default function Mushaf({
           }
         }
         if (nextAct) {
-          setTodayPages({ done: nextAct.days[dateKey(new Date(), cityTz)]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
+          setTodayPages({ done: nextAct.days[dateKey()]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
         }
       }
       setPage(clamped)
