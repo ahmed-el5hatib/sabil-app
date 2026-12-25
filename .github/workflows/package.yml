@@ -73,8 +73,19 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
           gh release delete "$TAG" --yes || true
           VER="${TAG#v}"
+          # صفحة الإصدار بتعرض اللي اتغيّر فعلًا: بنقص قسم الإصدار ده من
+          # CHANGELOG.md بدل ما كل إصدار يطلع بنفس الكلام العام.
+          CHANGES=$(awk -v ver="$VER" '
+            $0 ~ "^## " ver { flag = 1; next }
+            flag && /^## / { exit }
+            flag { print }
+          ' CHANGELOG.md)
           {
             echo "نسخة ويندوز من سبيل $VER."
+            if [ -n "$CHANGES" ]; then
+              echo ""
+              echo "$CHANGES"
+            fi
             echo ""
             echo "المثبت في الملف Sabil-Setup-$VER.exe، والنسخة المحمولة بدون تثبيت."
             echo ""
