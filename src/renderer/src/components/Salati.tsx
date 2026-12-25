@@ -702,11 +702,11 @@ export default function Salati({
 
             <div className="salati-synced-row">
               <button type="button" className="chip" onClick={() => onOpenMushaf?.()}>
-                المصحف اليوم: <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> من{' '}
+                المصحف اليوم: <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> من{' '}
                 <Num>{toArabicDigits(dailyReport.pagesGoal)}</Num> صفحات
               </button>
               <button type="button" className="chip" onClick={() => onOpenWird?.()}>
-                ورد اليوم: <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> من{' '}
+                ورد اليوم: <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> من{' '}
                 <Num>{toArabicDigits(WIRD_ITEMS.length)}</Num>
               </button>
               <button type="button" className="chip" onClick={() => onOpenAdhkari?.()}>

@@ -267,7 +267,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
         <div className="insights-goal-bar">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="muted small">
-              قراءة المصحف اليوم: <Num>{toArabicDigits(summary.pagesToday)}</Num> من{' '}
+              قراءة المصحف اليوم: <Num>{toArabicDigits(summary.pagesToday)}</Num> من{' '}
               <Num>{toArabicDigits(summary.dailyPageGoal)}</Num> صفحات
             </span>
             <span className="muted small">
