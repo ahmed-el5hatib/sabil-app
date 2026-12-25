@@ -378,11 +378,14 @@ export function cityDayKey(date: Date, timeZone?: string): string {
   return `${wall.getFullYear()}-${String(wall.getMonth() + 1).padStart(2, '0')}-${String(wall.getDate()).padStart(2, '0')}`
 }
 
-/** منطقة توقيت المكان الفعّال (GPS أو المدينة المختارة) من الإعدادات. */
+/**
+ * منطقة توقيت المكان الفعّال (GPS أو المدينة المختارة) من الإعدادات.
+ * بتقبل إعدادات جزئية، عشان أي شاشة عندها جزء من الإعدادات تقدر تسأل عن اليوم.
+ */
 export function cityTimeZoneFor(
-  settings?: Pick<Settings, 'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation'> | null
+  settings?: Partial<Pick<Settings, 'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation'>> | null
 ): string | undefined {
-  return resolveEffectiveLocation(settings).timeZone
+  return resolveEffectiveLocation(settings as Pick<Settings, 'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation'> | null).timeZone
 }
 
 export function postPrayerWindow(
