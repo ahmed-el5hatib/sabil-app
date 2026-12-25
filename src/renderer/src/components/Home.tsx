@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { toHijriDate } from '../../../shared/hijri'
 import { computeWorshipSummary, loadActivityStore, setDailyPageGoal, type ActivityStore } from '../../../shared/stats'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { isWirdComplete } from '../../../shared/wird'
+import { isWirdComplete, WIRD_ITEMS } from '../../../shared/wird'
 import { countPhrase, PAGE_FORMS, TASBIH_FORMS } from '../../../shared/numerals'
 import { arabicError, clockTime, count, countWords, percentLabel, toArabicDigits, todayLabel } from '../lib/format'
 import { Num } from './Num'
@@ -102,7 +102,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
             {hijriToday.formatted} · {todayLabel()}
           </p>
           <p className="muted small wird-progress">
-            خلصت {countWords(done.length)} من ثلاثة
+            خلصت <Num>{count(done.length, true)}</Num> من <Num>{toArabicDigits(WIRD_ITEMS.length)}</Num>
             {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
           </p>
         </div>

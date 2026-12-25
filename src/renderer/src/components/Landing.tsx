@@ -10,6 +10,7 @@ import {
   prayerRows
 } from '../../../shared/prayer'
 import type { Lesson, PlaybackPosition, SeriesEntry, Settings, WirdDay } from '../../../shared/types'
+import { WIRD_ITEMS } from '../../../shared/wird'
 import { arabicError, clockTime, count, countPhrase, countWords, humanDuration, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 import SkeletonRows from './SkeletonRows'
@@ -344,7 +345,13 @@ export default function Landing({
                 <div className="hijri-kicker">{hijriToday.formatted}</div>
                 <h2 className="card-title">ورد اليوم</h2>
                 <p className="muted small">
-                  {done === 0 ? 'لسه ما بدأتش' : `خلصت ${countWords(done)} من ثلاثة`}
+                  {done === 0 ? (
+                    'لسه ما بدأتش'
+                  ) : (
+                    <>
+                      خلصت <Num>{count(done, true)}</Num> من <Num>{toArabicDigits(WIRD_ITEMS.length)}</Num>
+                    </>
+                  )}
                   {streak > 0 ? ` · ${streakPhrase(streak)} ورا بعض` : ''}
                 </p>
               </div>
