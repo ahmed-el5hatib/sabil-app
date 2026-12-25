@@ -41,7 +41,7 @@ import {
   type WorshipStore
 } from '../../../shared/worship'
 import { playAdhanAudio, stopAdhanAudio, syncDeviceAlarms } from '../lib/adhan-engine'
-import { countPhrase, PAGE_FORMS, TASBIH_FORMS } from '../../../shared/numerals'
+import { countPhrase, MINUTE_FORMS, PAGE_FORMS, TASBIH_FORMS } from '../../../shared/numerals'
 import { count, formatDecimal, percentLabel, toArabicDigits } from '../lib/format'
 import { Ltr, Num } from './Num'
 import ShareCard, { type ShareCardPayload } from './ShareCard'
@@ -521,7 +521,7 @@ export default function Salati({
             {iqama ? (
               <div className="iqama-banner">
                 <strong>
-                  إقامة صلاة {iqama.name} بعد <Num>{toArabicDigits(iqama.remainingMin)}</Num> دقيقة
+                  إقامة صلاة {iqama.name} بعد {countPhrase(iqama.remainingMin, MINUTE_FORMS)}
                 </strong>
                 <span className="muted small">الدعاء بين الأذان والإقامة لا يُردّ</span>
               </div>
