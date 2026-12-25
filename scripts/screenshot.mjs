@@ -275,10 +275,24 @@ try {
     `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('صلاتي')); if (!b) return false; b.click(); return true })()`
   )
   await wait(2200)
+  // التاب الفرعي «صلاتي» مش «السجل»: من غيره بنقرا نص شاشة تانية خالص.
+  const trackerOpened = await evaluate(
+    `(() => { const chip = [...document.querySelectorAll('.chips button, .chips .chip')].find((x) => x.textContent.trim() === 'صلاتي'); if (!chip) return 'no-chip'; chip.click(); return 'opened' })()`
+  )
+  console.log(`salati tracker: ${trackerOpened}`)
+  await wait(1800)
   const salatiText = await evaluate(
     `(() => { const el = document.querySelector('.page'); return el ? (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 900) : 'no-page' })()`
   )
   console.log(`salati text: ${JSON.stringify(salatiText)}`)
+  const pill = await evaluate(
+    `(() => { const el = document.querySelector('.count-pill'); return el ? JSON.stringify(el.textContent) : 'no-pill' })()`
+  )
+  console.log(`salati count pill: ${pill}`)
+  const clocks = await evaluate(
+    `[...document.querySelectorAll('.salati-prayer-clock')].map((el) => JSON.stringify(el.textContent))`
+  )
+  console.log(`salati clocks: ${JSON.stringify(clocks)}`)
 } catch (error) {
   console.log(`salati text skipped: ${error instanceof Error ? error.message : String(error)}`)
 }
