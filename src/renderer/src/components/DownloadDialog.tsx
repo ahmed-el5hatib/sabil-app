@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Quality, Settings } from '../../../shared/types'
 import { arabicError } from '../lib/format'
 
@@ -27,6 +27,16 @@ export default function DownloadDialog({ title, scope, settings, onCancel, onSta
   const [audioOnly, setAudioOnly] = useState(settings.audioOnly)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Esc يقفل النافذة زي البحث والمصحف. مش بنقفل وهو بيتنزّل عشان الضغطة
+  // بالغلط ماتقطعش تنزيل بدأ.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !busy) onCancel()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [busy, onCancel])
 
   return (
     <div className="modal-backdrop" onClick={onCancel}>

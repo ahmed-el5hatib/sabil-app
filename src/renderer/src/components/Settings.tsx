@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { TAFSIR_BOOKS } from '../../../shared/library-core'
 import { computePrayerTimes, findPrayerCity, formatPrayerClock, PRAYER_CITIES } from '../../../shared/prayer'
 import { THEME_OPTIONS } from '../../../shared/settings'
@@ -52,6 +52,16 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
   const [backupErr, setBackupErr] = useState<string | null>(null)
   const [backupBusy, setBackupBusy] = useState(false)
   const [resetOpen, setResetOpen] = useState<'settings' | 'all' | null>(null)
+
+  // Esc يقفل نافذة التأكيد، إلا وهي بتشتغل (مسح جاري).
+  useEffect(() => {
+    if (!resetOpen) return
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !resetBusy) setResetOpen(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [resetOpen, resetBusy])
   const [resetWord, setResetWord] = useState('')
   const [resetBusy, setResetBusy] = useState(false)
   const [resetNote, setResetNote] = useState<string | null>(null)
