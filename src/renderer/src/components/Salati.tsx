@@ -54,6 +54,8 @@ interface Props {
   onOpenAdhkari?: (category?: string) => void
   onOpenWird?: () => void
   initialSubTab?: 'tracker' | 'qibla' | 'report' | 'history' | 'adhan'
+  /** توقيت المدينة عشان بطاقة المشاركة تختم بتاريخ المدينة مش تاريخ الجهاز. */
+  cityTimeZone?: string
 }
 
 type SubTab = 'tracker' | 'qibla' | 'report' | 'history' | 'adhan'
@@ -110,7 +112,8 @@ export default function Salati({
   onOpenMushaf,
   onOpenAdhkari,
   onOpenWird,
-  initialSubTab
+  initialSubTab,
+  cityTimeZone
 }: Props): React.JSX.Element {
   const [subTab, setSubTab] = useState<SubTab>(initialSubTab ?? 'tracker')
   const [worship, setWorship] = useState<WorshipStore>(() => loadWorshipStore())
@@ -1416,7 +1419,7 @@ export default function Salati({
         </>
       ) : null}
 
-      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
+      {cardPayload ? <ShareCard payload={cardPayload} cityTimeZone={cityTimeZone} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

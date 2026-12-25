@@ -516,6 +516,7 @@ export default function App(): React.JSX.Element {
             <Salati
               settings={state.settings}
               onSettings={patchSettings}
+              cityTimeZone={cityTimeZoneFor(state.settings)}
               initialSubTab={salatiSubTab}
               onOpenMushaf={() => navigate('mushaf')}
               onOpenAdhkari={(category) => {
