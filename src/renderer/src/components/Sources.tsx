@@ -15,8 +15,8 @@ export default function Sources(): React.JSX.Element {
         <div>
           <h1 className="display">المصادر والتراخيص</h1>
           <p className="muted">
-            كل نص أو صوت أو خط في سبيل، منين جاله، وترخيصه، واللي اتغيّر فيه. نفس الكلام مكتوب في ملف
-            <Ltr> NOTICE.md </Ltr>
+            كل نص أو صوت أو خط في سبيل، منين جاله، وترخيصه، واللي اتغيّر فيه. نفس الكلام مكتوب في ملف{' '}
+            <Ltr>NOTICE.md</Ltr>{' '}
             في الريبو.
           </p>
         </div>
