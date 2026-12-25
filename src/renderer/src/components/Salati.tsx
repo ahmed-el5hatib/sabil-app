@@ -920,7 +920,7 @@ export default function Salati({
             <div className="insights-kpis">
               <div className="insights-kpi">
                 <strong className="insights-kpi-val">
-                  <Num>{toArabicDigits(dailyReport.prayersDone)}</Num> / <Num>٥</Num>
+                  <Num>{toArabicDigits(dailyReport.prayersDone)}</Num> من <Num>٥</Num>
                 </strong>
                 <span className="muted small">
                   الصلوات (جماعة: <Num>{toArabicDigits(dailyReport.jamaahCount)}</Num>)
@@ -928,13 +928,13 @@ export default function Salati({
               </div>
               <div className="insights-kpi">
                 <strong className="insights-kpi-val">
-                  <Num>{toArabicDigits(dailyReport.sunnahCount)}</Num> / <Num>٤</Num>
+                  <Num>{toArabicDigits(dailyReport.sunnahCount)}</Num> من <Num>٤</Num>
                 </strong>
                 <span className="muted small">السنن والقيام</span>
               </div>
               <div className="insights-kpi">
                 <strong className="insights-kpi-val">
-                  <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> / <Num>{toArabicDigits(dailyReport.pagesGoal)}</Num>
+                  <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> من <Num>{toArabicDigits(dailyReport.pagesGoal)}</Num>
                 </strong>
                 <span className="muted small">صفحات المصحف</span>
               </div>
@@ -946,7 +946,7 @@ export default function Salati({
               </div>
               <div className="insights-kpi">
                 <strong className="insights-kpi-val">
-                  <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> / <Num>٣</Num>
+                  <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> من <Num>٣</Num>
                 </strong>
                 <span className="muted small">ورد اليوم</span>
               </div>
@@ -995,7 +995,7 @@ export default function Salati({
 
             <div className="salati-hero-foot muted small">
               <span>
-                إجمالي الصلوات: <Num>{toArabicDigits(weeklyReport.totalPrayersDone)}</Num> / <Num>٣٥</Num>
+                إجمالي الصلوات: <Num>{toArabicDigits(weeklyReport.totalPrayersDone)}</Num> من <Num>٣٥</Num>
               </span>
               <span>·</span>
               <span>

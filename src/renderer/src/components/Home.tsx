@@ -154,7 +154,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
                   <>✓ تم (<Num>{count(wird.dhikr.repeat, true)}</Num>)</>
                 ) : (
                   <>
-                    <Num>{toArabicDigits(dhikrCount)}</Num> / <Num>{toArabicDigits(wird.dhikr.repeat)}</Num>
+                    <Num>{toArabicDigits(dhikrCount)}</Num> من <Num>{toArabicDigits(wird.dhikr.repeat)}</Num>
                   </>
                 )}
               </button>
@@ -184,7 +184,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
                   <>✓ تم (<Num>{count(wird.dua.repeat, true)}</Num>)</>
                 ) : (
                   <>
-                    <Num>{toArabicDigits(duaCount)}</Num> / <Num>{toArabicDigits(wird.dua.repeat)}</Num>
+                    <Num>{toArabicDigits(duaCount)}</Num> من <Num>{toArabicDigits(wird.dua.repeat)}</Num>
                   </>
                 )}
               </button>
@@ -327,7 +327,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
             <span className="heatmap-dot lv-4" />
             <span>أكثر</span>
             <span style={{ marginInlineStart: 'auto' }}>
-              أيام نشطة: <Num>{toArabicDigits(summary.activeDays28)}</Num> / <Num>{toArabicDigits(28)}</Num>
+              أيام نشطة: <Num>{toArabicDigits(summary.activeDays28)}</Num> من <Num>{toArabicDigits(28)}</Num>
             </span>
           </div>
         </div>

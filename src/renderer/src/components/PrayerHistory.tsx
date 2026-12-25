@@ -83,7 +83,7 @@ export default function PrayerHistory({ worship, activity, wirdDays }: Props): R
               </div>
               <div className="insights-kpi">
                 <strong className="insights-kpi-val">
-                  <Num>{toArabicDigits(summary.fardDone)}</Num> / <Num>{toArabicDigits(summary.fardMarked)}</Num>
+                  <Num>{toArabicDigits(summary.fardDone)}</Num> من <Num>{toArabicDigits(summary.fardMarked)}</Num>
                 </strong>
                 <span className="muted small">فرائض مؤدّاة من المسجّل</span>
               </div>

@@ -569,7 +569,7 @@ export default function Adhkari({
                           )
                         ) : target > 1 ? (
                           <>
-                            <Num>{toArabicDigits(cur)}</Num> / <Num>{toArabicDigits(target)}</Num>
+                            <Num>{toArabicDigits(cur)}</Num> من <Num>{toArabicDigits(target)}</Num>
                           </>
                         ) : (
                           'اقرأ وعلّم'

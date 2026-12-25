@@ -334,7 +334,7 @@ export default function Duas({
                             <>✓ تم ({count(target, true)})</>
                           ) : (
                             <>
-                              <Num>{toArabicDigits(cur)}</Num> / <Num>{toArabicDigits(target)}</Num>
+                              <Num>{toArabicDigits(cur)}</Num> من <Num>{toArabicDigits(target)}</Num>
                             </>
                           )}
                         </button>
