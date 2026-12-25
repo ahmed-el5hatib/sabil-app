@@ -268,6 +268,21 @@ try {
   console.log(`history shot skipped: ${error instanceof Error ? error.message : String(error)}`)
 }
 
+// تشخيص شاشة «صلاتي»: النص الكامل من الـDOM، عشان أوقات الصلاة وعدّادات
+// التقدّم تتراجع من النص مش من صورة ممكن تكون مقصوصة أو متقلوبة.
+try {
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll('.nav-item')].find((x) => x.textContent.includes('صلاتي')); if (!b) return false; b.click(); return true })()`
+  )
+  await wait(2200)
+  const salatiText = await evaluate(
+    `(() => { const el = document.querySelector('.page'); return el ? (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 900) : 'no-page' })()`
+  )
+  console.log(`salati text: ${JSON.stringify(salatiText)}`)
+} catch (error) {
+  console.log(`salati text skipped: ${error instanceof Error ? error.message : String(error)}`)
+}
+
 // البحث الشامل (Ctrl+K): شاشة كاملة مابتظهرش في أي صورة عادية، وبتتفتح
 // بالكيبورد. بنبعت الحدث مباشرة عبر CDP بدل ما ندوّر على زرار.
 const key = async (type, code, keyName, modifiers = 0) => {
