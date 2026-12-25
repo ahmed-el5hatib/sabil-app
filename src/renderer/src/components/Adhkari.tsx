@@ -47,7 +47,7 @@ function defaultCategoryForHour(categories: AdhkarCategory[]): string {
 }
 
 function loadAdhkarLog(): DailyAdhkarLog {
-  const today = dateKey(new Date(), cityTimeZone)
+  const today = dateKey()
   try {
     const raw = window.localStorage.getItem(ADHKAR_LOG_KEY)
     if (raw) {
@@ -71,7 +71,7 @@ function saveAdhkarLog(log: DailyAdhkarLog): void {
 }
 
 function loadTasbih(cityTimeZone?: string): TasbihStore {
-  const today = dateKey(new Date(), cityTimeZone)
+  const today = dateKey()
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
     if (raw) {
