@@ -53,6 +53,8 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
   const [backupBusy, setBackupBusy] = useState(false)
   const [resetOpen, setResetOpen] = useState<'settings' | 'all' | null>(null)
 
+  const [resetWord, setResetWord] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
   // Esc يقفل نافذة التأكيد، إلا وهي بتشتغل (مسح جاري).
   useEffect(() => {
     if (!resetOpen) return
@@ -62,8 +64,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [resetOpen, resetBusy])
-  const [resetWord, setResetWord] = useState('')
-  const [resetBusy, setResetBusy] = useState(false)
+
   const [resetNote, setResetNote] = useState<string | null>(null)
   const [inventory, setInventory] = useState<{
     bookmarks: number
