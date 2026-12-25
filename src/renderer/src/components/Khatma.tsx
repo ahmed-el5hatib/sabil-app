@@ -3,11 +3,12 @@ import { copyTextUniversal } from '../../../shared/companion'
 import { arabicError, countSentence, fromArabicDigits, pageNumber, percentLabel, positionNumber } from '../lib/format'
 import { khatmaProgress, splitPages } from '../../../shared/khatma'
 import { countPhrase, PAGE_FORMS, PART_FORMS, toArabicDigits } from '../../../shared/numerals'
+import { QCF_PAGE_COUNT } from '../../../shared/qcf4'
 import { Num } from './Num'
 
 /** خمسة أجزاء كانت الافتراضي، و«٥» بتتقري «٠» على المقاس الصغير. الشهر هو النية الغالبة. */
 const DEFAULT_PARTS = 30
-const KHATMA_PAGES = 604
+const KHATMA_PAGES = QCF_PAGE_COUNT
 
 interface Part {
   id: string

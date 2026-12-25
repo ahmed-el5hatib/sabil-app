@@ -3,6 +3,7 @@
  * Persistence and compression (deflate-raw) live in the platform adapters.
  */
 import { toArabicDigits } from './numerals.js'
+import { QCF_PAGE_COUNT } from './qcf4.js'
 
 export interface KhatmaPart {
   id: string
@@ -96,7 +97,7 @@ export function createKhatmaData(
   name: string,
   parts: number,
   names: string[],
-  totalPages = 604
+  totalPages = QCF_PAGE_COUNT
 ): KhatmaFile {
   const ranges = splitPages(totalPages, parts)
   const khatma: Khatma = {

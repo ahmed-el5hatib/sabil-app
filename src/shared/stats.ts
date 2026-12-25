@@ -8,6 +8,7 @@
 import { toArabicDigits } from './numerals.js'
 import { WIRD_ITEMS } from './wird.js'
 import { dateKey } from './wird.js'
+import { QCF_PAGE_COUNT } from './qcf4.js'
 
 export const ACTIVITY_STORE_KEY = 'sabil.activity.v1'
 
@@ -41,7 +42,7 @@ export function normalizeActivityStore(raw: unknown): ActivityStore {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue
       const entry = v as Partial<DailyActivity>
       const pages = Array.isArray(entry.pages)
-        ? [...new Set(entry.pages.filter((p): p is number => typeof p === 'number' && p >= 1 && p <= 604))]
+        ? [...new Set(entry.pages.filter((p): p is number => typeof p === 'number' && p >= 1 && p <= QCF_PAGE_COUNT))]
         : []
       days[k] = {
         pages,
@@ -82,7 +83,7 @@ function getDay(store: ActivityStore, day: string): DailyActivity {
 }
 
 export function recordPageReadData(store: ActivityStore, page: number, day = dateKey()): ActivityStore {
-  if (page < 1 || page > 604) return store
+  if (page < 1 || page > QCF_PAGE_COUNT) return store
   const cur = getDay(store, day)
   if (cur.pages.includes(page)) return store
   return {

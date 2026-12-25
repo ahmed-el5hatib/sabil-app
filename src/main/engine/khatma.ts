@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { QCF_PAGE_COUNT } from '../../shared/qcf4.js'
 import { extractShareCodePayload } from '../../shared/share-code.js'
 import {
   KHATMA_CODE_PREFIX,
@@ -49,7 +50,7 @@ export function createKhatma(
   name: string,
   parts: number,
   names: string[],
-  totalPages = 604
+  totalPages = QCF_PAGE_COUNT
 ): KhatmaFile {
   return write(file, createKhatmaData(read(file), name, parts, names, totalPages))
 }
