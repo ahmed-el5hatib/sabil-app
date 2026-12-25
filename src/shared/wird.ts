@@ -4,6 +4,7 @@
  * Pure functions only, so the desktop main process and the mobile app answer
  * the same question the same way using the user's local calendar day.
  */
+import { cityDayKey, cityWallDate } from './prayer.js'
 import type { WirdDay, WirdItem } from './types.js'
 
 export interface WirdLog {
@@ -19,13 +20,17 @@ const MS_PER_DAY = 86_400_000
 /** The day the cycle is counted from; the same anchor on every platform. */
 export const WIRD_ANCHOR = Date.UTC(2026, 0, 1)
 
-/** Local calendar day YYYY-MM-DD, so a day rolls over at the person's local midnight. */
-export function dateKey(now = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+/**
+ * يوم المدينة YYYY-MM-DD، عشان اليوم يتقلب على نص ليل المدينة مش نص ليل الجهاز.
+ * من غير منطقة زمنية بيرجع لتوقيت الجهاز زي الأول.
+ */
+export function dateKey(now = new Date(), timeZone?: string): string {
+  return cityDayKey(now, timeZone)
 }
 
-export function dayNumber(now = new Date()): number {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+export function dayNumber(now = new Date(), timeZone?: string): number {
+  const wall = cityWallDate(now, timeZone)
+  const today = Date.UTC(wall.getFullYear(), wall.getMonth(), wall.getDate())
   return Math.floor((today - WIRD_ANCHOR) / MS_PER_DAY)
 }
 

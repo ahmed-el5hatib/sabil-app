@@ -366,6 +366,25 @@ export function cityWallDate(date: Date, timeZone?: string): Date {
   return new Date(date.getTime() + shiftMinutes * 60000)
 }
 
+/**
+ * يوم المدينة بصيغة YYYY-MM-DD.
+ *
+ * كل حاجة بتتسجّل «في يوم كذا» (صلوات، ورد، أذكار، صفحات مصحف، صيام) لازم
+ * تستخدم الدالة دي بتوقيت المدينة، مش يوم الجهاز. الفرق بيبان بعد نص الليل:
+ * جهاز على UTC ومستخدم في القاهرة بيبقى يومه لسه النهارده والمدينة بكرة.
+ */
+export function cityDayKey(date: Date, timeZone?: string): string {
+  const wall = cityWallDate(date, timeZone)
+  return `${wall.getFullYear()}-${String(wall.getMonth() + 1).padStart(2, '0')}-${String(wall.getDate()).padStart(2, '0')}`
+}
+
+/** منطقة توقيت المكان الفعّال (GPS أو المدينة المختارة) من الإعدادات. */
+export function cityTimeZoneFor(
+  settings?: Pick<Settings, 'prayerCityId' | 'prayerUseGps' | 'prayerCustomLocation'> | null
+): string | undefined {
+  return resolveEffectiveLocation(settings).timeZone
+}
+
 export function postPrayerWindow(
   now: Date,
   schedule: PrayerSchedule,

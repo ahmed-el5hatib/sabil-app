@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toHijriDate } from '../../../shared/hijri'
 import {
   computeNightThirds,
+  cityTimeZoneFor,
   computePrayerScheduleForDate,
   computeQibla,
   distanceBetweenKm,
@@ -202,7 +203,9 @@ export default function Salati({
     setWorship((prev) => saveWorshipStore(updater(prev)))
   }, [])
 
-  const todayKey = dateKey(now)
+  // يوم المدينة مش يوم الجهاز: التسجيل بيتقلب على نص ليل المدينة
+  const cityTz = cityTimeZoneFor(settings)
+  const todayKey = dateKey(now, cityTz)
   const todayRec = worship.days[todayKey] ?? emptyDayRecord()
   const schedule = useMemo(() => computePrayerScheduleForDate(now, settings), [now, settings])
   const nextPrayer = useMemo(() => nextPrayerInfo(now, schedule), [now, schedule])
@@ -230,8 +233,8 @@ export default function Salati({
     () => computeDailyReport(todayKey, worship, activity, wirdDays),
     [todayKey, worship, activity, wirdDays]
   )
-  const weeklyReport = useMemo(() => computeWeeklyReport(now, worship, activity), [now, worship, activity])
-  const fasting = useMemo(() => computeFastingSummary(now, worship), [now, worship])
+  const weeklyReport = useMemo(() => computeWeeklyReport(now, worship, activity, cityTz), [now, worship, activity, cityTz])
+  const fasting = useMemo(() => computeFastingSummary(now, worship, cityTz), [now, worship, cityTz])
 
   // Receive GPS coordinates back from Android native LocationManager
   useEffect(() => {

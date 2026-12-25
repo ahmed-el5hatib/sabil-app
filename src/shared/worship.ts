@@ -385,8 +385,8 @@ export interface FastingSummary {
   recommendation: FastingRecommendation
 }
 
-export function computeFastingSummary(now: Date, store: WorshipStore): FastingSummary {
-  const today = dateKey(now)
+export function computeFastingSummary(now: Date, store: WorshipStore, timeZone?: string): FastingSummary {
+  const today = dateKey(now, timeZone)
   const monthPrefix = today.slice(0, 7)
   let fastedThisMonth = 0
   let fastedTotal = 0
@@ -623,8 +623,10 @@ export interface WeeklyWorshipReport {
 export function computeWeeklyReport(
   now: Date,
   worship: WorshipStore,
-  activity: ActivityStore
+  activity: ActivityStore,
+  timeZone?: string
 ): WeeklyWorshipReport {
+  const cityNow = cityWallDate(now, timeZone)
   const days: WeeklyWorshipReport['days'] = []
   const perPrayerDone: Record<FardKey, number> = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
   let totalPrayersDone = 0
@@ -633,7 +635,7 @@ export function computeWeeklyReport(
   let totalTasbih = 0
 
   for (let offset = 6; offset >= 0; offset--) {
-    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset)
+    const dt = new Date(cityNow.getFullYear(), cityNow.getMonth(), cityNow.getDate() - offset)
     const k = dateKey(dt)
     const rec = worship.days[k] ?? emptyDayRecord()
     let done = 0
