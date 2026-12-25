@@ -6,7 +6,15 @@
  */
 import { toHijriDate } from './hijri.js'
 import { countPhrase, MINUTE_FORMS, toArabicDigits } from './numerals.js'
-import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule, cityNowMinutes } from './prayer.js'
+import {
+  computePrayerScheduleForDate,
+  formatPrayerClock,
+  type FardKey,
+  type PrayerSchedule,
+  cityNowMinutes,
+  cityOffsetHours,
+  cityWallDate
+} from './prayer.js'
 import type { ActivityStore } from './stats.js'
 import type { Settings } from './types.js'
 import { dateKey, WIRD_ITEMS } from './wird.js'
@@ -721,6 +729,23 @@ export interface ScheduledAlarm {
  * End-of-Day Muhasabah Report, Morning/Evening Adhkar, Friday Al-Kahf, and White Days)
  * for BOTH Android AlarmManager and Desktop notifications.
  */
+/**
+ * بداية يوم المدينة كلحظة مطلقة (UTC ms).
+ *
+ * جدول الصلاة محسوب بساعة المدينة، فلازم وقت الأذان يتحسب من نص ليل المدينة
+ * مش نص ليل الجهاز. لو الجهاز على توقيت تاني (سفر، أو UTC) الأذان كان بيضرب
+ * متأخر/مقدّم بفرق التوقيت.
+ */
+function cityDayStartMs(cityDay: Date, timeZone?: string): number {
+  const y = cityDay.getFullYear()
+  const m = cityDay.getMonth()
+  const d = cityDay.getDate()
+  if (!timeZone) return new Date(y, m, d, 0, 0, 0, 0).getTime()
+  // فرق التوقيت بتاع نص يوم المدينة نفسه، عشان التوقيت الصيفي يتحسب صح
+  const offsetHours = cityOffsetHours(timeZone, new Date(Date.UTC(y, m, d, 12)))
+  return Date.UTC(y, m, d) - Math.round(offsetHours * 3600000)
+}
+
 export function buildUpcomingAlarms(
   now: Date,
   settings: Settings | null | undefined,
@@ -742,12 +767,14 @@ export function buildUpcomingAlarms(
   const nowMs = now.getTime()
   const out: ScheduledAlarm[] = []
   const muezzinFile = MUEZZIN_OPTIONS.find((m) => m.id === prefs.muezzin)?.file ?? 'basrawi.mp3'
+  const timeZone = computePrayerScheduleForDate(now, settings).city?.timeZone
+  const cityToday = cityWallDate(now, timeZone)
 
   for (let dayOffset = 0; dayOffset <= 1; dayOffset++) {
-    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset)
+    const dt = new Date(cityToday.getFullYear(), cityToday.getMonth(), cityToday.getDate() + dayOffset)
     const dk = dateKey(dt)
     const sched = computePrayerScheduleForDate(dt, settings)
-    const dayStartMs = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 0, 0, 0).getTime()
+    const dayStartMs = cityDayStartMs(dt, timeZone)
     const rec = worship.days[dk] ?? emptyDayRecord()
 
     const ends: Record<FardKey, { min: number; label: string }> = {

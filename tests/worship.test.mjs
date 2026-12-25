@@ -126,7 +126,9 @@ test('All 6 Islamic themes + system normalize cleanly, Fasting tracker and Adhka
   }
 
   let store = emptyWorshipStore()
-  const fri = new Date(2026, 11, 18, 4, 0) // Friday Dec 18, 2026
+  // لحظة مطلقة تكون جمعة ١٨ ديسمبر في القاهرة وفي توقيت الجهاز مع بعض،
+  // عشان الاختبار مايبقاش معتمد على TZ اللي بيشغّل بيه
+  const fri = new Date('2026-12-18T05:00:00Z') // 07:00 القاهرة · جمعة
   const dk = '2026-12-18'
   store = toggleFastingData(store, dk)
   const fast = computeFastingSummary(fri, store)
@@ -176,7 +178,14 @@ test('the wird reminder is its own alarm and only fires while the wird is unfini
   const wird = unfinished.filter((alarm) => alarm.kind === 'wird')
   assert.equal(wird.length, 2)
   assert.equal(wird[0].sound, 'silent')
-  assert.equal(new Date(wird[0].triggerAtMs).getHours(), 20)
+  // ساعة المدينة مش ساعة الجهاز: من غير settings المكان الافتراضي هو القاهرة،
+  // فالتنبيه لازم يقع ٢٠:٠٠ بتوقيت القاهرة مهما كان توقيت الجهاز.
+  const cairoHour = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo',
+    hour: '2-digit',
+    hour12: false
+  }).format(new Date(wird[0].triggerAtMs))
+  assert.equal(cairoHour, '20')
 
   const tomorrowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate() + 1).padStart(2, '0')}`
   const finished = buildUpcomingAlarms(now, null, store, { [dayKey]: 3, [tomorrowKey]: 3 })
