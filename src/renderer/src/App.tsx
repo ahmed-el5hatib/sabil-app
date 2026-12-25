@@ -171,7 +171,9 @@ export default function App(): React.JSX.Element {
     }
     const id = window.setInterval(check, 15_000)
     return () => window.clearInterval(id)
-  }, [state?.settings])
+    // `wirdDoneByDay` لازم يكون هنا: الفحص بيقراه، ومن غيره الجدولة كانت
+    // بتفضل شغالة بنسخة قديمة من ورد اليوم لحد ما الإعدادات تتغيّر.
+  }, [state?.settings, wirdDoneByDay])
 
   const track = queue[queueIndex] ?? null
 
