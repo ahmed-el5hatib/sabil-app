@@ -18,7 +18,7 @@ interface TasbihStore {
   counts: Record<string, number>
 }
 
-function loadTasbih(): TasbihStore {
+function loadTasbih(cityTimeZone?: string): TasbihStore {
   const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
@@ -72,7 +72,7 @@ export default function Duas({
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
   const [duaCounts, setDuaCounts] = useState<Record<string, number>>({})
-  const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih())
+  const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih(cityTimeZone))
   const [presetId, setPresetId] = useState<string>(TASBIH_PRESETS[0].id)
   const [freeMode, setFreeMode] = useState(false)
 

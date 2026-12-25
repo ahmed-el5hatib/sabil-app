@@ -70,7 +70,7 @@ function saveAdhkarLog(log: DailyAdhkarLog): void {
   }
 }
 
-function loadTasbih(): TasbihStore {
+function loadTasbih(cityTimeZone?: string): TasbihStore {
   const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
@@ -155,7 +155,7 @@ export default function Adhkari({
   const [log, setLog] = useState<DailyAdhkarLog>(() => loadAdhkarLog())
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
-  const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih())
+  const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih(cityTimeZone))
   const [presetId, setPresetId] = useState<string>(TASBIH_PRESETS[0].id)
   const [freeMode, setFreeMode] = useState(false)
 
