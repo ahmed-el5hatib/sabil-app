@@ -15,7 +15,7 @@ import {
 import { loadActivityStore } from '../../../shared/stats'
 import PrayerHistory from './PrayerHistory'
 import type { Settings } from '../../../shared/types'
-import { dateKey } from '../../../shared/wird'
+import { dateKey, WIRD_ITEMS } from '../../../shared/wird'
 import {
   completeQadaData,
   computeActiveIqama,
@@ -702,11 +702,12 @@ export default function Salati({
 
             <div className="salati-synced-row">
               <button type="button" className="chip" onClick={() => onOpenMushaf?.()}>
-                المصحف اليوم: <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> /{' '}
-                <Num>{toArabicDigits(dailyReport.pagesGoal)}</Num> ص
+                المصحف اليوم: <Num>{toArabicDigits(dailyReport.pagesRead)}</Num> من{' '}
+                <Num>{toArabicDigits(dailyReport.pagesGoal)}</Num> صفحات
               </button>
               <button type="button" className="chip" onClick={() => onOpenWird?.()}>
-                ورد اليوم: <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> / <Num>٣</Num>
+                ورد اليوم: <Num>{toArabicDigits(dailyReport.wirdDone)}</Num> من{' '}
+                <Num>{toArabicDigits(WIRD_ITEMS.length)}</Num>
               </button>
               <button type="button" className="chip" onClick={() => onOpenAdhkari?.()}>
                 التسبيح اليوم: <Num>{toArabicDigits(dailyReport.tasbihCount)}</Num>
