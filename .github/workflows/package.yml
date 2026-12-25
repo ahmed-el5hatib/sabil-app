@@ -67,7 +67,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # الإصدار لازم يطلع باسم صاحب الحساب مش github-actions[bot]: عدّاد
+          # المساهمات والإصدارات على GitHub بيتحسب لصاحب التوكن.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           set -e
           TAG="${GITHUB_REF#refs/tags/}"
@@ -102,7 +104,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # الإصدار لازم يطلع باسم صاحب الحساب مش github-actions[bot]: عدّاد
+          # المساهمات والإصدارات على GitHub بيتحسب لصاحب التوكن.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           set -e
           gh release delete desktop-latest --yes --cleanup-tag || true
