@@ -46,8 +46,8 @@ function defaultCategoryForHour(categories: AdhkarCategory[]): string {
   return categories[0]?.id ?? ''
 }
 
-function loadAdhkarLog(): DailyAdhkarLog {
-  const today = dateKey()
+function loadAdhkarLog(cityTimeZone?: string): DailyAdhkarLog {
+  const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(ADHKAR_LOG_KEY)
     if (raw) {
@@ -71,7 +71,7 @@ function saveAdhkarLog(log: DailyAdhkarLog): void {
 }
 
 function loadTasbih(cityTimeZone?: string): TasbihStore {
-  const today = dateKey()
+  const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
     if (raw) {
@@ -152,7 +152,7 @@ export default function Adhkari({
     setActive(initialCategory)
   }, [initialCategory, categories])
   const [namesQuery, setNamesQuery] = useState('')
-  const [log, setLog] = useState<DailyAdhkarLog>(() => loadAdhkarLog())
+  const [log, setLog] = useState<DailyAdhkarLog>(() => loadAdhkarLog(cityTimeZone))
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [cardPayload, setCardPayload] = useState<ShareCardPayload | null>(null)
   const [tasbih, setTasbih] = useState<TasbihStore>(() => loadTasbih(cityTimeZone))

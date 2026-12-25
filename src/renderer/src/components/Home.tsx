@@ -25,7 +25,7 @@ function streakPhrase(days: number): string {
   return `${countWords(days)} يومًا`
 }
 
-export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }: Props): React.JSX.Element {
+export default function Home({ wird, recent, audioOnly = true, onShare, onPlay, cityTimeZone }: Props & { cityTimeZone?: string }): React.JSX.Element {
   const [done, setDone] = useState<string[]>([])
   const [wirdDays, setWirdDays] = useState<Record<string, string[]>>({})
   const [streak, setStreak] = useState(0)
@@ -337,7 +337,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay }
         الورد بيتغير لوحده كل يوم، وشغال من غير إنترنت. النصوص من مصدرها، والمرجع مكتوب معاها.
       </p>
 
-      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
+      {cardPayload ? <ShareCard payload={cardPayload} cityTimeZone={cityTimeZone} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

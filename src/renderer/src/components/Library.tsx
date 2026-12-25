@@ -35,7 +35,10 @@ interface SuraMeta {
  * `initialBook` تخلّي رابطًا خارجيًا يفتح كتابًا بعينه مباشرة (زي قصص الأنبياء من
  * الرئيسية على الموبايل)، وإلا بتبدأ المكتبة بالبخاري زي ما كانت.
  */
-export default function Library({ initialBook }: { initialBook?: LibraryBookId } = {}): React.JSX.Element {
+export default function Library({
+  initialBook,
+  cityTimeZone
+}: { initialBook?: LibraryBookId; cityTimeZone?: string } = {}): React.JSX.Element {
   const [selectedBook, setSelectedBook] = useState<LibraryBookId | 'my-books'>(() =>
     initialBook && LIBRARY_CATALOG.some((entry) => entry.id === initialBook) ? initialBook : 'bukhari'
   )
@@ -733,7 +736,7 @@ export default function Library({ initialBook }: { initialBook?: LibraryBookId }
           </div>
         </div>
       ) : null}
-      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
+      {cardPayload ? <ShareCard payload={cardPayload} cityTimeZone={cityTimeZone} onClose={() => setCardPayload(null)} /> : null}
         </>
       )}
     </section>

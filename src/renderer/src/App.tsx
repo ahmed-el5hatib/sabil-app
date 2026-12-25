@@ -544,6 +544,7 @@ export default function App(): React.JSX.Element {
                 audioOnly={state.settings.audioOnly}
                 onShare={() => setSharing(true)}
                 onPlay={play}
+                cityTimeZone={cityTimeZoneFor(state.settings)}
               />
               <UpdateLine />
             </>
@@ -586,7 +587,7 @@ export default function App(): React.JSX.Element {
             />
           ) : null}
           {tab === 'duas' ? <Duas categories={duas} initialCategory={focusDuaCategory} cityTimeZone={cityTimeZoneFor(state.settings)} /> : null}
-          {tab === 'library' ? <Library /> : null}
+          {tab === 'library' ? <Library cityTimeZone={cityTimeZoneFor(state.settings)} /> : null}
           {tab === 'tilawat' ? <Tilawat onPlay={play} /> : null}
           {tab === 'sources' ? <Sources /> : null}
           {tab === 'settings' ? (
