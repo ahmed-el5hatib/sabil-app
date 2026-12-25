@@ -2607,10 +2607,12 @@ button {
 
 .count-pill {
   min-width: 24px;
-  padding: 1px 8px;
+  padding: 2px 10px;
   border-radius: var(--radius-pill);
   background: var(--pill-bg);
-  font-size: 0.75rem;
+  /* «٥» في الأرقام الهندية دايرة صغيرة، وبتتلخبط مع «٠» على 0.75rem. */
+  font-size: 0.875rem;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -4889,7 +4891,8 @@ button {
 .salati-prayer-clock {
   font-weight: 700;
   color: var(--bronze-text);
-  font-size: 0.9375rem;
+  /* أوقات زي «٥:٠١» فيها ٥، فالحجم الكبير بيفرّقها عن الصفر. */
+  font-size: 1.0625rem;
 }
 
 .salati-status-pills {

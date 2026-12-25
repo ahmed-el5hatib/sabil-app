@@ -628,7 +628,7 @@ export default function Salati({
                 </p>
               </div>
               <span className="count-pill">
-                <Num>{toArabicDigits(dailyReport.prayersDone)}</Num> / <Num>٥</Num>
+                <Num>{toArabicDigits(dailyReport.prayersDone)}</Num> من <Num>٥</Num>
               </span>
             </div>
 
