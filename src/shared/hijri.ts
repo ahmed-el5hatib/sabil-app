@@ -9,7 +9,7 @@
  */
 import { UMM_AL_QURA_FIRST_YEAR, UMM_AL_QURA_MONTH_STARTS } from './content/umm-al-qura.js'
 import { toArabicDigits } from './numerals.js'
-import type { PrayerSchedule } from './prayer.js'
+import { cityNowMinutes, type PrayerSchedule } from './prayer.js'
 
 export interface HijriDate {
   year: number
@@ -136,7 +136,9 @@ export interface IbadahNudge {
 export function dailyIbadahNudges(now: Date = new Date(), schedule?: PrayerSchedule | null): IbadahNudge[] {
   const hijri = toHijriDate(now)
   const weekday = now.getDay() // 0=Sun .. 5=Fri, 6=Sat
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = schedule?.city?.timeZone
+    ? cityNowMinutes(now, schedule.city.timeZone)
+    : now.getHours() * 60 + now.getMinutes()
   const out: IbadahNudge[] = []
 
   // 1. Major Islamic seasons / days

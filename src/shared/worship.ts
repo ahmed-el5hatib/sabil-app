@@ -6,7 +6,7 @@
  */
 import { toHijriDate } from './hijri.js'
 import { countPhrase, MINUTE_FORMS, toArabicDigits } from './numerals.js'
-import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule } from './prayer.js'
+import { computePrayerScheduleForDate, formatPrayerClock, type FardKey, type PrayerSchedule, cityNowMinutes } from './prayer.js'
 import type { ActivityStore } from './stats.js'
 import type { Settings } from './types.js'
 import { dateKey, WIRD_ITEMS } from './wird.js'
@@ -441,7 +441,7 @@ export function detectPendingMissedPrayers(
   todayRecord: DayWorshipRecord,
   expiringLeadMin = 25
 ): PendingPrayerNudge[] {
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = cityNowMinutes(now, schedule.city?.timeZone)
   const windows: Array<{ key: FardKey; start: number; end: number; nextName: string }> = [
     { key: 'fajr', start: schedule.fajr, end: schedule.sunrise, nextName: 'الشروق' },
     { key: 'dhuhr', start: schedule.dhuhr, end: schedule.asr, nextName: 'العصر' },
@@ -482,7 +482,7 @@ export interface ActiveIqamaInfo {
 
 /** Returns live Iqama countdown right after a prayer's Adhan time. */
 export function computeActiveIqama(now: Date, schedule: PrayerSchedule, prefs: AdhanPrefs): ActiveIqamaInfo | null {
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = cityNowMinutes(now, schedule.city?.timeZone)
   for (const p of FARD_PRAYERS) {
     const start = schedule[p.key]
     const iq = prefs.iqamaMin[p.key] ?? p.defaultIqamaMin

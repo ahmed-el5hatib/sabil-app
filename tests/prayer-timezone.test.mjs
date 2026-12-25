@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { PRAYER_CITIES, cityOffsetHours, computePrayerTimes } from '../src/shared/prayer.ts'
+import { PRAYER_CITIES, cityNowMinutes, cityOffsetHours, computePrayerTimes, nextPrayerInfo, postPrayerWindow } from '../src/shared/prayer.ts'
 
 const cairo = PRAYER_CITIES.find((city) => city.id === 'cairo')
 const makkah = PRAYER_CITIES.find((city) => city.id === 'makkah')
@@ -50,4 +50,26 @@ test('توقيت القاهرة الشتوي زي المعروف: الظهر ١�
   const schedule = computePrayerTimes(winter, cairo)
   assert.equal(schedule.dhuhr, 11 * 60 + 56)
   assert.equal(schedule.asr, 14 * 60 + 42)
+})
+
+test('عدّاد الصلاة بيتحسب بتوقيت المدينة مش بتوقيت الجهاز', () => {
+  // ١١:٢٥ UTC = ١٣:٢٥ بتوقيت القاهرة (UTC+2).
+  const now = new Date('2026-12-25T11:25:00Z')
+  const schedule = computePrayerTimes(now, cairo)
+
+  assert.equal(cityNowMinutes(now, 'Africa/Cairo'), 13 * 60 + 25)
+
+  const next = nextPrayerInfo(now, schedule)
+  assert.equal(next.key, 'asr')
+  // الباقي محسوب من ١٣:٢٥ القاهرة، مهما كان توقيت الجهاز اللي بيشغّل الاختبار.
+  assert.equal(next.remainingMinutes, schedule.asr - (13 * 60 + 25))
+})
+
+test('نافذة أذكار ما بعد الصلاة بتفتح بتوقيت المدينة برضه', () => {
+  const now = new Date('2026-12-25T11:25:00Z')
+  const schedule = computePrayerTimes(now, cairo)
+  const minutesToAsr = schedule.asr - (13 * 60 + 25)
+  // بعد العصر بعشر دقايق بتوقيت القاهرة.
+  const afterAsr = new Date(now.getTime() + (minutesToAsr + 10) * 60000)
+  assert.equal(postPrayerWindow(afterAsr, schedule)?.key, 'asr')
 })

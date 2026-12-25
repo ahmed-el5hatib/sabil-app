@@ -342,12 +342,26 @@ export function prayerRows(schedule: PrayerSchedule): Array<{ key: NextPrayerInf
  * salam, not to the whole day, so the app offers them only in that window.
  * Sunrise is not a prayer and is skipped.
  */
+/**
+ * الدقايق من نص الليل في توقيت المدينة نفسها.
+ *
+ * جدول الصلاة محسوب بتوقيت المدينة (cityOffsetHours)، فلازم «دلوقتي» يتحسب
+ * بنفس التوقيت. من غير كده، لو توقيت الجهاز مختلف عن توقيت المدينة (سفر، أو
+ * اختيار مدينة تانية من القايمة)، العدّاد و«الصلاة القادمة» يطلعوا غلط.
+ * من غير منطقة زمنية بنرجع لتوقيت الجهاز زي الأول.
+ */
+export function cityNowMinutes(date: Date, timeZone?: string): number {
+  const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes()
+  const offsetMinutes = Math.round(cityOffsetHours(timeZone, date) * 60)
+  return (((utcMinutes + offsetMinutes) % 1440) + 1440) % 1440
+}
+
 export function postPrayerWindow(
   now: Date,
   schedule: PrayerSchedule,
   windowMinutes = 180
 ): { key: NextPrayerInfo['key']; name: string; minutesAgo: number; timeLabel: string } | null {
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = cityNowMinutes(now, schedule.city?.timeZone)
   const passed = prayerRows(schedule)
     .filter((row) => row.key !== 'sunrise' && row.minutes <= nowMin)
     .sort((a, b) => b.minutes - a.minutes)
@@ -359,7 +373,7 @@ export function postPrayerWindow(
 }
 
 export function nextPrayerInfo(now: Date, schedule: PrayerSchedule): NextPrayerInfo {
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = cityNowMinutes(now, schedule.city?.timeZone)
   const rows = prayerRows(schedule)
   const upcoming = rows.find((r) => r.minutes > nowMin)
   const target = upcoming ?? rows[0]
