@@ -61,3 +61,11 @@ test('cityTimeZoneFor بيرجّع منطقة المدينة الفعّالة', 
   assert.equal(cityTimeZoneFor(settingsFor(cairo)), 'Africa/Cairo')
   assert.equal(cityTimeZoneFor(settingsFor(london)), 'Europe/London')
 })
+
+test('صفحة المصحف اليومية بتتحدد بيوم المدينة', () => {
+  // نفس اللحظة: يوم ٢٤ في UTC ويوم ٢٥ في القاهرة — الصفحة لازم تتبع يوم المدينة
+  const now = new Date('2026-12-24T22:30:00Z')
+  const cairoPage = dayNumber(now, 'Africa/Cairo')
+  const utcPage = dayNumber(now, 'UTC')
+  assert.equal(cairoPage - utcPage, 1, 'يوم المصحف لازم يتقدّم مع يوم المدينة')
+})

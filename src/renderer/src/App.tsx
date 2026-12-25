@@ -1,3 +1,4 @@
+import { cityTimeZoneFor } from '../../shared/prayer'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlaylistItem } from '../../shared/playlists'
 import type { AdhkarCategory, AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
@@ -547,9 +548,9 @@ export default function App(): React.JSX.Element {
               <UpdateLine />
             </>
           ) : null}
-          {tab === 'adhkar' ? <Adhkari categories={adhkar} initialCategory={adhkarCategory ?? undefined} /> : null}
+          {tab === 'adhkar' ? <Adhkari categories={adhkar} initialCategory={adhkarCategory ?? undefined} cityTimeZone={cityTimeZoneFor(state.settings)} /> : null}
           {tab === 'mushaf' ? (
-            <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} onPlay={play} />
+            <Mushaf settings={state.settings} onSettings={patchSettings} startPage={startPage} onPlay={play} cityTimeZone={cityTimeZoneFor(state.settings)} />
           ) : null}
           {tab === 'lessons' ? (
             <Lessons
@@ -584,7 +585,7 @@ export default function App(): React.JSX.Element {
               }}
             />
           ) : null}
-          {tab === 'duas' ? <Duas categories={duas} initialCategory={focusDuaCategory} /> : null}
+          {tab === 'duas' ? <Duas categories={duas} initialCategory={focusDuaCategory} cityTimeZone={cityTimeZoneFor(state.settings)} /> : null}
           {tab === 'library' ? <Library /> : null}
           {tab === 'tilawat' ? <Tilawat onPlay={play} /> : null}
           {tab === 'sources' ? <Sources /> : null}

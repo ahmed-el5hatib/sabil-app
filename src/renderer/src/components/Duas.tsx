@@ -19,7 +19,7 @@ interface TasbihStore {
 }
 
 function loadTasbih(): TasbihStore {
-  const today = dateKey()
+  const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
     if (raw) {
@@ -58,10 +58,13 @@ function pulse(): void {
 
 export default function Duas({
   categories,
-  initialCategory
+  initialCategory,
+  cityTimeZone
 }: {
   categories: DuaCategory[]
   initialCategory?: string | null
+  /** توقيت مدينة المستخدم: يوم الأدعية بيتقلب على نص ليل المدينة */
+  cityTimeZone?: string
 }): React.JSX.Element {
   const [section, setSection] = useState<'duas' | 'tasbih'>('duas')
   const [active, setActive] = useState(initialCategory || categories[0]?.id || '')
@@ -129,7 +132,7 @@ export default function Duas({
     pulse()
     recordTasbihTick()
     setTasbih((prev) => {
-      const today = dateKey()
+      const today = dateKey(new Date(), cityTimeZone)
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
       const nextCount = (base.counts[activeKey] ?? 0) + 1
       const updated: TasbihStore = {
@@ -372,7 +375,7 @@ export default function Duas({
           </ul>
         </>
       )}
-      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
+      {cardPayload ? <ShareCard payload={cardPayload} cityTimeZone={cityTimeZone} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }

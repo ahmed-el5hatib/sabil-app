@@ -370,8 +370,11 @@ export default function Mushaf({
   onSettings,
   startPage,
   onPlay,
-  onPlayRecitation
+  onPlayRecitation,
+  cityTimeZone
 }: {
+  /** توقيت مدينة المستخدم: صفحات المصحف تتسجّل في يوم المدينة */
+  cityTimeZone?: string
   settings: {
     favouriteReciters?: string[]
     audioOnly?: boolean
@@ -503,7 +506,7 @@ export default function Mushaf({
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null)
   const [todayPages, setTodayPages] = useState<{ done: number; goal: number }>(() => {
     const store = loadActivityStore()
-    return { done: store.days[dateKey()]?.pages.length ?? 0, goal: store.dailyPageGoal }
+    return { done: store.days[dateKey(new Date(), cityTimeZone)]?.pages.length ?? 0, goal: store.dailyPageGoal }
   })
   const [verseMarks, setVerseMarks] = useState<Array<{ sura: number; aya: number; page: number }>>([])
   useEffect(() => {
@@ -617,7 +620,7 @@ export default function Mushaf({
     pageEnteredAtRef.current = { page, at: Date.now() }
     const timer = window.setTimeout(() => {
       const next = recordPageRead(page)
-      setTodayPages({ done: next.days[dateKey()]?.pages.length ?? 0, goal: next.dailyPageGoal })
+      setTodayPages({ done: next.days[dateKey(new Date(), cityTimeZone)]?.pages.length ?? 0, goal: next.dailyPageGoal })
     }, 15_000)
     return () => window.clearTimeout(timer)
   }, [page])
@@ -727,7 +730,7 @@ export default function Mushaf({
           }
         }
         if (nextAct) {
-          setTodayPages({ done: nextAct.days[dateKey()]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
+          setTodayPages({ done: nextAct.days[dateKey(new Date(), cityTimeZone)]?.pages.length ?? 0, goal: nextAct.dailyPageGoal })
         }
       }
       setPage(clamped)
@@ -2701,7 +2704,7 @@ export default function Mushaf({
         </div>
       ) : null}
 
-      {sharePayload ? <ShareCard payload={sharePayload} onClose={() => setSharePayload(null)} /> : null}
+      {sharePayload ? <ShareCard payload={sharePayload} cityTimeZone={cityTimeZone} onClose={() => setSharePayload(null)} /> : null}
 
       <div className="mushaf-nav">
         <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>

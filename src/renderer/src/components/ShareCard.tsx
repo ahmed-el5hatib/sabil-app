@@ -111,10 +111,13 @@ function kindHeader(kind: ShareCardPayload['kind']): string {
 
 export default function ShareCard({
   payload,
-  onClose
+  onClose,
+  cityTimeZone
 }: {
   payload?: ShareCardPayload | null
   onClose: () => void
+  /** توقيت مدينة المستخدم: التاريخ المطبوع على البطاقة */
+  cityTimeZone?: string
 }): React.JSX.Element {
   const effective: ShareCardPayload = payload ?? {
     kind: 'hamd',
@@ -295,7 +298,7 @@ export default function ShareCard({
     setBusy('save')
     setError(null)
     setSaved(null)
-    const stamp = dateKey()
+    const stamp = dateKey(new Date(), cityTimeZone)
     const fileName = `sabil-${effective.kind}-${stamp}.png`
     try {
       const dataUrl = canvas.toDataURL('image/png')
@@ -328,7 +331,7 @@ export default function ShareCard({
     setBusy('share')
     setError(null)
     setSaved(null)
-    const stamp = dateKey()
+    const stamp = dateKey(new Date(), cityTimeZone)
     const fileName = `sabil-${effective.kind}-${stamp}.png`
     try {
       const dataUrl = canvas.toDataURL('image/png')

@@ -47,7 +47,7 @@ function defaultCategoryForHour(categories: AdhkarCategory[]): string {
 }
 
 function loadAdhkarLog(): DailyAdhkarLog {
-  const today = dateKey()
+  const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(ADHKAR_LOG_KEY)
     if (raw) {
@@ -71,7 +71,7 @@ function saveAdhkarLog(log: DailyAdhkarLog): void {
 }
 
 function loadTasbih(): TasbihStore {
-  const today = dateKey()
+  const today = dateKey(new Date(), cityTimeZone)
   try {
     const raw = window.localStorage.getItem(TASBIH_STORE_KEY)
     if (raw) {
@@ -131,10 +131,13 @@ function timeGreeting(): string {
 
 export default function Adhkari({
   categories,
-  initialCategory
+  initialCategory,
+  cityTimeZone
 }: {
   categories: AdhkarCategory[]
   initialCategory?: string
+  /** توقيت مدينة المستخدم: يوم الأذكار بيتقلب على نص ليل المدينة */
+  cityTimeZone?: string
 }): React.JSX.Element {
   const [view, setView] = useState<'adhkar' | 'tasbih' | 'names'>('adhkar')
   const [active, setActive] = useState<string>(
@@ -200,7 +203,7 @@ export default function Adhkari({
   const tapDhikr = (catId: string, id: string, target: number): void => {
     pulse()
     setLog((prev) => {
-      const today = dateKey()
+      const today = dateKey(new Date(), cityTimeZone)
       const base = prev.day === today ? prev : { day: today, counts: {} }
       const cur = countOf(catId, id)
       const nextVal = cur + 1 > target ? 0 : cur + 1
@@ -216,7 +219,7 @@ export default function Adhkari({
     setLog((prev) => {
       const nextCounts = { ...prev.counts }
       for (const item of current.items) delete nextCounts[item.id]
-      const updated = { day: dateKey(), counts: nextCounts }
+      const updated = { day: dateKey(new Date(), cityTimeZone), counts: nextCounts }
       saveAdhkarLog(updated)
       return updated
     })
@@ -249,7 +252,7 @@ export default function Adhkari({
   const tapTasbih = useCallback((): void => {
     recordTasbihTick()
     setTasbih((prev) => {
-      const today = dateKey()
+      const today = dateKey(new Date(), cityTimeZone)
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
       const nextCount = (base.counts[activeKey] ?? 0) + 1
       const hitMilestone =
@@ -608,7 +611,7 @@ export default function Adhkari({
           </ul>
         </>
       )}
-      {cardPayload ? <ShareCard payload={cardPayload} onClose={() => setCardPayload(null)} /> : null}
+      {cardPayload ? <ShareCard payload={cardPayload} cityTimeZone={cityTimeZone} onClose={() => setCardPayload(null)} /> : null}
     </section>
   )
 }
