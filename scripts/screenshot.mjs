@@ -199,6 +199,15 @@ await seedProfile()
 await evaluate(`location.reload()`)
 await wait(9000)
 
+// تشخيص: نصوص عدّادات الحلقات والسلاسل زي ما هي في الـDOM، عشان أي رقم
+// يبان غريب في الصورة يتراجع من النص بدل ما يتخمّن من البكسلات.
+const counterTexts = await evaluate(
+  `[...document.querySelectorAll('.series-author-count, .library-book .muted.small')]
+     .slice(0, 8)
+     .map((el) => (el.textContent || '').replace(/\\s+/g, ' ').trim())`
+)
+console.log(`counter texts: ${JSON.stringify(counterTexts)}`)
+
 const labels = await evaluate(
   `[...document.querySelectorAll('.nav-item')].map((button) => (button.textContent || '').trim())`
 )
