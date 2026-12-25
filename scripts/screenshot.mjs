@@ -223,6 +223,11 @@ for (let index = 0; index < names.length; index++) {
   const slug = String(names[index] ?? `nav-${index}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
   const prefix = `${String(index + 1).padStart(2, '0')}-${slug || `nav-${index}`}`
   await shoot(prefix)
+  // نص الشاشة في اللوج: مراجعة الكلام والأرقام من غير ما نعتمد على البكسلات.
+  const pageText = await evaluate(
+    `(() => { const el = document.querySelector('.page'); return el ? (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 400) : '' })()`
+  )
+  console.log(`screen ${prefix}: ${JSON.stringify(pageText)}`)
 
   // تبويبات فرعية جوه الشاشة (شرائح): من غيرها شاشات زي «التقرير» و«السجل» في
   // صلاتي، و«السجّل» و«التقرير» في غيرها، مابتتصوّرش خالص. بنصوّر أول اتنين
