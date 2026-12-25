@@ -9,6 +9,7 @@ import {
   searchLessonNotes
 } from '../src/shared/lesson-notes.ts'
 import { computeNightThirds, computePrayerTimes, computeQibla, findPrayerCity } from '../src/shared/prayer.ts'
+import { zoned } from './city-time.mjs'
 import {
   computeWorshipSummary,
   emptyActivityStore,
@@ -29,7 +30,7 @@ test('toHijriDate produces valid Arabic-Indic Hijri date and weekday', () => {
 
 test('dailyIbadahNudges surfaces Friday Al-Kahf (page 293) and Night Al-Mulk (page 562)', () => {
   const cairo = findPrayerCity('cairo')
-  const fridayNight = new Date(2026, 11, 18, 22, 30) // Friday 18 Dec 2026, 22:30
+  const fridayNight = zoned(2026, 11, 18, 22, 30) // Friday 18 Dec 2026, 22:30 Cairo
   const sched = computePrayerTimes(fridayNight, cairo, { tzOffsetHours: 2 })
   const nudges = dailyIbadahNudges(fridayNight, sched)
   assert.ok(nudges.length >= 1)

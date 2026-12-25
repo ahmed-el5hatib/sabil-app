@@ -19,6 +19,7 @@ import { parseEpubBytes, parsePlainTextBook, stripHtmlToText } from '../src/shar
 import { computePrayerTimes, findPrayerCity, formatPrayerClock, nextPrayerInfo } from '../src/shared/prayer.ts'
 import { indexHadithFile, LIBRARY_CATALOG, searchHadithIndex, searchTafsirFile, tafsirAyahFromFile } from '../src/shared/library-core.ts'
 import { buildBackupPayload, parseBackupJson } from '../src/shared/backup.ts'
+import { zoned } from './city-time.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const quran = JSON.parse(fs.readFileSync(path.join(root, 'src/shared/content/quran.json'), 'utf8'))
@@ -170,7 +171,7 @@ test('offline astronomical prayer times match Cairo and Makkah bounds and comput
   assert.equal(makkah.isha - makkah.maghrib, 90, 'Umm al-Qura Isha is +90 min after Maghrib')
   assert.ok(formatPrayerClock(makkah.fajr).includes('ص'))
 
-  const next = nextPrayerInfo(new Date(2026, 5, 21, 13, 0), summerCairo)
+  const next = nextPrayerInfo(zoned(2026, 5, 21, 13, 0), summerCairo)
   assert.equal(next.key, 'asr')
   assert.ok(next.remainingMinutes > 0)
 })

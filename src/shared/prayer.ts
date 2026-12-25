@@ -356,6 +356,16 @@ export function cityNowMinutes(date: Date, timeZone?: string): number {
   return (((utcMinutes + offsetMinutes) % 1440) + 1440) % 1440
 }
 
+/**
+ * نفس اللحظة، لكن بأرقام ساعة المدينة: getHours/getDay/getDate بترجّع توقيت
+ * المدينة مش توقيت الجهاز. مفيدة لأي حاجة بتسأل «إحنا في أنهي يوم؟».
+ */
+export function cityWallDate(date: Date, timeZone?: string): Date {
+  if (!timeZone) return date
+  const shiftMinutes = Math.round(cityOffsetHours(timeZone, date) * 60) + date.getTimezoneOffset()
+  return new Date(date.getTime() + shiftMinutes * 60000)
+}
+
 export function postPrayerWindow(
   now: Date,
   schedule: PrayerSchedule,

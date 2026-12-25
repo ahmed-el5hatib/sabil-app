@@ -8,6 +8,7 @@ import {
   resolveEffectiveLocation
 } from '../src/shared/prayer.ts'
 import { RADIO_STATIONS } from '../src/shared/radio.ts'
+import { zoned } from './city-time.mjs'
 import { defaultSettings, normalizeSettings, THEME_OPTIONS } from '../src/shared/settings.ts'
 import { emptyActivityStore, recordPageReadData, recordTasbihTickData } from '../src/shared/stats.ts'
 import {
@@ -70,7 +71,7 @@ test('Worship tracker manages prayer states, Qada queue round-trip, and Sunnah t
 
 test('Missed/expiring prayer detection, active Iqama, daily report, weekly report, and 48h alarms work', () => {
   const settings = defaultSettings('')
-  const now = new Date(2026, 11, 17, 15, 0) // 3:00 PM Cairo
+  const now = zoned(2026, 11, 17, 15, 0) // 3:00 PM Cairo
   const sched = computePrayerScheduleForDate(now, settings)
   let store = emptyWorshipStore()
   const day = '2026-12-17'
@@ -80,7 +81,7 @@ test('Missed/expiring prayer detection, active Iqama, daily report, weekly repor
   assert.ok(nudges.some((n) => n.prayer === 'dhuhr' && n.kind === 'passed'))
 
   // Active Iqama 5 minutes after Dhuhr
-  const dhuhrTime = new Date(2026, 11, 17, Math.floor(sched.dhuhr / 60), (sched.dhuhr % 60) + 5)
+  const dhuhrTime = zoned(2026, 11, 17, Math.floor(sched.dhuhr / 60), (sched.dhuhr % 60) + 5)
   const iq = computeActiveIqama(dhuhrTime, sched, store.prefs)
   assert.ok(iq && iq.prayer === 'dhuhr' && iq.remainingMin === 10)
 
