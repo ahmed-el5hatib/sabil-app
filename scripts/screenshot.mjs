@@ -190,12 +190,14 @@ await send('Emulation.setDeviceMetricsOverride', {
 })
 // الواجهة بتترسم والمحتوى بيتحمّل؛ ثانيتين مش كفاية على رَنر بارد.
 await wait(12000)
-// سجل بسيط قبل أي صورة: البروفايل اللي الـCI بيشتغل عليه فاضي، فشاشات زي
-// «سجل العبادة» ونافذة المسح كانت بتتصوّر أصفار ومابنشوفش الكلام الحقيقي.
+// أول صورة قبل أي بذر: دي الحالة اللي المستخدم الجديد بيشوفها أول مرة،
+// وكانت بتضيع لما بقينا نبذر قبل التصوير.
+await shoot('00-start')
+// وبعدها سجل بسيط: البروفايل الفاضي بيخلي شاشات زي «سجل العبادة» ونافذة
+// المسح تتصوّر أصفار، فمابنشوفش الكلام الحقيقي اللي المستخدم هيقراه.
 await seedProfile()
 await evaluate(`location.reload()`)
 await wait(9000)
-await shoot('00-start')
 
 const labels = await evaluate(
   `[...document.querySelectorAll('.nav-item')].map((button) => (button.textContent || '').trim())`
