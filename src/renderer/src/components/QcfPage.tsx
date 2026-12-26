@@ -677,6 +677,13 @@ export default function QcfPage({
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
+    try {
+      const fr = element.getBoundingClientRect()
+      const pg = pageEl?.getBoundingClientRect()
+      const first = element.querySelector<HTMLElement>('.qcf-line')
+      const frst = first?.getBoundingClientRect()
+      console.error('QCFDBG fit-exit ' + JSON.stringify({ applied: +applied.toFixed(2), size: +size.toFixed(2), pageFont: pageEl ? getComputedStyle(pageEl).fontSize : '', frame: [+fr.x.toFixed(1), +fr.right.toFixed(1), +fr.width.toFixed(1)], page: pg ? [+pg.x.toFixed(1), +pg.right.toFixed(1), +pg.width.toFixed(1)] : null, firstLine: frst ? [+frst.x.toFixed(1), +frst.right.toFixed(1)] : null, padT: getComputedStyle(element.parentElement as HTMLElement).paddingTop }))
+    } catch { /* debug */ }
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
   }, [applyLineGeom])
