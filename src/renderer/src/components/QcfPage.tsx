@@ -227,6 +227,10 @@ export default function QcfPage({
       ? LINE_HEIGHT_RATIO * 1.74
       : LINE_HEIGHT_RATIO
     const target = Math.max(8, Math.min(MAX_SIZE, slot / ratio))
+    try {
+      const cs = getComputedStyle(host)
+      console.error('QCFDBG layout ' + JSON.stringify({ hostH: host.clientHeight, padT: cs.paddingTop, padB: cs.paddingBottom, hostW: host.clientWidth, pageW: +pageW.toFixed(1), pageH: +pageH.toFixed(1), frameH: +frameH.toFixed(1), target: +target.toFixed(2), size: +size.toFixed(2), count }))
+    } catch { /* debug only */ }
     setSize(target)
     // fontScale في التبعيات: من غيرها الـclosure بيفضل شايف أول نسبة، فالتكبير
     // ما بيغيّرش مقاس الورقة خالص (اتقفش على 0.22.26).
@@ -671,6 +675,9 @@ export default function QcfPage({
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
+    try {
+      console.error('QCFDBG fit ' + JSON.stringify({ applied: +applied.toFixed(2), size: +size.toFixed(2), frameH: +element.clientHeight.toFixed(1), pageW: +(pageEl?.clientWidth ?? 0).toFixed(1), key: fitKey }))
+    } catch { /* debug only */ }
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
   }, [applyLineGeom])
