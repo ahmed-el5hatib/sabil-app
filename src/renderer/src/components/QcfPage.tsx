@@ -692,6 +692,27 @@ export default function QcfPage({
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    // مسح تشخيصي لكل الصفحات (مش بيتنشر): صندوق الحبر مقابل صندوق الإطار على
+    // الأربع حواف، بأرقام الصفحة، عشان نعرف كل صفحة بيطلع فيها الحبر بره الإطار.
+    try {
+      const fr2 = element.getBoundingClientRect()
+      const unit2 = element.offsetWidth > 0 ? fr2.width / element.offsetWidth : 1
+      let il = Infinity
+      let ir = -Infinity
+      let it = Infinity
+      let ib = -Infinity
+      for (const w of Array.from(element.querySelectorAll<HTMLElement>('.qcf-w'))) {
+        const r = w.getBoundingClientRect()
+        if (r.width <= 0 || r.height <= 0) continue
+        if (r.left < il) il = r.left
+        if (r.right > ir) ir = r.right
+        if (r.top < it) it = r.top
+        if (r.bottom > ib) ib = r.bottom
+      }
+      if (isFinite(il) && unit2 > 0) {
+        console.error('QCFSWEEP ' + JSON.stringify({ page, frame: [+(fr2.width / unit2).toFixed(2), +(fr2.height / unit2).toFixed(2)], ink: [+((ir - il) / unit2).toFixed(2), +((ib - it) / unit2).toFixed(2)], d: { left: +((fr2.left - il) / unit2).toFixed(2), right: +((ir - fr2.right) / unit2).toFixed(2), top: +((fr2.top - it) / unit2).toFixed(2), bottom: +((ib - fr2.bottom) / unit2).toFixed(2) }, size: +applied.toFixed(2) }))
+      }
+    } catch { /* debug */ }
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
     // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
     // أو transition الـpadding لسه بيلعب — النص بيفضل في مكانه القديم ويطلع بره
