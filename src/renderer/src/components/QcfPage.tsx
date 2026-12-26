@@ -148,10 +148,6 @@ export default function QcfPage({
   const layout = useCallback(() => {
     const boxEl = box.current
     const host = boxEl?.parentElement
-    try {
-      const cs0 = host ? getComputedStyle(host) : null
-      console.error('QCFDBG layout-enter ' + JSON.stringify({ host: !!host, cls: host?.className, hostH: host?.clientHeight, padT: cs0?.paddingTop, padB: cs0?.paddingBottom }))
-    } catch { /* debug */ }
     if (!boxEl || !host) return
     // المساحة المتاحة هي صندوق المحتوى، مش clientHeight: في قارئ ملء الشاشة
     // المساحة بتحجز ٩٢ فوق و١٠٤ تحت لشرائط التحكم، وclientHeight بيحسبهم
@@ -258,7 +254,6 @@ export default function QcfPage({
     // من غير تصفير عدّاد التصحيحات: تصفيره هنا كان بيخلي كل تغيير في مقاس
     // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
     const fit = (): void => {
-      try { console.error('QCFDBG ro ' + JSON.stringify({ hostH: host.clientHeight, hostW: host.clientWidth, padT: getComputedStyle(host).paddingTop })) } catch { /* debug */ }
       layout()
     }
     fit()
@@ -356,12 +351,6 @@ export default function QcfPage({
     const offY = (fr.top - pr.top) / unit
     const pageW = pageEl.clientWidth
     const pageH = pageEl.clientHeight
-    // تشخيص مؤقت: الصناديق اللي الهندسة بتتحسب عليها. عند ١٤٠٪ الحبر بيطلع بره
-    // الإطار، والمطلوب نعرف نسبة الإطار للصفحة ومين اللي بيتحجّم (transform/حشو).
-    try {
-      const csP = getComputedStyle(pageEl)
-      console.error('QCFDBG geom ' + JSON.stringify({ pageW, pageH, frameW: +(fr.width / unit).toFixed(1), frameH: +(fr.height / unit).toFixed(1), unit: +unit.toFixed(3), offX: +offX.toFixed(1), offY: +offY.toFixed(1), pageRect: [+pr.left.toFixed(1), +pr.right.toFixed(1)], frameRect: [+fr.left.toFixed(1), +fr.right.toFixed(1)], pad: csP.padding, transform: csP.transform, width: csP.width, height: csP.height, rows: rows.length }))
-    } catch { /* debug */ }
     // إزاحة رأسية واحدة للصفحة كلها (نسبة من ارتفاع الصفحة). الصفحات اللي
     // تباعدها متساوي زي الطبعة بتحتاج رقم واحد بدل ١٥ صف: الكتلة بتتحرك
     // كلها، والتباعد ما بيتغيّرش. الرقم بيتحسب من فرق أول حبر بينّا وبين
@@ -590,7 +579,6 @@ export default function QcfPage({
       line.style.left = ''
       line.style.right = ''
     }
-    try { console.error('QCFDBG fit-enter ' + JSON.stringify({ frameH: +element.clientHeight.toFixed(1), frameW: +element.clientWidth.toFixed(1), size })) } catch { /* debug */ }
     const startFrameW = element.clientWidth
     const startFrameH = element.clientHeight
     const pageElForKey = box.current
@@ -702,13 +690,6 @@ export default function QcfPage({
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
-    try {
-      const fr = element.getBoundingClientRect()
-      const pg = pageEl?.getBoundingClientRect()
-      const first = element.querySelector<HTMLElement>('.qcf-line')
-      const frst = first?.getBoundingClientRect()
-      console.error('QCFDBG fit-exit ' + JSON.stringify({ applied: +applied.toFixed(2), size: +size.toFixed(2), pageFont: pageEl ? getComputedStyle(pageEl).fontSize : '', frame: [+fr.x.toFixed(1), +fr.right.toFixed(1), +fr.width.toFixed(1)], page: pg ? [+pg.x.toFixed(1), +pg.right.toFixed(1), +pg.width.toFixed(1)] : null, firstLine: frst ? [+frst.x.toFixed(1), +frst.right.toFixed(1)] : null, padT: getComputedStyle(element.parentElement as HTMLElement).paddingTop }))
-    } catch { /* debug */ }
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
@@ -728,11 +709,6 @@ export default function QcfPage({
       const dy = now.top - probe.top
       const dh = now.height - probe.height
       const moved = Math.abs(dx) > 0.5 || Math.abs(dw) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(dh) > 0.5
-      try {
-        const pg = box.current?.getBoundingClientRect()
-        const first = el.querySelector<HTMLElement>('.qcf-line')?.getBoundingClientRect()
-        console.error('QCFDBG settle ' + JSON.stringify({ moved, dx: +dx.toFixed(1), dw: +dw.toFixed(1), dy: +dy.toFixed(1), dh: +dh.toFixed(1), before: [+probe.left.toFixed(1), +probe.right.toFixed(1)], after: [+now.left.toFixed(1), +now.right.toFixed(1)], page: pg ? [+pg.left.toFixed(1), +pg.right.toFixed(1), +pg.width.toFixed(1)] : null, firstLine: first ? [+first.left.toFixed(1), +first.right.toFixed(1)] : null }))
-      } catch { /* debug */ }
       if (!moved) return
       applyLineGeom(applied)
       if (nudgeTries.current < 3) {
