@@ -640,7 +640,13 @@ export default function QcfPage({
     // كده كانت خطوة واحدة بس لكل تغيير إطار، فالسطور كانت تقف 13% جوّه
     // الإطار على صفحات رؤوس السور وما فيش تصحيح تاني.
     const pageEl = element.parentElement
-    const pageScale = pageEl && size > 0 ? parseFloat(getComputedStyle(pageEl).fontSize) / size : 1
+    // مقاس حرف الورقة لازم يساوي المقاس اللي بنقيس عليه. حلقة الضبط بتكتب
+    // مقاسات وسيطة على الورقة، ولما الضبط يستقر على نفس قيمة الـstate، React
+    // ما بيعيدش الرندر فالمقاس الوسيط بيفضل مكتوب والهندسة بتتحسب على غيره —
+    // النص بيطلع بره الإطار (اتقفش بالأرقام على الجهاز ٢٦ ديسمبر: pageFont
+    // 15.3px والهندسة على 26).
+    if (pageEl) pageEl.style.fontSize = `${size.toFixed(2)}px`
+    const pageScale = 1
     let applied = size
     for (let pass = 0; pass < 4; pass += 1) {
       const lines = textLines()
@@ -660,6 +666,7 @@ export default function QcfPage({
       applied = next
       if (pageEl) pageEl.style.fontSize = `${(applied * (pageScale || 1)).toFixed(2)}px`
     }
+    if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
     if (Math.abs(applied - size) > 0.05) setSize(applied)
     // بعد ما المقاس يستقر: توزيع الفرق المتبقي على الكلمات (التبرير).
     for (const line of textLines()) {
