@@ -263,6 +263,34 @@ export default function QcfPage({
     return () => window.removeEventListener('qcf4-blocks', onBlocks)
   }, [layout])
 
+  // قراءة واحدة بعد ما كل حاجة تستقر (٢٫٥ ثانية): مقاس الحرف الفعلي وعرض
+  // أوسع سطر وعرض الإطار، عشان نقارن الصفحات ببعضها على حالة نهائية واحدة.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        const el = frame.current
+        const pg = box.current
+        if (!el || !pg) return
+        const fr = el.getBoundingClientRect()
+        const unit = el.offsetWidth > 0 ? fr.width / el.offsetWidth : 1
+        let widest = 0
+        for (const line of Array.from(el.querySelectorAll<HTMLElement>('.qcf-line'))) {
+          if (line.querySelector('.qcf-band')) continue
+          let l0 = Infinity
+          let r0 = -Infinity
+          for (const w of Array.from(line.children)) {
+            const r = w.getBoundingClientRect()
+            if (r.left < l0) l0 = r.left
+            if (r.right > r0) r0 = r.right
+          }
+          if (r0 - l0 > widest) widest = r0 - l0
+        }
+        console.error('QCFFINAL ' + JSON.stringify({ page, font: getComputedStyle(pg).fontSize, frameW: +(fr.width / unit).toFixed(1), frameH: +(fr.height / unit).toFixed(1), widest: +(widest / unit).toFixed(1), pageH: pg.clientHeight }))
+      } catch { /* debug */ }
+    }, 2500)
+    return () => window.clearTimeout(t)
+  }, [page])
+
   useEffect(() => {
     const host = box.current?.parentElement
     if (!host) return
