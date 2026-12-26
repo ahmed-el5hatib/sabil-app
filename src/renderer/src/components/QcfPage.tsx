@@ -202,12 +202,18 @@ export default function QcfPage({
     // ٢٦ ديسمبر). فبناخد الكتلة المقيسة لكل صفحة كاملة، بسورتها كمان.
     const blk = (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
     const inkInset = 0.0035
+    // الإطار لازم يبقى بره حبر الطبعة شوية، زي ما الطبعة بترسم حد بره حبرها: لو
+    // وقف على صندوق الحبر بالظبط، آخر سطر يبقى ملامس للحد الذهبي — تقنيًا جوّه،
+    // وبالعين مش جوّه. ١٫٢٪ من ارتفاع الصفحة (≈٧px عند ٥٥٨) بتنزّل الحد تحت
+    // آخر سطر بمسافة باينة. بتتطبق على صفحات السور بس، عشان الصفحات اللي كانت
+    // سليمة ما تتحركش ولا بكسل.
+    const bandAir = hasBand ? 0.012 : 0
     const padTopFrac = blk
-      ? Math.max(0.02, blk[0] - inkInset)
-      : frameBox ? frameBox[0] : MARGIN_TOP
+      ? Math.max(0.02, blk[0] - inkInset - bandAir)
+      : frameBox ? Math.max(0.02, frameBox[0] - bandAir) : MARGIN_TOP
     const padBottomFrac = blk
-      ? Math.max(0.02, 1 - blk[1] - inkInset)
-      : frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
+      ? Math.max(0.02, 1 - blk[1] - inkInset + bandAir)
+      : frameBox ? Math.max(0.02, 1 - frameBox[1] + bandAir) : MARGIN_BOTTOM
     // هامش الصفحة من frames.json، مع تصحيح لكل صفحة: pdt/pdb بيقلّلو الهامش
     // (يعني بيكبّروا الإطار) لما كتلة حبر الطبعة أطول من كتلتنا — التباعد في
     // الصفحة الكاملة جاي من ارتفاع الإطار، مش من مقاس الحرف (ص٥٧٢: كتلتنا
