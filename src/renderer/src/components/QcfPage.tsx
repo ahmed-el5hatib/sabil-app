@@ -724,27 +724,7 @@ export default function QcfPage({
       const dy = now.top - probe.top
       const dh = now.height - probe.height
       const moved = Math.abs(dx) > 0.5 || Math.abs(dw) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(dh) > 0.5
-      // مسح تشخيصي (مش بيتنشر): صندوق الحبر مقابل صندوق الإطار على الأربع حواف،
-      // بيتسجل هنا بعد ما الضبط يستقر (مش وسط الدورة) عشان الأرقام تتكرر.
-      try {
-        const fr2 = el.getBoundingClientRect()
-        const unit2 = el.offsetWidth > 0 ? fr2.width / el.offsetWidth : 1
-        let il = Infinity
-        let ir = -Infinity
-        let it = Infinity
-        let ib = -Infinity
-        for (const w of Array.from(el.querySelectorAll<HTMLElement>('.qcf-w'))) {
-          const r = w.getBoundingClientRect()
-          if (r.width <= 0 || r.height <= 0) continue
-          if (r.left < il) il = r.left
-          if (r.right > ir) ir = r.right
-          if (r.top < it) it = r.top
-          if (r.bottom > ib) ib = r.bottom
-        }
-        if (isFinite(il) && unit2 > 0) {
-          console.error('QCFSWEEP ' + JSON.stringify({ page, frame: [+(fr2.width / unit2).toFixed(2), +(fr2.height / unit2).toFixed(2)], ink: [+((ir - il) / unit2).toFixed(2), +((ib - it) / unit2).toFixed(2)], d: { left: +((fr2.left - il) / unit2).toFixed(2), right: +((ir - fr2.right) / unit2).toFixed(2), top: +((fr2.top - it) / unit2).toFixed(2), bottom: +((ib - fr2.bottom) / unit2).toFixed(2) }, size: +applied.toFixed(2) }))
-        }
-      } catch { /* debug */ }
+
       if (!moved) return
       applyLineGeom(applied)
       if (nudgeTries.current < 3) {
