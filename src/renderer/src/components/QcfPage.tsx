@@ -85,6 +85,10 @@ export default function QcfPage({
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [size, setSize] = useState(26)
+  // لو الإطار اتغيّر أثناء الضبط (سكرول بار ظهر أو اختفى، أو المساحة لسه بتتحرك)
+  // بنعيد الضبط مرة كمان بدل ما الهندسة تفضل على المقاس القديم.
+  const [nudge, setNudge] = useState(0)
+  const nudgeTries = useRef(0)
   // المساحة (بما فيها حشوة شرائط التحكم) بتتغيّر لما المستخدم يخفي الأدوات أو
   // يكبّر. المقاس لوحده مش كفاية: الهندسة (موضع وعرض كل سطر) لازم تتحسب تاني
   // على عرض الورقة الجديد، وإلا النص يفضل بعرض الورقة القديمة ويطلع بره الإطار
@@ -575,6 +579,8 @@ export default function QcfPage({
       line.style.right = ''
     }
     try { console.error('QCFDBG fit-enter ' + JSON.stringify({ frameH: +element.clientHeight.toFixed(1), frameW: +element.clientWidth.toFixed(1), size })) } catch { /* debug */ }
+    const startFrameW = element.clientWidth
+    const startFrameH = element.clientHeight
     const pageElForKey = box.current
     const fitKey = [
       element.clientWidth.toFixed(2),
@@ -693,6 +699,16 @@ export default function QcfPage({
     } catch { /* debug */ }
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    if (
+      (Math.abs(element.clientWidth - startFrameW) > 0.5 ||
+        Math.abs(element.clientHeight - startFrameH) > 0.5) &&
+      nudgeTries.current < 3
+    ) {
+      nudgeTries.current += 1
+      window.requestAnimationFrame(() => setNudge((n) => n + 1))
+    } else {
+      nudgeTries.current = 0
+    }
   }, [applyLineGeom])
 
   // شريط رأس السورة: المطبوعة شريط عريض قصير — ٠٫٨٣٧ من عرض الصفحة،
@@ -1023,7 +1039,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, layout, fitWidth, fitHeader])
+  }, [ready, page, layout, fitWidth, fitHeader, nudge])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
