@@ -249,18 +249,31 @@ export default function QcfPage({
       const cs = getComputedStyle(host)
       return [host.clientWidth, host.clientHeight, cs.paddingTop, cs.paddingBottom].join('|')
     }
+    // الحشوة بتتحرك بأنيميشن (transition: padding) لما الأدوات تظهر/تختفي،
+    // فالـResizeObserver بينادي عشرات المرات على قيم وسيطة. إعادة الحساب على
+    // قيمة وسيطة بتسيب الهندسة على مقاس نص الطريق (اتقفش على الجهاز: النص
+    // ٣٥px بره الإطار بعد إظهار الأدوات). فبنأجّل إعادة الضبط لما التغيير
+    // يستقر، وبنسيب layout() الفوري للمقاس بس.
+    let settleTimer = 0
     const fit = (): void => {
       const key = hostKey()
       if (key !== lastHostKey.current) {
         lastHostKey.current = key
-        setResizeTick((t) => t + 1)
+        window.clearTimeout(settleTimer)
+        settleTimer = window.setTimeout(() => {
+          setResizeTick((t) => t + 1)
+          layout()
+        }, 450)
       }
       layout()
     }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(host)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      window.clearTimeout(settleTimer)
+    }
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
   }, [layout, data, ready, fontScale])
