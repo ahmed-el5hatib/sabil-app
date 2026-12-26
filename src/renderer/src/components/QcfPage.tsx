@@ -635,13 +635,7 @@ export default function QcfPage({
     // الإطار على صفحات رؤوس السور وما فيش تصحيح تاني.
     const pageEl = element.parentElement
     const pageScale = pageEl && size > 0 ? parseFloat(getComputedStyle(pageEl).fontSize) / size : 1
-    // ابدأ من مقاس محسوب على الإطار الحالي، مش من المقاس القديم: لما المساحة
-    // تصغر (إظهار الأدوات)، البدء من مقاس المساحة الكبيرة كان بيسيب المقاس
-    // كبير لو اللفات الأربع ما لحقتش تنزّله، والنتيجة تتخزّن بمفتاح المساحة
-    // الجديدة فيقفل الغلط — النص ٣٥px بره الإطار (٢٦ ديسمبر).
-    const frameSlot = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
-    let applied = Math.max(8, Math.min(size, Math.min(MAX_SIZE, frameSlot)))
-    let converged = false
+    let applied = size
     for (let pass = 0; pass < 4; pass += 1) {
       const lines = textLines()
       if (!lines.length) return
@@ -649,10 +643,7 @@ export default function QcfPage({
       const widest = measureWidest(lines)
       if (!widest) return
       const ratio = inner / widest
-      if (ratio > 0.99 && ratio < 1.01) {
-        converged = true
-        break
-      }
+      if (ratio > 0.99 && ratio < 1.01) break
       // سقف المقاس = ارتفاع الإطار ÷ عدد السطور ÷ نسبة ارتفاع السطر. لو الطبعة
       // حبرها أطول من كده على صفحة معيّنة، السقف بيمنع المقاس يكبر وحبرنا يطلع
       // أقصر من الطبعة (ص٥٧٢: −٤٫٨٪). fh مفتاح لكل صفحة على السقف ده.
@@ -680,9 +671,7 @@ export default function QcfPage({
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
-    // بنخزّن بس لو الضبط وصل (العرض داخل ±١٪)؛ التخزين بعد لفة ما وصلتش
-    // بيثبّت مقاس غلط على مفتاح المساحة الجديدة ومش بيتصحح تاني.
-    fitScale.current = converged ? { key: fitKey, scale: applied } : null
+    fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
   }, [applyLineGeom])
 
