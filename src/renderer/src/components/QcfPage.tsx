@@ -55,7 +55,6 @@ export default function QcfPage({
   page,
   paper,
   fontScale,
-  layoutKey,
   selectedAyah,
   reflectionKeys,
   onSelectAyah
@@ -63,8 +62,6 @@ export default function QcfPage({
   page: number
   paper: string
   fontScale: number
-  /** يتغيّر لما مساحة القراءة تتغيّر من برّه (إخفاء/إظهار الأدوات) عشان الضبط يعيد نفسه. */
-  layoutKey?: number
   selectedAyah: { sura: number; aya: number } | null
   reflectionKeys: Set<string>
   onSelectAyah: (sura: number, aya: number) => void
@@ -233,7 +230,7 @@ export default function QcfPage({
     setSize(target)
     // fontScale في التبعيات: من غيرها الـclosure بيفضل شايف أول نسبة، فالتكبير
     // ما بيغيّرش مقاس الورقة خالص (اتقفش على 0.22.26).
-  }, [page, data, fontScale, layoutKey])
+  }, [page, data, fontScale])
 
   useEffect(() => {
     const onBlocks = (): void => layout()
@@ -1006,7 +1003,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, layout, fitWidth, fitHeader, layoutKey])
+  }, [ready, page, layout, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
