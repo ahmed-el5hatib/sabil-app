@@ -89,6 +89,7 @@ export default function QcfPage({
   // بنعيد الضبط مرة كمان بدل ما الهندسة تفضل على المقاس القديم.
   const [nudge, setNudge] = useState(0)
   const nudgeTries = useRef(0)
+  const fitPass = useRef(0)
   // المساحة (بما فيها حشوة شرائط التحكم) بتتغيّر لما المستخدم يخفي الأدوات أو
   // يكبّر. المقاس لوحده مش كفاية: الهندسة (موضع وعرض كل سطر) لازم تتحسب تاني
   // على عرض الورقة الجديد، وإلا النص يفضل بعرض الورقة القديمة ويطلع بره الإطار
@@ -706,6 +707,20 @@ export default function QcfPage({
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    // تشخيص صفحة ٦٠٠ (فرع، مش main): إيه اللي الكور بيحسبه وإيه اللي الـview بيرسمه.
+    try {
+      fitPass.current += 1
+      const fr3 = element.getBoundingClientRect()
+      const u3 = element.offsetWidth > 0 ? fr3.width / element.offsetWidth : 1
+      const els = Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))
+      const heights = els.map((el) => +((el.getBoundingClientRect().height) / u3).toFixed(1))
+      const tops = els.map((el) => +(((el.getBoundingClientRect().top - fr3.top) / u3)).toFixed(1))
+      const styleH = els.map((el) => +((parseFloat(el.style.height) || 0).toFixed(1)))
+      const first = els[0]
+      const fs = first ? parseFloat(getComputedStyle(first).fontSize) : 0
+      const lh = first ? getComputedStyle(first).lineHeight : ''
+      console.error('QCFP600 ' + JSON.stringify({ page, pass: fitPass.current, size: +applied.toFixed(2), frameH: +(fr3.height / u3).toFixed(1), lines: els.length, fs: +fs.toFixed(2), lh, heights, styleH, tops, blockH: +(((els[els.length - 1]?.getBoundingClientRect().bottom - fr3.top) / u3)).toFixed(1) }))
+    } catch { /* debug */ }
 
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
     // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
