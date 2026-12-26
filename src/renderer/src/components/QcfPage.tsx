@@ -85,6 +85,12 @@ export default function QcfPage({
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [size, setSize] = useState(26)
+  // المساحة (بما فيها حشوة شرائط التحكم) بتتغيّر لما المستخدم يخفي الأدوات أو
+  // يكبّر. المقاس لوحده مش كفاية: الهندسة (موضع وعرض كل سطر) لازم تتحسب تاني
+  // على عرض الورقة الجديد، وإلا النص يفضل بعرض الورقة القديمة ويطلع بره الإطار
+  // (اتقفش على الجهاز ٢٦ ديسمبر: ٤٧px شمال بعد إخفاء الأدوات).
+  const [resizeTick, setResizeTick] = useState(0)
+  const lastHostKey = useRef('')
 
   // المقاس المخزّن بتاع صفحة تانية ما ينفعش يتحسب لهذه الصفحة.
   useEffect(() => {
@@ -239,7 +245,16 @@ export default function QcfPage({
     if (!host) return
     // من غير تصفير عدّاد التصحيحات: تصفيره هنا كان بيخلي كل تغيير في مقاس
     // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
+    const hostKey = (): string => {
+      const cs = getComputedStyle(host)
+      return [host.clientWidth, host.clientHeight, cs.paddingTop, cs.paddingBottom].join('|')
+    }
     const fit = (): void => {
+      const key = hostKey()
+      if (key !== lastHostKey.current) {
+        lastHostKey.current = key
+        setResizeTick((t) => t + 1)
+      }
       layout()
     }
     fit()
@@ -999,7 +1014,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, layout, fitWidth, fitHeader])
+  }, [ready, page, layout, fitWidth, fitHeader, resizeTick])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
