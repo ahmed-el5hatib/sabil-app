@@ -722,7 +722,7 @@ export default function QcfPage({
         console.error('QCFDBG settle ' + JSON.stringify({ moved, dx: +dx.toFixed(1), dw: +dw.toFixed(1), dy: +dy.toFixed(1), dh: +dh.toFixed(1), before: [+probe.left.toFixed(1), +probe.right.toFixed(1)], after: [+now.left.toFixed(1), +now.right.toFixed(1)], page: pg ? [+pg.left.toFixed(1), +pg.right.toFixed(1), +pg.width.toFixed(1)] : null, firstLine: first ? [+first.left.toFixed(1), +first.right.toFixed(1)] : null }))
       } catch { /* debug */ }
       if (!moved) return
-      applyLineGeom(fitScale.current.scale)
+      applyLineGeom(applied)
       if (nudgeTries.current < 3) {
         nudgeTries.current += 1
         setNudge((n) => n + 1)
