@@ -699,6 +699,35 @@ export default function QcfPage({
     } catch { /* debug */ }
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
+    // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
+    // أو transition الـpadding لسه بيلعب — النص بيفضل في مكانه القديم ويطلع بره
+    // الإطار. اتقفش بالأرقام على الجهاز ٢٦ ديسمبر: fit-exit سجّل frame.right
+    // ٣٦٩٫٣ والحبر في الاسكرين شوت وقف عند ١٠٤٠px (٣٦٩٫٨) مقابل إطار ٣٦٠٫٩.
+    // فبنقيس تاني بعد ما الحركة تستقر، ولو الإطار اتحرك بنعيد تطبيق الهندسة على
+    // نفس المقاس ونعيد الضبط مرة (بسقف nudgeTries).
+    const probe = element.getBoundingClientRect()
+    window.setTimeout(() => {
+      const el = frame.current
+      if (!el) return
+      const now = el.getBoundingClientRect()
+      const dx = now.left - probe.left
+      const dw = now.width - probe.width
+      const dy = now.top - probe.top
+      const dh = now.height - probe.height
+      const moved = Math.abs(dx) > 0.5 || Math.abs(dw) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(dh) > 0.5
+      try {
+        const pg = box.current?.getBoundingClientRect()
+        const first = el.querySelector<HTMLElement>('.qcf-line')?.getBoundingClientRect()
+        console.error('QCFDBG settle ' + JSON.stringify({ moved, dx: +dx.toFixed(1), dw: +dw.toFixed(1), dy: +dy.toFixed(1), dh: +dh.toFixed(1), before: [+probe.left.toFixed(1), +probe.right.toFixed(1)], after: [+now.left.toFixed(1), +now.right.toFixed(1)], page: pg ? [+pg.left.toFixed(1), +pg.right.toFixed(1), +pg.width.toFixed(1)] : null, firstLine: first ? [+first.left.toFixed(1), +first.right.toFixed(1)] : null }))
+      } catch { /* debug */ }
+      if (!moved) return
+      applyLineGeom(fitScale.current.scale)
+      if (nudgeTries.current < 3) {
+        nudgeTries.current += 1
+        setNudge((n) => n + 1)
+      }
+    }, 900)
     if (
       (Math.abs(element.clientWidth - startFrameW) > 0.5 ||
         Math.abs(element.clientHeight - startFrameH) > 0.5) &&
