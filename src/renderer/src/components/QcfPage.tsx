@@ -262,6 +262,52 @@ export default function QcfPage({
     return () => window.removeEventListener('qcf4-blocks', onBlocks)
   }, [layout])
 
+  // الضبط كان بيشتغل والمساحة لسه بتتحرك: شرائط التحكم بتتحجز بـpadding والـ
+  // transition بيمشي بعد أول paint، فالصفحة كانت بتتقاس على ارتفاع ٤٤١ مرة وعلى
+  // ٥٥٨ مرة في نفس الفتحة، ومقاس الحرف بيطلع من اللي ييجي آخر (اتقفش على الجهاز
+  // ٢٦ ديسمبر: ص٦٠٠ ١١٫٧٥ مقابل ص١٠٠ ١٥٫٣٠، والفرق كله من ارتفاع المساحة).
+  // ResizeObserver مش بيرصد حركة الـpadding على WebView أندرويد، فبنقيس المساحة
+  // بإطار-بإطار لحد ما تثبت، وبعدين نعيد الضبط مرة واحدة.
+  const settleRaf = useRef(0)
+  useEffect(() => {
+    const host = box.current?.parentElement
+    if (!host) return
+    let cancelled = false
+    let frames = 0
+    let stable = 0
+    const contentH = (): number => {
+      const cs = getComputedStyle(host)
+      return (
+        host.clientHeight -
+        (parseFloat(cs.paddingTop) || 0) -
+        (parseFloat(cs.paddingBottom) || 0)
+      )
+    }
+    let last = contentH()
+    const tick = (): void => {
+      if (cancelled) return
+      frames += 1
+      const h = contentH()
+      if (Math.abs(h - last) < 0.5) stable += 1
+      else {
+        stable = 0
+        last = h
+      }
+      // ٣ إطارات ثابتة = المساحة استقرت: إعادة ضبط واحدة، وخلاص.
+      if (stable >= 3 || frames > 120) {
+        layout()
+        return
+      }
+      settleRaf.current = window.requestAnimationFrame(tick)
+    }
+    settleRaf.current = window.requestAnimationFrame(tick)
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(settleRaf.current)
+    }
+    // page في التبعيات: كل صفحة ليها مساحة ممكن تكون اتغيّرت قبل ما تتقفل.
+  }, [layout, page])
+
   useEffect(() => {
     const host = box.current?.parentElement
     if (!host) return
