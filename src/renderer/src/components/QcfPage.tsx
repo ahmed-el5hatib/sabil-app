@@ -200,7 +200,7 @@ export default function QcfPage({
     // لـ٩٠٫١ من ارتفاع الصفحة — يعني الإطار كان مرسوم جوّه صندوق حبر الطبعة،
     // وآخر سطر بيعدّي حدّه السفلي (٨٦ صفحة من ٩٨ صفحة سورة، مسح ٦٠٤ صفحة
     // ٢٦ ديسمبر). فبناخد الكتلة المقيسة لكل صفحة كاملة، بسورتها كمان.
-    const blk = (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
+    const blk = !hasBand && (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
     const inkInset = 0.0035
     // الإطار لازم يبقى بره حبر الطبعة شوية، زي ما الطبعة بترسم حد بره حبرها: لو
     // وقف على صندوق الحبر بالظبط، آخر سطر يبقى ملامس للحد الذهبي — تقنيًا جوّه،
@@ -210,13 +210,16 @@ export default function QcfPage({
     // الهامش السفلي = المسافة من آخر حبر لآخر الصفحة، فزيادة الإطار معناها
     // تقليل الهامش (طرح bandAir)، مش زيادته. أول محاولة (٢٦ ديسمبر) زوّدته
     // فالإطار فضل ضيق و٧٣ صفحة سورة لسه بتعدّي الحد.
-    const bandAir = hasBand ? 0.012 : 0
+    // ضابط قياس (مؤقت، مش للنشر): رجّعنا سلوك الإطار القديم مع سيبنا سجل
+    // QCFSWEEP بعد الاستقرار، عشان نقدر ننسب أي فرق على الصفحات اللي مالها
+    // سورة لتغيير الإطار نفسه مش لأداة القياس.
+    const bandAir = 0
     const padTopFrac = blk
-      ? Math.max(0.02, blk[0] - (hasBand ? bandAir : inkInset))
-      : frameBox ? Math.max(0.02, frameBox[0] - bandAir) : MARGIN_TOP
+      ? Math.max(0.02, blk[0] - inkInset)
+      : frameBox ? frameBox[0] : MARGIN_TOP
     const padBottomFrac = blk
-      ? Math.max(0.02, 1 - blk[1] - (hasBand ? bandAir : inkInset))
-      : frameBox ? Math.max(0.02, 1 - frameBox[1] - bandAir) : MARGIN_BOTTOM
+      ? Math.max(0.02, 1 - blk[1] - inkInset)
+      : frameBox ? Math.max(0.02, 1 - frameBox[1]) : MARGIN_BOTTOM
     // هامش الصفحة من frames.json، مع تصحيح لكل صفحة: pdt/pdb بيقلّلو الهامش
     // (يعني بيكبّروا الإطار) لما كتلة حبر الطبعة أطول من كتلتنا — التباعد في
     // الصفحة الكاملة جاي من ارتفاع الإطار، مش من مقاس الحرف (ص٥٧٢: كتلتنا
