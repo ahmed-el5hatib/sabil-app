@@ -285,7 +285,28 @@ export default function QcfPage({
           }
           if (r0 - l0 > widest) widest = r0 - l0
         }
-        console.error('QCFFINAL ' + JSON.stringify({ page, font: getComputedStyle(pg).fontSize, frameW: +(fr.width / unit).toFixed(1), frameH: +(fr.height / unit).toFixed(1), widest: +(widest / unit).toFixed(1), pageH: pg.clientHeight }))
+        const fam = getComputedStyle(pg).fontFamily
+        const measure = (): number => {
+          let w2 = 0
+          for (const line of Array.from(el.querySelectorAll<HTMLElement>('.qcf-line'))) {
+            if (line.querySelector('.qcf-band')) continue
+            let l0 = Infinity
+            let r0 = -Infinity
+            for (const w of Array.from(line.children)) {
+              const r = w.getBoundingClientRect()
+              if (r.left < l0) l0 = r.left
+              if (r.right > r0) r0 = r.right
+            }
+            if (r0 - l0 > w2) w2 = r0 - l0
+          }
+          return +(w2 / unit).toFixed(1)
+        }
+        console.error('QCFFINAL ' + JSON.stringify({ page, font: getComputedStyle(pg).fontSize, frameW: +(fr.width / unit).toFixed(1), frameH: +(fr.height / unit).toFixed(1), widest: +(widest / unit).toFixed(1), pageH: pg.clientHeight, fam, fontsStatus: document.fonts.status, famReady: document.fonts.check(`1em ${fam.split(',')[0]}`) }))
+        void document.fonts.ready.then(() => {
+          try {
+            console.error('QCFFONT ' + JSON.stringify({ page, before: +(widest / unit).toFixed(1), after: measure(), fontsStatus: document.fonts.status, famReady: document.fonts.check(`1em ${fam.split(',')[0]}`), font: getComputedStyle(pg).fontSize }))
+          } catch { /* debug */ }
+        })
       } catch { /* debug */ }
     }, 2500)
     return () => window.clearTimeout(t)
