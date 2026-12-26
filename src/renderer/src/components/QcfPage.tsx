@@ -207,13 +207,16 @@ export default function QcfPage({
     // وبالعين مش جوّه. ١٫٢٪ من ارتفاع الصفحة (≈٧px عند ٥٥٨) بتنزّل الحد تحت
     // آخر سطر بمسافة باينة. بتتطبق على صفحات السور بس، عشان الصفحات اللي كانت
     // سليمة ما تتحركش ولا بكسل.
+    // الهامش السفلي = المسافة من آخر حبر لآخر الصفحة، فزيادة الإطار معناها
+    // تقليل الهامش (طرح bandAir)، مش زيادته. أول محاولة (٢٦ ديسمبر) زوّدته
+    // فالإطار فضل ضيق و٧٣ صفحة سورة لسه بتعدّي الحد.
     const bandAir = hasBand ? 0.012 : 0
     const padTopFrac = blk
-      ? Math.max(0.02, blk[0] - inkInset - bandAir)
+      ? Math.max(0.02, blk[0] - (hasBand ? bandAir : inkInset))
       : frameBox ? Math.max(0.02, frameBox[0] - bandAir) : MARGIN_TOP
     const padBottomFrac = blk
-      ? Math.max(0.02, 1 - blk[1] - inkInset + bandAir)
-      : frameBox ? Math.max(0.02, 1 - frameBox[1] + bandAir) : MARGIN_BOTTOM
+      ? Math.max(0.02, 1 - blk[1] - (hasBand ? bandAir : inkInset))
+      : frameBox ? Math.max(0.02, 1 - frameBox[1] - bandAir) : MARGIN_BOTTOM
     // هامش الصفحة من frames.json، مع تصحيح لكل صفحة: pdt/pdb بيقلّلو الهامش
     // (يعني بيكبّروا الإطار) لما كتلة حبر الطبعة أطول من كتلتنا — التباعد في
     // الصفحة الكاملة جاي من ارتفاع الإطار، مش من مقاس الحرف (ص٥٧٢: كتلتنا
@@ -703,27 +706,7 @@ export default function QcfPage({
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
-    // مسح تشخيصي لكل الصفحات (مش بيتنشر): صندوق الحبر مقابل صندوق الإطار على
-    // الأربع حواف، بأرقام الصفحة، عشان نعرف كل صفحة بيطلع فيها الحبر بره الإطار.
-    try {
-      const fr2 = element.getBoundingClientRect()
-      const unit2 = element.offsetWidth > 0 ? fr2.width / element.offsetWidth : 1
-      let il = Infinity
-      let ir = -Infinity
-      let it = Infinity
-      let ib = -Infinity
-      for (const w of Array.from(element.querySelectorAll<HTMLElement>('.qcf-w'))) {
-        const r = w.getBoundingClientRect()
-        if (r.width <= 0 || r.height <= 0) continue
-        if (r.left < il) il = r.left
-        if (r.right > ir) ir = r.right
-        if (r.top < it) it = r.top
-        if (r.bottom > ib) ib = r.bottom
-      }
-      if (isFinite(il) && unit2 > 0) {
-        console.error('QCFSWEEP ' + JSON.stringify({ page, frame: [+(fr2.width / unit2).toFixed(2), +(fr2.height / unit2).toFixed(2)], ink: [+((ir - il) / unit2).toFixed(2), +((ib - it) / unit2).toFixed(2)], d: { left: +((fr2.left - il) / unit2).toFixed(2), right: +((ir - fr2.right) / unit2).toFixed(2), top: +((fr2.top - it) / unit2).toFixed(2), bottom: +((ib - fr2.bottom) / unit2).toFixed(2) }, size: +applied.toFixed(2) }))
-      }
-    } catch { /* debug */ }
+
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
     // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
     // أو transition الـpadding لسه بيلعب — النص بيفضل في مكانه القديم ويطلع بره
@@ -741,6 +724,27 @@ export default function QcfPage({
       const dy = now.top - probe.top
       const dh = now.height - probe.height
       const moved = Math.abs(dx) > 0.5 || Math.abs(dw) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(dh) > 0.5
+      // مسح تشخيصي (مش بيتنشر): صندوق الحبر مقابل صندوق الإطار على الأربع حواف،
+      // بيتسجل هنا بعد ما الضبط يستقر (مش وسط الدورة) عشان الأرقام تتكرر.
+      try {
+        const fr2 = el.getBoundingClientRect()
+        const unit2 = el.offsetWidth > 0 ? fr2.width / el.offsetWidth : 1
+        let il = Infinity
+        let ir = -Infinity
+        let it = Infinity
+        let ib = -Infinity
+        for (const w of Array.from(el.querySelectorAll<HTMLElement>('.qcf-w'))) {
+          const r = w.getBoundingClientRect()
+          if (r.width <= 0 || r.height <= 0) continue
+          if (r.left < il) il = r.left
+          if (r.right > ir) ir = r.right
+          if (r.top < it) it = r.top
+          if (r.bottom > ib) ib = r.bottom
+        }
+        if (isFinite(il) && unit2 > 0) {
+          console.error('QCFSWEEP ' + JSON.stringify({ page, frame: [+(fr2.width / unit2).toFixed(2), +(fr2.height / unit2).toFixed(2)], ink: [+((ir - il) / unit2).toFixed(2), +((ib - it) / unit2).toFixed(2)], d: { left: +((fr2.left - il) / unit2).toFixed(2), right: +((ir - fr2.right) / unit2).toFixed(2), top: +((fr2.top - it) / unit2).toFixed(2), bottom: +((ib - fr2.bottom) / unit2).toFixed(2) }, size: +applied.toFixed(2) }))
+        }
+      } catch { /* debug */ }
       if (!moved) return
       applyLineGeom(applied)
       if (nudgeTries.current < 3) {
