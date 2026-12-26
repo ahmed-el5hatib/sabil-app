@@ -141,8 +141,19 @@ export default function QcfPage({
     const boxEl = box.current
     const host = boxEl?.parentElement
     if (!boxEl || !host) return
-    const hostW = host.clientWidth
-    const hostH = host.clientHeight
+    // المساحة المتاحة هي صندوق المحتوى، مش clientHeight: في قارئ ملء الشاشة
+    // المساحة بتحجز ٩٢ فوق و١٠٤ تحت لشرائط التحكم، وclientHeight بيحسبهم
+    // ضمن الارتفاع، فالصفحة كانت بتطلع أطول من المساحة الحقيقية بحوالى ١٩٦px
+    // وحدّ الإطار السفلى يستخبى تحت الشريط (٢٦ ديسمبر).
+    const hostCs = getComputedStyle(host)
+    const hostW =
+      host.clientWidth -
+      (parseFloat(hostCs.paddingLeft) || 0) -
+      (parseFloat(hostCs.paddingRight) || 0)
+    const hostH =
+      host.clientHeight -
+      (parseFloat(hostCs.paddingTop) || 0) -
+      (parseFloat(hostCs.paddingBottom) || 0)
     if (hostW < 40 || hostH < 80) return
     const pageW = Math.min(hostW, hostH * PAGE_RATIO)
     const pageH = pageW / PAGE_RATIO
