@@ -688,6 +688,22 @@ export default function QcfPage({
       if (pageEl) pageEl.style.fontSize = `${(applied * (pageScale || 1)).toFixed(2)}px`
     }
     if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
+    try {
+      const lines2 = textLines()
+      let w2 = 0
+      for (const line of lines2) {
+        let l0 = Infinity
+        let r0 = -Infinity
+        for (const w of Array.from(line.children)) {
+          const rect = w.getBoundingClientRect()
+          if (rect.left < l0) l0 = rect.left
+          if (rect.right > r0) r0 = rect.right
+        }
+        if (r0 - l0 > w2) w2 = r0 - l0
+      }
+      const ceil2 = (element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO) * (qcfInkFix(page)?.fh ?? 1)
+      console.error('QCFPASS ' + JSON.stringify({ page, size: +size.toFixed(2), applied: +applied.toFixed(2), inner: +inner.toFixed(1), widest: +w2.toFixed(1), ceiling: +ceil2.toFixed(2), frameH: +element.clientHeight.toFixed(1) }))
+    } catch { /* debug */ }
     if (Math.abs(applied - size) > 0.05) setSize(applied)
     // بعد ما المقاس يستقر: توزيع الفرق المتبقي على الكلمات (التبرير).
     for (const line of textLines()) {
