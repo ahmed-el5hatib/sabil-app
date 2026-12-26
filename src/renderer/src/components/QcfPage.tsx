@@ -89,8 +89,6 @@ export default function QcfPage({
   // يكبّر. المقاس لوحده مش كفاية: الهندسة (موضع وعرض كل سطر) لازم تتحسب تاني
   // على عرض الورقة الجديد، وإلا النص يفضل بعرض الورقة القديمة ويطلع بره الإطار
   // (اتقفش على الجهاز ٢٦ ديسمبر: ٤٧px شمال بعد إخفاء الأدوات).
-  const [resizeTick, setResizeTick] = useState(0)
-  const lastHostKey = useRef('')
 
   // المقاس المخزّن بتاع صفحة تانية ما ينفعش يتحسب لهذه الصفحة.
   useEffect(() => {
@@ -245,35 +243,13 @@ export default function QcfPage({
     if (!host) return
     // من غير تصفير عدّاد التصحيحات: تصفيره هنا كان بيخلي كل تغيير في مقاس
     // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
-    const hostKey = (): string => {
-      const cs = getComputedStyle(host)
-      return [host.clientWidth, host.clientHeight, cs.paddingTop, cs.paddingBottom].join('|')
-    }
-    // الحشوة بتتحرك بأنيميشن (transition: padding) لما الأدوات تظهر/تختفي،
-    // فالـResizeObserver بينادي عشرات المرات على قيم وسيطة. إعادة الحساب على
-    // قيمة وسيطة بتسيب الهندسة على مقاس نص الطريق (اتقفش على الجهاز: النص
-    // ٣٥px بره الإطار بعد إظهار الأدوات). فبنأجّل إعادة الضبط لما التغيير
-    // يستقر، وبنسيب layout() الفوري للمقاس بس.
-    let settleTimer = 0
     const fit = (): void => {
-      const key = hostKey()
-      if (key !== lastHostKey.current) {
-        lastHostKey.current = key
-        window.clearTimeout(settleTimer)
-        settleTimer = window.setTimeout(() => {
-          setResizeTick((t) => t + 1)
-          layout()
-        }, 450)
-      }
       layout()
     }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(host)
-    return () => {
-      ro.disconnect()
-      window.clearTimeout(settleTimer)
-    }
+    return () => ro.disconnect()
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
   }, [layout, data, ready, fontScale])
@@ -659,7 +635,13 @@ export default function QcfPage({
     // الإطار على صفحات رؤوس السور وما فيش تصحيح تاني.
     const pageEl = element.parentElement
     const pageScale = pageEl && size > 0 ? parseFloat(getComputedStyle(pageEl).fontSize) / size : 1
-    let applied = size
+    // ابدأ من مقاس محسوب على الإطار الحالي، مش من المقاس القديم: لما المساحة
+    // تصغر (إظهار الأدوات)، البدء من مقاس المساحة الكبيرة كان بيسيب المقاس
+    // كبير لو اللفات الأربع ما لحقتش تنزّله، والنتيجة تتخزّن بمفتاح المساحة
+    // الجديدة فيقفل الغلط — النص ٣٥px بره الإطار (٢٦ ديسمبر).
+    const frameSlot = element.clientHeight / QCF_LINES_PER_PAGE / LINE_HEIGHT_RATIO
+    let applied = Math.max(8, Math.min(size, Math.min(MAX_SIZE, frameSlot)))
+    let converged = false
     for (let pass = 0; pass < 4; pass += 1) {
       const lines = textLines()
       if (!lines.length) return
@@ -667,7 +649,10 @@ export default function QcfPage({
       const widest = measureWidest(lines)
       if (!widest) return
       const ratio = inner / widest
-      if (ratio > 0.99 && ratio < 1.01) break
+      if (ratio > 0.99 && ratio < 1.01) {
+        converged = true
+        break
+      }
       // سقف المقاس = ارتفاع الإطار ÷ عدد السطور ÷ نسبة ارتفاع السطر. لو الطبعة
       // حبرها أطول من كده على صفحة معيّنة، السقف بيمنع المقاس يكبر وحبرنا يطلع
       // أقصر من الطبعة (ص٥٧٢: −٤٫٨٪). fh مفتاح لكل صفحة على السقف ده.
@@ -695,7 +680,9 @@ export default function QcfPage({
       line.style.columnGap = `${gap.toFixed(2)}px`
     }
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
-    fitScale.current = { key: fitKey, scale: applied }
+    // بنخزّن بس لو الضبط وصل (العرض داخل ±١٪)؛ التخزين بعد لفة ما وصلتش
+    // بيثبّت مقاس غلط على مفتاح المساحة الجديدة ومش بيتصحح تاني.
+    fitScale.current = converged ? { key: fitKey, scale: applied } : null
     applyLineGeom(applied)
   }, [applyLineGeom])
 
@@ -1027,7 +1014,7 @@ export default function QcfPage({
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [ready, page, layout, fitWidth, fitHeader, resizeTick])
+  }, [ready, page, layout, fitWidth, fitHeader])
 
   const selectedKey = selectedAyah ? `${selectedAyah.sura}:${selectedAyah.aya}` : null
 
