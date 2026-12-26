@@ -178,7 +178,7 @@ function HistoryRow({ day }: { day: HistoryDay }): React.JSX.Element {
         {day.fasted ? <span className="history-chip">صيام</span> : null}
         {day.wirdDone > 0 ? (
           <span className="history-chip">
-            ورد <Num>{toArabicDigits(day.wirdDone)}</Num>/<Num>٣</Num>
+            ورد <Num>{toArabicDigits(day.wirdDone)}</Num> من <Num>٣</Num>
           </span>
         ) : null}
         {day.pages > 0 ? (

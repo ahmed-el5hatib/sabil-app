@@ -989,7 +989,7 @@ export default function Salati({
                       <div className="weekly-bar-fill" style={{ height: `${h}%` }} />
                     </div>
                     <span className="muted small">
-                      <Num>{toArabicDigits(d.prayersDone)}</Num>/٥
+                      <Num>{toArabicDigits(d.prayersDone)}</Num> من <Num>٥</Num>
                     </span>
                     <span className="muted small">
                       <Num>{d.dayNum}</Num>

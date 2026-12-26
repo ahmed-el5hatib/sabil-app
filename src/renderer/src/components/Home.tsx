@@ -312,7 +312,7 @@ export default function Home({ wird, recent, audioOnly = true, onShare, onPlay, 
               <div
                 key={cell.dateKey}
                 className={`heatmap-cell lv-${cell.level}`}
-                title={`${cell.dateKey} · ${countPhrase(cell.pages, PAGE_FORMS)} · ${toArabicDigits(cell.wirdDone)}/٣ ورد · ${countPhrase(cell.tasbih, TASBIH_FORMS)}`}
+                title={`${cell.dateKey} · ${countPhrase(cell.pages, PAGE_FORMS)} · ${toArabicDigits(cell.wirdDone)} من ٣ ورد · ${countPhrase(cell.tasbih, TASBIH_FORMS)}`}
               >
                 <Num>{cell.dayNum}</Num>
               </div>
