@@ -2259,6 +2259,7 @@ export default function Mushaf({
             page={data.page}
             paper={paper}
             fontScale={fontScale}
+            layoutKey={0}
             selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
             reflectionKeys={reflectionKeys}
             onSelectAyah={selectVerseOnPage}
@@ -2436,6 +2437,7 @@ export default function Mushaf({
                   page={data.page}
                   paper={paper}
                   fontScale={fontScale}
+                  layoutKey={hudOpen ? 1 : 0}
                   selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
                   reflectionKeys={reflectionKeys}
                   onSelectAyah={selectVerseOnPage}
@@ -2444,6 +2446,7 @@ export default function Mushaf({
                   page={leftPage}
                   paper={paper}
                   fontScale={fontScale}
+                  layoutKey={hudOpen ? 1 : 0}
                   selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
                   reflectionKeys={reflectionKeys}
                   onSelectAyah={selectVerseOnPage}
@@ -2454,6 +2457,7 @@ export default function Mushaf({
                 page={data.page}
                 paper={paper}
                 fontScale={fontScale}
+                layoutKey={hudOpen ? 1 : 0}
                 selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
                 reflectionKeys={reflectionKeys}
                 onSelectAyah={selectVerseOnPage}
