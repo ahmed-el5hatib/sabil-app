@@ -195,7 +195,12 @@ export default function QcfPage({
     const hasBand = (data?.lines.filter(
       (l) => l.words.length === 1 && l.words[0].type === 'surah_header'
     ).length ?? 0) > 0
-    const blk = !hasBand && (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
+    // صفحات السور كانت مستثناة من كتلة الطبعة المقيسة، فإطارها كان بيفضل على
+    // هوامش ثابتة (١٣٫١ / ١٣٫٣) بينما حبر الطبعة على الصفحات دي بيمتد من ٩٫٤
+    // لـ٩٠٫١ من ارتفاع الصفحة — يعني الإطار كان مرسوم جوّه صندوق حبر الطبعة،
+    // وآخر سطر بيعدّي حدّه السفلي (٨٦ صفحة من ٩٨ صفحة سورة، مسح ٦٠٤ صفحة
+    // ٢٦ ديسمبر). فبناخد الكتلة المقيسة لكل صفحة كاملة، بسورتها كمان.
+    const blk = (data?.lines.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfBlock(page) : null
     const inkInset = 0.0035
     const padTopFrac = blk
       ? Math.max(0.02, blk[0] - inkInset)
