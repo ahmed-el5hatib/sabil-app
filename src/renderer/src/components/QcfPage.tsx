@@ -144,6 +144,10 @@ export default function QcfPage({
   const layout = useCallback(() => {
     const boxEl = box.current
     const host = boxEl?.parentElement
+    try {
+      const cs0 = host ? getComputedStyle(host) : null
+      console.error('QCFDBG layout-enter ' + JSON.stringify({ host: !!host, cls: host?.className, hostH: host?.clientHeight, padT: cs0?.paddingTop, padB: cs0?.paddingBottom }))
+    } catch { /* debug */ }
     if (!boxEl || !host) return
     // المساحة المتاحة هي صندوق المحتوى، مش clientHeight: في قارئ ملء الشاشة
     // المساحة بتحجز ٩٢ فوق و١٠٤ تحت لشرائط التحكم، وclientHeight بيحسبهم
@@ -244,6 +248,7 @@ export default function QcfPage({
     // من غير تصفير عدّاد التصحيحات: تصفيره هنا كان بيخلي كل تغيير في مقاس
     // الإطار يفتح دورة تصحيح جديدة، فالصفحة تفضل تعيد الضبط بدل ما تستقر.
     const fit = (): void => {
+      try { console.error('QCFDBG ro ' + JSON.stringify({ hostH: host.clientHeight, hostW: host.clientWidth, padT: getComputedStyle(host).paddingTop })) } catch { /* debug */ }
       layout()
     }
     fit()
@@ -569,6 +574,7 @@ export default function QcfPage({
       line.style.left = ''
       line.style.right = ''
     }
+    try { console.error('QCFDBG fit-enter ' + JSON.stringify({ frameH: +element.clientHeight.toFixed(1), frameW: +element.clientWidth.toFixed(1), size })) } catch { /* debug */ }
     const pageElForKey = box.current
     const fitKey = [
       element.clientWidth.toFixed(2),
