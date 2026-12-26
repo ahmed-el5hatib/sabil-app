@@ -155,7 +155,12 @@ export default function QcfPage({
       (parseFloat(hostCs.paddingTop) || 0) -
       (parseFloat(hostCs.paddingBottom) || 0)
     if (hostW < 40 || hostH < 80) return
-    const pageW = Math.min(hostW, hostH * PAGE_RATIO)
+    // التكبير بيكبّر الورقة نفسها (والإطار معاها) مش الحروف جوه إطار ثابت:
+    // قبل كده كان fontSize = size × fontScale، فالحروف بتكبر والإطار واقف،
+    // وعلى ١٤٠٪ النص كان بيطلع بره الإطار (٢٦ ديسمبر). دلوقتي الورقة بتكبر
+    // والمساحة بتسكرول، فالنص يفضل جوه إطاره على أي نسبة.
+    const zoom = Math.max(0.5, Math.min(2.5, fontScale || 1))
+    const pageW = Math.min(hostW, hostH * PAGE_RATIO) * zoom
     const pageH = pageW / PAGE_RATIO
     boxEl.style.flex = '0 0 auto'
     // لو العرض هو اللي حدّد المقاس، الإطار بيبقى أقصر من المساحة: نوسّطه
@@ -241,7 +246,7 @@ export default function QcfPage({
     return () => ro.disconnect()
     // ready لازم تكون في التبعيات: قبل ما الخط يجهز الصندوق بتبقى فيه رسالة
     // «بيتفتح…» بارتفاع صغير، فالمقاس بيتحسب عليه ويفضل صغير بعد ما الصفحة تظهر.
-  }, [layout, data, ready])
+  }, [layout, data, ready, fontScale])
 
   // الارتفاع مش كفاية: على شاشة ضيقة السطر بيطلع أوسع من الإطار وأول وآخر
   // كلمة بيتقصّوا. بنقيس أوسع سطر من حدود كلماته الفعلية (مش scrollWidth، لأن
@@ -1028,7 +1033,7 @@ export default function QcfPage({
       className="qcf-page"
       data-paper={paper}
       ref={box}
-      style={{ fontSize: `${(size * fontScale).toFixed(2)}px` }}
+      style={{ fontSize: `${size.toFixed(2)}px` }}
       aria-label={`صفحة ${page}`}
     >
       <div className="qcf-frame" ref={frame}>
