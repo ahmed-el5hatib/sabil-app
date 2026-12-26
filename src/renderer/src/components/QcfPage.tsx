@@ -350,6 +350,12 @@ export default function QcfPage({
     const offY = (fr.top - pr.top) / unit
     const pageW = pageEl.clientWidth
     const pageH = pageEl.clientHeight
+    // تشخيص مؤقت: الصناديق اللي الهندسة بتتحسب عليها. عند ١٤٠٪ الحبر بيطلع بره
+    // الإطار، والمطلوب نعرف نسبة الإطار للصفحة ومين اللي بيتحجّم (transform/حشو).
+    try {
+      const csP = getComputedStyle(pageEl)
+      console.error('QCFDBG geom ' + JSON.stringify({ pageW, pageH, frameW: +(fr.width / unit).toFixed(1), frameH: +(fr.height / unit).toFixed(1), unit: +unit.toFixed(3), offX: +offX.toFixed(1), offY: +offY.toFixed(1), pageRect: [+pr.left.toFixed(1), +pr.right.toFixed(1)], frameRect: [+fr.left.toFixed(1), +fr.right.toFixed(1)], pad: csP.padding, transform: csP.transform, width: csP.width, height: csP.height, rows: rows.length }))
+    } catch { /* debug */ }
     // إزاحة رأسية واحدة للصفحة كلها (نسبة من ارتفاع الصفحة). الصفحات اللي
     // تباعدها متساوي زي الطبعة بتحتاج رقم واحد بدل ١٥ صف: الكتلة بتتحرك
     // كلها، والتباعد ما بيتغيّرش. الرقم بيتحسب من فرق أول حبر بينّا وبين
