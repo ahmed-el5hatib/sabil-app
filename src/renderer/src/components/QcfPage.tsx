@@ -224,7 +224,9 @@ export default function QcfPage({
       : LINE_HEIGHT_RATIO
     const target = Math.max(8, Math.min(MAX_SIZE, slot / ratio))
     setSize(target)
-  }, [page, data])
+    // fontScale في التبعيات: من غيرها الـclosure بيفضل شايف أول نسبة، فالتكبير
+    // ما بيغيّرش مقاس الورقة خالص (اتقفش على 0.22.26).
+  }, [page, data, fontScale])
 
   useEffect(() => {
     const onBlocks = (): void => layout()
