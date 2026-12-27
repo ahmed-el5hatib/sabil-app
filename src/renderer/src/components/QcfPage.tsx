@@ -708,12 +708,20 @@ export default function QcfPage({
     // جيرانها. التبرير بعد كده زي ما هو، بيمتص باقي فرق السطر.
     const adv = qcfAdvance(page)
     const pageWAdv = box.current?.clientWidth ?? 0
+    let fitWant = 0
+    let fitLimit = 0
     if (adv && pageWAdv > 0) {
       const base = (ADVANCE_REF_FONT_PX / ADVANCE_REF_PAGE_W) * pageWAdv
       const lo = base * ADVANCE_MEDIAN * (1 - ADVANCE_CLAMP)
       const hi = base * ADVANCE_MEDIAN * (1 + ADVANCE_CLAMP)
       const want = Math.min(Math.max(base * adv, lo), hi)
-      if (Math.abs(want - applied) > 0.05) applied = want
+      // المقاس ما يعلاش عن المقاس اللي بيسيب أوسع سطر جوّه الإطار: صفحة تقرب
+      // من عرض الطبعة وحبرُها بره الإطار غلط، وصفحة تبقى أصغر شوية جوّه
+      // الإطار صح. applied هنا هو مقاس الضبط اللي اتوصل له قبل المعايرة.
+      const capped = Math.min(want, applied)
+      fitWant = want
+      fitLimit = applied
+      if (Math.abs(capped - applied) > 0.05) applied = capped
     }
     if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
     if (Math.abs(applied - size) > 0.05) setSize(applied)
@@ -790,6 +798,8 @@ export default function QcfPage({
             pageW: +(pgEl?.clientWidth ?? 0).toFixed(1),
             size: +applied.toFixed(2),
             adv: adv ?? null,
+            want: +fitWant.toFixed(2),
+            fitLimit: +fitLimit.toFixed(2),
             frameW: +(element.clientWidth * unitScale).toFixed(1),
             natural: +measureWidest(linesDbg).toFixed(1),
             gapMin: gaps.length ? +gaps[0].toFixed(2) : null,
