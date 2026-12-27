@@ -53,6 +53,15 @@ def split_bands(mask, want):
     solid = [b for b in segs if (b[1] - b[0]) >= median * 0.35]
     if not solid:
         return [], 'no-solid-bands'
+    # شريط عنوان السورة الرفيع فوق أول شريط: بيتقسّم لقطع أصغر من الحد فيتساب،
+    # فبيبقى عدد الشرائط أقل من عدد السطور (صفحة ٥٧٢). بنجمّع القطع اللي فوق أول
+    # شريط في شريط واحد، زي صفحات تانية بيتجمّع فيها العنوان لوحده.
+    if want and len(solid) < want:
+        above = [b for b in segs if b[1] <= solid[0][0] and b not in solid]
+        if above:
+            cluster = [min(b[0] for b in above), max(b[1] for b in above)]
+            if solid[0][0] - cluster[1] >= max(1, median * 0.05):
+                solid = [cluster] + solid
     merged = [solid[0]]
     for b in solid[1:]:
         if b[0] - merged[-1][1] < max(1, median * 0.05):
