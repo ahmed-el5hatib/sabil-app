@@ -742,7 +742,11 @@ export default function QcfPage({
     let fitWant = 0
     let fitLimit = 0
     if (adv && pageWAdv > 0) {
-      const base = (ADVANCE_REF_FONT_PX / ADVANCE_REF_PAGE_W) * pageWAdv
+      // المقاس المطلق: قياس ٢٧ ديسمبر أثبت إن خط الصفحة مش بيتحجّم مع عرضها
+      // (نفس العرض بالبكسل ٢٦٦٫٤ على صفحة ٢٣٨ وصفحة ٢٩٨)، فالمستوى هو ١٥٫٢
+      // نفسه مش (١٥٫٢/٢٧٩)×عرض الصفحة. الضرب في عرض الصفحة كان بيرفع كل مقاس
+      // ٦٫٨٪ ويخلّي المعايرة دايمًا فوق الضبط.
+      const base = ADVANCE_REF_FONT_PX
       const lo = base * ADVANCE_MEDIAN * (1 - ADVANCE_CLAMP)
       const hi = base * ADVANCE_MEDIAN * (1 + ADVANCE_CLAMP)
       const want = Math.min(Math.max(base * adv, lo), hi)
