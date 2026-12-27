@@ -614,6 +614,11 @@ export default function QcfPage({
       (pageElForKey?.clientWidth ?? 0).toFixed(2),
       (pageElForKey?.clientHeight ?? 0).toFixed(2),
       pageElForKey ? getComputedStyle(pageElForKey).fontSize : '',
+      // معامل الصفحة جزء من المفتاح: في نسخة الموبايل الملف بيتحمّل بالـfetch،
+      // فأول ضبط بيشوف null وبيكاش النتيجة؛ من غير المفتاح ده الضبط بيفضل على
+      // المقاس القديم والمعايرة ما بتوصلش للشاشة (اتقفش بالجهاز ٢٧ ديسمبر:
+      // QCFFIT طلع 16.39 على كل صفحة ١٣ سطر، وده سقف الإطار مش المعايرة).
+      String(qcfAdvance(page) ?? 0),
       fontGen.current
     ].join('|')
     if (fitScale.current && fitScale.current.key === fitKey) {
