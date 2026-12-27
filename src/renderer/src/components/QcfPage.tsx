@@ -706,6 +706,65 @@ export default function QcfPage({
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    // قياس تشخيصي (نسخة تحكّم، بدون معايرة): خروج الحبر عن الإطار وعن صندوق
+    // الصفحة، بالبكسل، موجب = بره.
+    try {
+      const pageRectDbg = box.current?.getBoundingClientRect()
+      const frameRectDbg = element.getBoundingClientRect()
+      let outL = 0
+      let outR = 0
+      let outT = 0
+      let outB = 0
+      let pageL = 0
+      let pageR = 0
+      let pageT = 0
+      let pageB = 0
+      for (const line of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
+        let l = Infinity
+        let r = -Infinity
+        let tp = Infinity
+        let bt = -Infinity
+        for (const word of Array.from(line.children)) {
+          const rect = word.getBoundingClientRect()
+          if (!rect.width && !rect.height) continue
+          if (rect.left < l) l = rect.left
+          if (rect.right > r) r = rect.right
+          if (rect.top < tp) tp = rect.top
+          if (rect.bottom > bt) bt = rect.bottom
+        }
+        if (l === Infinity) continue
+        outL = Math.max(outL, frameRectDbg.left - l)
+        outR = Math.max(outR, r - frameRectDbg.right)
+        outT = Math.max(outT, frameRectDbg.top - tp)
+        outB = Math.max(outB, bt - frameRectDbg.bottom)
+        if (pageRectDbg) {
+          pageL = Math.max(pageL, pageRectDbg.left - l)
+          pageR = Math.max(pageR, r - pageRectDbg.right)
+          pageT = Math.max(pageT, pageRectDbg.top - tp)
+          pageB = Math.max(pageB, bt - pageRectDbg.bottom)
+        }
+      }
+      console.error(
+        'QCFFIT ' +
+          JSON.stringify({
+            page,
+            pageW: +(box.current?.clientWidth ?? 0).toFixed(1),
+            size: +applied.toFixed(2),
+            adv: null,
+            frameW: +(element.clientWidth * unitScale).toFixed(1),
+            outL: +outL.toFixed(1),
+            outR: +outR.toFixed(1),
+            outT: +outT.toFixed(1),
+            outB: +outB.toFixed(1),
+            pageL: +pageL.toFixed(1),
+            pageR: +pageR.toFixed(1),
+            pageT: +pageT.toFixed(1),
+            pageB: +pageB.toFixed(1)
+          })
+      )
+    } catch {
+      /* debug */
+    }
 
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
     // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
