@@ -815,6 +815,36 @@ export default function QcfPage({
     } catch {
       /* debug */
     }
+    // قياس مرجعي في نفس الجلسة: عرض النص عند ١٥٫٢px بالطريقة المصحّحة
+    // (fit-content + توسيط) مع عرض الصفحة في نفس اللحظة، عشان المقارنة مع
+    // الويب تبقى بالبكسل المطلق مش بنسبة من عرضين مختلفين.
+    let refWidest152 = 0
+    let refPageW = 0
+    try {
+      const pgEl = box.current
+      const linesRef = textLines()
+      if (pgEl && linesRef.length) {
+        const savedAll = linesRef.map((l) => l.style.cssText)
+        const savedFont = pgEl.style.fontSize
+        pgEl.style.fontSize = '15.2px'
+        for (const l of linesRef) {
+          l.style.width = 'fit-content'
+          l.style.position = ''
+          l.style.top = ''
+          l.style.left = ''
+          l.style.right = ''
+          l.style.transform = ''
+          l.style.columnGap = '0px'
+          l.style.justifyContent = 'center'
+        }
+        refWidest152 = measureWidest(linesRef)
+        refPageW = pgEl.clientWidth
+        pgEl.style.fontSize = savedFont
+        for (let k = 0; k < linesRef.length; k += 1) linesRef[k].style.cssText = savedAll[k] ?? ''
+      }
+    } catch {
+      /* debug */
+    }
     try {
       const pgEl = box.current
       const linesDbg = textLines()
@@ -830,6 +860,8 @@ export default function QcfPage({
             size: +applied.toFixed(2),
             adv: adv ?? null,
             want: +fitWant.toFixed(2),
+            ref152: +refWidest152.toFixed(1),
+            refPageW: +refPageW.toFixed(1),
             fitLimit: +fitLimit.toFixed(2),
             frameW: +(element.clientWidth * unitScale).toFixed(1),
             natural: +measureWidest(linesDbg).toFixed(1),
