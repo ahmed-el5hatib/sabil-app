@@ -730,6 +730,33 @@ export default function QcfPage({
     // المقاس اتقفل: نستخزنه بمفتاح التخطيط، وبعد كده الهندسة تتطبق عليه.
     fitScale.current = { key: fitKey, scale: applied }
     applyLineGeom(applied)
+    // قياس تشخيصي لصفحة واحدة: المقاس اللي استقر، معامل الصفحة، أوسع سطر طبيعي،
+    // وفراغات التبرير الفعلية. بيتقرأ من logcat بـ Sabil.
+    try {
+      const pgEl = box.current
+      const linesDbg = textLines()
+      const gaps = linesDbg
+        .map((l) => parseFloat(l.style.columnGap || '0'))
+        .filter((v) => Number.isFinite(v))
+        .sort((x, y) => x - y)
+      console.error(
+        'QCFFIT ' +
+          JSON.stringify({
+            page,
+            pageW: +(pgEl?.clientWidth ?? 0).toFixed(1),
+            size: +applied.toFixed(2),
+            adv: adv ?? null,
+            frameW: +(element.clientWidth * unitScale).toFixed(1),
+            natural: +measureWidest(linesDbg).toFixed(1),
+            gapMin: gaps.length ? +gaps[0].toFixed(2) : null,
+            gapMed: gaps.length ? +gaps[Math.floor(gaps.length / 2)].toFixed(2) : null,
+            gapMax: gaps.length ? +gaps[gaps.length - 1].toFixed(2) : null,
+            rows: linesDbg.length
+          })
+      )
+    } catch {
+      /* debug */
+    }
 
     // الضبط بيقيس موضع الإطار وقت ما بيشتغل، والهندسة (applyLineGeom) بتتحسب من
     // نفس الموضع. لو الإطار اتحرك بعد كده — سكرول بار ظهر بعد أول paint عند ١٤٠٪،
