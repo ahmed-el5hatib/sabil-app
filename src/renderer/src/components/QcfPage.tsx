@@ -737,6 +737,34 @@ export default function QcfPage({
     applyLineGeom(applied)
     // قياس تشخيصي لصفحة واحدة: المقاس اللي استقر، معامل الصفحة، أوسع سطر طبيعي،
     // وفراغات التبرير الفعلية. بيتقرأ من logcat بـ Sabil.
+    let outL = 0
+    let outR = 0
+    let outT = 0
+    let outB = 0
+    try {
+      const frameRectDbg = element.getBoundingClientRect()
+      for (const line of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
+        let l = Infinity
+        let r = -Infinity
+        let tp = Infinity
+        let bt = -Infinity
+        for (const word of Array.from(line.children)) {
+          const rect = word.getBoundingClientRect()
+          if (!rect.width && !rect.height) continue
+          if (rect.left < l) l = rect.left
+          if (rect.right > r) r = rect.right
+          if (rect.top < tp) tp = rect.top
+          if (rect.bottom > bt) bt = rect.bottom
+        }
+        if (l === Infinity) continue
+        outL = Math.max(outL, frameRectDbg.left - l)
+        outR = Math.max(outR, r - frameRectDbg.right)
+        outT = Math.max(outT, frameRectDbg.top - tp)
+        outB = Math.max(outB, bt - frameRectDbg.bottom)
+      }
+    } catch {
+      /* debug */
+    }
     try {
       const pgEl = box.current
       const linesDbg = textLines()
@@ -756,7 +784,12 @@ export default function QcfPage({
             gapMin: gaps.length ? +gaps[0].toFixed(2) : null,
             gapMed: gaps.length ? +gaps[Math.floor(gaps.length / 2)].toFixed(2) : null,
             gapMax: gaps.length ? +gaps[gaps.length - 1].toFixed(2) : null,
-            rows: linesDbg.length
+            rows: linesDbg.length,
+            // خروج الحبر بره الإطار بأي اتجاه، بالبكسل (موجب = بره).
+            outL: +outL.toFixed(1),
+            outR: +outR.toFixed(1),
+            outT: +outT.toFixed(1),
+            outB: +outB.toFixed(1)
           })
       )
     } catch {
