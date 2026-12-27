@@ -6015,6 +6015,18 @@ button {
   width: auto;
   min-width: 0;
 }
+/* كل صفحة بتقيس من نص عرض الحاوية وارتفاعها الكامل: من غير الغلاف ده الصفحتين
+   كانوا بيقيسوا من عرض الحاوية كله، فالمقاس يطلع صغير جدًا (١٩٩px في نافذة
+   ٢٣٤٠px، ٢٧ ديسمبر). */
+.mushaf-spread-page {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 100%;
+}
 
 /* ------------------------------------------------------------ design roles per theme
    نفس الأدوار في كل ثيم؛ اللي بيتغير القيمة بس. */
