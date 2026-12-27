@@ -262,6 +262,51 @@ export default function QcfPage({
     return () => window.removeEventListener('qcf4-blocks', onBlocks)
   }, [layout])
 
+  // قياس عروض الحروف على مقاس مرجعي ثابت (تشخيص، فرع مش main): بنشيل أي عرض
+  // أو تحويل مضمّن على السطور، بنحط مقاس الورقة ١٥٫٢، بنقيس عرض حبر كل سطر
+  // كنسبة من عرض الورقة، وبعدين بنرجّع كل حاجة زي ما كانت.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const el = frame.current
+      const pg = box.current
+      if (!el || !pg) return
+      try {
+        const pageFont = pg.style.fontSize
+        const lines = Array.from(el.querySelectorAll<HTMLElement>('.qcf-line'))
+        const saved = lines.map((l) => l.style.cssText)
+        for (const l of lines) {
+          l.style.width = ''
+          l.style.position = ''
+          l.style.top = ''
+          l.style.left = ''
+          l.style.right = ''
+          l.style.transform = ''
+          l.style.columnGap = '0px'
+        }
+        pg.style.fontSize = '15.2px'
+        const pageW = pg.clientWidth
+        const rows: number[][] = []
+        lines.forEach((l, i) => {
+          let l0 = Infinity
+          let r0 = -Infinity
+          for (const w of Array.from(l.children)) {
+            const r = w.getBoundingClientRect()
+            if (r.left < l0) l0 = r.left
+            if (r.right > r0) r0 = r.right
+          }
+          const wpx = r0 > l0 ? r0 - l0 : 0
+          if (wpx > 0) rows.push([i, +((wpx / pageW)).toFixed(5)])
+        })
+        console.error('QCFFIXED ' + JSON.stringify({ page, pageW: +pageW.toFixed(1), rows }))
+        pg.style.fontSize = pageFont
+        lines.forEach((l, i) => {
+          l.style.cssText = saved[i] ?? ''
+        })
+      } catch { /* debug */ }
+    }, 2600)
+    return () => window.clearTimeout(t)
+  }, [page])
+
   useEffect(() => {
     const host = box.current?.parentElement
     if (!host) return
