@@ -2432,22 +2432,26 @@ export default function Mushaf({
             ) : null}
             {spreadActive && leftPage !== null ? (
               <div className="mushaf-spread" data-paper={paper}>
-                <QcfPage
-                  page={data.page}
-                  paper={paper}
-                  fontScale={fontScale}
-                  selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
-                  reflectionKeys={reflectionKeys}
-                  onSelectAyah={selectVerseOnPage}
-                />
-                <QcfPage
-                  page={leftPage}
-                  paper={paper}
-                  fontScale={fontScale}
-                  selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
-                  reflectionKeys={reflectionKeys}
-                  onSelectAyah={selectVerseOnPage}
-                />
+                <div className="mushaf-spread-page">
+                  <QcfPage
+                    page={data.page}
+                    paper={paper}
+                    fontScale={fontScale}
+                    selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
+                    reflectionKeys={reflectionKeys}
+                    onSelectAyah={selectVerseOnPage}
+                  />
+                </div>
+                <div className="mushaf-spread-page">
+                  <QcfPage
+                    page={leftPage}
+                    paper={paper}
+                    fontScale={fontScale}
+                    selectedAyah={selectedAyah ? { sura: selectedAyah.sura, aya: selectedAyah.aya } : null}
+                    reflectionKeys={reflectionKeys}
+                    onSelectAyah={selectVerseOnPage}
+                  />
+                </div>
               </div>
             ) : (
               <QcfPage
