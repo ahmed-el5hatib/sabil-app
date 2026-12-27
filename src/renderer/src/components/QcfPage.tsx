@@ -758,10 +758,39 @@ export default function QcfPage({
       // المقاس ما يعلاش عن المقاس اللي بيسيب أوسع سطر جوّه الإطار: صفحة تقرب
       // من عرض الطبعة وحبرُها بره الإطار غلط، وصفحة تبقى أصغر شوية جوّه
       // الإطار صح. applied هنا هو مقاس الضبط اللي اتوصل له قبل المعايرة.
-      const capped = Math.min(want, applied)
+      let candidate = Math.min(want, applied)
       fitWant = want
       fitLimit = applied
-      if (Math.abs(capped - applied) > 0.05) applied = capped
+      // ولا صفحة تطلع بره ورقها: لو رفع المقاس للحد الأدنى بيطلّع حبر بره
+      // صندوق الصفحة، الصفحة تفضل على معاملها هي (أصغر) وتبقى استثناء
+      // مُعلن بدل ما نوسّع النطاق للكتاب كله (صفحة ٥٩٣، ٢٧ ديسمبر).
+      const pageBoxEl = box.current
+      if (pageBoxEl && candidate > 0) {
+        const probe = (sz: number): number => {
+          if (pageEl) pageEl.style.fontSize = `${sz.toFixed(2)}px`
+          const pr = pageBoxEl.getBoundingClientRect()
+          let worst = 0
+          for (const line of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
+            let l = Infinity
+            let r = -Infinity
+            for (const word of Array.from(line.children)) {
+              const rect = word.getBoundingClientRect()
+              if (!rect.width && !rect.height) continue
+              if (rect.left < l) l = rect.left
+              if (rect.right > r) r = rect.right
+            }
+            if (l === Infinity) continue
+            worst = Math.max(worst, pr.left - l, r - pr.right)
+          }
+          return worst
+        }
+        if (probe(candidate) > 0.5) {
+          const own = Math.min(base * adv, applied)
+          if (probe(own) <= 0.5) candidate = own
+        }
+      }
+      if (Math.abs(candidate - applied) > 0.05) applied = candidate
+      if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
     }
     if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
     if (Math.abs(applied - size) > 0.05) setSize(applied)
