@@ -3,6 +3,7 @@ import framesData from '../../../shared/content/qcf4/frames.json'
 import blocksData from '../../../shared/content/qcf4/blocks.json'
 import linesData from '../../../shared/content/qcf4/lines.json'
 import inkfixData from '../../../shared/content/qcf4/inkfix.json'
+import advanceData from '../../../shared/content/qcf4/advance.json'
 
 /**
  * Vite بيحوّل import.meta.glob وقت البناء. بنكتبه بالشكل ده عشان الملف ده
@@ -116,6 +117,23 @@ export function qcfInkFix(page: number): QcfInkFix | null {
  * من الصفحة، مستخرجة من صور المرجع بـ scripts/qcf4-line-geometry.py.
  * ٦٠٣ صفحة من ٦٠٤ (صفحة ٥٧٢ مستبعدة: عدد شرائطها مش مطابق).
  */
+/**
+ * معامل تقدّم الحروف لكل صفحة: عرض الطبعة ÷ عرض نصنا عند ١٥٫٢px، مقيس على
+ * الويب لكل الصفحات اللي عندها سطور نصية كفاية، ومصحّح بمعامل الجهاز ٠٫٩٢٩٤
+ * (ده نسبة عرض الصفحة ٢٧٩/٣٠٠: الرِفّان متطابقان على ٣٠ صفحة بفارق ٠٫٠٢٪).
+ * ٥٩٩ صفحة؛ الصفحات القصيرة (١، ٢، ٦٠٢، ٦٠٣، ٦٠٤) مش داخلة.
+ */
+export const ADVANCE_MEDIAN = 1.0299
+/** مقاس المرجع اللي اتقاس عليه المعامل، وعرض صفحته. */
+export const ADVANCE_REF_FONT_PX = 15.2
+export const ADVANCE_REF_PAGE_W = 279
+
+export function qcfAdvance(page: number): number | null {
+  const map = advanceData as Record<string, number>
+  const v = map[String(page)]
+  return typeof v === 'number' ? v : null
+}
+
 export function qcfLines(page: number): number[][] | null {
   const map = linesData as Record<string, number[][]>
   return map[String(page)] ?? null

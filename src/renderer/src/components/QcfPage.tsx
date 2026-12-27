@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QcfPage as QcfPageData, QcfWord } from '../../../shared/qcf4'
 import { QCF_LINES_PER_PAGE, parseQcfVerseKey } from '../../../shared/qcf4'
-import { loadQcfPage, qcfBlock, qcfFrame, qcfInkFix, qcfLines } from '../lib/qcf4-pages'
+import {
+  ADVANCE_MEDIAN,
+  ADVANCE_REF_FONT_PX,
+  ADVANCE_REF_PAGE_W,
+  loadQcfPage,
+  qcfAdvance,
+  qcfBlock,
+  qcfFrame,
+  qcfInkFix,
+  qcfLines
+} from '../lib/qcf4-pages'
 import { ensureFont } from '../lib/qcf4-fonts'
 
 /**
@@ -33,6 +43,8 @@ function groupLine(words: QcfWord[]): QcfWord[] {
  * فيها (٣٠٫٦٪) هي مكان محتواها في نص الصفحة مش هامش الطبعة.
  */
 const PAGE_RATIO = 1080 / 2160
+/** عرض نطاق تقييد معامل الصفحة حوالين الوسيط (٠٫٠٤ = ±٤٪). */
+const ADVANCE_CLAMP = 0.04
 // امتداد نهاية السطر (الشمال) من قياس الطبعة: وسيط الفرق على ٦٠٤ صفحة.
 const DEFAULT_LEFT_EXTEND = 0.0093
 /**
@@ -685,6 +697,18 @@ export default function QcfPage({
       if (Math.abs(next - applied) < 0.05) break
       applied = next
       if (pageEl) pageEl.style.fontSize = `${(applied * (pageScale || 1)).toFixed(2)}px`
+    }
+    // معايرة تقدّم الحروف: المقاس = المستوى × معامل الصفحة، مقيّد بنطاق
+    // ±ADVANCE_CLAMP حوالين الوسيط عشان مفيش صفحة تبان أكبر أو أصغر من
+    // جيرانها. التبرير بعد كده زي ما هو، بيمتص باقي فرق السطر.
+    const adv = qcfAdvance(page)
+    const pageWAdv = box.current?.clientWidth ?? 0
+    if (adv && pageWAdv > 0) {
+      const base = (ADVANCE_REF_FONT_PX / ADVANCE_REF_PAGE_W) * pageWAdv
+      const lo = base * ADVANCE_MEDIAN * (1 - ADVANCE_CLAMP)
+      const hi = base * ADVANCE_MEDIAN * (1 + ADVANCE_CLAMP)
+      const want = Math.min(Math.max(base * adv, lo), hi)
+      if (Math.abs(want - applied) > 0.05) applied = want
     }
     if (pageEl) pageEl.style.fontSize = `${applied.toFixed(2)}px`
     if (Math.abs(applied - size) > 0.05) setSize(applied)
