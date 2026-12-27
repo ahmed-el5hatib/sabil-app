@@ -230,8 +230,13 @@ export default function QcfPage({
     // تقليل الهامش (طرح bandAir)، مش زيادته. أول محاولة (٢٦ ديسمبر) زوّدته
     // فالإطار فضل ضيق و٧٣ صفحة سورة لسه بتعدّي الحد.
     const bandAir = hasBand ? 0.012 : 0
+    // صفحة فيها شريط سورة: الشريط بيترسم فوق كتلة النص المقيسة (blk[0] هو أول
+    // حبر النص، مش أول حبر الصفحة)، فالإطار لازم يطلع فوقه بقيمة الشريط نفسه
+    // (٠٫٠٥٥٢ × bh) مش بـ bandAir ١٫٢٪. الاتنين كانوا بيسيبوا ٣٥ صفحة سورة
+    // حبرها فوق الحد الأعلى للصفحة (٤٤٦: ٨٫٤px، ٣٧٧: ٨٫٧px).
+    const bandFracTop = hasBand ? 0.0552 * (qcfInkFix(page)?.bh ?? 1) : 0
     const padTopFrac = blk
-      ? Math.max(0.02, blk[0] - (hasBand ? bandAir : inkInset))
+      ? Math.max(0.02, blk[0] - (hasBand ? bandFracTop + 0.004 : inkInset))
       : frameBox ? Math.max(0.02, frameBox[0] - bandAir) : MARGIN_TOP
     const padBottomFrac = blk
       ? Math.max(0.02, 1 - blk[1] - (hasBand ? bandAir : inkInset))
