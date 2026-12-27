@@ -59,9 +59,16 @@ const LINE_HEIGHT_RATIO = 1.18
 // فالحرف كان واقف عند ٤٦px والطبعة عايزة ~٧٠. السقف بقى واسع، والحد
 // الحقيقي هو عرض السطر وارتفاع الإطار.
 const MAX_SIZE = 140
-const MARGIN_TOP = 0.131
-const MARGIN_BOTTOM = 0.133
-const MARGIN_SIDE = 0.045
+// حدود كتلة الطبعة من lines.json على ٦٠٤ صفحة: يسار ٠٫٠٤٨، يمين ٠٫٩٦١،
+// فوق ٠٫١٢٤، تحت ٠٫٩٠٨ (الوسيط؛ p95 للأسفل ٠٫٩٠٧٧). الإطار كان ٠٫٠٤٥–٠٫٩٥٥
+// و٠٫١٣١–٠٫٨٦٧، أي أضيق من كتلة الطبعة نفسها، فكان بيضغط النص لجوّه بدل ما
+// يحدّ الكتلة. الحدود دي هي اللي الإطار بيرسمها، والحرف بيتقيس عليها.
+const MARGIN_TOP = 0.124
+const MARGIN_BOTTOM = 0.092
+const MARGIN_LEFT = 0.048
+const MARGIN_RIGHT = 0.039
+/** عرض حدود الإطار بالبكسل (نفس قيمة CSS) — بيتخصم عشان الحبر يبدأ عند الحد. */
+const FRAME_BORDER = 1.5
 
 export default function QcfPage({
   page,
@@ -238,10 +245,10 @@ export default function QcfPage({
     const inkFixPad = (data?.lines?.length ?? 0) >= QCF_LINES_PER_PAGE ? qcfInkFix(page) : null
     const padTopFracFix = Math.max(0.02, padTopFrac - (inkFixPad?.pdt ?? 0))
     const padBottomFracFix = Math.max(0.02, padBottomFrac - (inkFixPad?.pdb ?? 0))
-    boxEl.style.paddingTop = `${(padTopFracFix * pageH).toFixed(1)}px`
-    boxEl.style.paddingBottom = `${(padBottomFracFix * pageH).toFixed(1)}px`
-    boxEl.style.paddingLeft = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
-    boxEl.style.paddingRight = `${(MARGIN_SIDE * pageW).toFixed(1)}px`
+    boxEl.style.paddingTop = `${(padTopFracFix * pageH - FRAME_BORDER).toFixed(1)}px`
+    boxEl.style.paddingBottom = `${(padBottomFracFix * pageH - FRAME_BORDER).toFixed(1)}px`
+    boxEl.style.paddingLeft = `${(MARGIN_LEFT * pageW - FRAME_BORDER).toFixed(1)}px`
+    boxEl.style.paddingRight = `${(MARGIN_RIGHT * pageW - FRAME_BORDER).toFixed(1)}px`
     const frameEl = frame.current
     const frameH = frameEl?.clientHeight ?? 0
     if (frameH < 60) return
