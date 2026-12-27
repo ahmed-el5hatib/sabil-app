@@ -741,7 +741,12 @@ export default function QcfPage({
     let outR = 0
     let outT = 0
     let outB = 0
+    let pageL = 0
+    let pageR = 0
+    let pageT = 0
+    let pageB = 0
     try {
+      const pageRectDbg = box.current?.getBoundingClientRect()
       const frameRectDbg = element.getBoundingClientRect()
       for (const line of Array.from(element.querySelectorAll<HTMLElement>('.qcf-line'))) {
         let l = Infinity
@@ -761,6 +766,12 @@ export default function QcfPage({
         outR = Math.max(outR, r - frameRectDbg.right)
         outT = Math.max(outT, frameRectDbg.top - tp)
         outB = Math.max(outB, bt - frameRectDbg.bottom)
+        if (pageRectDbg) {
+          pageL = Math.max(pageL, pageRectDbg.left - l)
+          pageR = Math.max(pageR, r - pageRectDbg.right)
+          pageT = Math.max(pageT, pageRectDbg.top - tp)
+          pageB = Math.max(pageB, bt - pageRectDbg.bottom)
+        }
       }
     } catch {
       /* debug */
@@ -789,7 +800,12 @@ export default function QcfPage({
             outL: +outL.toFixed(1),
             outR: +outR.toFixed(1),
             outT: +outT.toFixed(1),
-            outB: +outB.toFixed(1)
+            outB: +outB.toFixed(1),
+            // نفس القياس على صندوق الصفحة نفسه (الحد اللي بيرسم عنده الإطار).
+            pageL: +pageL.toFixed(1),
+            pageR: +pageR.toFixed(1),
+            pageT: +pageT.toFixed(1),
+            pageB: +pageB.toFixed(1)
           })
       )
     } catch {
