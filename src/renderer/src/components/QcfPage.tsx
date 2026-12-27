@@ -275,13 +275,17 @@ export default function QcfPage({
         const lines = Array.from(el.querySelectorAll<HTMLElement>('.qcf-line'))
         const saved = lines.map((l) => l.style.cssText)
         for (const l of lines) {
-          l.style.width = ''
+          // السطر في CSS عرضه ١٠٠٪ والتبرير space-between، فاتحاد مستطيلات
+          // كلماته بيطلع عرض السطر كله مهما كان نصه — لازم fit-content وتوسيط
+          // عشان نقيس عرض النص الطبيعي مش الصندوق.
+          l.style.width = 'fit-content'
           l.style.position = ''
           l.style.top = ''
           l.style.left = ''
           l.style.right = ''
           l.style.transform = ''
           l.style.columnGap = '0px'
+          l.style.justifyContent = 'center'
         }
         pg.style.fontSize = '15.2px'
         const pageW = pg.clientWidth
