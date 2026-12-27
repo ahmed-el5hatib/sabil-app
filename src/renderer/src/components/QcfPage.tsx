@@ -717,8 +717,7 @@ export default function QcfPage({
               widest: +widest.toFixed(1),
               widestText: +widestText.toFixed(1),
               ratio: +ratio.toFixed(4),
-              applied: +applied.toFixed(2),
-              ceiling: +ceiling.toFixed(2)
+              applied: +applied.toFixed(2)
             })
         )
       } catch {
