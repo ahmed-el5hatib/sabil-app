@@ -699,6 +699,31 @@ export default function QcfPage({
       const widest = measureWidest(lines)
       if (!widest) return
       const ratio = inner / widest
+      // تشخيص: الضبط بيقيس إيه بالظبط، ومقارنة بالطريقة المصحّحة (fit-content).
+      try {
+        const saved = lines.map((l) => l.style.cssText)
+        for (const l of lines) {
+          l.style.width = 'fit-content'
+          l.style.justifyContent = 'center'
+        }
+        const widestText = measureWidest(lines)
+        for (let k = 0; k < lines.length; k += 1) lines[k].style.cssText = saved[k] ?? ''
+        console.error(
+          'QCFFIT2 ' +
+            JSON.stringify({
+              page,
+              pass,
+              inner: +inner.toFixed(1),
+              widest: +widest.toFixed(1),
+              widestText: +widestText.toFixed(1),
+              ratio: +ratio.toFixed(4),
+              applied: +applied.toFixed(2),
+              ceiling: +ceiling.toFixed(2)
+            })
+        )
+      } catch {
+        /* debug */
+      }
       if (ratio > 0.99 && ratio < 1.01) break
       // سقف المقاس = ارتفاع الإطار ÷ عدد السطور ÷ نسبة ارتفاع السطر. لو الطبعة
       // حبرها أطول من كده على صفحة معيّنة، السقف بيمنع المقاس يكبر وحبرنا يطلع
