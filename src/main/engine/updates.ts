@@ -8,6 +8,7 @@
 import { app } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { bi } from '../../shared/i18n-error.js'
+import { checkBlocked } from './update-gate.js'
 
 export type UpdateStatus = 'idle' | 'checking' | 'downloading' | 'ready' | 'error' | 'portable' | 'dev'
 
@@ -76,6 +77,8 @@ export function initUpdates(listener: (next: UpdateState) => void): void {
   autoUpdater.on('error', () => publish({ status: state.status === 'ready' ? 'ready' : 'idle' }))
 
   const check = (): void => {
+    // فحص جديد والتحديث مستني إعادة تشغيل بيقلب الحالة ويمسح سطر «تحديث جاهز».
+    if (checkBlocked(state.status)) return
     void autoUpdater.checkForUpdates().catch(() => publish({ status: state.status === 'ready' ? 'ready' : 'idle' }))
   }
   setTimeout(check, 20_000)
@@ -91,9 +94,7 @@ export function checkUpdatesNow(): UpdateState {
     publish({ status: 'portable' })
     return state
   }
-  if (state.status === 'ready' || state.status === 'downloading' || state.status === 'checking') {
-    return state
-  }
+  if (checkBlocked(state.status)) return state
   publish({ status: 'checking' })
   void autoUpdater.checkForUpdates().catch(() => {
     publish({ status: state.status === 'ready' ? 'ready' : 'error' })

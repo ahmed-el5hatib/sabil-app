@@ -881,7 +881,7 @@ export default function Salati({
 
       {/* ============================== 3) DAILY & WEEKLY REPORT ============================== */}
       {subTab === 'history' ? (
-        <PrayerHistory worship={worship} activity={activity} wirdDays={wirdDays} />
+        <PrayerHistory worship={worship} activity={activity} wirdDays={wirdDays} cityTimeZone={cityTz} />
       ) : null}
 
       {subTab === 'report' ? (

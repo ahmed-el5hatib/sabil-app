@@ -6,6 +6,7 @@ import { readAdhkarCount, writeAdhkarCount } from '../../../shared/adhkar-log'
 import { recordAdhkarCompleted, recordTasbihTick } from '../../../shared/stats'
 import type { AdhkarCategory } from '../../../shared/types'
 import { dateKey } from '../../../shared/wird'
+import { cityWallDate } from '../../../shared/prayer'
 import { highlightSegments } from '../../../shared/library-core'
 import { normaliseArabic } from '../lib/arabic'
 import { count, countSentence, percentLabel, toArabicDigits } from '../lib/format'
@@ -34,8 +35,9 @@ interface TasbihStore {
   counts: Record<string, number>
 }
 
-function defaultCategoryForHour(categories: AdhkarCategory[]): string {
-  const hour = new Date().getHours()
+function defaultCategoryForHour(categories: AdhkarCategory[], cityTimeZone?: string): string {
+  // ساعة المدينة مش ساعة الجهاز: اليوم بيتقلب على نص ليل المدينة، فالفئة الافتراضية كمان.
+  const hour = cityWallDate(new Date(), cityTimeZone).getHours()
   const has = (id: string): boolean => categories.some((c) => c.id === id)
   if (hour >= 4 && hour < 6 && has('wakeup')) return 'wakeup'
   if ((hour >= 21 || hour < 4) && has('sleep')) return 'sleep'
@@ -121,8 +123,8 @@ function pulse(strong = false): void {
   }
 }
 
-function timeGreeting(): string {
-  const h = new Date().getHours()
+function timeGreeting(cityTimeZone?: string): string {
+  const h = cityWallDate(new Date(), cityTimeZone).getHours()
   if (h >= 4 && h < 12) return 'وقت أذكار الصباح'
   if (h >= 12 && h < 15) return 'اذكر الله في يومك'
   if (h >= 15 && h < 21) return 'وقت أذكار المساء'
@@ -141,7 +143,7 @@ export default function Adhkari({
 }): React.JSX.Element {
   const [view, setView] = useState<'adhkar' | 'tasbih' | 'names'>('adhkar')
   const [active, setActive] = useState<string>(
-    () => (initialCategory && categories.some((c) => c.id === initialCategory) ? initialCategory : defaultCategoryForHour(categories))
+    () => (initialCategory && categories.some((c) => c.id === initialCategory) ? initialCategory : defaultCategoryForHour(categories, cityTimeZone))
   )
   const [query, setQuery] = useState('')
   // A request from another tab («أذكار ما بعد الصلاة» من صلاتي) بيختار الفئة على طول
@@ -169,9 +171,9 @@ export default function Adhkari({
 
   useEffect(() => {
     if (!active && categories.length > 0) {
-      setActive(defaultCategoryForHour(categories))
+      setActive(defaultCategoryForHour(categories, cityTimeZone))
     }
-  }, [active, categories])
+  }, [active, categories, cityTimeZone])
 
   const current = categories.find((c) => c.id === active) ?? categories[0]
 
@@ -310,7 +312,7 @@ export default function Adhkari({
               : view === 'names'
                 ? '«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا» — تسعة وتسعون اسمًا مع معانيها كاملة أوفلاين.'
                 : (categories.find((c) => c.id === active)?.subtitle ??
-                  `${timeGreeting()} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`)}
+                  `${timeGreeting(cityTimeZone)} — أذكار اليوم والليلة كاملة من «حصن المسلم» بعدّاد يومي أوفلاين.`)}
           </p>
         </div>
         <div className="chips">

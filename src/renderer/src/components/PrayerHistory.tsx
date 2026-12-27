@@ -9,6 +9,7 @@ import {
 import type { ActivityStore } from '../../../shared/stats'
 import { FARD_PRAYERS, type PrayerStatus, type WorshipStore } from '../../../shared/worship'
 import { countPhrase, MINUTE_FORMS, PAGE_FORMS } from '../../../shared/numerals'
+import { cityWallDate } from '../../../shared/prayer'
 import { countSentence, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 
@@ -33,12 +34,17 @@ interface Props {
   worship: WorshipStore
   activity: ActivityStore
   wirdDays: Record<string, string[]>
+  /** توقيت مدينة المستخدم: نافذة السجل بتبدأ من يوم المدينة مش يوم الجهاز */
+  cityTimeZone?: string
 }
 
-export default function PrayerHistory({ worship, activity, wirdDays }: Props): React.JSX.Element {
+export default function PrayerHistory({ worship, activity, wirdDays, cityTimeZone }: Props): React.JSX.Element {
   const [period, setPeriod] = useState<number>(30)
 
-  const days = useMemo(() => buildHistory(worship, activity, wirdDays, new Date(), period), [worship, activity, wirdDays, period])
+  const days = useMemo(
+    () => buildHistory(worship, activity, wirdDays, cityWallDate(new Date(), cityTimeZone), period),
+    [worship, activity, wirdDays, period, cityTimeZone]
+  )
   const summary = useMemo(() => summariseHistory(days, worship.qadaQueue.length), [days, worship.qadaQueue.length])
 
   return (
