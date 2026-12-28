@@ -625,6 +625,7 @@ export default function App(): React.JSX.Element {
           onPrev={prevTrack}
           onCookiesChange={(browser) => patchSettings({ cookiesFromBrowser: browser })}
           onVolumeChange={(volume) => void patchSettings({ volume })}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
           onClose={() => {
             setQueue([])
             setQueueIndex(0)

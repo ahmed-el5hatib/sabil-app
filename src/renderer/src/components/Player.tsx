@@ -6,6 +6,7 @@ import {
   type LessonNote
 } from '../../../shared/lesson-notes'
 import { recordListenSeconds } from '../../../shared/stats'
+import { dateKey } from '../../../shared/wird'
 import { arabicError, clockTime, count, percentLabel, speedLabel, toArabicDigits } from '../lib/format'
 import { Num } from './Num'
 import Thumb from './Thumb'
@@ -39,6 +40,8 @@ interface Props {
   onPrev: () => void
   onCookiesChange: (browser: string | null) => Promise<void>
   onVolumeChange?: (volume: number) => void
+  /** توقيت مدينة المستخدم: دقايق السماع بتتسجّل على يوم المدينة مش يوم الجهاز */
+  cityTimeZone?: string
   onClose: () => void
 }
 
@@ -104,6 +107,7 @@ export default function Player({
   onPrev,
   onCookiesChange,
   onVolumeChange,
+  cityTimeZone,
   onClose
 }: Props): React.JSX.Element {
   const mediaRef = useRef<HTMLVideoElement | null>(null)
@@ -150,9 +154,9 @@ export default function Player({
   // Record active listening time for the local 28-day Worship & Learning Insights dashboard.
   useEffect(() => {
     if (!playing) return
-    const timer = window.setInterval(() => recordListenSeconds(15), 15_000)
+    const timer = window.setInterval(() => recordListenSeconds(dateKey(new Date(), cityTimeZone), 15), 15_000)
     return () => window.clearInterval(timer)
-  }, [playing])
+  }, [playing, cityTimeZone])
   const [loading, setLoading] = useState(true)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(track.durationSeconds ?? 0)

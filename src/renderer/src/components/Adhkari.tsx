@@ -209,7 +209,7 @@ export default function Adhkari({
       const base = prev.day === today ? prev : { day: today, counts: {} }
       const cur = countOf(catId, id)
       const nextVal = cur + 1 > target ? 0 : cur + 1
-      if (nextVal === target) recordAdhkarCompleted()
+      if (nextVal === target) recordAdhkarCompleted(today)
       const updated = { day: today, counts: writeAdhkarCount(base.counts, catId, id, nextVal) }
       saveAdhkarLog(updated)
       return updated
@@ -252,7 +252,7 @@ export default function Adhkari({
   const ringCircumference = 2 * Math.PI * 78
 
   const tapTasbih = useCallback((): void => {
-    recordTasbihTick()
+    recordTasbihTick(dateKey(new Date(), cityTimeZone))
     setTasbih((prev) => {
       const today = dateKey(new Date(), cityTimeZone)
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
@@ -268,7 +268,7 @@ export default function Adhkari({
       saveTasbih(updated)
       return updated
     })
-  }, [activeKey, targetCount])
+  }, [activeKey, targetCount, cityTimeZone])
 
   // Enable Android side volume-button Tasbih & Desktop Space/ArrowUp Tasbih while on the Tasbih tab!
   useEffect(() => {

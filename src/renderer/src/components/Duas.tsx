@@ -130,7 +130,7 @@ export default function Duas({
 
   const tapTasbih = (): void => {
     pulse()
-    recordTasbihTick()
+    recordTasbihTick(dateKey(new Date(), cityTimeZone))
     setTasbih((prev) => {
       const today = dateKey(new Date(), cityTimeZone)
       const base = prev.day === today ? prev : { day: today, totalToday: 0, counts: {} }
