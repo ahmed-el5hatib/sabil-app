@@ -82,59 +82,80 @@ function getDay(store: ActivityStore, day: string): DailyActivity {
   return store.days[day] ?? { pages: [], adhkarDone: 0, tasbih: 0, listenSeconds: 0 }
 }
 
-export function recordPageReadData(store: ActivityStore, page: number, day = dateKey()): ActivityStore {
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * يوم الكتابة بيتحسب عند المتصل بساعة المدينة، وبيتمرّر هنا صريح.
+ *
+ * مفيش قيمة افتراضية بقصد: أي default هنا معناه `dateKey()`، و`dateKey()` من غير
+ * توقيت معناها يوم الجهاز — وده اللي كان بيكتب تسبيحة أو صفحة بعد نص ليل المدينة
+ * على اليوم اللي فات، والرقم يختفي ويرجع لما القراءة تتحسب بساعة المدينة.
+ * المدخل الغلط بيرمي بدل ما يكتب في يوم غلط في صمت.
+ */
+function requireDay(day: string): string {
+  if (typeof day !== 'string' || !DAY_KEY.test(day)) {
+    throw new Error(`stats: يوم غير صالح (${String(day)}) — لازم YYYY-MM-DD محسوب بـ dateKey(الآن، توقيت المدينة)`)
+  }
+  return day
+}
+
+export function recordPageReadData(store: ActivityStore, page: number, day: string): ActivityStore {
   if (page < 1 || page > QCF_PAGE_COUNT) return store
-  const cur = getDay(store, day)
+  const key = requireDay(day)
+  const cur = getDay(store, key)
   if (cur.pages.includes(page)) return store
   return {
     ...store,
-    days: { ...store.days, [day]: { ...cur, pages: [...cur.pages, page].sort((a, b) => a - b) } }
+    days: { ...store.days, [key]: { ...cur, pages: [...cur.pages, page].sort((a, b) => a - b) } }
   }
 }
 
-export function recordAdhkarTickData(store: ActivityStore, delta = 1, day = dateKey()): ActivityStore {
-  const cur = getDay(store, day)
+export function recordAdhkarTickData(store: ActivityStore, delta: number, day: string): ActivityStore {
+  const key = requireDay(day)
+  const cur = getDay(store, key)
   return {
     ...store,
-    days: { ...store.days, [day]: { ...cur, adhkarDone: Math.max(0, cur.adhkarDone + delta) } }
+    days: { ...store.days, [key]: { ...cur, adhkarDone: Math.max(0, cur.adhkarDone + delta) } }
   }
 }
 
-export function recordTasbihTickData(store: ActivityStore, delta = 1, day = dateKey()): ActivityStore {
-  const cur = getDay(store, day)
+export function recordTasbihTickData(store: ActivityStore, delta: number, day: string): ActivityStore {
+  const key = requireDay(day)
+  const cur = getDay(store, key)
   return {
     ...store,
-    days: { ...store.days, [day]: { ...cur, tasbih: Math.max(0, cur.tasbih + delta) } }
+    days: { ...store.days, [key]: { ...cur, tasbih: Math.max(0, cur.tasbih + delta) } }
   }
 }
 
-export function recordListenSecondsData(store: ActivityStore, seconds: number, day = dateKey()): ActivityStore {
+export function recordListenSecondsData(store: ActivityStore, seconds: number, day: string): ActivityStore {
   if (!Number.isFinite(seconds) || seconds <= 0) return store
-  const cur = getDay(store, day)
+  const key = requireDay(day)
+  const cur = getDay(store, key)
   return {
     ...store,
-    days: { ...store.days, [day]: { ...cur, listenSeconds: cur.listenSeconds + Math.round(seconds) } }
+    days: { ...store.days, [key]: { ...cur, listenSeconds: cur.listenSeconds + Math.round(seconds) } }
   }
 }
 
-export function recordPageRead(page: number): ActivityStore {
-  const next = recordPageReadData(loadActivityStore(), page)
+export function recordPageRead(day: string, page: number): ActivityStore {
+  const next = recordPageReadData(loadActivityStore(), page, day)
   saveActivityStore(next)
   return next
 }
 
-export function recordAdhkarCompleted(): void {
-  const next = recordAdhkarTickData(loadActivityStore(), 1)
+export function recordAdhkarCompleted(day: string): void {
+  const next = recordAdhkarTickData(loadActivityStore(), 1, day)
   saveActivityStore(next)
 }
 
-export function recordTasbihTick(): void {
-  const next = recordTasbihTickData(loadActivityStore(), 1)
+export function recordTasbihTick(day: string): void {
+  const next = recordTasbihTickData(loadActivityStore(), 1, day)
   saveActivityStore(next)
 }
 
-export function recordListenSeconds(seconds: number): void {
-  const next = recordListenSecondsData(loadActivityStore(), seconds)
+export function recordListenSeconds(day: string, seconds: number): void {
+  const next = recordListenSecondsData(loadActivityStore(), seconds, day)
   saveActivityStore(next)
 }
 

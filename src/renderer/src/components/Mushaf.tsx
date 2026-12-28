@@ -619,7 +619,7 @@ export default function Mushaf({
   useEffect(() => {
     pageEnteredAtRef.current = { page, at: Date.now() }
     const timer = window.setTimeout(() => {
-      const next = recordPageRead(page)
+      const next = recordPageRead(dateKey(new Date(), cityTimeZone), page)
       setTodayPages({ done: next.days[dateKey(new Date(), cityTimeZone)]?.pages.length ?? 0, goal: next.dailyPageGoal })
     }, 15_000)
     return () => window.clearTimeout(timer)
@@ -719,8 +719,9 @@ export default function Mushaf({
           : []
       if (readPages.length > 0 && pageEnteredAtRef.current.page === page && Date.now() - pageEnteredAtRef.current.at >= 4000) {
         let nextAct: ReturnType<typeof recordPageRead> | null = null
+        const readDay = dateKey(new Date(), cityTimeZone)
         for (const readPage of readPages) {
-          nextAct = recordPageRead(readPage)
+          nextAct = recordPageRead(readDay, readPage)
           if (settings?.autoKhatma !== false) {
             const k = khatmas[0]
             const part = k?.parts.find((p) => readPage >= p.fromPage && readPage <= p.toPage)
