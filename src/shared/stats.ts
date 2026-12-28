@@ -9,6 +9,7 @@ import { toArabicDigits } from './numerals.js'
 import { WIRD_ITEMS } from './wird.js'
 import { dateKey } from './wird.js'
 import { QCF_PAGE_COUNT } from './qcf4.js'
+import { cityDayKey, cityWallDate } from './prayer.js'
 
 export const ACTIVITY_STORE_KEY = 'sabil.activity.v1'
 
@@ -192,9 +193,13 @@ export interface WorshipSummary {
 export function computeWorshipSummary(
   store: ActivityStore,
   wirdDays: Record<string, string[]> = {},
+  timeZone: string | undefined,
   now: Date = new Date()
 ): WorshipSummary {
-  const todayKey = dateKey(now)
+  // «النهارده» وكل خانة في الخريطة بيتحسبوا بيوم المدينة، زي الكتابة بالظبط.
+  // قبل كده كانوا بيوم الجهاز، فالسجل والأذكار كانوا بيقلبوا على نص ليل المدينة
+  // والخريطة و«صفحات النهارده» بيقلبوا على نص ليل الجهاز — رقمين مختلفين لنفس اليوم.
+  const todayKey = dateKey(now, timeZone)
   const today = store.days[todayKey]
   const pagesToday = today?.pages.length ?? 0
 
@@ -213,9 +218,13 @@ export function computeWorshipSummary(
   let activeDays28 = 0
   const heatmap: HeatmapCell[] = []
 
+  // نافذة ٢٨ يوم على تقويم المدينة: نبني الأيام من ساعة المدينة مرة واحدة، وبعدها
+  // مفتاح كل يوم من مكوّناته المحلية. ما ينفعش نمرّر التوقيت تاني لـ dateKey هنا،
+  // لأن cityWallDate بيزحّ الساعة تاني فالنتيجة تطلع يوم تالت.
+  const wall = cityWallDate(now, timeZone)
   for (let offset = 27; offset >= 0; offset--) {
-    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset)
-    const key = dateKey(dt)
+    const dt = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate() - offset)
+    const key = cityDayKey(dt)
     const entry = store.days[key]
     const pages = entry?.pages.length ?? 0
     const adhkar = entry?.adhkarDone ?? 0

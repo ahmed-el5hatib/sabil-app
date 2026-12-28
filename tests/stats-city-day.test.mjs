@@ -83,4 +83,40 @@ test('مفيش dateKey() من غير توقيت جوّه كود stats.ts', () =>
     .join('\n')
   assert.equal(/dateKey\(\s*\)/.test(code), false, 'dateKey() من غير توقيت معناها يوم الجهاز')
   assert.equal(/day\s*=\s*dateKey\(/.test(code), false, 'default بـ dateKey معناه يوم الجهاز')
+  // القراءة كمان: dateKey(now) أو dateKey(dt) من غير توقيت = يوم الجهاز.
+  assert.equal(/dateKey\(\s*(now|dt)\s*\)/.test(code), false, 'قراءة يوم من غير توقيت')
+})
+
+// ---- الملخص والخريطة: نفس اليوم، مش يوم الجهاز ----
+import { computeWorshipSummary } from '../src/shared/stats.ts'
+
+test('«صفحات النهارده» والخريطة بيوم المدينة مش يوم الجهاز', () => {
+  let store = emptyActivityStore()
+  store = recordPageReadData(store, 446, CITY_DAY)
+  store = recordTasbihTickData(store, 33, CITY_DAY)
+
+  const city = computeWorshipSummary(store, {}, CITY, INSTANT)
+  assert.equal(city.pagesToday, 1, 'صفحة النهارده لازم تكون على يوم المدينة')
+  const cityCells = city.heatmap.map((c) => c.dateKey)
+  assert.equal(cityCells[cityCells.length - 1], CITY_DAY)
+  assert.equal(city.heatmap[27].pages, 1)
+  assert.equal(city.heatmap[27].tasbih, 33)
+
+  // نفس اللحظة بس بتوقيت الجهاز: الخانة الأخيرة تبقى يوم الجهاز، يعني الباراميتر بيفرق.
+  const device = computeWorshipSummary(store, {}, DEVICE, INSTANT)
+  const deviceCells = device.heatmap.map((c) => c.dateKey)
+  assert.equal(deviceCells[deviceCells.length - 1], DEVICE_DAY)
+  assert.equal(device.pagesToday, 0, 'يوم الجهاز مفيهوش صفحات في المتجر')
+})
+
+test('خريطة ٢٨ يوم متسلسلة على تقويم المدينة من غير فجوات', () => {
+  const summary = computeWorshipSummary(emptyActivityStore(), {}, CITY, INSTANT)
+  assert.equal(summary.heatmap.length, 28)
+  const days = summary.heatmap.map((c) => c.dateKey)
+  assert.equal(new Set(days).size, 28)
+  for (let i = 1; i < days.length; i++) {
+    const prev = new Date(`${days[i - 1]}T00:00:00Z`).getTime()
+    const cur = new Date(`${days[i]}T00:00:00Z`).getTime()
+    assert.equal(cur - prev, 86_400_000, `فجوة بين ${days[i - 1]} و${days[i]}`)
+  }
 })

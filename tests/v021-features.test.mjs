@@ -68,7 +68,8 @@ test('Worship activity tracker aggregates pages, tasbih, listening minutes, and 
   store = recordTasbihTickData(store, 33, today)
   store = recordListenSecondsData(store, 600, today)
 
-  const summary = computeWorshipSummary(store, { [today]: ['verse', 'dhikr', 'dua'] }, now)
+  // التوقيت صريح: undefined = يوم الجهاز، وده اللي التست ده بيقيسه (now محلي).
+  const summary = computeWorshipSummary(store, { [today]: ['verse', 'dhikr', 'dua'] }, undefined, now)
   assert.equal(summary.pagesToday, 2)
   assert.equal(summary.pagesTotal, 2)
   assert.equal(summary.tasbihTotal, 33)
