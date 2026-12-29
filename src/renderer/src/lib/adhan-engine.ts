@@ -9,11 +9,9 @@ import basrawiMp3 from '../assets/adhan/basrawi.mp3'
 import khoujMp3 from '../assets/adhan/khouj.mp3'
 import zaubaidiMp3 from '../assets/adhan/zaubaidi.mp3'
 import raisMp3 from '../assets/adhan/rais.mp3'
-import { toHijriDate } from '../../../shared/hijri'
-import { computePrayerScheduleForDate, formatPrayerClock } from '../../../shared/prayer'
 import type { Settings } from '../../../shared/types'
-import { dateKey } from '../../../shared/wird'
-import { buildUpcomingAlarms, emptyDayRecord, FARD_PRAYERS, type ScheduledAlarm, type WorshipStore } from '../../../shared/worship'
+import { buildUpcomingAlarms, type ScheduledAlarm, type WorshipStore } from '../../../shared/worship'
+import { buildWidgetSummary } from './widget-summary'
 
 const FIRED_KEY = 'sabil.adhan.fired.v1'
 
@@ -164,39 +162,7 @@ export function syncDeviceAlarms(settings: Settings | null | undefined, worship:
     ).SabilNative
     bridge?.scheduleAlarms?.(JSON.stringify(alarms))
     if (bridge?.updateWidgetSummary) {
-      const todayKey = dateKey(now)
-      const sched = computePrayerScheduleForDate(now, settings)
-      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-      const tomorrowSched = computePrayerScheduleForDate(tomorrow, settings)
-      const dayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime()
-      const tomorrowStartMs = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 0, 0, 0, 0).getTime()
-      const rec = worship.days[todayKey] ?? emptyDayRecord()
-      const prayersDone = FARD_PRAYERS.filter((p) => {
-        const st = rec.fard[p.key]
-        return st === 'jamaah' || st === 'ontime' || st === 'late'
-      }).length
-      const items = [
-        ...FARD_PRAYERS.map((p) => ({
-          key: p.key,
-          name: p.name,
-          clock: formatPrayerClock(sched[p.key]),
-          atMs: dayStartMs + sched[p.key] * 60_000
-        })),
-        {
-          key: 'fajr',
-          name: 'الفجر',
-          clock: formatPrayerClock(tomorrowSched.fajr),
-          atMs: tomorrowStartMs + tomorrowSched.fajr * 60_000
-        }
-      ]
-      const payload = {
-        dayKey: todayKey,
-        city: sched.city.name,
-        hijri: toHijriDate(now).shortFormatted,
-        prayersDone,
-        items
-      }
-      bridge.updateWidgetSummary(JSON.stringify(payload))
+      bridge.updateWidgetSummary(JSON.stringify(buildWidgetSummary(now, settings, worship)))
     }
   } catch {
     // non-blocking on desktop
