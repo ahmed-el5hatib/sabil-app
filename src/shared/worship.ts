@@ -738,14 +738,44 @@ export interface ScheduledAlarm {
  * مش نص ليل الجهاز. لو الجهاز على توقيت تاني (سفر، أو UTC) الأذان كان بيضرب
  * متأخر/مقدّم بفرق التوقيت.
  */
-function cityDayStartMs(cityDay: Date, timeZone?: string): number {
+export function cityDayStartMs(cityDay: Date, timeZone?: string): number {
   const y = cityDay.getFullYear()
   const m = cityDay.getMonth()
   const d = cityDay.getDate()
   if (!timeZone) return new Date(y, m, d, 0, 0, 0, 0).getTime()
-  // فرق التوقيت بتاع نص يوم المدينة نفسه، عشان التوقيت الصيفي يتحسب صح
-  const offsetHours = cityOffsetHours(timeZone, new Date(Date.UTC(y, m, d, 12)))
-  return Date.UTC(y, m, d) - Math.round(offsetHours * 3600000)
+  // التوقيت اللي بيحكم نص الليل هو توقيت نص الليل، مش توقيت الضهر: يوم بداية
+  // التوقيت الصيفي ساعة الصفر لسه على التوقيت القديم (لندن ٢٨ مارس ٢٠٢٧:
+  // نص الليل GMT، والضهر BST). الحل بالتكرار: خمّن بالفرق عند نص الليل، وبعدين
+  // صحّح بالفرق عند اللحظة اللي طلعت، لحد ما تستقر.
+  const wall = Date.UTC(y, m, d)
+  let ms = wall - Math.round(cityOffsetHours(timeZone, new Date(wall)) * 3600000)
+  for (let i = 0; i < 3; i++) {
+    const next = wall - Math.round(cityOffsetHours(timeZone, new Date(ms)) * 3600000)
+    if (next === ms) break
+    ms = next
+  }
+  return ms
+}
+
+/**
+ * نفس الحاجة بس من لحظة عادية: «إحنا في يوم المدينة الكذا، وبادي إمتى، واللي بعده إمتى».
+ *
+ * المتصل اللي معاه `now` والتوقيت (زي سجل الأذان على سطح المكتب) مش لازم يعمل عكس
+ * لـ cityWallDate بنفسه. اللي بعده بيتحسب من يوم المدينة اللي بعده مش بـ +٢٤ ساعة،
+ * عشان يوم التوقيت الصيفي بيبقى ٢٣ أو ٢٥ ساعة.
+ */
+export function cityDayStartInstant(
+  now: Date,
+  timeZone?: string
+): { dayKey: string; dayStartMs: number; nextDayStartMs: number } {
+  const wall = cityWallDate(now, timeZone)
+  const nextWall = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate() + 1)
+  return {
+    // من غير تمرير التوقيت تاني: cityWallDate زحّ الساعة خلاص، والتمرير تاني بيزحّها تاني.
+    dayKey: dateKey(wall),
+    dayStartMs: cityDayStartMs(wall, timeZone),
+    nextDayStartMs: cityDayStartMs(nextWall, timeZone)
+  }
 }
 
 export function buildUpcomingAlarms(
