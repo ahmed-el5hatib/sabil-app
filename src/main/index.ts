@@ -41,6 +41,7 @@ import type {
   WirdItem
 } from '../shared/types.js'
 import { dateKey, wirdFor } from '../shared/wird.js'
+import { cityTimeZoneFor, cityWallDate } from '../shared/prayer.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import * as khatma from './engine/khatma.js'
 import { LESSONS_CACHE_VERSION, LESSONS_PAGE_SIZE, describeChannel, fetchChannelLessons, fetchRssLessons, fetchSeriesLessons } from './engine/lessons.js'
@@ -419,7 +420,8 @@ const wirdContent = {
 const duaCategories = duasData.categories as DuaCategory[]
 
 function wirdToday(): WirdDay {
-  return wirdFor(wirdContent)
+  // ورد اليوم بيتقلب على نص ليل المدينة، زي سجل الورد بالظبط.
+  return wirdFor(wirdContent, cityWallDate(new Date(), cityTimeZoneFor(settings())))
 }
 
 /* ----------------------------------------------------------------- queue */
@@ -905,11 +907,11 @@ function registerIpc(): void {
   // Wird log: ALWAYS uses local calendar dateKey(), never UTC ISO date.
   ipcMain.handle('sabil:wird-log', () => {
     const data = wirdLog.logFor(wirdLogFile())
-    return { days: data.days, streak: wirdLog.streak(data, dateKey()) }
+    return { days: data.days, streak: wirdLog.streak(data, dateKey(new Date(), cityTimeZoneFor(settings()))) }
   })
   ipcMain.handle('sabil:wird-toggle', (_event, day: string, item: string, done: boolean) => {
     const data = wirdLog.toggleItem(wirdLogFile(), day, item as wirdLog.WirdItemKey, done)
-    return { days: data.days, streak: wirdLog.streak(data, dateKey()) }
+    return { days: data.days, streak: wirdLog.streak(data, dateKey(new Date(), cityTimeZoneFor(settings()))) }
   })
 
   // Khatma
