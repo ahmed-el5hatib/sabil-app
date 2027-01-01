@@ -576,7 +576,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
           <Ltr>mp3quran.net</Ltr>، والدورة الصوتية المباشرة من <Ltr>archive.org</Ltr>، ومش متضمّنة في التطبيق. صحيح
           البخاري وصحيح مسلم في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr>، ورياض الصالحين وبلوغ المرام والأدب
           المفرد والأربعون النووية من <Ltr>AhmedBaset/hadith-json</Ltr>، والتفسير الميسّر وتفسير السعدي وتفسير ابن كثير
-          من <Ltr>spa5k/tafsir_api</Ltr>، من غير تعديل.
+          من <Ltr>spa5k/tafsir_api</Ltr>.
         </p>
         <div className="setting-row">
           <span className="muted small path">{REPO_URL}</span>
