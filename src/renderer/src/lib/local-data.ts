@@ -3,19 +3,54 @@
  *
  * النسخة الاحتياطية وإعادة الضبط لازم يغطّوا ده كمان، وإلا المستخدم يفتكر إنه
  * حفظ نسخة كاملة وهو لسه ضايع منه سجل العبادة والورد.
+ *
+ * فوائد الدروس بتتحفظ في نفس الـlocalStorage بمفتاح من shared، فبناخده من هناك
+ * بدل ما نكتبه تاني — لو اتغيّر في مكانه، القايمة دي بتتغيّر معاه.
  */
+import { LESSON_NOTES_KEY } from '../../../shared/lesson-notes'
+
 export const LOCAL_DATA_KEYS = {
   worship: 'sabil.worship.v1',
   activity: 'sabil.activity.v1',
   adhkar: 'sabil.adhkar.log.v1',
   tasbih: 'sabil.tasbih.v1',
+  lessonNotes: LESSON_NOTES_KEY,
   radioFavs: 'sabil.radio.favs.v1',
   volume: 'sabil.volume',
   paper: 'sabil.mushaf.paper.v1',
-  fullMode: 'sabil.mushaf.full.v1'
+  fullMode: 'sabil.mushaf.full.v1',
+  fontScale: 'sabil.mushaf.font-scale.v1',
+  tashkeel: 'sabil.mushaf.tashkeel.v1',
+  spread: 'sabil.mushaf.spread.v1'
 } as const
 
 export type LocalDataKey = (typeof LOCAL_DATA_KEYS)[keyof typeof LOCAL_DATA_KEYS]
+
+/**
+ * إعدادات الشكل اللي «إرجاع الإعدادات» بيرجّعها لأول مرة.
+ *
+ * دي مش سجل ولا علامات: مفيش صلاة ولا ورد ولا فايدة بتتمسح هنا. بس حجم خط
+ * المصحف والتشكيل ووضع الصفحتين ولون الورقة كانوا بيفلتوا من الإرجاع، فالمستخدم
+ * يرجّع الإعدادات والخط يفضل مكبّر زي ما هو.
+ */
+export const DISPLAY_KEYS = [
+  LOCAL_DATA_KEYS.paper,
+  LOCAL_DATA_KEYS.fullMode,
+  LOCAL_DATA_KEYS.fontScale,
+  LOCAL_DATA_KEYS.tashkeel,
+  LOCAL_DATA_KEYS.spread
+] as const
+
+/** يرجّع إعدادات الشكل بس لأول مرة، ويسيب السجل والعلامات والفوائد في حالهم. */
+export function clearDisplayPrefs(): void {
+  for (const key of DISPLAY_KEYS) {
+    try {
+      window.localStorage.removeItem(key)
+    } catch {
+      // ignore
+    }
+  }
+}
 
 /** يقرا كل مفاتيح البيانات من الـlocalStorage زي ما هي (نص JSON). */
 export function collectLocalData(): Record<string, string> {
@@ -73,6 +108,8 @@ export interface LocalInventory {
   adhkarDays: number
   tasbihTotal: number
   prayerMarks: number
+  /** فوائد الدروس اللي كتبها بنفسه. */
+  lessonNotes: number
 }
 
 export function localInventory(): LocalInventory {
@@ -102,12 +139,14 @@ export function localInventory(): LocalInventory {
   }
 
   const tasbihTotal = Object.values(tasbih.counts ?? {}).reduce((sum, value) => sum + (Number(value) || 0), 0)
+  const notes = readJson<unknown>(LOCAL_DATA_KEYS.lessonNotes, [])
 
   return {
     worshipDays,
     activityDays,
     adhkarDays: Object.keys(adhkar.counts ?? {}).length > 0 ? 1 : 0,
     tasbihTotal: tasbihTotal || (Number(tasbih.totalToday) || 0),
-    prayerMarks
+    prayerMarks,
+    lessonNotes: Array.isArray(notes) ? notes.length : 0
   }
 }

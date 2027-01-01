@@ -5,7 +5,7 @@ import { THEME_OPTIONS } from '../../../shared/settings'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
 import { arabicError, errorDetail, humanBytes, toArabicDigits } from '../lib/format'
 import { arabicCount } from '../../../shared/numerals'
-import { applyLocalData, clearLocalData, collectLocalData, localInventory } from '../lib/local-data'
+import { applyLocalData, clearDisplayPrefs, clearLocalData, collectLocalData, localInventory } from '../lib/local-data'
 import { Ltr, Num } from './Num'
 import { updateText, useUpdate } from './UpdateLine'
 
@@ -80,6 +80,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
     worshipDays: number
     activityDays: number
     prayerMarks: number
+    lessonNotes: number
   } | null>(null)
 
   const prayerCity = useMemo(() => findPrayerCity(settings.prayerCityId), [settings.prayerCityId])
@@ -100,7 +101,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
     try {
       const main = await window.sabil.resetInventory()
       const local = localInventory()
-      setInventory({ ...main, worshipDays: local.worshipDays, activityDays: local.activityDays, prayerMarks: local.prayerMarks })
+      setInventory({ ...main, worshipDays: local.worshipDays, activityDays: local.activityDays, prayerMarks: local.prayerMarks, lessonNotes: local.lessonNotes })
     } catch {
       setInventory(null)
     }
@@ -117,6 +118,7 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
         return
       }
       if (resetOpen === 'all') clearLocalData()
+      else clearDisplayPrefs()
       window.location.reload()
     } catch (err) {
       setResetNote(arabicError(String(err)))
@@ -657,7 +659,8 @@ export default function SettingsPanel({ state, onSettings, onTools, onRestored }
                   <li>
                     <strong>التدبّرات:</strong> {inventory ? toAr(inventory.reflections) : '…'} ·{' '}
                     <strong>مواضع السماع:</strong> {inventory ? toAr(inventory.positions) : '…'} ·{' '}
-                    <strong>القنوات المضافة:</strong> {inventory ? toAr(inventory.channels) : '…'}
+                    <strong>القنوات المضافة:</strong> {inventory ? toAr(inventory.channels) : '…'} ·{' '}
+                    <strong>الفوائد:</strong> {inventory ? toAr(inventory.lessonNotes) : '…'}
                   </li>
                   <li>
                     <strong>الإعدادات:</strong> كلها ترجع زي أول مرة.
