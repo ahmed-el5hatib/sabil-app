@@ -861,7 +861,6 @@ function registerIpc(): void {
   ipcMain.handle('sabil:download-stop', (_event, id: string) => queue.stop(id))
   ipcMain.handle('sabil:download-retry', (_event, id: string) => queue.retry(id))
   ipcMain.handle('sabil:download-remove', (_event, id: string) => queue.remove(id))
-  ipcMain.handle('sabil:downloads-clear', () => queue.clearFinished())
   ipcMain.handle('sabil:reveal', (_event, id: string) => {
     const job = queue.list().find((item) => item.id === id)
     if (job?.filePath && fs.existsSync(job.filePath)) {

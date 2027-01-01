@@ -81,6 +81,10 @@ export default function DownloadTray({
                     )}
                   </span>
                   {job.error ? <span className="muted small error-text">{arabicError(job.error)}</span> : null}
+                  {/* «شيل من القائمة» مش بيمسح الملف — الملف اللي المستخدم طلبه ملكه. */}
+                  {job.status === 'done' ? (
+                    <span className="muted small">الملف فضل في مجلد التنزيلات.</span>
+                  ) : null}
                 </div>
 
                 {job.status === 'running' || job.status === 'queued' ? (
@@ -111,7 +115,7 @@ export default function DownloadTray({
                     </button>
                   ) : (
                     <button type="button" className="link" onClick={() => void window.sabil.removeDownload(job.id)}>
-                      شيل
+                      شيل من القائمة
                     </button>
                   )}
                 </div>

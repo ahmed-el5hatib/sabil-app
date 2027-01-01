@@ -107,7 +107,6 @@ const api = {
   stopDownload: (id: string) => ipcRenderer.invoke('sabil:download-stop', id),
   retryDownload: (id: string) => ipcRenderer.invoke('sabil:download-retry', id),
   removeDownload: (id: string) => ipcRenderer.invoke('sabil:download-remove', id),
-  clearDownloads: () => ipcRenderer.invoke('sabil:downloads-clear'),
   reveal: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:reveal', id),
 
   updateSettings: (patch: Partial<Settings>): Promise<Settings> => ipcRenderer.invoke('sabil:settings-update', patch),

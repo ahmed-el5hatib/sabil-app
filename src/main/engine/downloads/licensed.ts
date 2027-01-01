@@ -59,6 +59,21 @@ function extFromUrl(rawUrl: string): string {
   }
 }
 
+/**
+ * المسار اللي الملف بينزل عليه في مجلد التنزيلات. الحساب في مكان واحد عشان
+ * التنظيف بعد كده يعرف يوصل للملف المؤقت بنفس الطريقة بالظبط.
+ */
+export function licensedTargetPath(job: DownloadJob, destDir: string): string {
+  const ext = extFromUrl(job.url)
+  const idTag = job.videoId ? ` [${job.videoId.replace(/[^\w-]/g, '_')}]` : ''
+  return path.join(destDir, safeName(`${job.title}${idTag}`, ext))
+}
+
+/** الملف المؤقت اللي بيتكتب فيه أثناء التنزيل (بيتحوّل للمسار النهائي لما يكتمل). */
+export function licensedTempPath(job: DownloadJob, destDir: string): string {
+  return `${licensedTargetPath(job, destDir)}.part`
+}
+
 export const licensedDownloadAdapter: DownloadAdapter = {
   kind: 'licensed',
 
@@ -68,9 +83,7 @@ export const licensedDownloadAdapter: DownloadAdapter = {
 
   async download(job: DownloadJob, ctx: DownloadRunContext): Promise<DownloadAdapterResult> {
     fs.mkdirSync(ctx.destDir, { recursive: true })
-    const ext = extFromUrl(job.url)
-    const idTag = job.videoId ? ` [${job.videoId.replace(/[^\w-]/g, '_')}]` : ''
-    const target = path.join(ctx.destDir, safeName(`${job.title}${idTag}`, ext))
+    const target = licensedTargetPath(job, ctx.destDir)
     const tmp = `${target}.part`
 
     if (fs.existsSync(target) && fs.statSync(target).size > 0) {

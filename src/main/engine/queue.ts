@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import type { DownloadJob, DownloadRequest, Settings } from '../../shared/types.js'
 import { bi } from '../../shared/i18n-error.js'
 import { licensedDownloadAdapter } from './downloads/licensed.js'
+import { cleanupFailedLeftovers } from './downloads/leftovers.js'
 import type { DownloadAdapter } from './downloads/types.js'
 import { youtubeDownloadAdapter } from './downloads/youtube.js'
 import { readJson, writeJson } from './store.js'
@@ -143,13 +144,17 @@ export class DownloadQueue {
 
   remove(id: string): void {
     this.stopped.add(id)
+    const job = this.jobs.find((item) => item.id === id)
+    if (job) {
+      // الملف اللي المستخدم طلبه مش بنمسحه؛ بنمسح بس المؤقت بتاع المهمة اللي
+      // فشلت أو اتوقفت (شوف leftovers.ts).
+      try {
+        cleanupFailedLeftovers(job, this.deps.settings().downloadDir)
+      } catch {
+        // التنظيف مش سبب يفشّل الإزالة
+      }
+    }
     this.jobs = this.jobs.filter((job) => job.id !== id)
-    this.persist()
-    this.publish()
-  }
-
-  clearFinished(): void {
-    this.jobs = this.jobs.filter((job) => job.status === 'queued' || job.status === 'running')
     this.persist()
     this.publish()
   }
