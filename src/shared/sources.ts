@@ -13,7 +13,7 @@ export interface SourceEntry {
   use: string
   url: string
   licence: string
-  licenceUrl: string
+  licenceUrl?: string
   changed: string
 }
 
@@ -65,12 +65,23 @@ export const SOURCES: SourceEntry[] = [
   },
   {
     id: 'hadith',
-    title: 'كتب الحديث في المكتبة',
-    use: 'صحيح البخاري، صحيح مسلم، رياض الصالحين، بلوغ المرام، الأدب المفرد، الأربعون النووية',
+    title: 'صحيح البخاري وصحيح مسلم',
+    use: 'كتب الحديث الكاملة داخل المكتبة',
     url: 'https://github.com/fawazahmed0/hadith-api',
     licence: 'Unlicense (ملك عام)',
     licenceUrl: 'https://unlicense.org',
-    changed: 'لا شيء في المتن — والأبواب بأرقامها لأن أسماءها العربية مش في المصدر'
+    changed: 'لا تغيير على النص. اللي مش في المصدر (أسماء الأبواب العربية) مش مكتوب عندنا.'
+  },
+  {
+    // الأربعة دول من مستودع تاني، ومفيهوش ملف ترخيص. السطر هنا لازم يقول ده
+    // بالظبط زي NOTICE.md وملف docs/third-party-sources.json — مفيش رخصة
+    // بتتخترع، ومفيش كتاب بيتشال.
+    id: 'hadith-other',
+    title: 'رياض الصالحين، بلوغ المرام، الأدب المفرد، الأربعون النووية',
+    use: 'كتب الحديث الأربعة الباقية في المكتبة',
+    url: 'https://github.com/AhmedBaset/hadith-json',
+    licence: 'UNVERIFIED — مفيش ملف ترخيص في المستودع',
+    changed: 'غير معروف.'
   },
   {
     id: 'qisas',
