@@ -38,6 +38,21 @@ test('المهمة اللي فشلت: الملف المؤقت بتاعها بي�
   }
 })
 
+test('المهمة اللي لسه بتشتغل: ملفها مش بيتلمس', () => {
+  const dest = dir()
+  try {
+    for (const status of ['running', 'queued']) {
+      const temp = licensedTempPath(job({ status }), dest)
+      writeFileSync(temp, 'نص بينكتب دلوقتي')
+      const { removed } = cleanupFailedLeftovers(job({ status }), dest)
+      assert.deepEqual(removed, [], `${status}: اتمسح ملف تحت إيد التنزيل`)
+      assert.equal(existsSync(temp), true)
+    }
+  } finally {
+    rmSync(dest, { recursive: true, force: true })
+  }
+})
+
 test('المهمة اللي خلصت: الملف النهائي مش بيتلمس', () => {
   const dest = dir()
   try {

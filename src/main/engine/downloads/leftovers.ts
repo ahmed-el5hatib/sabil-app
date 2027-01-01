@@ -32,13 +32,17 @@ function removeFile(file: string, removed: string[]): void {
  * بيمسح بقايا المهمة دي من مجلد التنزيلات.
  *
  * - مهمة خلصت: مفيش حاجة تتنضّف، والملف النهائي مش بنلمسه.
+ * - مهمة لسه بتشتغل أو في الطابور: ملفها في إيد التنزيل، مش بنلمسه.
  * - مصدر مباشر (mp3quran وغيرهم): بنمسح `<الملف>.part` اللي إحنا كتبناه.
  * - يوتيوب: yt-dlp بيكتب أجزاء باسم العنوان وفيهم `[id]` — بنمسح اللي فيه
  *   معرّف الفيديو ده تحديدًا وآخره `.part` أو `.ytdl`.
  */
 export function cleanupFailedLeftovers(job: DownloadJob, destDir: string): CleanupResult {
   const removed: string[] = []
-  if (!destDir || job.status === 'done') return { removed }
+  if (!destDir) return { removed }
+  // المهمة اللي خلصت ملفها كامل، واللي لسه بتشتغل ملفها في إيد التنزيل —
+  // التنين مابنلمسهمش.
+  if (job.status === 'done' || job.status === 'running' || job.status === 'queued') return { removed }
 
   if (job.sourceKind === 'licensed') {
     removeFile(licensedTempPath(job, destDir), removed)

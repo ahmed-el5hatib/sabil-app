@@ -145,9 +145,10 @@ export class DownloadQueue {
   remove(id: string): void {
     this.stopped.add(id)
     const job = this.jobs.find((item) => item.id === id)
-    if (job) {
+    if (job && job.status !== 'running' && job.status !== 'queued') {
       // الملف اللي المستخدم طلبه مش بنمسحه؛ بنمسح بس المؤقت بتاع المهمة اللي
-      // فشلت أو اتوقفت (شوف leftovers.ts).
+      // فشلت أو اتوقفت (شوف leftovers.ts). المهمة اللي لسه بتشتغل ملفها في إيد
+      // التنزيل، فمابنلمسوش هنا — الـrun هيلمّه بعد ما يسيب الملف.
       try {
         cleanupFailedLeftovers(job, this.deps.settings().downloadDir)
       } catch {
@@ -222,6 +223,15 @@ export class DownloadQueue {
     } finally {
       job.finishedAt = Date.now()
       job.speed = 0
+      // لو المهمة اتشالت من القايمة وهي لسه بتشتغل، سجلها راح ومفيش حاجة تكمّل
+      // منه — بننضّف مؤقتها دلوقتي، بعد ما التنزيل ساب الملف.
+      if (job.status !== 'done' && !this.jobs.includes(job)) {
+        try {
+          cleanupFailedLeftovers(job, settings.downloadDir)
+        } catch {
+          // التنظيف مش سبب يفشّل التنزيل
+        }
+      }
       this.persist()
       this.publish()
     }
