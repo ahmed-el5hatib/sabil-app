@@ -753,7 +753,9 @@ function registerIpc(): void {
         reflectionsFile(),
         playlistsFile(),
         channelsFile(),
-        lessonsSeenFile()
+        lessonsSeenFile(),
+        // تكبير الواجهة إعداد بيسجّله المستخدم، فـ«الإعدادات ترجع زي أول مرة» بتشيله كمان.
+        zoomFile()
       ]
       for (const file of targets) {
         try {
