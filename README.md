@@ -95,7 +95,7 @@
 npm install
 npm run dev        # أثناء التطوير
 npm run typecheck  # فحص الأنواع
-npm test           # الاختبارات (٢٠٦ اختبار)
+npm test           # الاختبارات (٢١٤ اختبار)
 npm run build      # بناء الإنتاج
 ```
 
